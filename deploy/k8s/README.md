@@ -32,7 +32,7 @@ resources:
    | `levyan` | `db-dsn` | levyan의 DB 주소. 예: `postgres://levyan:…@db:5432/levyan?sslmode=require` | |
    | `levyan-keys` | `digest.key` | 감사 기록이 행마다 남기는 지문(HMAC)의 키. `levyan trail rows`가 이것으로 DB에서 직접 바뀐 행을 찾습니다. 잃으면 이전 지문을 검증할 수 없으니 **백업에 함께 넣되 DB 백업과는 따로** 둡니다 | `openssl rand -base64 32` |
    | `levyan-admin` | 운영자 이름마다 파일 하나(`operator`) | 운영자 키, 32자 이상. 운영자를 더하면 `admin.keys`에도 이름을 더합니다 | `openssl rand -hex 32` |
-   | `levyan-roster` (roster를 쓸 때) | `key` | levyan이 roster를 부르는 키. 배포 키(`rk_…`, `auth.roster.directory`와 함께)나 디렉터리의 키(`rt_…`)이고, 그 역할에는 roster의 `standing.Methods`가 있어야 합니다(루트 README의 "지불자") | roster 운영자 |
+   | `levyan-roster` (roster를 쓸 때) | `key` | levyan이 roster를 부르는 키. 배포 키(`rk_…`, `auth.roster.directory`와 함께)나 디렉터리의 키(`rt_…`)이고, 그 역할에는 roster의 `standing.Methods`가 있어야 하고, `rt_…`는 키의 목록에도 있어야 합니다(루트 README의 "지불자"에 roster의 명령이 있습니다) | roster 운영자 |
    | `levyan-paddle` (MoR을 쓸 때) | `api_key`, `webhook_secret` | Paddle의 API 키와 알림 대상의 비밀. 둘 다 Paddle이 한 번만 보여 줍니다. 웹훅을 받지 않는 배포는 `webhook_secret`을 두지 않습니다 | Paddle 대시보드 |
 
    base는 `levyan-roster`와 `levyan-paddle`을 세 컨테이너(`migrate`, `levyan`, `levyan-admin`)의 `/run/secrets/levyan-roster/`와 `/run/secrets/levyan-paddle/`에 붙이고, `config.yaml`의 주석이 그 경로를 가리킵니다. 셋 모두 서버를 짓고, roster가 있는 서버는 지을 때 그 키를 읽기 때문입니다(`migrate`도). 둘 다 `optional`이므로 roster나 MoR을 쓰지 않는 배포는 그 Secret을 두지 않을 뿐, 오버레이에서 패치할 것이 없습니다.

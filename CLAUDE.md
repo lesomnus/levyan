@@ -891,7 +891,8 @@ what they did not -- never the main path.
 
 What `cmd.Build` appends to `s.Spin` runs under `spin.lease` in `levyan serve`:
 every loop in **one** process of the deployment, but the ones marked
-`spin.InEveryProcess` (payday's access writer). So a loop of levyan's has a name
+`spin.InEveryProcess` (payday's access writer, and roster's follower, which
+comes marked). So a loop of levyan's has a name
 of its own, `levyan.…` (`spin.Called`), and `spin.Run` refuses an unnamed one.
 A lease is at most one at a time but for a moment around a failover, not exactly
 once: a loop is still safe run twice. `levyan-admin serve` runs only its own

@@ -8,11 +8,13 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/lesomnus/otx/log"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
 
 	"github.com/lesomnus/payday/auth"
@@ -26,6 +28,10 @@ const (
 	rosterAt   = "roster-at"
 	rosterMark = "@"
 )
+
+// rosterKeepalive is how levyan's connection to roster asks whether it is
+// still there: a ping every thirty seconds of quiet, and ten seconds' wait.
+var rosterKeepalive = keepalive.ClientParameters{Time: 30 * time.Second, Timeout: 10 * time.Second}
 
 // Roster is the roster `c` names, as roster's `standing` asks it: dialed --
 // lazily, so that a roster down is not a levyan that will not start -- with
@@ -81,7 +87,16 @@ func Roster(ctx context.Context, c RosterConfig) (*standing.Accounts, func() err
 		creds = credentials.NewTLS(&tls.Config{MinVersion: tls.VersionTLS12})
 	}
 
-	conn, err := grpc.NewClient(c.Addr, grpc.WithTransportCredentials(creds))
+	// The connection holds roster's sync stream (`levyan.roster-stream`), on
+	// which roster sends nothing while nothing happens: without a ping a path
+	// that goes dark is not noticed, and the follower hears nothing more with
+	// nothing to say so. With one it is noticed within forty seconds, the
+	// stream is opened again, and the follower says both in the log. The
+	// numbers are what roster tells a follower to dial with (roster's
+	// `docs/relying-app.md` and `docs/operating.md`, "A stream held open"):
+	// above its `server.keepalive.min_time`, twenty seconds by default, or
+	// roster hangs up on the client.
+	conn, err := grpc.NewClient(c.Addr, grpc.WithTransportCredentials(creds), grpc.WithKeepaliveParams(rosterKeepalive))
 	if err != nil {
 		return nil, nil, fmt.Errorf("auth.roster.addr: %w", err)
 	}

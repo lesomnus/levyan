@@ -334,7 +334,7 @@ var File_levyan_departure_proto protoreflect.FileDescriptor
 
 const file_levyan_departure_proto_rawDesc = "" +
 	"\n" +
-	"\x16levyan/departure.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xd8\x04\n" +
+	"\x16levyan/departure.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xda\x04\n" +
 	"\tDeparture\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12(\n" +
 	"\aaccount\x18\b \x01(\fB\x0e\xea\x82\x16\x04\x10@@\x01\xaa\xc1\x16\x02\x18\x00R\aaccount\x12/\n" +
@@ -347,7 +347,7 @@ const file_levyan_departure_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:/\xca\xfc\x15#\x12\a\x10\x01\x9a\x01\x02\b\x01\x1a\x18\x12\aaccount\x1a\v\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:1\xca\xfc\x15%\x12\t\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x1a\x18\x12\aaccount\x1a\v\n" +
 	"\aaccount\x10\b0\x01\x8a\xbb\x16\x04\b\x16*\x00*p\n" +
 	"\x0fDepartureReason\x12 \n" +
 	"\x1cDEPARTURE_REASON_UNSPECIFIED\x10\x00\x12\x1e\n" +

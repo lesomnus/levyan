@@ -9,6 +9,7 @@ import "google/protobuf/timestamp.proto";
 import "levyan/payday/tenant_svc.g.proto";
 import "levyan/workspace_event.proto";
 import "levyan/workspace_svc.g.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -20,7 +21,9 @@ service WorkspaceEventService {
 }
 
 message WorkspaceEventAddRequest {
-	bytes id = 1;
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
 	TenantRef tenant = 2;
 	WorkspaceRef workspace = 3;
 	WorkspaceEventKind kind = 8 [
@@ -39,7 +42,9 @@ message WorkspaceEventRefByHappened {
 
 message WorkspaceEventRef {
 	oneof key {
-		bytes id = 1;
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
 		WorkspaceEventRefByHappened happened = 2;
 	}
 }

@@ -168,8 +168,6 @@ func TestAFindingIsHeldToWhatItMayBe(t *testing.T) {
 		DateUpdatedForce: proto.Bool(true),
 	}.Build())
 	x.Equal(codes.InvalidArgument, status.Code(err), "by whom, and why")
-	_, err = w.S.Ungated.Finding().Apply(w.ctx, &levyan.FindingApplyRequest{})
-	x.Equal(codes.FailedPrecondition, status.Code(err))
 	x.Equal(open, w.finding(f).State)
 }
 

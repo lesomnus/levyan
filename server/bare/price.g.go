@@ -7,10 +7,8 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	meter "github.com/lesomnus/levyan/internal/ent/meter"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	price "github.com/lesomnus/levyan/internal/ent/price"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -32,11 +30,14 @@ type PriceServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPriceServiceServer(db *ent.Client, opts ...Option) levyan.PriceServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PriceServiceServer{Store: s.Store}
 }
@@ -168,7 +169,7 @@ func (st PriceServiceServer) create(ctx context.Context, req *levyan.PriceAddReq
 	q.SetIncluded(req.GetIncluded())
 	q.SetUnitPrice(req.GetUnitPrice())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -177,12 +178,12 @@ func (st PriceServiceServer) create(ctx context.Context, req *levyan.PriceAddReq
 		q.SetBands(req.GetBands())
 	}
 	if req.HasDateEffective() {
-		q.SetDateEffective(req.GetDateEffective().AsTime())
+		q.SetDateEffective(written(req.GetDateEffective().AsTime()))
 	} else {
 		q.SetDateEffective(st.now())
 	}
 	if req.HasDateExisting() {
-		q.SetDateExisting(req.GetDateExisting().AsTime())
+		q.SetDateExisting(written(req.GetDateExisting().AsTime()))
 	} else {
 		q.SetDateExisting(st.now())
 	}
@@ -190,7 +191,10 @@ func (st PriceServiceServer) create(ctx context.Context, req *levyan.PriceAddReq
 }
 
 func (s PriceServiceServer) Add(ctx context.Context, req *levyan.PriceAddRequest) (*levyan.Price, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -205,7 +209,7 @@ func (s PriceServiceServer) Add(ctx context.Context, req *levyan.PriceAddRequest
 	}
 
 	var stored *ent.Price
-	if snapshotOptions(s.Rec, levyan.PriceService_Add_FullMethodName).Value {
+	if s.images(levyan.PriceService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -231,10 +235,11 @@ func (s PriceServiceServer) Add(ctx context.Context, req *levyan.PriceAddRequest
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.PriceService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Price",
+		By:     levyan.PriceService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -288,7 +293,9 @@ func (s PriceServiceServer) Get(ctx context.Context, req *levyan.PriceGetRequest
 	}
 
 	q := s.Db.Price.Query().Where(p)
-	PriceSelectInit(q, req.GetSelect())
+	if err := PriceSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -350,28 +357,55 @@ func PriceSelectedFields(m *levyan.PriceSelect) []string {
 	return vs
 }
 
-func PriceSelect(q *ent.PriceQuery, m *levyan.PriceSelect) {
+// PriceSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PriceSelect(ctx context.Context, scope Scope, q *ent.PriceQuery, m *levyan.PriceSelect) error {
 	if !m.GetAll() {
 		fields := PriceSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasMeter() {
+		p, err := MeterNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithMeter(func(q *ent.MeterQuery) {
-			q.Where(meter.DateErasedIsNil())
-			MeterSelect(q, m.GetMeter())
+			if p != nil {
+				q.Where(p)
+			}
+			err = MeterSelect(ctx, scope, q, m.GetMeter())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PriceSelectInit(q *ent.PriceQuery, m *levyan.PriceSelect) {
+// PriceSelectInit is [PriceSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PriceSelectInit(ctx context.Context, scope Scope, q *ent.PriceQuery, m *levyan.PriceSelect) error {
 	if m != nil {
-		PriceSelect(q, m)
+		return PriceSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 // PricePick answers with the predicate this reference selects on,

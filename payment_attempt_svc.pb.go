@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2226,112 +2226,20 @@ func (b0 PaymentAttemptPatchRequest_builder) Build() *PaymentAttemptPatchRequest
 	return m0
 }
 
-type PaymentAttemptApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PaymentAttemptRef     `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PaymentAttemptApplyRequest) Reset() {
-	*x = PaymentAttemptApplyRequest{}
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PaymentAttemptApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PaymentAttemptApplyRequest) ProtoMessage() {}
-
-func (x *PaymentAttemptApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PaymentAttemptApplyRequest) GetRef() *PaymentAttemptRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PaymentAttemptApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PaymentAttemptApplyRequest) SetRef(v *PaymentAttemptRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PaymentAttemptApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PaymentAttemptApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PaymentAttemptApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PaymentAttemptApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PaymentAttemptApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PaymentAttemptApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PaymentAttemptRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PaymentAttemptApplyRequest_builder) Build() *PaymentAttemptApplyRequest {
-	m0 := &PaymentAttemptApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PaymentAttemptListRequest struct {
 	state              protoimpl.MessageState   `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*PaymentAttemptFilter `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                    `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                   `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                     `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PaymentAttemptSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PaymentAttemptListRequest) Reset() {
 	*x = PaymentAttemptListRequest{}
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2343,7 +2251,7 @@ func (x *PaymentAttemptListRequest) String() string {
 func (*PaymentAttemptListRequest) ProtoMessage() {}
 
 func (x *PaymentAttemptListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2384,6 +2292,13 @@ func (x *PaymentAttemptListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PaymentAttemptListRequest) GetSelect() *PaymentAttemptSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PaymentAttemptListRequest) SetFilters(v []*PaymentAttemptFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2398,6 +2313,21 @@ func (x *PaymentAttemptListRequest) SetAfter(v string) {
 
 func (x *PaymentAttemptListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PaymentAttemptListRequest) SetSelect(v *PaymentAttemptSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PaymentAttemptListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PaymentAttemptListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PaymentAttemptListRequest_builder struct {
@@ -2420,6 +2350,15 @@ type PaymentAttemptListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PaymentAttemptSelect
 }
 
 func (b0 PaymentAttemptListRequest_builder) Build() *PaymentAttemptListRequest {
@@ -2430,6 +2369,7 @@ func (b0 PaymentAttemptListRequest_builder) Build() *PaymentAttemptListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2443,7 +2383,7 @@ type PaymentAttemptListResponse struct {
 
 func (x *PaymentAttemptListResponse) Reset() {
 	*x = PaymentAttemptListResponse{}
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2455,7 +2395,7 @@ func (x *PaymentAttemptListResponse) String() string {
 func (*PaymentAttemptListResponse) ProtoMessage() {}
 
 func (x *PaymentAttemptListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2523,7 +2463,7 @@ type PaymentAttemptFilter struct {
 
 func (x *PaymentAttemptFilter) Reset() {
 	*x = PaymentAttemptFilter{}
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2535,7 +2475,7 @@ func (x *PaymentAttemptFilter) String() string {
 func (*PaymentAttemptFilter) ProtoMessage() {}
 
 func (x *PaymentAttemptFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_payment_attempt_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2610,9 +2550,9 @@ var File_levyan_payment_attempt_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_payment_attempt_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\"levyan/payment_attempt_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1elevyan/credit_note_svc.g.proto\x1a\x1alevyan/invoice_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/payment_attempt.proto\x1a\x11patch/patch.proto\"\xf8\a\n" +
-	"\x18PaymentAttemptAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\"levyan/payment_attempt_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1elevyan/credit_note_svc.g.proto\x1a\x1alevyan/invoice_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/payment_attempt.proto\x1a\torm.proto\"\x80\b\n" +
+	"\x18PaymentAttemptAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12,\n" +
 	"\ainvoice\x18\b \x01(\v2\x12.levyan.InvoiceRefR\ainvoice\x126\n" +
 	"\vcredit_note\x18\t \x01(\v2\x15.levyan.CreditNoteRefR\n" +
@@ -2642,9 +2582,9 @@ const file_levyan_payment_attempt_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"}\n" +
 	"\x18PaymentAttemptGetRequest\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x19.levyan.PaymentAttemptRefR\x03ref\x124\n" +
-	"\x06select\x18\x02 \x01(\v2\x1c.levyan.PaymentAttemptSelectR\x06select\"c\n" +
-	"\x11PaymentAttemptRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x125\n" +
+	"\x06select\x18\x02 \x01(\v2\x1c.levyan.PaymentAttemptSelectR\x06select\"k\n" +
+	"\x11PaymentAttemptRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x125\n" +
 	"\x04once\x18\v \x01(\v2\x1f.levyan.PaymentAttemptRefByOnceH\x00R\x04onceB\x05\n" +
 	"\x03key\":\n" +
 	"\x17PaymentAttemptRefByOnce\x12\x1f\n" +
@@ -2701,29 +2641,26 @@ const file_levyan_payment_attempt_svc_g_proto_rawDesc = "" +
 	"date_twice\x188 \x01(\v2\x1a.google.protobuf.TimestampR\tdateTwice\x12&\n" +
 	"\x0fdate_twice_null\x189 \x01(\bR\rdateTwiceNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"m\n" +
-	"\x1aPaymentAttemptApplyRequest\x12+\n" +
-	"\x03ref\x18\x01 \x01(\v2\x19.levyan.PaymentAttemptRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\xac\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"\xe2\x01\n" +
 	"\x19PaymentAttemptListRequest\x126\n" +
 	"\afilters\x18\x01 \x03(\v2\x1c.levyan.PaymentAttemptFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"e\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x124\n" +
+	"\x06select\x18\x06 \x01(\v2\x1c.levyan.PaymentAttemptSelectR\x06select\"e\n" +
 	"\x1aPaymentAttemptListResponse\x12,\n" +
 	"\x05items\x18\x01 \x03(\v2\x16.levyan.PaymentAttemptR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"q\n" +
 	"\x14PaymentAttemptFilter\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x19.levyan.PaymentAttemptRefR\x03ref\x12,\n" +
-	"\ainvoice\x18\x02 \x01(\v2\x12.levyan.InvoiceRefR\ainvoice2\xf2\x02\n" +
+	"\ainvoice\x18\x02 \x01(\v2\x12.levyan.InvoiceRefR\ainvoice2\xad\x02\n" +
 	"\x15PaymentAttemptService\x12?\n" +
 	"\x03Add\x12 .levyan.PaymentAttemptAddRequest\x1a\x16.levyan.PaymentAttempt\x12?\n" +
 	"\x03Get\x12 .levyan.PaymentAttemptGetRequest\x1a\x16.levyan.PaymentAttempt\x12C\n" +
-	"\x05Patch\x12\".levyan.PaymentAttemptPatchRequest\x1a\x16.levyan.PaymentAttempt\x12C\n" +
-	"\x05Apply\x12\".levyan.PaymentAttemptApplyRequest\x1a\x16.levyan.PaymentAttempt\x12M\n" +
+	"\x05Patch\x12\".levyan.PaymentAttemptPatchRequest\x1a\x16.levyan.PaymentAttempt\x12M\n" +
 	"\x04List\x12!.levyan.PaymentAttemptListRequest\x1a\".levyan.PaymentAttemptListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_payment_attempt_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_payment_attempt_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_payment_attempt_svc_g_proto_goTypes = []any{
 	(*PaymentAttemptAddRequest)(nil),   // 0: levyan.PaymentAttemptAddRequest
 	(*PaymentAttemptGetRequest)(nil),   // 1: levyan.PaymentAttemptGetRequest
@@ -2731,70 +2668,65 @@ var file_levyan_payment_attempt_svc_g_proto_goTypes = []any{
 	(*PaymentAttemptRefByOnce)(nil),    // 3: levyan.PaymentAttemptRefByOnce
 	(*PaymentAttemptSelect)(nil),       // 4: levyan.PaymentAttemptSelect
 	(*PaymentAttemptPatchRequest)(nil), // 5: levyan.PaymentAttemptPatchRequest
-	(*PaymentAttemptApplyRequest)(nil), // 6: levyan.PaymentAttemptApplyRequest
-	(*PaymentAttemptListRequest)(nil),  // 7: levyan.PaymentAttemptListRequest
-	(*PaymentAttemptListResponse)(nil), // 8: levyan.PaymentAttemptListResponse
-	(*PaymentAttemptFilter)(nil),       // 9: levyan.PaymentAttemptFilter
-	(*TenantRef)(nil),                  // 10: levyan.TenantRef
-	(*InvoiceRef)(nil),                 // 11: levyan.InvoiceRef
-	(*CreditNoteRef)(nil),              // 12: levyan.CreditNoteRef
-	(AttemptKind)(0),                   // 13: levyan.AttemptKind
-	(AttemptState)(0),                  // 14: levyan.AttemptState
-	(*timestamppb.Timestamp)(nil),      // 15: google.protobuf.Timestamp
-	(*AttemptFailure)(nil),             // 16: levyan.AttemptFailure
-	(*TenantSelect)(nil),               // 17: levyan.TenantSelect
-	(*InvoiceSelect)(nil),              // 18: levyan.InvoiceSelect
-	(*CreditNoteSelect)(nil),           // 19: levyan.CreditNoteSelect
-	(*patchpb.Patch)(nil),              // 20: patch.Patch
-	(*PaymentAttempt)(nil),             // 21: levyan.PaymentAttempt
+	(*PaymentAttemptListRequest)(nil),  // 6: levyan.PaymentAttemptListRequest
+	(*PaymentAttemptListResponse)(nil), // 7: levyan.PaymentAttemptListResponse
+	(*PaymentAttemptFilter)(nil),       // 8: levyan.PaymentAttemptFilter
+	(*TenantRef)(nil),                  // 9: levyan.TenantRef
+	(*InvoiceRef)(nil),                 // 10: levyan.InvoiceRef
+	(*CreditNoteRef)(nil),              // 11: levyan.CreditNoteRef
+	(AttemptKind)(0),                   // 12: levyan.AttemptKind
+	(AttemptState)(0),                  // 13: levyan.AttemptState
+	(*timestamppb.Timestamp)(nil),      // 14: google.protobuf.Timestamp
+	(*AttemptFailure)(nil),             // 15: levyan.AttemptFailure
+	(*TenantSelect)(nil),               // 16: levyan.TenantSelect
+	(*InvoiceSelect)(nil),              // 17: levyan.InvoiceSelect
+	(*CreditNoteSelect)(nil),           // 18: levyan.CreditNoteSelect
+	(*PaymentAttempt)(nil),             // 19: levyan.PaymentAttempt
 }
 var file_levyan_payment_attempt_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.PaymentAttemptAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.PaymentAttemptAddRequest.invoice:type_name -> levyan.InvoiceRef
-	12, // 2: levyan.PaymentAttemptAddRequest.credit_note:type_name -> levyan.CreditNoteRef
-	13, // 3: levyan.PaymentAttemptAddRequest.kind:type_name -> levyan.AttemptKind
-	14, // 4: levyan.PaymentAttemptAddRequest.state:type_name -> levyan.AttemptState
-	15, // 5: levyan.PaymentAttemptAddRequest.date_sent:type_name -> google.protobuf.Timestamp
-	16, // 6: levyan.PaymentAttemptAddRequest.failure:type_name -> levyan.AttemptFailure
-	15, // 7: levyan.PaymentAttemptAddRequest.date_resolved:type_name -> google.protobuf.Timestamp
-	15, // 8: levyan.PaymentAttemptAddRequest.date_paid:type_name -> google.protobuf.Timestamp
-	15, // 9: levyan.PaymentAttemptAddRequest.date_twice:type_name -> google.protobuf.Timestamp
-	15, // 10: levyan.PaymentAttemptAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.PaymentAttemptAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.PaymentAttemptAddRequest.invoice:type_name -> levyan.InvoiceRef
+	11, // 2: levyan.PaymentAttemptAddRequest.credit_note:type_name -> levyan.CreditNoteRef
+	12, // 3: levyan.PaymentAttemptAddRequest.kind:type_name -> levyan.AttemptKind
+	13, // 4: levyan.PaymentAttemptAddRequest.state:type_name -> levyan.AttemptState
+	14, // 5: levyan.PaymentAttemptAddRequest.date_sent:type_name -> google.protobuf.Timestamp
+	15, // 6: levyan.PaymentAttemptAddRequest.failure:type_name -> levyan.AttemptFailure
+	14, // 7: levyan.PaymentAttemptAddRequest.date_resolved:type_name -> google.protobuf.Timestamp
+	14, // 8: levyan.PaymentAttemptAddRequest.date_paid:type_name -> google.protobuf.Timestamp
+	14, // 9: levyan.PaymentAttemptAddRequest.date_twice:type_name -> google.protobuf.Timestamp
+	14, // 10: levyan.PaymentAttemptAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 11: levyan.PaymentAttemptGetRequest.ref:type_name -> levyan.PaymentAttemptRef
 	4,  // 12: levyan.PaymentAttemptGetRequest.select:type_name -> levyan.PaymentAttemptSelect
 	3,  // 13: levyan.PaymentAttemptRef.once:type_name -> levyan.PaymentAttemptRefByOnce
-	17, // 14: levyan.PaymentAttemptSelect.tenant:type_name -> levyan.TenantSelect
-	18, // 15: levyan.PaymentAttemptSelect.invoice:type_name -> levyan.InvoiceSelect
-	19, // 16: levyan.PaymentAttemptSelect.credit_note:type_name -> levyan.CreditNoteSelect
+	16, // 14: levyan.PaymentAttemptSelect.tenant:type_name -> levyan.TenantSelect
+	17, // 15: levyan.PaymentAttemptSelect.invoice:type_name -> levyan.InvoiceSelect
+	18, // 16: levyan.PaymentAttemptSelect.credit_note:type_name -> levyan.CreditNoteSelect
 	2,  // 17: levyan.PaymentAttemptPatchRequest.ref:type_name -> levyan.PaymentAttemptRef
-	14, // 18: levyan.PaymentAttemptPatchRequest.state:type_name -> levyan.AttemptState
-	15, // 19: levyan.PaymentAttemptPatchRequest.date_sent:type_name -> google.protobuf.Timestamp
-	16, // 20: levyan.PaymentAttemptPatchRequest.failure:type_name -> levyan.AttemptFailure
-	15, // 21: levyan.PaymentAttemptPatchRequest.date_resolved:type_name -> google.protobuf.Timestamp
-	15, // 22: levyan.PaymentAttemptPatchRequest.date_paid:type_name -> google.protobuf.Timestamp
-	15, // 23: levyan.PaymentAttemptPatchRequest.date_twice:type_name -> google.protobuf.Timestamp
-	15, // 24: levyan.PaymentAttemptPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 25: levyan.PaymentAttemptApplyRequest.ref:type_name -> levyan.PaymentAttemptRef
-	20, // 26: levyan.PaymentAttemptApplyRequest.patch:type_name -> patch.Patch
-	9,  // 27: levyan.PaymentAttemptListRequest.filters:type_name -> levyan.PaymentAttemptFilter
-	21, // 28: levyan.PaymentAttemptListResponse.items:type_name -> levyan.PaymentAttempt
-	2,  // 29: levyan.PaymentAttemptFilter.ref:type_name -> levyan.PaymentAttemptRef
-	11, // 30: levyan.PaymentAttemptFilter.invoice:type_name -> levyan.InvoiceRef
-	0,  // 31: levyan.PaymentAttemptService.Add:input_type -> levyan.PaymentAttemptAddRequest
-	1,  // 32: levyan.PaymentAttemptService.Get:input_type -> levyan.PaymentAttemptGetRequest
-	5,  // 33: levyan.PaymentAttemptService.Patch:input_type -> levyan.PaymentAttemptPatchRequest
-	6,  // 34: levyan.PaymentAttemptService.Apply:input_type -> levyan.PaymentAttemptApplyRequest
-	7,  // 35: levyan.PaymentAttemptService.List:input_type -> levyan.PaymentAttemptListRequest
-	21, // 36: levyan.PaymentAttemptService.Add:output_type -> levyan.PaymentAttempt
-	21, // 37: levyan.PaymentAttemptService.Get:output_type -> levyan.PaymentAttempt
-	21, // 38: levyan.PaymentAttemptService.Patch:output_type -> levyan.PaymentAttempt
-	21, // 39: levyan.PaymentAttemptService.Apply:output_type -> levyan.PaymentAttempt
-	8,  // 40: levyan.PaymentAttemptService.List:output_type -> levyan.PaymentAttemptListResponse
-	36, // [36:41] is the sub-list for method output_type
-	31, // [31:36] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	13, // 18: levyan.PaymentAttemptPatchRequest.state:type_name -> levyan.AttemptState
+	14, // 19: levyan.PaymentAttemptPatchRequest.date_sent:type_name -> google.protobuf.Timestamp
+	15, // 20: levyan.PaymentAttemptPatchRequest.failure:type_name -> levyan.AttemptFailure
+	14, // 21: levyan.PaymentAttemptPatchRequest.date_resolved:type_name -> google.protobuf.Timestamp
+	14, // 22: levyan.PaymentAttemptPatchRequest.date_paid:type_name -> google.protobuf.Timestamp
+	14, // 23: levyan.PaymentAttemptPatchRequest.date_twice:type_name -> google.protobuf.Timestamp
+	14, // 24: levyan.PaymentAttemptPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 25: levyan.PaymentAttemptListRequest.filters:type_name -> levyan.PaymentAttemptFilter
+	4,  // 26: levyan.PaymentAttemptListRequest.select:type_name -> levyan.PaymentAttemptSelect
+	19, // 27: levyan.PaymentAttemptListResponse.items:type_name -> levyan.PaymentAttempt
+	2,  // 28: levyan.PaymentAttemptFilter.ref:type_name -> levyan.PaymentAttemptRef
+	10, // 29: levyan.PaymentAttemptFilter.invoice:type_name -> levyan.InvoiceRef
+	0,  // 30: levyan.PaymentAttemptService.Add:input_type -> levyan.PaymentAttemptAddRequest
+	1,  // 31: levyan.PaymentAttemptService.Get:input_type -> levyan.PaymentAttemptGetRequest
+	5,  // 32: levyan.PaymentAttemptService.Patch:input_type -> levyan.PaymentAttemptPatchRequest
+	6,  // 33: levyan.PaymentAttemptService.List:input_type -> levyan.PaymentAttemptListRequest
+	19, // 34: levyan.PaymentAttemptService.Add:output_type -> levyan.PaymentAttempt
+	19, // 35: levyan.PaymentAttemptService.Get:output_type -> levyan.PaymentAttempt
+	19, // 36: levyan.PaymentAttemptService.Patch:output_type -> levyan.PaymentAttempt
+	7,  // 37: levyan.PaymentAttemptService.List:output_type -> levyan.PaymentAttemptListResponse
+	34, // [34:38] is the sub-list for method output_type
+	30, // [30:34] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_levyan_payment_attempt_svc_g_proto_init() }
@@ -2816,7 +2748,7 @@ func file_levyan_payment_attempt_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_payment_attempt_svc_g_proto_rawDesc), len(file_levyan_payment_attempt_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

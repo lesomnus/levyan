@@ -22,7 +22,6 @@ const (
 	BillingAccountService_Add_FullMethodName   = "/levyan.BillingAccountService/Add"
 	BillingAccountService_Get_FullMethodName   = "/levyan.BillingAccountService/Get"
 	BillingAccountService_Patch_FullMethodName = "/levyan.BillingAccountService/Patch"
-	BillingAccountService_Apply_FullMethodName = "/levyan.BillingAccountService/Apply"
 	BillingAccountService_List_FullMethodName  = "/levyan.BillingAccountService/List"
 )
 
@@ -36,8 +35,6 @@ type BillingAccountServiceClient interface {
 	Get(ctx context.Context, in *BillingAccountGetRequest, opts ...grpc.CallOption) (*BillingAccount, error)
 	// Patch updates an existing BillingAccount
 	Patch(ctx context.Context, in *BillingAccountPatchRequest, opts ...grpc.CallOption) (*BillingAccount, error)
-	// Apply applies a patch document to an existing BillingAccount
-	Apply(ctx context.Context, in *BillingAccountApplyRequest, opts ...grpc.CallOption) (*BillingAccount, error)
 	// List reads BillingAccounts a page at a time.
 	List(ctx context.Context, in *BillingAccountListRequest, opts ...grpc.CallOption) (*BillingAccountListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *billingAccountServiceClient) Patch(ctx context.Context, in *BillingAcco
 	return out, nil
 }
 
-func (c *billingAccountServiceClient) Apply(ctx context.Context, in *BillingAccountApplyRequest, opts ...grpc.CallOption) (*BillingAccount, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BillingAccount)
-	err := c.cc.Invoke(ctx, BillingAccountService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *billingAccountServiceClient) List(ctx context.Context, in *BillingAccountListRequest, opts ...grpc.CallOption) (*BillingAccountListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(BillingAccountListResponse)
@@ -110,8 +97,6 @@ type BillingAccountServiceServer interface {
 	Get(context.Context, *BillingAccountGetRequest) (*BillingAccount, error)
 	// Patch updates an existing BillingAccount
 	Patch(context.Context, *BillingAccountPatchRequest) (*BillingAccount, error)
-	// Apply applies a patch document to an existing BillingAccount
-	Apply(context.Context, *BillingAccountApplyRequest) (*BillingAccount, error)
 	// List reads BillingAccounts a page at a time.
 	List(context.Context, *BillingAccountListRequest) (*BillingAccountListResponse, error)
 	mustEmbedUnimplementedBillingAccountServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedBillingAccountServiceServer) Get(context.Context, *BillingAcc
 }
 func (UnimplementedBillingAccountServiceServer) Patch(context.Context, *BillingAccountPatchRequest) (*BillingAccount, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedBillingAccountServiceServer) Apply(context.Context, *BillingAccountApplyRequest) (*BillingAccount, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedBillingAccountServiceServer) List(context.Context, *BillingAccountListRequest) (*BillingAccountListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _BillingAccountService_Patch_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _BillingAccountService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BillingAccountApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(BillingAccountServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: BillingAccountService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(BillingAccountServiceServer).Apply(ctx, req.(*BillingAccountApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _BillingAccountService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(BillingAccountListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var BillingAccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _BillingAccountService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _BillingAccountService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

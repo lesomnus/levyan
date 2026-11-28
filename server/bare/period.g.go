@@ -11,7 +11,6 @@ import (
 	period "github.com/lesomnus/levyan/internal/ent/period"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -35,11 +34,14 @@ type PeriodServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPeriodServiceServer(db *ent.Client, opts ...Option) levyan.PeriodServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PeriodServiceServer{Store: s.Store}
 }
@@ -144,22 +146,22 @@ func (st PeriodServiceServer) create(ctx context.Context, req *levyan.PeriodAddR
 		})
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	} else {
 		q.SetDateEnd(st.now())
 	}
 	q.SetZone(req.GetZone())
 	if req.HasDateClosed() {
-		q.SetDateClosed(req.GetDateClosed().AsTime())
+		q.SetDateClosed(written(req.GetDateClosed().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -167,7 +169,10 @@ func (st PeriodServiceServer) create(ctx context.Context, req *levyan.PeriodAddR
 }
 
 func (s PeriodServiceServer) Add(ctx context.Context, req *levyan.PeriodAddRequest) (*levyan.Period, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -182,7 +187,7 @@ func (s PeriodServiceServer) Add(ctx context.Context, req *levyan.PeriodAddReque
 	}
 
 	var stored *ent.Period
-	if snapshotOptions(s.Rec, levyan.PeriodService_Add_FullMethodName).Value {
+	if s.images(levyan.PeriodService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -208,10 +213,11 @@ func (s PeriodServiceServer) Add(ctx context.Context, req *levyan.PeriodAddReque
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.PeriodService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Period",
+		By:     levyan.PeriodService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -265,7 +271,9 @@ func (s PeriodServiceServer) Get(ctx context.Context, req *levyan.PeriodGetReque
 	}
 
 	q := s.Db.Period.Query().Where(p)
-	PeriodSelectInit(q, req.GetSelect())
+	if err := PeriodSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -315,25 +323,46 @@ func PeriodSelectedFields(m *levyan.PeriodSelect) []string {
 	return vs
 }
 
-func PeriodSelect(q *ent.PeriodQuery, m *levyan.PeriodSelect) {
+// PeriodSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PeriodSelect(ctx context.Context, scope Scope, q *ent.PeriodQuery, m *levyan.PeriodSelect) error {
 	if !m.GetAll() {
 		fields := PeriodSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PeriodSelectInit(q *ent.PeriodQuery, m *levyan.PeriodSelect) {
+// PeriodSelectInit is [PeriodSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PeriodSelectInit(ctx context.Context, scope Scope, q *ent.PeriodQuery, m *levyan.PeriodSelect) error {
 	if m != nil {
-		PeriodSelect(q, m)
+		return PeriodSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PeriodServiceServer) Patch(ctx context.Context, req *levyan.PeriodPatchRequest) (*levyan.Period, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(periodOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -382,13 +411,6 @@ var periodOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_period_proto, "Pe
 var periodPatchColumns = entpatch.Columns{
 	1: period.FieldId, 2: period.TenantColumn, 8: period.FieldDateStart, 9: period.FieldDateEnd, 10: period.FieldZone, 11: period.FieldDateClosed, 13: period.FieldDateUpdated, 14: period.FieldDateErased, 15: period.FieldDateCreated}
 
-func (s PeriodServiceServer) Apply(ctx context.Context, req *levyan.PeriodApplyRequest) (*levyan.Period, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.PeriodService_Apply_FullMethodName)
-}
-
 func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, doc *patchpb.Patch, by string) (*levyan.Period, error) {
 	plan := &ormpatch.Plan{Entity: periodOrmEntity}
 	if doc != nil {
@@ -400,6 +422,14 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 8, 9, 11, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, periodPatchColumns, s.Db.Dialect())
@@ -410,7 +440,7 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -431,7 +461,7 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 	}
 
 	var previous *levyan.Period
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -500,7 +530,8 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Period",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

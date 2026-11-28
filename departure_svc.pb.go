@@ -10,7 +10,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1202,118 +1202,25 @@ func (b0 DeparturePatchRequest_builder) Build() *DeparturePatchRequest {
 	return m0
 }
 
-type DepartureApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *DepartureRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *DepartureApplyRequest) Reset() {
-	*x = DepartureApplyRequest{}
-	mi := &file_levyan_departure_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DepartureApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DepartureApplyRequest) ProtoMessage() {}
-
-func (x *DepartureApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_departure_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *DepartureApplyRequest) GetRef() *DepartureRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *DepartureApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *DepartureApplyRequest) SetRef(v *DepartureRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *DepartureApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *DepartureApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *DepartureApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *DepartureApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *DepartureApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type DepartureApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *DepartureRef
-	Patch *patchpb.Patch
-}
-
-func (b0 DepartureApplyRequest_builder) Build() *DepartureApplyRequest {
-	m0 := &DepartureApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 var File_levyan_departure_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_departure_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1clevyan/departure_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16levyan/departure.proto\x1a\x11patch/patch.proto\"\xf0\x02\n" +
-	"\x13DepartureAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x1f\n" +
-	"\aaccount\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\aaccount\x126\n" +
+	"\x1clevyan/departure_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16levyan/departure.proto\x1a\torm.proto\"\xfe\x02\n" +
+	"\x13DepartureAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12%\n" +
+	"\aaccount\x18\b \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aaccount\x126\n" +
 	"\x06reason\x18\t \x01(\x0e2\x17.levyan.DepartureReasonB\x05\xaa\x01\x02\b\x02R\x06reason\x129\n" +
 	"\n" +
 	"date_heard\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tdateHeard\x12=\n" +
 	"\fdate_settled\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vdateSettled\x127\n" +
 	"\tdate_back\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\bdateBack\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"1\n" +
-	"\x15DepartureRefByAccount\x12\x18\n" +
-	"\aaccount\x18\b \x01(\fR\aaccount\"b\n" +
-	"\fDepartureRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x129\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"9\n" +
+	"\x15DepartureRefByAccount\x12 \n" +
+	"\aaccount\x18\b \x01(\fB\x06\xea\x82\x16\x02\x10@R\aaccount\"j\n" +
+	"\fDepartureRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x129\n" +
 	"\aaccount\x18\b \x01(\v2\x1d.levyan.DepartureRefByAccountH\x00R\aaccountB\x05\n" +
 	"\x03key\"\x9b\x02\n" +
 	"\x0fDepartureSelect\x12\x10\n" +
@@ -1342,17 +1249,13 @@ const file_levyan_departure_svc_g_proto_rawDesc = "" +
 	"\tdate_back\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\bdateBack\x12$\n" +
 	"\x0edate_back_null\x18\x19 \x01(\bR\fdateBackNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"c\n" +
-	"\x15DepartureApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.levyan.DepartureRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch2\xf6\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce2\xbb\x01\n" +
 	"\x10DepartureService\x125\n" +
 	"\x03Add\x12\x1b.levyan.DepartureAddRequest\x1a\x11.levyan.Departure\x125\n" +
 	"\x03Get\x12\x1b.levyan.DepartureGetRequest\x1a\x11.levyan.Departure\x129\n" +
-	"\x05Patch\x12\x1d.levyan.DeparturePatchRequest\x1a\x11.levyan.Departure\x129\n" +
-	"\x05Apply\x12\x1d.levyan.DepartureApplyRequest\x1a\x11.levyan.DepartureB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
+	"\x05Patch\x12\x1d.levyan.DeparturePatchRequest\x1a\x11.levyan.DepartureB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_departure_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_levyan_departure_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_levyan_departure_svc_g_proto_goTypes = []any{
 	(*DepartureAddRequest)(nil),   // 0: levyan.DepartureAddRequest
 	(*DepartureRefByAccount)(nil), // 1: levyan.DepartureRefByAccount
@@ -1360,42 +1263,36 @@ var file_levyan_departure_svc_g_proto_goTypes = []any{
 	(*DepartureSelect)(nil),       // 3: levyan.DepartureSelect
 	(*DepartureGetRequest)(nil),   // 4: levyan.DepartureGetRequest
 	(*DeparturePatchRequest)(nil), // 5: levyan.DeparturePatchRequest
-	(*DepartureApplyRequest)(nil), // 6: levyan.DepartureApplyRequest
-	(DepartureReason)(0),          // 7: levyan.DepartureReason
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),         // 9: patch.Patch
-	(*Departure)(nil),             // 10: levyan.Departure
+	(DepartureReason)(0),          // 6: levyan.DepartureReason
+	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(*Departure)(nil),             // 8: levyan.Departure
 }
 var file_levyan_departure_svc_g_proto_depIdxs = []int32{
-	7,  // 0: levyan.DepartureAddRequest.reason:type_name -> levyan.DepartureReason
-	8,  // 1: levyan.DepartureAddRequest.date_heard:type_name -> google.protobuf.Timestamp
-	8,  // 2: levyan.DepartureAddRequest.date_settled:type_name -> google.protobuf.Timestamp
-	8,  // 3: levyan.DepartureAddRequest.date_back:type_name -> google.protobuf.Timestamp
-	8,  // 4: levyan.DepartureAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	6,  // 0: levyan.DepartureAddRequest.reason:type_name -> levyan.DepartureReason
+	7,  // 1: levyan.DepartureAddRequest.date_heard:type_name -> google.protobuf.Timestamp
+	7,  // 2: levyan.DepartureAddRequest.date_settled:type_name -> google.protobuf.Timestamp
+	7,  // 3: levyan.DepartureAddRequest.date_back:type_name -> google.protobuf.Timestamp
+	7,  // 4: levyan.DepartureAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	1,  // 5: levyan.DepartureRef.account:type_name -> levyan.DepartureRefByAccount
 	2,  // 6: levyan.DepartureGetRequest.ref:type_name -> levyan.DepartureRef
 	3,  // 7: levyan.DepartureGetRequest.select:type_name -> levyan.DepartureSelect
 	2,  // 8: levyan.DeparturePatchRequest.ref:type_name -> levyan.DepartureRef
-	7,  // 9: levyan.DeparturePatchRequest.reason:type_name -> levyan.DepartureReason
-	8,  // 10: levyan.DeparturePatchRequest.date_heard:type_name -> google.protobuf.Timestamp
-	8,  // 11: levyan.DeparturePatchRequest.date_settled:type_name -> google.protobuf.Timestamp
-	8,  // 12: levyan.DeparturePatchRequest.date_back:type_name -> google.protobuf.Timestamp
-	8,  // 13: levyan.DeparturePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 14: levyan.DepartureApplyRequest.ref:type_name -> levyan.DepartureRef
-	9,  // 15: levyan.DepartureApplyRequest.patch:type_name -> patch.Patch
-	0,  // 16: levyan.DepartureService.Add:input_type -> levyan.DepartureAddRequest
-	4,  // 17: levyan.DepartureService.Get:input_type -> levyan.DepartureGetRequest
-	5,  // 18: levyan.DepartureService.Patch:input_type -> levyan.DeparturePatchRequest
-	6,  // 19: levyan.DepartureService.Apply:input_type -> levyan.DepartureApplyRequest
-	10, // 20: levyan.DepartureService.Add:output_type -> levyan.Departure
-	10, // 21: levyan.DepartureService.Get:output_type -> levyan.Departure
-	10, // 22: levyan.DepartureService.Patch:output_type -> levyan.Departure
-	10, // 23: levyan.DepartureService.Apply:output_type -> levyan.Departure
-	20, // [20:24] is the sub-list for method output_type
-	16, // [16:20] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	6,  // 9: levyan.DeparturePatchRequest.reason:type_name -> levyan.DepartureReason
+	7,  // 10: levyan.DeparturePatchRequest.date_heard:type_name -> google.protobuf.Timestamp
+	7,  // 11: levyan.DeparturePatchRequest.date_settled:type_name -> google.protobuf.Timestamp
+	7,  // 12: levyan.DeparturePatchRequest.date_back:type_name -> google.protobuf.Timestamp
+	7,  // 13: levyan.DeparturePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	0,  // 14: levyan.DepartureService.Add:input_type -> levyan.DepartureAddRequest
+	4,  // 15: levyan.DepartureService.Get:input_type -> levyan.DepartureGetRequest
+	5,  // 16: levyan.DepartureService.Patch:input_type -> levyan.DeparturePatchRequest
+	8,  // 17: levyan.DepartureService.Add:output_type -> levyan.Departure
+	8,  // 18: levyan.DepartureService.Get:output_type -> levyan.Departure
+	8,  // 19: levyan.DepartureService.Patch:output_type -> levyan.Departure
+	17, // [17:20] is the sub-list for method output_type
+	14, // [14:17] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_levyan_departure_svc_g_proto_init() }
@@ -1414,7 +1311,7 @@ func file_levyan_departure_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_departure_svc_g_proto_rawDesc), len(file_levyan_departure_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

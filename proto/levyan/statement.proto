@@ -121,8 +121,9 @@ message Statement {
     // edge to this entity is resolved by, only beside a Patch: an invoice's
     // line names its statement (#9). No caller is given it (`server/policy`).
     rpc: {
-      crud: true
-      erase: {disabled: true}
+      add: {}
+      get: {}
+      patch: {}
     }
     indexes: [
       {

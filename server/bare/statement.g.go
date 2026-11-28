@@ -8,13 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
-	period "github.com/lesomnus/levyan/internal/ent/period"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	statement "github.com/lesomnus/levyan/internal/ent/statement"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -38,11 +34,14 @@ type StatementServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewStatementServiceServer(db *ent.Client, opts ...Option) levyan.StatementServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return StatementServiceServer{Store: s.Store}
 }
@@ -205,19 +204,19 @@ func (st StatementServiceServer) create(ctx context.Context, req *levyan.Stateme
 		})
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	} else {
 		q.SetDateEnd(st.now())
 	}
 	q.SetChannel(req.GetChannel())
 	q.SetCurrency(req.GetCurrency())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -249,7 +248,10 @@ func (st StatementServiceServer) create(ctx context.Context, req *levyan.Stateme
 }
 
 func (s StatementServiceServer) Add(ctx context.Context, req *levyan.StatementAddRequest) (*levyan.Statement, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -264,7 +266,7 @@ func (s StatementServiceServer) Add(ctx context.Context, req *levyan.StatementAd
 	}
 
 	var stored *ent.Statement
-	if snapshotOptions(s.Rec, levyan.StatementService_Add_FullMethodName).Value {
+	if s.images(levyan.StatementService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -290,10 +292,11 @@ func (s StatementServiceServer) Add(ctx context.Context, req *levyan.StatementAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.StatementService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Statement",
+		By:     levyan.StatementService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -347,7 +350,9 @@ func (s StatementServiceServer) Get(ctx context.Context, req *levyan.StatementGe
 	}
 
 	q := s.Db.Statement.Query().Where(p)
-	StatementSelectInit(q, req.GetSelect())
+	if err := StatementSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -412,43 +417,91 @@ func StatementSelectedFields(m *levyan.StatementSelect) []string {
 	return vs
 }
 
-func StatementSelect(q *ent.StatementQuery, m *levyan.StatementSelect) {
+// StatementSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func StatementSelect(ctx context.Context, scope Scope, q *ent.StatementQuery, m *levyan.StatementSelect) error {
 	if !m.GetAll() {
 		fields := StatementSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasPeriod() {
+		p, err := PeriodNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithPeriod(func(q *ent.PeriodQuery) {
-			q.Where(period.DateErasedIsNil())
-			PeriodSelect(q, m.GetPeriod())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PeriodSelect(ctx, scope, q, m.GetPeriod())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasBillingAccount() {
+		p, err := BillingAccountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithBillingAccount(func(q *ent.BillingAccountQuery) {
-			q.Where(billingaccount.DateErasedIsNil())
-			BillingAccountSelect(q, m.GetBillingAccount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = BillingAccountSelect(ctx, scope, q, m.GetBillingAccount())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func StatementSelectInit(q *ent.StatementQuery, m *levyan.StatementSelect) {
+// StatementSelectInit is [StatementSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func StatementSelectInit(ctx context.Context, scope Scope, q *ent.StatementQuery, m *levyan.StatementSelect) error {
 	if m != nil {
-		StatementSelect(q, m)
+		return StatementSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s StatementServiceServer) Patch(ctx context.Context, req *levyan.StatementPatchRequest) (*levyan.Statement, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(statementOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -497,13 +550,6 @@ var statementOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_statement_prot
 var statementPatchColumns = entpatch.Columns{
 	1: statement.FieldId, 2: statement.TenantColumn, 3: statement.WorkspaceColumn, 8: statement.PeriodColumn, 9: statement.FieldDateStart, 10: statement.FieldDateEnd, 11: statement.FieldChannel, 12: statement.FieldCurrency, 14: statement.FieldDateErased, 15: statement.FieldDateCreated, 16: statement.FieldLines, 17: statement.FieldTotal, 18: statement.FieldExact, 19: statement.FieldRating, 20: statement.FieldPayer, 21: statement.BillingAccountColumn, 22: statement.FieldFirstUnit}
 
-func (s StatementServiceServer) Apply(ctx context.Context, req *levyan.StatementApplyRequest) (*levyan.Statement, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.StatementService_Apply_FullMethodName)
-}
-
 func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.StatementRef, doc *patchpb.Patch, by string) (*levyan.Statement, error) {
 	plan := &ormpatch.Plan{Entity: statementOrmEntity}
 	if doc != nil {
@@ -515,6 +561,14 @@ func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.Statement
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 9, 10, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, statementPatchColumns, s.Db.Dialect())
@@ -525,7 +579,7 @@ func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.Statement
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -546,7 +600,7 @@ func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.Statement
 	}
 
 	var previous *levyan.Statement
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -612,7 +666,8 @@ func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.Statement
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Statement",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

@@ -22,7 +22,6 @@ const (
 	AllowanceService_Add_FullMethodName   = "/levyan.AllowanceService/Add"
 	AllowanceService_Get_FullMethodName   = "/levyan.AllowanceService/Get"
 	AllowanceService_Patch_FullMethodName = "/levyan.AllowanceService/Patch"
-	AllowanceService_Apply_FullMethodName = "/levyan.AllowanceService/Apply"
 	AllowanceService_List_FullMethodName  = "/levyan.AllowanceService/List"
 )
 
@@ -36,8 +35,6 @@ type AllowanceServiceClient interface {
 	Get(ctx context.Context, in *AllowanceGetRequest, opts ...grpc.CallOption) (*Allowance, error)
 	// Patch updates an existing Allowance
 	Patch(ctx context.Context, in *AllowancePatchRequest, opts ...grpc.CallOption) (*Allowance, error)
-	// Apply applies a patch document to an existing Allowance
-	Apply(ctx context.Context, in *AllowanceApplyRequest, opts ...grpc.CallOption) (*Allowance, error)
 	// List reads Allowances a page at a time.
 	List(ctx context.Context, in *AllowanceListRequest, opts ...grpc.CallOption) (*AllowanceListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *allowanceServiceClient) Patch(ctx context.Context, in *AllowancePatchRe
 	return out, nil
 }
 
-func (c *allowanceServiceClient) Apply(ctx context.Context, in *AllowanceApplyRequest, opts ...grpc.CallOption) (*Allowance, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Allowance)
-	err := c.cc.Invoke(ctx, AllowanceService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *allowanceServiceClient) List(ctx context.Context, in *AllowanceListRequest, opts ...grpc.CallOption) (*AllowanceListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AllowanceListResponse)
@@ -110,8 +97,6 @@ type AllowanceServiceServer interface {
 	Get(context.Context, *AllowanceGetRequest) (*Allowance, error)
 	// Patch updates an existing Allowance
 	Patch(context.Context, *AllowancePatchRequest) (*Allowance, error)
-	// Apply applies a patch document to an existing Allowance
-	Apply(context.Context, *AllowanceApplyRequest) (*Allowance, error)
 	// List reads Allowances a page at a time.
 	List(context.Context, *AllowanceListRequest) (*AllowanceListResponse, error)
 	mustEmbedUnimplementedAllowanceServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedAllowanceServiceServer) Get(context.Context, *AllowanceGetReq
 }
 func (UnimplementedAllowanceServiceServer) Patch(context.Context, *AllowancePatchRequest) (*Allowance, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedAllowanceServiceServer) Apply(context.Context, *AllowanceApplyRequest) (*Allowance, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedAllowanceServiceServer) List(context.Context, *AllowanceListRequest) (*AllowanceListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _AllowanceService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AllowanceService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AllowanceApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AllowanceServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AllowanceService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AllowanceServiceServer).Apply(ctx, req.(*AllowanceApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _AllowanceService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AllowanceListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var AllowanceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _AllowanceService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _AllowanceService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

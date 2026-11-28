@@ -11,7 +11,6 @@ import (
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	servicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -35,11 +34,14 @@ type ServiceKeyServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewServiceKeyServiceServer(db *ent.Client, opts ...Option) levyan.ServiceKeyServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return ServiceKeyServiceServer{Store: s.Store}
 }
@@ -147,10 +149,10 @@ func (st ServiceKeyServiceServer) create(ctx context.Context, req *levyan.Servic
 	q.SetDesc(req.GetDesc())
 	q.SetSecret(req.GetSecret())
 	if req.HasDateExpires() {
-		q.SetDateExpires(req.GetDateExpires().AsTime())
+		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
 	}
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -158,7 +160,10 @@ func (st ServiceKeyServiceServer) create(ctx context.Context, req *levyan.Servic
 }
 
 func (s ServiceKeyServiceServer) Add(ctx context.Context, req *levyan.ServiceKeyAddRequest) (*levyan.ServiceKey, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -173,7 +178,7 @@ func (s ServiceKeyServiceServer) Add(ctx context.Context, req *levyan.ServiceKey
 	}
 
 	var stored *ent.ServiceKey
-	if snapshotOptions(s.Rec, levyan.ServiceKeyService_Add_FullMethodName).Value {
+	if s.images(levyan.ServiceKeyService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -199,10 +204,11 @@ func (s ServiceKeyServiceServer) Add(ctx context.Context, req *levyan.ServiceKey
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.ServiceKeyService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.ServiceKey",
+		By:     levyan.ServiceKeyService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -256,7 +262,9 @@ func (s ServiceKeyServiceServer) Get(ctx context.Context, req *levyan.ServiceKey
 	}
 
 	q := s.Db.ServiceKey.Query().Where(p)
-	ServiceKeySelectInit(q, req.GetSelect())
+	if err := ServiceKeySelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -303,25 +311,46 @@ func ServiceKeySelectedFields(m *levyan.ServiceKeySelect) []string {
 	return vs
 }
 
-func ServiceKeySelect(q *ent.ServiceKeyQuery, m *levyan.ServiceKeySelect) {
+// ServiceKeySelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func ServiceKeySelect(ctx context.Context, scope Scope, q *ent.ServiceKeyQuery, m *levyan.ServiceKeySelect) error {
 	if !m.GetAll() {
 		fields := ServiceKeySelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func ServiceKeySelectInit(q *ent.ServiceKeyQuery, m *levyan.ServiceKeySelect) {
+// ServiceKeySelectInit is [ServiceKeySelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func ServiceKeySelectInit(ctx context.Context, scope Scope, q *ent.ServiceKeyQuery, m *levyan.ServiceKeySelect) error {
 	if m != nil {
-		ServiceKeySelect(q, m)
+		return ServiceKeySelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s ServiceKeyServiceServer) Patch(ctx context.Context, req *levyan.ServiceKeyPatchRequest) (*levyan.ServiceKey, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(serviceKeyOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -370,13 +399,6 @@ var serviceKeyOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_service_key_p
 var serviceKeyPatchColumns = entpatch.Columns{
 	1: servicekey.FieldId, 2: servicekey.TenantColumn, 4: servicekey.FieldAlias, 6: servicekey.FieldDesc, 8: servicekey.FieldSecret, 9: servicekey.FieldDateExpires, 14: servicekey.FieldDateErased, 15: servicekey.FieldDateCreated}
 
-func (s ServiceKeyServiceServer) Apply(ctx context.Context, req *levyan.ServiceKeyApplyRequest) (*levyan.ServiceKey, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.ServiceKeyService_Apply_FullMethodName)
-}
-
 func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceKeyRef, doc *patchpb.Patch, by string) (*levyan.ServiceKey, error) {
 	plan := &ormpatch.Plan{Entity: serviceKeyOrmEntity}
 	if doc != nil {
@@ -388,6 +410,14 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 9, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, serviceKeyPatchColumns, s.Db.Dialect())
@@ -398,7 +428,7 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -419,7 +449,7 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 	}
 
 	var previous *levyan.ServiceKey
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -485,7 +515,8 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.ServiceKey",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -502,6 +533,9 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 }
 
 func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceKeyRef) (*levyan.ServiceKeyEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := ServiceKeyPick(req)
 	if err != nil {
 		return nil, err
@@ -511,7 +545,7 @@ func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceK
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -522,8 +556,8 @@ func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceK
 
 	var k any
 	var previous *levyan.ServiceKey
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, levyan.ServiceKeyService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(levyan.ServiceKeyService_Erase_FullMethodName)
 		var v *ent.ServiceKey
 		var err error
 		if images.Previous {
@@ -553,7 +587,8 @@ func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceK
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.ServiceKey",
 			By:       levyan.ServiceKeyService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

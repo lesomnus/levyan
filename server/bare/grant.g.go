@@ -10,9 +10,7 @@ import (
 	ent "github.com/lesomnus/levyan/internal/ent"
 	grant "github.com/lesomnus/levyan/internal/ent/grant"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -36,11 +34,14 @@ type GrantServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewGrantServiceServer(db *ent.Client, opts ...Option) levyan.GrantServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return GrantServiceServer{Store: s.Store}
 }
@@ -171,18 +172,18 @@ func (st GrantServiceServer) create(ctx context.Context, req *levyan.GrantAddReq
 	q.SetValue(int32(req.GetValue()))
 	q.SetLimit(req.GetLimit())
 	if req.HasDateEffective() {
-		q.SetDateEffective(req.GetDateEffective().AsTime())
+		q.SetDateEffective(written(req.GetDateEffective().AsTime()))
 	} else {
 		q.SetDateEffective(st.now())
 	}
 	if req.HasDateExpires() {
-		q.SetDateExpires(req.GetDateExpires().AsTime())
+		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
 	} else {
 		q.SetDateExpires(st.now())
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -194,7 +195,10 @@ func (st GrantServiceServer) create(ctx context.Context, req *levyan.GrantAddReq
 }
 
 func (s GrantServiceServer) Add(ctx context.Context, req *levyan.GrantAddRequest) (*levyan.Grant, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +213,7 @@ func (s GrantServiceServer) Add(ctx context.Context, req *levyan.GrantAddRequest
 	}
 
 	var stored *ent.Grant
-	if snapshotOptions(s.Rec, levyan.GrantService_Add_FullMethodName).Value {
+	if s.images(levyan.GrantService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -235,10 +239,11 @@ func (s GrantServiceServer) Add(ctx context.Context, req *levyan.GrantAddRequest
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.GrantService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Grant",
+		By:     levyan.GrantService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -292,7 +297,9 @@ func (s GrantServiceServer) Get(ctx context.Context, req *levyan.GrantGetRequest
 	}
 
 	q := s.Db.Grant.Query().Where(p)
-	GrantSelectInit(q, req.GetSelect())
+	if err := GrantSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -360,31 +367,61 @@ func GrantSelectedFields(m *levyan.GrantSelect) []string {
 	return vs
 }
 
-func GrantSelect(q *ent.GrantQuery, m *levyan.GrantSelect) {
+// GrantSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func GrantSelect(ctx context.Context, scope Scope, q *ent.GrantQuery, m *levyan.GrantSelect) error {
 	if !m.GetAll() {
 		fields := GrantSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func GrantSelectInit(q *ent.GrantQuery, m *levyan.GrantSelect) {
+// GrantSelectInit is [GrantSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func GrantSelectInit(ctx context.Context, scope Scope, q *ent.GrantQuery, m *levyan.GrantSelect) error {
 	if m != nil {
-		GrantSelect(q, m)
+		return GrantSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s GrantServiceServer) Patch(ctx context.Context, req *levyan.GrantPatchRequest) (*levyan.Grant, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(grantOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -433,13 +470,6 @@ var grantOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_grant_proto, "Gran
 var grantPatchColumns = entpatch.Columns{
 	1: grant.FieldId, 2: grant.TenantColumn, 3: grant.WorkspaceColumn, 6: grant.FieldDesc, 8: grant.FieldKey, 9: grant.FieldValue, 10: grant.FieldLimit, 11: grant.FieldDateEffective, 12: grant.FieldDateExpires, 13: grant.FieldDateUpdated, 14: grant.FieldDateErased, 15: grant.FieldDateCreated, 16: grant.FieldVersion, 17: grant.FieldSource, 18: grant.FieldRule, 19: grant.FieldRenews}
 
-func (s GrantServiceServer) Apply(ctx context.Context, req *levyan.GrantApplyRequest) (*levyan.Grant, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.GrantService_Apply_FullMethodName)
-}
-
 func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc *patchpb.Patch, by string) (*levyan.Grant, error) {
 	plan := &ormpatch.Plan{Entity: grantOrmEntity}
 	if doc != nil {
@@ -451,6 +481,14 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 12, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, grantPatchColumns, s.Db.Dialect())
@@ -461,7 +499,7 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -482,7 +520,7 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 	}
 
 	var previous *levyan.Grant
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -551,7 +589,8 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Grant",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -568,6 +607,9 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 }
 
 func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*levyan.GrantEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := GrantPick(req)
 	if err != nil {
 		return nil, err
@@ -577,7 +619,7 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -588,8 +630,8 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 
 	var k any
 	var previous *levyan.Grant
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, levyan.GrantService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(levyan.GrantService_Erase_FullMethodName)
 		var v *ent.Grant
 		var err error
 		if images.Previous {
@@ -620,7 +662,8 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Grant",
 			By:       levyan.GrantService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

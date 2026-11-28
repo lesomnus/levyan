@@ -391,7 +391,7 @@ seed() {
 	out="$(admin "${b}" grant add --workspace "${ws2}" --limit 20 --until 2099-01-01 --source contract --yes loft loft.seats)"
 	expect "$(cut -f1 <<<"${out}")" grant ls loft
 	ask grants payday.GrantService/List '{}' \
-		'[.items[] | {id, tenantId, key, version, on, limit, unlimited, dateEffective, dateExpires}] | sort_by(.id)'
+		'[.items[] | {id, tenantId, key, version, on, limit, unlimited, dateEffective, dateExpired}] | sort_by(.id)'
 
 	# What an operator gives a workspace beyond its prices (#43): more of a
 	# meter each period, from now, and credit -- of the workspace, and of the

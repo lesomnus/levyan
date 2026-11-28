@@ -11,7 +11,6 @@ import (
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -35,11 +34,14 @@ type WorkspaceServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewWorkspaceServiceServer(db *ent.Client, opts ...Option) levyan.WorkspaceServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return WorkspaceServiceServer{Store: s.Store}
 }
@@ -150,7 +152,7 @@ func (st WorkspaceServiceServer) create(ctx context.Context, req *levyan.Workspa
 		q.SetLabel("")
 	}
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -158,7 +160,10 @@ func (st WorkspaceServiceServer) create(ctx context.Context, req *levyan.Workspa
 }
 
 func (s WorkspaceServiceServer) Add(ctx context.Context, req *levyan.WorkspaceAddRequest) (*levyan.Workspace, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -173,7 +178,7 @@ func (s WorkspaceServiceServer) Add(ctx context.Context, req *levyan.WorkspaceAd
 	}
 
 	var stored *ent.Workspace
-	if snapshotOptions(s.Rec, levyan.WorkspaceService_Add_FullMethodName).Value {
+	if s.images(levyan.WorkspaceService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -199,10 +204,11 @@ func (s WorkspaceServiceServer) Add(ctx context.Context, req *levyan.WorkspaceAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.WorkspaceService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Workspace",
+		By:     levyan.WorkspaceService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -256,7 +262,9 @@ func (s WorkspaceServiceServer) Get(ctx context.Context, req *levyan.WorkspaceGe
 	}
 
 	q := s.Db.Workspace.Query().Where(p)
-	WorkspaceSelectInit(q, req.GetSelect())
+	if err := WorkspaceSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -297,25 +305,46 @@ func WorkspaceSelectedFields(m *levyan.WorkspaceSelect) []string {
 	return vs
 }
 
-func WorkspaceSelect(q *ent.WorkspaceQuery, m *levyan.WorkspaceSelect) {
+// WorkspaceSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func WorkspaceSelect(ctx context.Context, scope Scope, q *ent.WorkspaceQuery, m *levyan.WorkspaceSelect) error {
 	if !m.GetAll() {
 		fields := WorkspaceSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func WorkspaceSelectInit(q *ent.WorkspaceQuery, m *levyan.WorkspaceSelect) {
+// WorkspaceSelectInit is [WorkspaceSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func WorkspaceSelectInit(ctx context.Context, scope Scope, q *ent.WorkspaceQuery, m *levyan.WorkspaceSelect) error {
 	if m != nil {
-		WorkspaceSelect(q, m)
+		return WorkspaceSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s WorkspaceServiceServer) Patch(ctx context.Context, req *levyan.WorkspacePatchRequest) (*levyan.Workspace, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(workspaceOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -364,13 +393,6 @@ var workspaceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_workspace_prot
 var workspacePatchColumns = entpatch.Columns{
 	1: workspace.FieldId, 2: workspace.TenantColumn, 8: workspace.FieldKey, 9: workspace.FieldLabel, 14: workspace.FieldDateErased, 15: workspace.FieldDateCreated}
 
-func (s WorkspaceServiceServer) Apply(ctx context.Context, req *levyan.WorkspaceApplyRequest) (*levyan.Workspace, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.WorkspaceService_Apply_FullMethodName)
-}
-
 func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.WorkspaceRef, doc *patchpb.Patch, by string) (*levyan.Workspace, error) {
 	plan := &ormpatch.Plan{Entity: workspaceOrmEntity}
 	if doc != nil {
@@ -382,6 +404,14 @@ func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.Workspace
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, workspacePatchColumns, s.Db.Dialect())
@@ -392,7 +422,7 @@ func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.Workspace
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -413,7 +443,7 @@ func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.Workspace
 	}
 
 	var previous *levyan.Workspace
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -479,7 +509,8 @@ func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.Workspace
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Workspace",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

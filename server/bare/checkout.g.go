@@ -8,12 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	checkout "github.com/lesomnus/levyan/internal/ent/checkout"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	subscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -38,11 +35,14 @@ type CheckoutServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewCheckoutServiceServer(db *ent.Client, opts ...Option) levyan.CheckoutServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return CheckoutServiceServer{Store: s.Store}
 }
@@ -179,11 +179,11 @@ func (st CheckoutServiceServer) create(ctx context.Context, req *levyan.Checkout
 		}
 	}
 	if req.HasDateDone() {
-		q.SetDateDone(req.GetDateDone().AsTime())
+		q.SetDateDone(written(req.GetDateDone().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -191,7 +191,10 @@ func (st CheckoutServiceServer) create(ctx context.Context, req *levyan.Checkout
 }
 
 func (s CheckoutServiceServer) Add(ctx context.Context, req *levyan.CheckoutAddRequest) (*levyan.Checkout, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -206,7 +209,7 @@ func (s CheckoutServiceServer) Add(ctx context.Context, req *levyan.CheckoutAddR
 	}
 
 	var stored *ent.Checkout
-	if snapshotOptions(s.Rec, levyan.CheckoutService_Add_FullMethodName).Value {
+	if s.images(levyan.CheckoutService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -232,10 +235,11 @@ func (s CheckoutServiceServer) Add(ctx context.Context, req *levyan.CheckoutAddR
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.CheckoutService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Checkout",
+		By:     levyan.CheckoutService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -289,7 +293,9 @@ func (s CheckoutServiceServer) Get(ctx context.Context, req *levyan.CheckoutGetR
 	}
 
 	q := s.Db.Checkout.Query().Where(p)
-	CheckoutSelectInit(q, req.GetSelect())
+	if err := CheckoutSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -342,32 +348,61 @@ func CheckoutSelectedFields(m *levyan.CheckoutSelect) []string {
 	return vs
 }
 
-func CheckoutSelect(q *ent.CheckoutQuery, m *levyan.CheckoutSelect) {
+// CheckoutSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func CheckoutSelect(ctx context.Context, scope Scope, q *ent.CheckoutQuery, m *levyan.CheckoutSelect) error {
 	if !m.GetAll() {
 		fields := CheckoutSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasBillingAccount() {
+		p, err := BillingAccountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithBillingAccount(func(q *ent.BillingAccountQuery) {
-			q.Where(billingaccount.DateErasedIsNil())
-			BillingAccountSelect(q, m.GetBillingAccount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = BillingAccountSelect(ctx, scope, q, m.GetBillingAccount())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasSubscription() {
+		p, err := SubscriptionNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithSubscription(func(q *ent.SubscriptionQuery) {
-			q.Where(subscription.DateErasedIsNil())
-			SubscriptionSelect(q, m.GetSubscription())
+			if p != nil {
+				q.Where(p)
+			}
+			err = SubscriptionSelect(ctx, scope, q, m.GetSubscription())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func CheckoutSelectInit(q *ent.CheckoutQuery, m *levyan.CheckoutSelect) {
+// CheckoutSelectInit is [CheckoutSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func CheckoutSelectInit(ctx context.Context, scope Scope, q *ent.CheckoutQuery, m *levyan.CheckoutSelect) error {
 	if m != nil {
-		CheckoutSelect(q, m)
+		return CheckoutSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s CheckoutServiceServer) Patch(ctx context.Context, req *levyan.CheckoutPatchRequest) (*levyan.Checkout, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(checkoutOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 16:
@@ -426,13 +461,6 @@ var checkoutOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_checkout_proto,
 var checkoutPatchColumns = entpatch.Columns{
 	1: checkout.FieldId, 8: checkout.FieldAccount, 9: checkout.BillingAccountColumn, 10: checkout.FieldMor, 11: checkout.FieldMorTransaction, 12: checkout.FieldState, 16: checkout.SubscriptionColumn, 17: checkout.FieldDateDone, 13: checkout.FieldDateUpdated, 14: checkout.FieldDateErased, 15: checkout.FieldDateCreated}
 
-func (s CheckoutServiceServer) Apply(ctx context.Context, req *levyan.CheckoutApplyRequest) (*levyan.Checkout, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.CheckoutService_Apply_FullMethodName)
-}
-
 func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRef, doc *patchpb.Patch, by string) (*levyan.Checkout, error) {
 	plan := &ormpatch.Plan{Entity: checkoutOrmEntity}
 	if doc != nil {
@@ -444,6 +472,14 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 17, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, checkoutPatchColumns, s.Db.Dialect())
@@ -454,7 +490,7 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -475,7 +511,7 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 	}
 
 	var previous *levyan.Checkout
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -544,7 +580,8 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Checkout",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

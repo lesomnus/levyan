@@ -9,7 +9,7 @@ import "google/protobuf/timestamp.proto";
 import "levyan/billing_account_svc.g.proto";
 import "levyan/checkout.proto";
 import "levyan/subscription_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -20,14 +20,15 @@ service CheckoutService {
 	rpc Get(CheckoutGetRequest) returns (Checkout);
 	// Patch updates an existing Checkout
 	rpc Patch(CheckoutPatchRequest) returns (Checkout);
-	// Apply applies a patch document to an existing Checkout
-	rpc Apply(CheckoutApplyRequest) returns (Checkout);
 }
 
 message CheckoutAddRequest {
-	bytes id = 1;
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
 	bytes account = 8 [
-		features.field_presence = IMPLICIT
+		(orm.field) = {type: TYPE_UUID}
+		, features.field_presence = IMPLICIT
 	];
 	BillingAccountRef billing_account = 9;
 	string mor = 10 [
@@ -51,7 +52,9 @@ message CheckoutRefByMorTransaction {
 
 message CheckoutRef {
 	oneof key {
-		bytes id = 1;
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
 		CheckoutRefByMorTransaction mor_transaction = 10;
 	}
 }
@@ -104,9 +107,4 @@ message CheckoutPatchRequest {
 	// refused rather than assumed, because an unset field cannot be told
 	// apart from a caller who never considered locking at all.
 	bool date_updated_force = 27;
-}
-
-message CheckoutApplyRequest {
-	CheckoutRef ref = 1;
-	patch.Patch patch = 2;
 }

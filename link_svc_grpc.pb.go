@@ -25,7 +25,6 @@ const (
 	LinkService_Add_FullMethodName   = "/levyan.LinkService/Add"
 	LinkService_Get_FullMethodName   = "/levyan.LinkService/Get"
 	LinkService_Patch_FullMethodName = "/levyan.LinkService/Patch"
-	LinkService_Apply_FullMethodName = "/levyan.LinkService/Apply"
 )
 
 // LinkServiceClient is the client API for LinkService service.
@@ -38,8 +37,6 @@ type LinkServiceClient interface {
 	Get(ctx context.Context, in *LinkGetRequest, opts ...grpc.CallOption) (*Link, error)
 	// Patch updates an existing Link
 	Patch(ctx context.Context, in *LinkPatchRequest, opts ...grpc.CallOption) (*Link, error)
-	// Apply applies a patch document to an existing Link
-	Apply(ctx context.Context, in *LinkApplyRequest, opts ...grpc.CallOption) (*Link, error)
 }
 
 type linkServiceClient struct {
@@ -80,16 +77,6 @@ func (c *linkServiceClient) Patch(ctx context.Context, in *LinkPatchRequest, opt
 	return out, nil
 }
 
-func (c *linkServiceClient) Apply(ctx context.Context, in *LinkApplyRequest, opts ...grpc.CallOption) (*Link, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Link)
-	err := c.cc.Invoke(ctx, LinkService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // LinkServiceServer is the server API for LinkService service.
 // All implementations must embed UnimplementedLinkServiceServer
 // for forward compatibility.
@@ -100,8 +87,6 @@ type LinkServiceServer interface {
 	Get(context.Context, *LinkGetRequest) (*Link, error)
 	// Patch updates an existing Link
 	Patch(context.Context, *LinkPatchRequest) (*Link, error)
-	// Apply applies a patch document to an existing Link
-	Apply(context.Context, *LinkApplyRequest) (*Link, error)
 	mustEmbedUnimplementedLinkServiceServer()
 }
 
@@ -120,9 +105,6 @@ func (UnimplementedLinkServiceServer) Get(context.Context, *LinkGetRequest) (*Li
 }
 func (UnimplementedLinkServiceServer) Patch(context.Context, *LinkPatchRequest) (*Link, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedLinkServiceServer) Apply(context.Context, *LinkApplyRequest) (*Link, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedLinkServiceServer) mustEmbedUnimplementedLinkServiceServer() {}
 func (UnimplementedLinkServiceServer) testEmbeddedByValue()                     {}
@@ -199,24 +181,6 @@ func _LinkService_Patch_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
-func _LinkService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(LinkApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(LinkServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: LinkService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(LinkServiceServer).Apply(ctx, req.(*LinkApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // LinkService_ServiceDesc is the grpc.ServiceDesc for LinkService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -235,10 +199,6 @@ var LinkService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _LinkService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _LinkService_Apply_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

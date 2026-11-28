@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1233,99 +1233,6 @@ func (b0 TenantPatchRequest_builder) Build() *TenantPatchRequest {
 	return m0
 }
 
-type TenantApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *TenantRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *TenantApplyRequest) Reset() {
-	*x = TenantApplyRequest{}
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TenantApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TenantApplyRequest) ProtoMessage() {}
-
-func (x *TenantApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *TenantApplyRequest) GetRef() *TenantRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *TenantApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *TenantApplyRequest) SetRef(v *TenantRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *TenantApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *TenantApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *TenantApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *TenantApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *TenantApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type TenantApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *TenantRef
-	Patch *patchpb.Patch
-}
-
-func (b0 TenantApplyRequest_builder) Build() *TenantApplyRequest {
-	m0 := &TenantApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type TenantEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1337,7 +1244,7 @@ type TenantEraseResponse struct {
 
 func (x *TenantEraseResponse) Reset() {
 	*x = TenantEraseResponse{}
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1256,7 @@ func (x *TenantEraseResponse) String() string {
 func (*TenantEraseResponse) ProtoMessage() {}
 
 func (x *TenantEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1412,13 +1319,14 @@ type TenantListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *TenantSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TenantListRequest) Reset() {
 	*x = TenantListRequest{}
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1430,7 +1338,7 @@ func (x *TenantListRequest) String() string {
 func (*TenantListRequest) ProtoMessage() {}
 
 func (x *TenantListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1471,6 +1379,13 @@ func (x *TenantListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *TenantListRequest) GetSelect() *TenantSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *TenantListRequest) SetFilters(v []*TenantFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1485,6 +1400,21 @@ func (x *TenantListRequest) SetAfter(v string) {
 
 func (x *TenantListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *TenantListRequest) SetSelect(v *TenantSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *TenantListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *TenantListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type TenantListRequest_builder struct {
@@ -1507,6 +1437,15 @@ type TenantListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *TenantSelect
 }
 
 func (b0 TenantListRequest_builder) Build() *TenantListRequest {
@@ -1517,6 +1456,7 @@ func (b0 TenantListRequest_builder) Build() *TenantListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1530,7 +1470,7 @@ type TenantListResponse struct {
 
 func (x *TenantListResponse) Reset() {
 	*x = TenantListResponse{}
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1542,7 +1482,7 @@ func (x *TenantListResponse) String() string {
 func (*TenantListResponse) ProtoMessage() {}
 
 func (x *TenantListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1609,7 +1549,7 @@ type TenantFilter struct {
 
 func (x *TenantFilter) Reset() {
 	*x = TenantFilter{}
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1621,7 +1561,7 @@ func (x *TenantFilter) String() string {
 func (*TenantFilter) ProtoMessage() {}
 
 func (x *TenantFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_payday_tenant_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1672,9 +1612,9 @@ var File_levyan_payday_tenant_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\n" +
-	" levyan/payday/tenant_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1alevyan/payday/tenant.proto\x1a\x11patch/patch.proto\"\xf7\x02\n" +
-	"\x10TenantAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x1b\n" +
+	" levyan/payday/tenant_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1alevyan/payday/tenant.proto\x1a\torm.proto\"\xff\x02\n" +
+	"\x10TenantAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12<\n" +
@@ -1689,9 +1629,9 @@ const file_levyan_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"e\n" +
 	"\x10TenantGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.TenantRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.levyan.TenantSelectR\x06select\"<\n" +
-	"\tTenantRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12\x16\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.levyan.TenantSelectR\x06select\"D\n" +
+	"\tTenantRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12\x16\n" +
 	"\x05alias\x18\x04 \x01(\tH\x00R\x05aliasB\x05\n" +
 	"\x03key\"\x86\x02\n" +
 	"\fTenantSelect\x12\x10\n" +
@@ -1720,78 +1660,70 @@ const file_levyan_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\bcurrency\x18\x14 \x01(\tR\bcurrency\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"]\n" +
-	"\x12TenantApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.TenantRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"-\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"-\n" +
 	"\x13TenantEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9c\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xca\x01\n" +
 	"\x11TenantListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.levyan.TenantFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"U\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.levyan.TenantSelectR\x06select\"U\n" +
 	"\x12TenantListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.levyan.TenantR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"3\n" +
 	"\fTenantFilter\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.TenantRefR\x03ref2\xd3\x02\n" +
+	"\x03ref\x18\x01 \x01(\v2\x11.levyan.TenantRefR\x03ref2\x9e\x02\n" +
 	"\rTenantService\x12/\n" +
 	"\x03Add\x12\x18.levyan.TenantAddRequest\x1a\x0e.levyan.Tenant\x12/\n" +
 	"\x03Get\x12\x18.levyan.TenantGetRequest\x1a\x0e.levyan.Tenant\x123\n" +
-	"\x05Patch\x12\x1a.levyan.TenantPatchRequest\x1a\x0e.levyan.Tenant\x123\n" +
-	"\x05Apply\x12\x1a.levyan.TenantApplyRequest\x1a\x0e.levyan.Tenant\x127\n" +
+	"\x05Patch\x12\x1a.levyan.TenantPatchRequest\x1a\x0e.levyan.Tenant\x127\n" +
 	"\x05Erase\x12\x11.levyan.TenantRef\x1a\x1b.levyan.TenantEraseResponse\x12=\n" +
 	"\x04List\x12\x19.levyan.TenantListRequest\x1a\x1a.levyan.TenantListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_payday_tenant_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_levyan_payday_tenant_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_levyan_payday_tenant_svc_g_proto_goTypes = []any{
 	(*TenantAddRequest)(nil),      // 0: levyan.TenantAddRequest
 	(*TenantGetRequest)(nil),      // 1: levyan.TenantGetRequest
 	(*TenantRef)(nil),             // 2: levyan.TenantRef
 	(*TenantSelect)(nil),          // 3: levyan.TenantSelect
 	(*TenantPatchRequest)(nil),    // 4: levyan.TenantPatchRequest
-	(*TenantApplyRequest)(nil),    // 5: levyan.TenantApplyRequest
-	(*TenantEraseResponse)(nil),   // 6: levyan.TenantEraseResponse
-	(*TenantListRequest)(nil),     // 7: levyan.TenantListRequest
-	(*TenantListResponse)(nil),    // 8: levyan.TenantListResponse
-	(*TenantFilter)(nil),          // 9: levyan.TenantFilter
-	nil,                           // 10: levyan.TenantAddRequest.LabelsEntry
-	nil,                           // 11: levyan.TenantPatchRequest.LabelsEntry
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),         // 13: patch.Patch
-	(*Tenant)(nil),                // 14: levyan.Tenant
+	(*TenantEraseResponse)(nil),   // 5: levyan.TenantEraseResponse
+	(*TenantListRequest)(nil),     // 6: levyan.TenantListRequest
+	(*TenantListResponse)(nil),    // 7: levyan.TenantListResponse
+	(*TenantFilter)(nil),          // 8: levyan.TenantFilter
+	nil,                           // 9: levyan.TenantAddRequest.LabelsEntry
+	nil,                           // 10: levyan.TenantPatchRequest.LabelsEntry
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*Tenant)(nil),                // 12: levyan.Tenant
 }
 var file_levyan_payday_tenant_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.TenantAddRequest.labels:type_name -> levyan.TenantAddRequest.LabelsEntry
-	12, // 1: levyan.TenantAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.TenantAddRequest.labels:type_name -> levyan.TenantAddRequest.LabelsEntry
+	11, // 1: levyan.TenantAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 2: levyan.TenantGetRequest.ref:type_name -> levyan.TenantRef
 	3,  // 3: levyan.TenantGetRequest.select:type_name -> levyan.TenantSelect
 	2,  // 4: levyan.TenantPatchRequest.ref:type_name -> levyan.TenantRef
-	11, // 5: levyan.TenantPatchRequest.labels:type_name -> levyan.TenantPatchRequest.LabelsEntry
-	12, // 6: levyan.TenantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 7: levyan.TenantApplyRequest.ref:type_name -> levyan.TenantRef
-	13, // 8: levyan.TenantApplyRequest.patch:type_name -> patch.Patch
-	9,  // 9: levyan.TenantListRequest.filters:type_name -> levyan.TenantFilter
-	14, // 10: levyan.TenantListResponse.items:type_name -> levyan.Tenant
-	2,  // 11: levyan.TenantFilter.ref:type_name -> levyan.TenantRef
-	0,  // 12: levyan.TenantService.Add:input_type -> levyan.TenantAddRequest
-	1,  // 13: levyan.TenantService.Get:input_type -> levyan.TenantGetRequest
-	4,  // 14: levyan.TenantService.Patch:input_type -> levyan.TenantPatchRequest
-	5,  // 15: levyan.TenantService.Apply:input_type -> levyan.TenantApplyRequest
-	2,  // 16: levyan.TenantService.Erase:input_type -> levyan.TenantRef
-	7,  // 17: levyan.TenantService.List:input_type -> levyan.TenantListRequest
-	14, // 18: levyan.TenantService.Add:output_type -> levyan.Tenant
-	14, // 19: levyan.TenantService.Get:output_type -> levyan.Tenant
-	14, // 20: levyan.TenantService.Patch:output_type -> levyan.Tenant
-	14, // 21: levyan.TenantService.Apply:output_type -> levyan.Tenant
-	6,  // 22: levyan.TenantService.Erase:output_type -> levyan.TenantEraseResponse
-	8,  // 23: levyan.TenantService.List:output_type -> levyan.TenantListResponse
-	18, // [18:24] is the sub-list for method output_type
-	12, // [12:18] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	10, // 5: levyan.TenantPatchRequest.labels:type_name -> levyan.TenantPatchRequest.LabelsEntry
+	11, // 6: levyan.TenantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 7: levyan.TenantListRequest.filters:type_name -> levyan.TenantFilter
+	3,  // 8: levyan.TenantListRequest.select:type_name -> levyan.TenantSelect
+	12, // 9: levyan.TenantListResponse.items:type_name -> levyan.Tenant
+	2,  // 10: levyan.TenantFilter.ref:type_name -> levyan.TenantRef
+	0,  // 11: levyan.TenantService.Add:input_type -> levyan.TenantAddRequest
+	1,  // 12: levyan.TenantService.Get:input_type -> levyan.TenantGetRequest
+	4,  // 13: levyan.TenantService.Patch:input_type -> levyan.TenantPatchRequest
+	2,  // 14: levyan.TenantService.Erase:input_type -> levyan.TenantRef
+	6,  // 15: levyan.TenantService.List:input_type -> levyan.TenantListRequest
+	12, // 16: levyan.TenantService.Add:output_type -> levyan.Tenant
+	12, // 17: levyan.TenantService.Get:output_type -> levyan.Tenant
+	12, // 18: levyan.TenantService.Patch:output_type -> levyan.Tenant
+	5,  // 19: levyan.TenantService.Erase:output_type -> levyan.TenantEraseResponse
+	7,  // 20: levyan.TenantService.List:output_type -> levyan.TenantListResponse
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_levyan_payday_tenant_svc_g_proto_init() }
@@ -1810,7 +1742,7 @@ func file_levyan_payday_tenant_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_payday_tenant_svc_g_proto_rawDesc), len(file_levyan_payday_tenant_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

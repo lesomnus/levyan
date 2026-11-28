@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1293,99 +1293,6 @@ func (b0 GrantPatchRequest_builder) Build() *GrantPatchRequest {
 	return m0
 }
 
-type GrantApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *GrantRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *GrantApplyRequest) Reset() {
-	*x = GrantApplyRequest{}
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GrantApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GrantApplyRequest) ProtoMessage() {}
-
-func (x *GrantApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *GrantApplyRequest) GetRef() *GrantRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *GrantApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *GrantApplyRequest) SetRef(v *GrantRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *GrantApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *GrantApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *GrantApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *GrantApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *GrantApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type GrantApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *GrantRef
-	Patch *patchpb.Patch
-}
-
-func (b0 GrantApplyRequest_builder) Build() *GrantApplyRequest {
-	m0 := &GrantApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type GrantEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1397,7 +1304,7 @@ type GrantEraseResponse struct {
 
 func (x *GrantEraseResponse) Reset() {
 	*x = GrantEraseResponse{}
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1409,7 +1316,7 @@ func (x *GrantEraseResponse) String() string {
 func (*GrantEraseResponse) ProtoMessage() {}
 
 func (x *GrantEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1472,13 +1379,14 @@ type GrantListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *GrantSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *GrantListRequest) Reset() {
 	*x = GrantListRequest{}
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1490,7 +1398,7 @@ func (x *GrantListRequest) String() string {
 func (*GrantListRequest) ProtoMessage() {}
 
 func (x *GrantListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1531,6 +1439,13 @@ func (x *GrantListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *GrantListRequest) GetSelect() *GrantSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *GrantListRequest) SetFilters(v []*GrantFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1545,6 +1460,21 @@ func (x *GrantListRequest) SetAfter(v string) {
 
 func (x *GrantListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *GrantListRequest) SetSelect(v *GrantSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *GrantListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *GrantListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type GrantListRequest_builder struct {
@@ -1567,6 +1497,15 @@ type GrantListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *GrantSelect
 }
 
 func (b0 GrantListRequest_builder) Build() *GrantListRequest {
@@ -1577,6 +1516,7 @@ func (b0 GrantListRequest_builder) Build() *GrantListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1590,7 +1530,7 @@ type GrantListResponse struct {
 
 func (x *GrantListResponse) Reset() {
 	*x = GrantListResponse{}
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1602,7 +1542,7 @@ func (x *GrantListResponse) String() string {
 func (*GrantListResponse) ProtoMessage() {}
 
 func (x *GrantListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1670,7 +1610,7 @@ type GrantFilter struct {
 
 func (x *GrantFilter) Reset() {
 	*x = GrantFilter{}
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1622,7 @@ func (x *GrantFilter) String() string {
 func (*GrantFilter) ProtoMessage() {}
 
 func (x *GrantFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_grant_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_grant_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1757,9 +1697,9 @@ var File_levyan_grant_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18levyan/grant_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12levyan/grant.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\xd2\x04\n" +
-	"\x0fGrantAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x18levyan/grant_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12levyan/grant.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xda\x04\n" +
+	"\x0fGrantAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12\x17\n" +
@@ -1776,9 +1716,9 @@ const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\x06renews\x18\x13 \x01(\bB\x05\xaa\x01\x02\b\x02R\x06renews\"b\n" +
 	"\x0fGrantGetRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.GrantRefR\x03ref\x12+\n" +
-	"\x06select\x18\x02 \x01(\v2\x13.levyan.GrantSelectR\x06select\"#\n" +
-	"\bGrantRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x13.levyan.GrantSelectR\x06select\"+\n" +
+	"\bGrantRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xe5\x03\n" +
 	"\vGrantSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12,\n" +
@@ -1805,91 +1745,83 @@ const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x18\n" +
 	"\aversion\x18  \x01(\x04R\aversion\x12\x16\n" +
-	"\x06renews\x18& \x01(\bR\x06renews\"[\n" +
-	"\x11GrantApplyRequest\x12\"\n" +
-	"\x03ref\x18\x01 \x01(\v2\x10.levyan.GrantRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\",\n" +
+	"\x06renews\x18& \x01(\bR\x06renews\",\n" +
 	"\x12GrantEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9a\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc7\x01\n" +
 	"\x10GrantListRequest\x12-\n" +
 	"\afilters\x18\x01 \x03(\v2\x13.levyan.GrantFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"S\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12+\n" +
+	"\x06select\x18\x06 \x01(\v2\x13.levyan.GrantSelectR\x06select\"S\n" +
 	"\x11GrantListResponse\x12#\n" +
 	"\x05items\x18\x01 \x03(\v2\r.levyan.GrantR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"e\n" +
 	"\vGrantFilter\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.GrantRefR\x03ref\x122\n" +
-	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\xc6\x02\n" +
+	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\x93\x02\n" +
 	"\fGrantService\x12-\n" +
 	"\x03Add\x12\x17.levyan.GrantAddRequest\x1a\r.levyan.Grant\x12-\n" +
 	"\x03Get\x12\x17.levyan.GrantGetRequest\x1a\r.levyan.Grant\x121\n" +
-	"\x05Patch\x12\x19.levyan.GrantPatchRequest\x1a\r.levyan.Grant\x121\n" +
-	"\x05Apply\x12\x19.levyan.GrantApplyRequest\x1a\r.levyan.Grant\x125\n" +
+	"\x05Patch\x12\x19.levyan.GrantPatchRequest\x1a\r.levyan.Grant\x125\n" +
 	"\x05Erase\x12\x10.levyan.GrantRef\x1a\x1a.levyan.GrantEraseResponse\x12;\n" +
 	"\x04List\x12\x18.levyan.GrantListRequest\x1a\x19.levyan.GrantListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_grant_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_grant_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_grant_svc_g_proto_goTypes = []any{
 	(*GrantAddRequest)(nil),       // 0: levyan.GrantAddRequest
 	(*GrantGetRequest)(nil),       // 1: levyan.GrantGetRequest
 	(*GrantRef)(nil),              // 2: levyan.GrantRef
 	(*GrantSelect)(nil),           // 3: levyan.GrantSelect
 	(*GrantPatchRequest)(nil),     // 4: levyan.GrantPatchRequest
-	(*GrantApplyRequest)(nil),     // 5: levyan.GrantApplyRequest
-	(*GrantEraseResponse)(nil),    // 6: levyan.GrantEraseResponse
-	(*GrantListRequest)(nil),      // 7: levyan.GrantListRequest
-	(*GrantListResponse)(nil),     // 8: levyan.GrantListResponse
-	(*GrantFilter)(nil),           // 9: levyan.GrantFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 11: levyan.WorkspaceRef
-	(GrantValue)(0),               // 12: levyan.GrantValue
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(GrantSource)(0),              // 14: levyan.GrantSource
-	(*TenantSelect)(nil),          // 15: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 16: levyan.WorkspaceSelect
-	(*patchpb.Patch)(nil),         // 17: patch.Patch
-	(*Grant)(nil),                 // 18: levyan.Grant
+	(*GrantEraseResponse)(nil),    // 5: levyan.GrantEraseResponse
+	(*GrantListRequest)(nil),      // 6: levyan.GrantListRequest
+	(*GrantListResponse)(nil),     // 7: levyan.GrantListResponse
+	(*GrantFilter)(nil),           // 8: levyan.GrantFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 10: levyan.WorkspaceRef
+	(GrantValue)(0),               // 11: levyan.GrantValue
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(GrantSource)(0),              // 13: levyan.GrantSource
+	(*TenantSelect)(nil),          // 14: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 15: levyan.WorkspaceSelect
+	(*Grant)(nil),                 // 16: levyan.Grant
 }
 var file_levyan_grant_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.GrantAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.GrantAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	12, // 2: levyan.GrantAddRequest.value:type_name -> levyan.GrantValue
-	13, // 3: levyan.GrantAddRequest.date_effective:type_name -> google.protobuf.Timestamp
-	13, // 4: levyan.GrantAddRequest.date_expires:type_name -> google.protobuf.Timestamp
-	13, // 5: levyan.GrantAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	14, // 6: levyan.GrantAddRequest.source:type_name -> levyan.GrantSource
+	9,  // 0: levyan.GrantAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.GrantAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	11, // 2: levyan.GrantAddRequest.value:type_name -> levyan.GrantValue
+	12, // 3: levyan.GrantAddRequest.date_effective:type_name -> google.protobuf.Timestamp
+	12, // 4: levyan.GrantAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	12, // 5: levyan.GrantAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	13, // 6: levyan.GrantAddRequest.source:type_name -> levyan.GrantSource
 	2,  // 7: levyan.GrantGetRequest.ref:type_name -> levyan.GrantRef
 	3,  // 8: levyan.GrantGetRequest.select:type_name -> levyan.GrantSelect
-	15, // 9: levyan.GrantSelect.tenant:type_name -> levyan.TenantSelect
-	16, // 10: levyan.GrantSelect.workspace:type_name -> levyan.WorkspaceSelect
+	14, // 9: levyan.GrantSelect.tenant:type_name -> levyan.TenantSelect
+	15, // 10: levyan.GrantSelect.workspace:type_name -> levyan.WorkspaceSelect
 	2,  // 11: levyan.GrantPatchRequest.ref:type_name -> levyan.GrantRef
-	13, // 12: levyan.GrantPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
-	13, // 13: levyan.GrantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 14: levyan.GrantApplyRequest.ref:type_name -> levyan.GrantRef
-	17, // 15: levyan.GrantApplyRequest.patch:type_name -> patch.Patch
-	9,  // 16: levyan.GrantListRequest.filters:type_name -> levyan.GrantFilter
-	18, // 17: levyan.GrantListResponse.items:type_name -> levyan.Grant
-	2,  // 18: levyan.GrantFilter.ref:type_name -> levyan.GrantRef
-	11, // 19: levyan.GrantFilter.workspace:type_name -> levyan.WorkspaceRef
-	0,  // 20: levyan.GrantService.Add:input_type -> levyan.GrantAddRequest
-	1,  // 21: levyan.GrantService.Get:input_type -> levyan.GrantGetRequest
-	4,  // 22: levyan.GrantService.Patch:input_type -> levyan.GrantPatchRequest
-	5,  // 23: levyan.GrantService.Apply:input_type -> levyan.GrantApplyRequest
-	2,  // 24: levyan.GrantService.Erase:input_type -> levyan.GrantRef
-	7,  // 25: levyan.GrantService.List:input_type -> levyan.GrantListRequest
-	18, // 26: levyan.GrantService.Add:output_type -> levyan.Grant
-	18, // 27: levyan.GrantService.Get:output_type -> levyan.Grant
-	18, // 28: levyan.GrantService.Patch:output_type -> levyan.Grant
-	18, // 29: levyan.GrantService.Apply:output_type -> levyan.Grant
-	6,  // 30: levyan.GrantService.Erase:output_type -> levyan.GrantEraseResponse
-	8,  // 31: levyan.GrantService.List:output_type -> levyan.GrantListResponse
-	26, // [26:32] is the sub-list for method output_type
-	20, // [20:26] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	12, // 12: levyan.GrantPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	12, // 13: levyan.GrantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 14: levyan.GrantListRequest.filters:type_name -> levyan.GrantFilter
+	3,  // 15: levyan.GrantListRequest.select:type_name -> levyan.GrantSelect
+	16, // 16: levyan.GrantListResponse.items:type_name -> levyan.Grant
+	2,  // 17: levyan.GrantFilter.ref:type_name -> levyan.GrantRef
+	10, // 18: levyan.GrantFilter.workspace:type_name -> levyan.WorkspaceRef
+	0,  // 19: levyan.GrantService.Add:input_type -> levyan.GrantAddRequest
+	1,  // 20: levyan.GrantService.Get:input_type -> levyan.GrantGetRequest
+	4,  // 21: levyan.GrantService.Patch:input_type -> levyan.GrantPatchRequest
+	2,  // 22: levyan.GrantService.Erase:input_type -> levyan.GrantRef
+	6,  // 23: levyan.GrantService.List:input_type -> levyan.GrantListRequest
+	16, // 24: levyan.GrantService.Add:output_type -> levyan.Grant
+	16, // 25: levyan.GrantService.Get:output_type -> levyan.Grant
+	16, // 26: levyan.GrantService.Patch:output_type -> levyan.Grant
+	5,  // 27: levyan.GrantService.Erase:output_type -> levyan.GrantEraseResponse
+	7,  // 28: levyan.GrantService.List:output_type -> levyan.GrantListResponse
+	24, // [24:29] is the sub-list for method output_type
+	19, // [19:24] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_levyan_grant_svc_g_proto_init() }
@@ -1909,7 +1841,7 @@ func file_levyan_grant_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_grant_svc_g_proto_rawDesc), len(file_levyan_grant_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

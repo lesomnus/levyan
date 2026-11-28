@@ -8,11 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	subscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -36,11 +34,14 @@ type SubscriptionServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewSubscriptionServiceServer(db *ent.Client, opts ...Option) levyan.SubscriptionServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return SubscriptionServiceServer{Store: s.Store}
 }
@@ -150,20 +151,20 @@ func (st SubscriptionServiceServer) create(ctx context.Context, req *levyan.Subs
 	q.SetStatus(int32(req.GetStatus()))
 	q.SetCurrency(req.GetCurrency())
 	if req.HasDatePeriodStart() {
-		q.SetDatePeriodStart(req.GetDatePeriodStart().AsTime())
+		q.SetDatePeriodStart(written(req.GetDatePeriodStart().AsTime()))
 	}
 	if req.HasDatePeriodEnd() {
-		q.SetDatePeriodEnd(req.GetDatePeriodEnd().AsTime())
+		q.SetDatePeriodEnd(written(req.GetDatePeriodEnd().AsTime()))
 	}
 	if req.HasDateNext() {
-		q.SetDateNext(req.GetDateNext().AsTime())
+		q.SetDateNext(written(req.GetDateNext().AsTime()))
 	}
 	q.SetChange(int32(req.GetChange()))
 	if req.HasDateChange() {
-		q.SetDateChange(req.GetDateChange().AsTime())
+		q.SetDateChange(written(req.GetDateChange().AsTime()))
 	}
 	if req.HasDateCanceled() {
-		q.SetDateCanceled(req.GetDateCanceled().AsTime())
+		q.SetDateCanceled(written(req.GetDateCanceled().AsTime()))
 	}
 	q.SetMethodType(req.GetMethodType())
 	q.SetMethodBrand(req.GetMethodBrand())
@@ -172,18 +173,18 @@ func (st SubscriptionServiceServer) create(ctx context.Context, req *levyan.Subs
 	q.SetLastProgress(req.GetLastProgress())
 	q.SetAwaitingPayer(req.GetAwaitingPayer())
 	if req.HasDateMorUpdated() {
-		q.SetDateMorUpdated(req.GetDateMorUpdated().AsTime())
+		q.SetDateMorUpdated(written(req.GetDateMorUpdated().AsTime()))
 	} else {
 		q.SetDateMorUpdated(st.now())
 	}
 	if req.HasDateChecked() {
-		q.SetDateChecked(req.GetDateChecked().AsTime())
+		q.SetDateChecked(written(req.GetDateChecked().AsTime()))
 	} else {
 		q.SetDateChecked(st.now())
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -191,7 +192,10 @@ func (st SubscriptionServiceServer) create(ctx context.Context, req *levyan.Subs
 }
 
 func (s SubscriptionServiceServer) Add(ctx context.Context, req *levyan.SubscriptionAddRequest) (*levyan.Subscription, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -206,7 +210,7 @@ func (s SubscriptionServiceServer) Add(ctx context.Context, req *levyan.Subscrip
 	}
 
 	var stored *ent.Subscription
-	if snapshotOptions(s.Rec, levyan.SubscriptionService_Add_FullMethodName).Value {
+	if s.images(levyan.SubscriptionService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -232,10 +236,11 @@ func (s SubscriptionServiceServer) Add(ctx context.Context, req *levyan.Subscrip
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.SubscriptionService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Subscription",
+		By:     levyan.SubscriptionService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -289,7 +294,9 @@ func (s SubscriptionServiceServer) Get(ctx context.Context, req *levyan.Subscrip
 	}
 
 	q := s.Db.Subscription.Query().Where(p)
-	SubscriptionSelectInit(q, req.GetSelect())
+	if err := SubscriptionSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -384,26 +391,46 @@ func SubscriptionSelectedFields(m *levyan.SubscriptionSelect) []string {
 	return vs
 }
 
-func SubscriptionSelect(q *ent.SubscriptionQuery, m *levyan.SubscriptionSelect) {
+// SubscriptionSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func SubscriptionSelect(ctx context.Context, scope Scope, q *ent.SubscriptionQuery, m *levyan.SubscriptionSelect) error {
 	if !m.GetAll() {
 		fields := SubscriptionSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasBillingAccount() {
+		p, err := BillingAccountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithBillingAccount(func(q *ent.BillingAccountQuery) {
-			q.Where(billingaccount.DateErasedIsNil())
-			BillingAccountSelect(q, m.GetBillingAccount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = BillingAccountSelect(ctx, scope, q, m.GetBillingAccount())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func SubscriptionSelectInit(q *ent.SubscriptionQuery, m *levyan.SubscriptionSelect) {
+// SubscriptionSelectInit is [SubscriptionSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func SubscriptionSelectInit(ctx context.Context, scope Scope, q *ent.SubscriptionQuery, m *levyan.SubscriptionSelect) error {
 	if m != nil {
-		SubscriptionSelect(q, m)
+		return SubscriptionSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s SubscriptionServiceServer) Patch(ctx context.Context, req *levyan.SubscriptionPatchRequest) (*levyan.Subscription, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(subscriptionOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -452,13 +479,6 @@ var subscriptionOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_subscriptio
 var subscriptionPatchColumns = entpatch.Columns{
 	1: subscription.FieldId, 8: subscription.BillingAccountColumn, 9: subscription.FieldMor, 10: subscription.FieldMorSubscription, 11: subscription.FieldMorCustomer, 12: subscription.FieldStatus, 16: subscription.FieldCurrency, 17: subscription.FieldDatePeriodStart, 18: subscription.FieldDatePeriodEnd, 19: subscription.FieldDateNext, 20: subscription.FieldChange, 21: subscription.FieldDateChange, 22: subscription.FieldDateCanceled, 23: subscription.FieldMethodType, 24: subscription.FieldMethodBrand, 25: subscription.FieldMethodLast4, 26: subscription.FieldLastTransaction, 27: subscription.FieldLastProgress, 28: subscription.FieldAwaitingPayer, 29: subscription.FieldDateMorUpdated, 30: subscription.FieldDateChecked, 13: subscription.FieldDateUpdated, 14: subscription.FieldDateErased, 15: subscription.FieldDateCreated}
 
-func (s SubscriptionServiceServer) Apply(ctx context.Context, req *levyan.SubscriptionApplyRequest) (*levyan.Subscription, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.SubscriptionService_Apply_FullMethodName)
-}
-
 func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.SubscriptionRef, doc *patchpb.Patch, by string) (*levyan.Subscription, error) {
 	plan := &ormpatch.Plan{Entity: subscriptionOrmEntity}
 	if doc != nil {
@@ -470,6 +490,14 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 17, 18, 19, 21, 22, 29, 30, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, subscriptionPatchColumns, s.Db.Dialect())
@@ -480,7 +508,7 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -501,7 +529,7 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 	}
 
 	var previous *levyan.Subscription
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -570,7 +598,8 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Subscription",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

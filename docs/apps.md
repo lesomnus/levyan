@@ -126,7 +126,7 @@ if readonly && !allowedWhenReadonly(method) { // 읽기, 내보내기·내려받
 ### levyan이 멈췄을 때
 
 - 사본은 마지막으로 들은 대로 답한다. 소식을 못 들었다고 지우지 않는다.
-- Grant는 저마다 끝(`date_expires`)이 있다. 갱신되는 Grant의 끝은 마지막 갱신에서 7일(`grants.horizon`)이고, 반이 남으면 갱신된다. 그래서 levyan이 멈춰도 사본은 적어도 3.5일 동안 Grant를 지킨다.
+- Grant는 저마다 끝(payday의 `EntitlementGrant.date_expired`)이 있다. 갱신되는 Grant의 끝은 마지막 갱신에서 7일(`grants.horizon`)이고, 반이 남으면 갱신된다. 그래서 levyan이 멈춰도 사본은 적어도 3.5일 동안 Grant를 지킨다.
 - 끝이 지난 Grant를 어떻게 할지는 앱의 정책이다. 하루 더 봐주려면 `entitle.All`과 `entitle.Decide`로 읽는다(payday 가이드 5장).
 
 ### 키

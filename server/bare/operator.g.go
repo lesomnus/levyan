@@ -11,7 +11,6 @@ import (
 	operator "github.com/lesomnus/levyan/internal/ent/operator"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -34,11 +33,14 @@ type OperatorServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewOperatorServiceServer(db *ent.Client, opts ...Option) levyan.OperatorServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return OperatorServiceServer{Store: s.Store}
 }
@@ -121,7 +123,7 @@ func (st OperatorServiceServer) create(ctx context.Context, req *levyan.Operator
 	}
 	q.SetAlias(req.GetAlias())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -129,7 +131,10 @@ func (st OperatorServiceServer) create(ctx context.Context, req *levyan.Operator
 }
 
 func (s OperatorServiceServer) Add(ctx context.Context, req *levyan.OperatorAddRequest) (*levyan.Operator, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -144,7 +149,7 @@ func (s OperatorServiceServer) Add(ctx context.Context, req *levyan.OperatorAddR
 	}
 
 	var stored *ent.Operator
-	if snapshotOptions(s.Rec, levyan.OperatorService_Add_FullMethodName).Value {
+	if s.images(levyan.OperatorService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -170,10 +175,11 @@ func (s OperatorServiceServer) Add(ctx context.Context, req *levyan.OperatorAddR
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.OperatorService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Operator",
+		By:     levyan.OperatorService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -227,7 +233,9 @@ func (s OperatorServiceServer) Get(ctx context.Context, req *levyan.OperatorGetR
 	}
 
 	q := s.Db.Operator.Query().Where(p)
-	OperatorSelectInit(q, req.GetSelect())
+	if err := OperatorSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -265,20 +273,31 @@ func OperatorSelectedFields(m *levyan.OperatorSelect) []string {
 	return vs
 }
 
-func OperatorSelect(q *ent.OperatorQuery, m *levyan.OperatorSelect) {
+// OperatorSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func OperatorSelect(ctx context.Context, scope Scope, q *ent.OperatorQuery, m *levyan.OperatorSelect) error {
 	if !m.GetAll() {
 		fields := OperatorSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func OperatorSelectInit(q *ent.OperatorQuery, m *levyan.OperatorSelect) {
+// OperatorSelectInit is [OperatorSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func OperatorSelectInit(ctx context.Context, scope Scope, q *ent.OperatorQuery, m *levyan.OperatorSelect) error {
 	if m != nil {
-		OperatorSelect(q, m)
+		return OperatorSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s OperatorServiceServer) Patch(ctx context.Context, req *levyan.OperatorPatchRequest) (*levyan.Operator, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(operatorOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -327,13 +346,6 @@ var operatorOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_operator_proto,
 var operatorPatchColumns = entpatch.Columns{
 	1: operator.FieldId, 4: operator.FieldAlias, 14: operator.FieldDateErased, 15: operator.FieldDateCreated}
 
-func (s OperatorServiceServer) Apply(ctx context.Context, req *levyan.OperatorApplyRequest) (*levyan.Operator, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.OperatorService_Apply_FullMethodName)
-}
-
 func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRef, doc *patchpb.Patch, by string) (*levyan.Operator, error) {
 	plan := &ormpatch.Plan{Entity: operatorOrmEntity}
 	if doc != nil {
@@ -345,6 +357,14 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, operatorPatchColumns, s.Db.Dialect())
@@ -355,7 +375,7 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -376,7 +396,7 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 	}
 
 	var previous *levyan.Operator
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -442,7 +462,8 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Operator",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -459,6 +480,9 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 }
 
 func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRef) (*levyan.OperatorEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := OperatorPick(req)
 	if err != nil {
 		return nil, err
@@ -468,7 +492,7 @@ func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRe
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -479,8 +503,8 @@ func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRe
 
 	var k any
 	var previous *levyan.Operator
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, levyan.OperatorService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(levyan.OperatorService_Erase_FullMethodName)
 		var v *ent.Operator
 		var err error
 		if images.Previous {
@@ -510,7 +534,8 @@ func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRe
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Operator",
 			By:       levyan.OperatorService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

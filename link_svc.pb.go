@@ -10,7 +10,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1185,109 +1185,16 @@ func (b0 LinkPatchRequest_builder) Build() *LinkPatchRequest {
 	return m0
 }
 
-type LinkApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *LinkRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *LinkApplyRequest) Reset() {
-	*x = LinkApplyRequest{}
-	mi := &file_levyan_link_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LinkApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LinkApplyRequest) ProtoMessage() {}
-
-func (x *LinkApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_link_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *LinkApplyRequest) GetRef() *LinkRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *LinkApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *LinkApplyRequest) SetRef(v *LinkRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *LinkApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *LinkApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *LinkApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *LinkApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *LinkApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type LinkApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *LinkRef
-	Patch *patchpb.Patch
-}
-
-func (b0 LinkApplyRequest_builder) Build() *LinkApplyRequest {
-	m0 := &LinkApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 var File_levyan_link_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_link_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x17levyan/link_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x11levyan/link.proto\x1a\x18levyan/offer_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\x99\x04\n" +
-	"\x0eLinkAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x17levyan/link_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x11levyan/link.proto\x1a\x18levyan/offer_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xa7\x04\n" +
+	"\x0eLinkAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
-	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12\x1b\n" +
-	"\x05payer\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\x05payer\x12B\n" +
+	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12!\n" +
+	"\x05payer\x18\b \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\x05payer\x12B\n" +
 	"\x0fbilling_account\x18\t \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x129\n" +
 	"\n" +
 	"date_start\x18\n" +
@@ -1296,9 +1203,9 @@ const file_levyan_link_svc_g_proto_rawDesc = "" +
 	"\x05began\x18\f \x01(\x0e2\x11.levyan.LinkBeganB\x05\xaa\x01\x02\b\x02R\x05began\x12.\n" +
 	"\x05ended\x18\x10 \x01(\x0e2\x11.levyan.LinkEndedB\x05\xaa\x01\x02\b\x02R\x05ended\x12&\n" +
 	"\x05offer\x18\x11 \x01(\v2\x10.levyan.OfferRefR\x05offer\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"\"\n" +
-	"\aLinkRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"*\n" +
+	"\aLinkRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xd8\x03\n" +
 	"\n" +
 	"LinkSelect\x12\x10\n" +
@@ -1327,73 +1234,63 @@ const file_levyan_link_svc_g_proto_rawDesc = "" +
 	"\rdate_end_null\x18\x17 \x01(\bR\vdateEndNull\x12'\n" +
 	"\x05ended\x18  \x01(\x0e2\x11.levyan.LinkEndedR\x05ended\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"Y\n" +
-	"\x10LinkApplyRequest\x12!\n" +
-	"\x03ref\x18\x01 \x01(\v2\x0f.levyan.LinkRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch2\xc9\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce2\x98\x01\n" +
 	"\vLinkService\x12+\n" +
 	"\x03Add\x12\x16.levyan.LinkAddRequest\x1a\f.levyan.Link\x12+\n" +
 	"\x03Get\x12\x16.levyan.LinkGetRequest\x1a\f.levyan.Link\x12/\n" +
-	"\x05Patch\x12\x18.levyan.LinkPatchRequest\x1a\f.levyan.Link\x12/\n" +
-	"\x05Apply\x12\x18.levyan.LinkApplyRequest\x1a\f.levyan.LinkB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
+	"\x05Patch\x12\x18.levyan.LinkPatchRequest\x1a\f.levyan.LinkB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_link_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_levyan_link_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_levyan_link_svc_g_proto_goTypes = []any{
 	(*LinkAddRequest)(nil),        // 0: levyan.LinkAddRequest
 	(*LinkRef)(nil),               // 1: levyan.LinkRef
 	(*LinkSelect)(nil),            // 2: levyan.LinkSelect
 	(*LinkGetRequest)(nil),        // 3: levyan.LinkGetRequest
 	(*LinkPatchRequest)(nil),      // 4: levyan.LinkPatchRequest
-	(*LinkApplyRequest)(nil),      // 5: levyan.LinkApplyRequest
-	(*TenantRef)(nil),             // 6: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 7: levyan.WorkspaceRef
-	(*BillingAccountRef)(nil),     // 8: levyan.BillingAccountRef
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
-	(LinkBegan)(0),                // 10: levyan.LinkBegan
-	(LinkEnded)(0),                // 11: levyan.LinkEnded
-	(*OfferRef)(nil),              // 12: levyan.OfferRef
-	(*TenantSelect)(nil),          // 13: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 14: levyan.WorkspaceSelect
-	(*BillingAccountSelect)(nil),  // 15: levyan.BillingAccountSelect
-	(*OfferSelect)(nil),           // 16: levyan.OfferSelect
-	(*patchpb.Patch)(nil),         // 17: patch.Patch
-	(*Link)(nil),                  // 18: levyan.Link
+	(*TenantRef)(nil),             // 5: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 6: levyan.WorkspaceRef
+	(*BillingAccountRef)(nil),     // 7: levyan.BillingAccountRef
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(LinkBegan)(0),                // 9: levyan.LinkBegan
+	(LinkEnded)(0),                // 10: levyan.LinkEnded
+	(*OfferRef)(nil),              // 11: levyan.OfferRef
+	(*TenantSelect)(nil),          // 12: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 13: levyan.WorkspaceSelect
+	(*BillingAccountSelect)(nil),  // 14: levyan.BillingAccountSelect
+	(*OfferSelect)(nil),           // 15: levyan.OfferSelect
+	(*Link)(nil),                  // 16: levyan.Link
 }
 var file_levyan_link_svc_g_proto_depIdxs = []int32{
-	6,  // 0: levyan.LinkAddRequest.tenant:type_name -> levyan.TenantRef
-	7,  // 1: levyan.LinkAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	8,  // 2: levyan.LinkAddRequest.billing_account:type_name -> levyan.BillingAccountRef
-	9,  // 3: levyan.LinkAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	9,  // 4: levyan.LinkAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	10, // 5: levyan.LinkAddRequest.began:type_name -> levyan.LinkBegan
-	11, // 6: levyan.LinkAddRequest.ended:type_name -> levyan.LinkEnded
-	12, // 7: levyan.LinkAddRequest.offer:type_name -> levyan.OfferRef
-	9,  // 8: levyan.LinkAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	13, // 9: levyan.LinkSelect.tenant:type_name -> levyan.TenantSelect
-	14, // 10: levyan.LinkSelect.workspace:type_name -> levyan.WorkspaceSelect
-	15, // 11: levyan.LinkSelect.billing_account:type_name -> levyan.BillingAccountSelect
-	16, // 12: levyan.LinkSelect.offer:type_name -> levyan.OfferSelect
+	5,  // 0: levyan.LinkAddRequest.tenant:type_name -> levyan.TenantRef
+	6,  // 1: levyan.LinkAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	7,  // 2: levyan.LinkAddRequest.billing_account:type_name -> levyan.BillingAccountRef
+	8,  // 3: levyan.LinkAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	8,  // 4: levyan.LinkAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	9,  // 5: levyan.LinkAddRequest.began:type_name -> levyan.LinkBegan
+	10, // 6: levyan.LinkAddRequest.ended:type_name -> levyan.LinkEnded
+	11, // 7: levyan.LinkAddRequest.offer:type_name -> levyan.OfferRef
+	8,  // 8: levyan.LinkAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	12, // 9: levyan.LinkSelect.tenant:type_name -> levyan.TenantSelect
+	13, // 10: levyan.LinkSelect.workspace:type_name -> levyan.WorkspaceSelect
+	14, // 11: levyan.LinkSelect.billing_account:type_name -> levyan.BillingAccountSelect
+	15, // 12: levyan.LinkSelect.offer:type_name -> levyan.OfferSelect
 	1,  // 13: levyan.LinkGetRequest.ref:type_name -> levyan.LinkRef
 	2,  // 14: levyan.LinkGetRequest.select:type_name -> levyan.LinkSelect
 	1,  // 15: levyan.LinkPatchRequest.ref:type_name -> levyan.LinkRef
-	9,  // 16: levyan.LinkPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	11, // 17: levyan.LinkPatchRequest.ended:type_name -> levyan.LinkEnded
-	9,  // 18: levyan.LinkPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	1,  // 19: levyan.LinkApplyRequest.ref:type_name -> levyan.LinkRef
-	17, // 20: levyan.LinkApplyRequest.patch:type_name -> patch.Patch
-	0,  // 21: levyan.LinkService.Add:input_type -> levyan.LinkAddRequest
-	3,  // 22: levyan.LinkService.Get:input_type -> levyan.LinkGetRequest
-	4,  // 23: levyan.LinkService.Patch:input_type -> levyan.LinkPatchRequest
-	5,  // 24: levyan.LinkService.Apply:input_type -> levyan.LinkApplyRequest
-	18, // 25: levyan.LinkService.Add:output_type -> levyan.Link
-	18, // 26: levyan.LinkService.Get:output_type -> levyan.Link
-	18, // 27: levyan.LinkService.Patch:output_type -> levyan.Link
-	18, // 28: levyan.LinkService.Apply:output_type -> levyan.Link
-	25, // [25:29] is the sub-list for method output_type
-	21, // [21:25] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	8,  // 16: levyan.LinkPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	10, // 17: levyan.LinkPatchRequest.ended:type_name -> levyan.LinkEnded
+	8,  // 18: levyan.LinkPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	0,  // 19: levyan.LinkService.Add:input_type -> levyan.LinkAddRequest
+	3,  // 20: levyan.LinkService.Get:input_type -> levyan.LinkGetRequest
+	4,  // 21: levyan.LinkService.Patch:input_type -> levyan.LinkPatchRequest
+	16, // 22: levyan.LinkService.Add:output_type -> levyan.Link
+	16, // 23: levyan.LinkService.Get:output_type -> levyan.Link
+	16, // 24: levyan.LinkService.Patch:output_type -> levyan.Link
+	22, // [22:25] is the sub-list for method output_type
+	19, // [19:22] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_levyan_link_svc_g_proto_init() }
@@ -1415,7 +1312,7 @@ func file_levyan_link_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_link_svc_g_proto_rawDesc), len(file_levyan_link_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

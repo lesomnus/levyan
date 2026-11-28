@@ -7,11 +7,8 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	meter "github.com/lesomnus/levyan/internal/ent/meter"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	reading "github.com/lesomnus/levyan/internal/ent/reading"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -33,11 +30,14 @@ type ReadingServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewReadingServiceServer(db *ent.Client, opts ...Option) levyan.ReadingServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return ReadingServiceServer{Store: s.Store}
 }
@@ -186,14 +186,14 @@ func (st ReadingServiceServer) create(ctx context.Context, req *levyan.ReadingAd
 		})
 	}
 	if req.HasDateMeasured() {
-		q.SetDateMeasured(req.GetDateMeasured().AsTime())
+		q.SetDateMeasured(written(req.GetDateMeasured().AsTime()))
 	} else {
 		q.SetDateMeasured(st.now())
 	}
 	q.SetValue(req.GetValue())
 	q.SetLate(req.GetLate())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -201,7 +201,10 @@ func (st ReadingServiceServer) create(ctx context.Context, req *levyan.ReadingAd
 }
 
 func (s ReadingServiceServer) Add(ctx context.Context, req *levyan.ReadingAddRequest) (*levyan.Reading, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +219,7 @@ func (s ReadingServiceServer) Add(ctx context.Context, req *levyan.ReadingAddReq
 	}
 
 	var stored *ent.Reading
-	if snapshotOptions(s.Rec, levyan.ReadingService_Add_FullMethodName).Value {
+	if s.images(levyan.ReadingService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -242,10 +245,11 @@ func (s ReadingServiceServer) Add(ctx context.Context, req *levyan.ReadingAddReq
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.ReadingService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Reading",
+		By:     levyan.ReadingService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -273,6 +277,9 @@ const readingAddManyRows = 500
 // is written. A refusal by the database is the whole statement's, and does
 // not say which row it was about.
 func (s ReadingServiceServer) AddMany(ctx context.Context, req *levyan.ReadingAddManyRequest) (*levyan.ReadingAddManyResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	items := req.GetItems()
 	if len(items) > ReadingAddManyMax {
 		return nil, status.Errorf(codes.InvalidArgument, "items: at most %d in one call, and there are %d", ReadingAddManyMax, len(items))
@@ -281,7 +288,7 @@ func (s ReadingServiceServer) AddMany(ctx context.Context, req *levyan.ReadingAd
 		return levyan.ReadingAddManyResponse_builder{}.Build(), nil
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -290,7 +297,7 @@ func (s ReadingServiceServer) AddMany(ctx context.Context, req *levyan.ReadingAd
 	st := s
 	st.Db = tx.Db
 
-	images := snapshotOptions(s.Rec, levyan.ReadingService_AddMany_FullMethodName).Value
+	images := s.images(levyan.ReadingService_AddMany_FullMethodName).Value
 	qs := make([]*ent.ReadingCreate, len(items))
 	dss := make([][]func(v *levyan.Reading), len(items))
 	stored := make([]*ent.Reading, len(items))
@@ -334,10 +341,11 @@ func (s ReadingServiceServer) AddMany(ctx context.Context, req *levyan.ReadingAd
 			if stored[i] != nil {
 				value = s.image(stored[i].Proto())
 			}
-			if err := record(ctx, s.Rec, st.Db, Change{
-				By:    levyan.ReadingService_AddMany_FullMethodName,
-				Key:   u.Id,
-				Value: value,
+			if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+				Entity: "levyan.Reading",
+				By:     levyan.ReadingService_AddMany_FullMethodName,
+				Key:    u.Id,
+				Value:  value,
 			}); err != nil {
 				return nil, err
 			}
@@ -423,7 +431,9 @@ func (s ReadingServiceServer) Get(ctx context.Context, req *levyan.ReadingGetReq
 	}
 
 	q := s.Db.Reading.Query().Where(p)
-	ReadingSelectInit(q, req.GetSelect())
+	if err := ReadingSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -467,34 +477,70 @@ func ReadingSelectedFields(m *levyan.ReadingSelect) []string {
 	return vs
 }
 
-func ReadingSelect(q *ent.ReadingQuery, m *levyan.ReadingSelect) {
+// ReadingSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func ReadingSelect(ctx context.Context, scope Scope, q *ent.ReadingQuery, m *levyan.ReadingSelect) error {
 	if !m.GetAll() {
 		fields := ReadingSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasMeter() {
+		p, err := MeterNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithMeter(func(q *ent.MeterQuery) {
-			q.Where(meter.DateErasedIsNil())
-			MeterSelect(q, m.GetMeter())
+			if p != nil {
+				q.Where(p)
+			}
+			err = MeterSelect(ctx, scope, q, m.GetMeter())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func ReadingSelectInit(q *ent.ReadingQuery, m *levyan.ReadingSelect) {
+// ReadingSelectInit is [ReadingSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func ReadingSelectInit(ctx context.Context, scope Scope, q *ent.ReadingQuery, m *levyan.ReadingSelect) error {
 	if m != nil {
-		ReadingSelect(q, m)
+		return ReadingSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 // ReadingPick answers with the predicate this reference selects on,

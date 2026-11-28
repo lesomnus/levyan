@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1045,99 +1045,6 @@ func (b0 ServiceKeyPatchRequest_builder) Build() *ServiceKeyPatchRequest {
 	return m0
 }
 
-type ServiceKeyApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *ServiceKeyRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *ServiceKeyApplyRequest) Reset() {
-	*x = ServiceKeyApplyRequest{}
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ServiceKeyApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ServiceKeyApplyRequest) ProtoMessage() {}
-
-func (x *ServiceKeyApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *ServiceKeyApplyRequest) GetRef() *ServiceKeyRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *ServiceKeyApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *ServiceKeyApplyRequest) SetRef(v *ServiceKeyRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *ServiceKeyApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *ServiceKeyApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *ServiceKeyApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *ServiceKeyApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *ServiceKeyApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type ServiceKeyApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *ServiceKeyRef
-	Patch *patchpb.Patch
-}
-
-func (b0 ServiceKeyApplyRequest_builder) Build() *ServiceKeyApplyRequest {
-	m0 := &ServiceKeyApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type ServiceKeyEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1149,7 +1056,7 @@ type ServiceKeyEraseResponse struct {
 
 func (x *ServiceKeyEraseResponse) Reset() {
 	*x = ServiceKeyEraseResponse{}
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1161,7 +1068,7 @@ func (x *ServiceKeyEraseResponse) String() string {
 func (*ServiceKeyEraseResponse) ProtoMessage() {}
 
 func (x *ServiceKeyEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1224,13 +1131,14 @@ type ServiceKeyListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *ServiceKeySelect      `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ServiceKeyListRequest) Reset() {
 	*x = ServiceKeyListRequest{}
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1242,7 +1150,7 @@ func (x *ServiceKeyListRequest) String() string {
 func (*ServiceKeyListRequest) ProtoMessage() {}
 
 func (x *ServiceKeyListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1283,6 +1191,13 @@ func (x *ServiceKeyListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *ServiceKeyListRequest) GetSelect() *ServiceKeySelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *ServiceKeyListRequest) SetFilters(v []*ServiceKeyFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1297,6 +1212,21 @@ func (x *ServiceKeyListRequest) SetAfter(v string) {
 
 func (x *ServiceKeyListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *ServiceKeyListRequest) SetSelect(v *ServiceKeySelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *ServiceKeyListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *ServiceKeyListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type ServiceKeyListRequest_builder struct {
@@ -1319,6 +1249,15 @@ type ServiceKeyListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *ServiceKeySelect
 }
 
 func (b0 ServiceKeyListRequest_builder) Build() *ServiceKeyListRequest {
@@ -1329,6 +1268,7 @@ func (b0 ServiceKeyListRequest_builder) Build() *ServiceKeyListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1342,7 +1282,7 @@ type ServiceKeyListResponse struct {
 
 func (x *ServiceKeyListResponse) Reset() {
 	*x = ServiceKeyListResponse{}
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1354,7 +1294,7 @@ func (x *ServiceKeyListResponse) String() string {
 func (*ServiceKeyListResponse) ProtoMessage() {}
 
 func (x *ServiceKeyListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1421,7 +1361,7 @@ type ServiceKeyFilter struct {
 
 func (x *ServiceKeyFilter) Reset() {
 	*x = ServiceKeyFilter{}
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[10]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1433,7 +1373,7 @@ func (x *ServiceKeyFilter) String() string {
 func (*ServiceKeyFilter) ProtoMessage() {}
 
 func (x *ServiceKeyFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_service_key_svc_g_proto_msgTypes[10]
+	mi := &file_levyan_service_key_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1484,9 +1424,9 @@ var File_levyan_service_key_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_service_key_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1elevyan/service_key_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x18levyan/service_key.proto\x1a\x11patch/patch.proto\"\xa6\x02\n" +
-	"\x14ServiceKeyAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x1elevyan/service_key_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x18levyan/service_key.proto\x1a\torm.proto\"\xae\x02\n" +
+	"\x14ServiceKeyAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12\x1d\n" +
@@ -1495,9 +1435,9 @@ const file_levyan_service_key_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"q\n" +
 	"\x14ServiceKeyGetRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.levyan.ServiceKeyRefR\x03ref\x120\n" +
-	"\x06select\x18\x02 \x01(\v2\x18.levyan.ServiceKeySelectR\x06select\"u\n" +
-	"\rServiceKeyRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x121\n" +
+	"\x06select\x18\x02 \x01(\v2\x18.levyan.ServiceKeySelectR\x06select\"}\n" +
+	"\rServiceKeyRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x121\n" +
 	"\x04slug\x18\x04 \x01(\v2\x1b.levyan.ServiceKeyRefBySlugH\x00R\x04slug\x12\x18\n" +
 	"\x06secret\x18\b \x01(\fH\x00R\x06secretB\x05\n" +
 	"\x03key\"V\n" +
@@ -1517,31 +1457,28 @@ const file_levyan_service_key_svc_g_proto_rawDesc = "" +
 	"\x16ServiceKeyPatchRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.levyan.ServiceKeyRefR\x03ref\x12\x14\n" +
 	"\x05alias\x18\b \x01(\tR\x05alias\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\"e\n" +
-	"\x16ServiceKeyApplyRequest\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.levyan.ServiceKeyRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"1\n" +
+	"\x04desc\x18\f \x01(\tR\x04desc\"1\n" +
 	"\x17ServiceKeyEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa4\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd6\x01\n" +
 	"\x15ServiceKeyListRequest\x122\n" +
 	"\afilters\x18\x01 \x03(\v2\x18.levyan.ServiceKeyFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"]\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x120\n" +
+	"\x06select\x18\x06 \x01(\v2\x18.levyan.ServiceKeySelectR\x06select\"]\n" +
 	"\x16ServiceKeyListResponse\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.levyan.ServiceKeyR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\";\n" +
 	"\x10ServiceKeyFilter\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.levyan.ServiceKeyRefR\x03ref2\x87\x03\n" +
+	"\x03ref\x18\x01 \x01(\v2\x15.levyan.ServiceKeyRefR\x03ref2\xca\x02\n" +
 	"\x11ServiceKeyService\x127\n" +
 	"\x03Add\x12\x1c.levyan.ServiceKeyAddRequest\x1a\x12.levyan.ServiceKey\x127\n" +
 	"\x03Get\x12\x1c.levyan.ServiceKeyGetRequest\x1a\x12.levyan.ServiceKey\x12;\n" +
-	"\x05Patch\x12\x1e.levyan.ServiceKeyPatchRequest\x1a\x12.levyan.ServiceKey\x12;\n" +
-	"\x05Apply\x12\x1e.levyan.ServiceKeyApplyRequest\x1a\x12.levyan.ServiceKey\x12?\n" +
+	"\x05Patch\x12\x1e.levyan.ServiceKeyPatchRequest\x1a\x12.levyan.ServiceKey\x12?\n" +
 	"\x05Erase\x12\x15.levyan.ServiceKeyRef\x1a\x1f.levyan.ServiceKeyEraseResponse\x12E\n" +
 	"\x04List\x12\x1d.levyan.ServiceKeyListRequest\x1a\x1e.levyan.ServiceKeyListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_service_key_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_levyan_service_key_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_levyan_service_key_svc_g_proto_goTypes = []any{
 	(*ServiceKeyAddRequest)(nil),    // 0: levyan.ServiceKeyAddRequest
 	(*ServiceKeyGetRequest)(nil),    // 1: levyan.ServiceKeyGetRequest
@@ -1549,49 +1486,44 @@ var file_levyan_service_key_svc_g_proto_goTypes = []any{
 	(*ServiceKeyRefBySlug)(nil),     // 3: levyan.ServiceKeyRefBySlug
 	(*ServiceKeySelect)(nil),        // 4: levyan.ServiceKeySelect
 	(*ServiceKeyPatchRequest)(nil),  // 5: levyan.ServiceKeyPatchRequest
-	(*ServiceKeyApplyRequest)(nil),  // 6: levyan.ServiceKeyApplyRequest
-	(*ServiceKeyEraseResponse)(nil), // 7: levyan.ServiceKeyEraseResponse
-	(*ServiceKeyListRequest)(nil),   // 8: levyan.ServiceKeyListRequest
-	(*ServiceKeyListResponse)(nil),  // 9: levyan.ServiceKeyListResponse
-	(*ServiceKeyFilter)(nil),        // 10: levyan.ServiceKeyFilter
-	(*TenantRef)(nil),               // 11: levyan.TenantRef
-	(*timestamppb.Timestamp)(nil),   // 12: google.protobuf.Timestamp
-	(*TenantSelect)(nil),            // 13: levyan.TenantSelect
-	(*patchpb.Patch)(nil),           // 14: patch.Patch
-	(*ServiceKey)(nil),              // 15: levyan.ServiceKey
+	(*ServiceKeyEraseResponse)(nil), // 6: levyan.ServiceKeyEraseResponse
+	(*ServiceKeyListRequest)(nil),   // 7: levyan.ServiceKeyListRequest
+	(*ServiceKeyListResponse)(nil),  // 8: levyan.ServiceKeyListResponse
+	(*ServiceKeyFilter)(nil),        // 9: levyan.ServiceKeyFilter
+	(*TenantRef)(nil),               // 10: levyan.TenantRef
+	(*timestamppb.Timestamp)(nil),   // 11: google.protobuf.Timestamp
+	(*TenantSelect)(nil),            // 12: levyan.TenantSelect
+	(*ServiceKey)(nil),              // 13: levyan.ServiceKey
 }
 var file_levyan_service_key_svc_g_proto_depIdxs = []int32{
-	11, // 0: levyan.ServiceKeyAddRequest.tenant:type_name -> levyan.TenantRef
-	12, // 1: levyan.ServiceKeyAddRequest.date_expires:type_name -> google.protobuf.Timestamp
-	12, // 2: levyan.ServiceKeyAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	10, // 0: levyan.ServiceKeyAddRequest.tenant:type_name -> levyan.TenantRef
+	11, // 1: levyan.ServiceKeyAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 2: levyan.ServiceKeyAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 3: levyan.ServiceKeyGetRequest.ref:type_name -> levyan.ServiceKeyRef
 	4,  // 4: levyan.ServiceKeyGetRequest.select:type_name -> levyan.ServiceKeySelect
 	3,  // 5: levyan.ServiceKeyRef.slug:type_name -> levyan.ServiceKeyRefBySlug
-	11, // 6: levyan.ServiceKeyRefBySlug.tenant:type_name -> levyan.TenantRef
-	13, // 7: levyan.ServiceKeySelect.tenant:type_name -> levyan.TenantSelect
+	10, // 6: levyan.ServiceKeyRefBySlug.tenant:type_name -> levyan.TenantRef
+	12, // 7: levyan.ServiceKeySelect.tenant:type_name -> levyan.TenantSelect
 	2,  // 8: levyan.ServiceKeyPatchRequest.ref:type_name -> levyan.ServiceKeyRef
-	2,  // 9: levyan.ServiceKeyApplyRequest.ref:type_name -> levyan.ServiceKeyRef
-	14, // 10: levyan.ServiceKeyApplyRequest.patch:type_name -> patch.Patch
-	10, // 11: levyan.ServiceKeyListRequest.filters:type_name -> levyan.ServiceKeyFilter
-	15, // 12: levyan.ServiceKeyListResponse.items:type_name -> levyan.ServiceKey
-	2,  // 13: levyan.ServiceKeyFilter.ref:type_name -> levyan.ServiceKeyRef
-	0,  // 14: levyan.ServiceKeyService.Add:input_type -> levyan.ServiceKeyAddRequest
-	1,  // 15: levyan.ServiceKeyService.Get:input_type -> levyan.ServiceKeyGetRequest
-	5,  // 16: levyan.ServiceKeyService.Patch:input_type -> levyan.ServiceKeyPatchRequest
-	6,  // 17: levyan.ServiceKeyService.Apply:input_type -> levyan.ServiceKeyApplyRequest
-	2,  // 18: levyan.ServiceKeyService.Erase:input_type -> levyan.ServiceKeyRef
-	8,  // 19: levyan.ServiceKeyService.List:input_type -> levyan.ServiceKeyListRequest
-	15, // 20: levyan.ServiceKeyService.Add:output_type -> levyan.ServiceKey
-	15, // 21: levyan.ServiceKeyService.Get:output_type -> levyan.ServiceKey
-	15, // 22: levyan.ServiceKeyService.Patch:output_type -> levyan.ServiceKey
-	15, // 23: levyan.ServiceKeyService.Apply:output_type -> levyan.ServiceKey
-	7,  // 24: levyan.ServiceKeyService.Erase:output_type -> levyan.ServiceKeyEraseResponse
-	9,  // 25: levyan.ServiceKeyService.List:output_type -> levyan.ServiceKeyListResponse
-	20, // [20:26] is the sub-list for method output_type
-	14, // [14:20] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	9,  // 9: levyan.ServiceKeyListRequest.filters:type_name -> levyan.ServiceKeyFilter
+	4,  // 10: levyan.ServiceKeyListRequest.select:type_name -> levyan.ServiceKeySelect
+	13, // 11: levyan.ServiceKeyListResponse.items:type_name -> levyan.ServiceKey
+	2,  // 12: levyan.ServiceKeyFilter.ref:type_name -> levyan.ServiceKeyRef
+	0,  // 13: levyan.ServiceKeyService.Add:input_type -> levyan.ServiceKeyAddRequest
+	1,  // 14: levyan.ServiceKeyService.Get:input_type -> levyan.ServiceKeyGetRequest
+	5,  // 15: levyan.ServiceKeyService.Patch:input_type -> levyan.ServiceKeyPatchRequest
+	2,  // 16: levyan.ServiceKeyService.Erase:input_type -> levyan.ServiceKeyRef
+	7,  // 17: levyan.ServiceKeyService.List:input_type -> levyan.ServiceKeyListRequest
+	13, // 18: levyan.ServiceKeyService.Add:output_type -> levyan.ServiceKey
+	13, // 19: levyan.ServiceKeyService.Get:output_type -> levyan.ServiceKey
+	13, // 20: levyan.ServiceKeyService.Patch:output_type -> levyan.ServiceKey
+	6,  // 21: levyan.ServiceKeyService.Erase:output_type -> levyan.ServiceKeyEraseResponse
+	8,  // 22: levyan.ServiceKeyService.List:output_type -> levyan.ServiceKeyListResponse
+	18, // [18:23] is the sub-list for method output_type
+	13, // [13:18] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_levyan_service_key_svc_g_proto_init() }
@@ -1612,7 +1544,7 @@ func file_levyan_service_key_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_service_key_svc_g_proto_rawDesc), len(file_levyan_service_key_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

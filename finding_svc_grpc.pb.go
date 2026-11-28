@@ -25,7 +25,6 @@ const (
 	FindingService_Add_FullMethodName   = "/levyan.FindingService/Add"
 	FindingService_Get_FullMethodName   = "/levyan.FindingService/Get"
 	FindingService_Patch_FullMethodName = "/levyan.FindingService/Patch"
-	FindingService_Apply_FullMethodName = "/levyan.FindingService/Apply"
 )
 
 // FindingServiceClient is the client API for FindingService service.
@@ -38,8 +37,6 @@ type FindingServiceClient interface {
 	Get(ctx context.Context, in *FindingGetRequest, opts ...grpc.CallOption) (*Finding, error)
 	// Patch updates an existing Finding
 	Patch(ctx context.Context, in *FindingPatchRequest, opts ...grpc.CallOption) (*Finding, error)
-	// Apply applies a patch document to an existing Finding
-	Apply(ctx context.Context, in *FindingApplyRequest, opts ...grpc.CallOption) (*Finding, error)
 }
 
 type findingServiceClient struct {
@@ -80,16 +77,6 @@ func (c *findingServiceClient) Patch(ctx context.Context, in *FindingPatchReques
 	return out, nil
 }
 
-func (c *findingServiceClient) Apply(ctx context.Context, in *FindingApplyRequest, opts ...grpc.CallOption) (*Finding, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Finding)
-	err := c.cc.Invoke(ctx, FindingService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // FindingServiceServer is the server API for FindingService service.
 // All implementations must embed UnimplementedFindingServiceServer
 // for forward compatibility.
@@ -100,8 +87,6 @@ type FindingServiceServer interface {
 	Get(context.Context, *FindingGetRequest) (*Finding, error)
 	// Patch updates an existing Finding
 	Patch(context.Context, *FindingPatchRequest) (*Finding, error)
-	// Apply applies a patch document to an existing Finding
-	Apply(context.Context, *FindingApplyRequest) (*Finding, error)
 	mustEmbedUnimplementedFindingServiceServer()
 }
 
@@ -120,9 +105,6 @@ func (UnimplementedFindingServiceServer) Get(context.Context, *FindingGetRequest
 }
 func (UnimplementedFindingServiceServer) Patch(context.Context, *FindingPatchRequest) (*Finding, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedFindingServiceServer) Apply(context.Context, *FindingApplyRequest) (*Finding, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedFindingServiceServer) mustEmbedUnimplementedFindingServiceServer() {}
 func (UnimplementedFindingServiceServer) testEmbeddedByValue()                        {}
@@ -199,24 +181,6 @@ func _FindingService_Patch_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FindingService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FindingApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FindingServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FindingService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FindingServiceServer).Apply(ctx, req.(*FindingApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // FindingService_ServiceDesc is the grpc.ServiceDesc for FindingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -235,10 +199,6 @@ var FindingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _FindingService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _FindingService_Apply_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

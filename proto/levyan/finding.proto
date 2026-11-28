@@ -117,8 +117,9 @@ message Finding {
 
   option (orm.message) = {
     rpc: {
-      crud: true
-      erase: {disabled: true}
+      add: {}
+      get: {}
+      patch: {}
     }
     indexes: [
       {

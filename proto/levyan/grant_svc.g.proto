@@ -5,7 +5,7 @@ import "google/protobuf/timestamp.proto";
 import "levyan/grant.proto";
 import "levyan/payday/tenant_svc.g.proto";
 import "levyan/workspace_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -16,8 +16,6 @@ service GrantService {
   rpc Get(GrantGetRequest) returns (Grant);
   // Patch updates an existing Grant
   rpc Patch(GrantPatchRequest) returns (Grant);
-  // Apply applies a patch document to an existing Grant
-  rpc Apply(GrantApplyRequest) returns (Grant);
   // Erase deletes a Grant
   rpc Erase(GrantRef) returns (GrantEraseResponse);
   // List reads Grants a page at a time.
@@ -25,7 +23,7 @@ service GrantService {
 }
 
 message GrantAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   WorkspaceRef workspace = 3;
   string desc = 6 [features.field_presence = IMPLICIT];
@@ -48,7 +46,7 @@ message GrantGetRequest {
 
 message GrantRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -92,11 +90,6 @@ message GrantPatchRequest {
   bool renews = 38;
 }
 
-message GrantApplyRequest {
-  GrantRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message GrantEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -127,6 +120,16 @@ message GrantListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  GrantSelect select = 6;
 }
 
 message GrantListResponse {

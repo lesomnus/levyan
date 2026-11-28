@@ -11,7 +11,6 @@ import (
 	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -34,11 +33,14 @@ type BillingAccountServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewBillingAccountServiceServer(db *ent.Client, opts ...Option) levyan.BillingAccountServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return BillingAccountServiceServer{Store: s.Store}
 }
@@ -135,7 +137,7 @@ func (st BillingAccountServiceServer) create(ctx context.Context, req *levyan.Bi
 		q.SetBusiness(req.GetBusiness())
 	}
 	if req.HasDateForgotten() {
-		q.SetDateForgotten(req.GetDateForgotten().AsTime())
+		q.SetDateForgotten(written(req.GetDateForgotten().AsTime()))
 	}
 	if req.HasCollection() {
 		q.SetCollection(int32(req.GetCollection()))
@@ -143,11 +145,11 @@ func (st BillingAccountServiceServer) create(ctx context.Context, req *levyan.Bi
 		q.SetCollection(0)
 	}
 	if req.HasDateCollection() {
-		q.SetDateCollection(req.GetDateCollection().AsTime())
+		q.SetDateCollection(written(req.GetDateCollection().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -155,7 +157,10 @@ func (st BillingAccountServiceServer) create(ctx context.Context, req *levyan.Bi
 }
 
 func (s BillingAccountServiceServer) Add(ctx context.Context, req *levyan.BillingAccountAddRequest) (*levyan.BillingAccount, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -170,7 +175,7 @@ func (s BillingAccountServiceServer) Add(ctx context.Context, req *levyan.Billin
 	}
 
 	var stored *ent.BillingAccount
-	if snapshotOptions(s.Rec, levyan.BillingAccountService_Add_FullMethodName).Value {
+	if s.images(levyan.BillingAccountService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -196,10 +201,11 @@ func (s BillingAccountServiceServer) Add(ctx context.Context, req *levyan.Billin
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.BillingAccountService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.BillingAccount",
+		By:     levyan.BillingAccountService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -253,7 +259,9 @@ func (s BillingAccountServiceServer) Get(ctx context.Context, req *levyan.Billin
 	}
 
 	q := s.Db.BillingAccount.Query().Where(p)
-	BillingAccountSelectInit(q, req.GetSelect())
+	if err := BillingAccountSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -327,20 +335,31 @@ func BillingAccountSelectedFields(m *levyan.BillingAccountSelect) []string {
 	return vs
 }
 
-func BillingAccountSelect(q *ent.BillingAccountQuery, m *levyan.BillingAccountSelect) {
+// BillingAccountSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func BillingAccountSelect(ctx context.Context, scope Scope, q *ent.BillingAccountQuery, m *levyan.BillingAccountSelect) error {
 	if !m.GetAll() {
 		fields := BillingAccountSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func BillingAccountSelectInit(q *ent.BillingAccountQuery, m *levyan.BillingAccountSelect) {
+// BillingAccountSelectInit is [BillingAccountSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func BillingAccountSelectInit(ctx context.Context, scope Scope, q *ent.BillingAccountQuery, m *levyan.BillingAccountSelect) error {
 	if m != nil {
-		BillingAccountSelect(q, m)
+		return BillingAccountSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s BillingAccountServiceServer) Patch(ctx context.Context, req *levyan.BillingAccountPatchRequest) (*levyan.BillingAccount, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(billingAccountOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -389,13 +408,6 @@ var billingAccountOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_billing_a
 var billingAccountPatchColumns = entpatch.Columns{
 	1: billingaccount.FieldId, 5: billingaccount.FieldName, 8: billingaccount.FieldOwner, 9: billingaccount.FieldCountry, 10: billingaccount.FieldChannel, 11: billingaccount.FieldCurrency, 12: billingaccount.FieldRecipient, 16: billingaccount.FieldEmail, 17: billingaccount.FieldAddress, 18: billingaccount.FieldBusiness, 19: billingaccount.FieldDateForgotten, 20: billingaccount.FieldCollection, 21: billingaccount.FieldDateCollection, 13: billingaccount.FieldDateUpdated, 14: billingaccount.FieldDateErased, 15: billingaccount.FieldDateCreated}
 
-func (s BillingAccountServiceServer) Apply(ctx context.Context, req *levyan.BillingAccountApplyRequest) (*levyan.BillingAccount, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.BillingAccountService_Apply_FullMethodName)
-}
-
 func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.BillingAccountRef, doc *patchpb.Patch, by string) (*levyan.BillingAccount, error) {
 	plan := &ormpatch.Plan{Entity: billingAccountOrmEntity}
 	if doc != nil {
@@ -407,6 +419,14 @@ func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.Bill
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 19, 21, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, billingAccountPatchColumns, s.Db.Dialect())
@@ -417,7 +437,7 @@ func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.Bill
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -438,7 +458,7 @@ func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.Bill
 	}
 
 	var previous *levyan.BillingAccount
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -507,7 +527,8 @@ func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.Bill
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.BillingAccount",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

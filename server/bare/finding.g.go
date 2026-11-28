@@ -9,10 +9,8 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	finding "github.com/lesomnus/levyan/internal/ent/finding"
-	operator "github.com/lesomnus/levyan/internal/ent/operator"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +35,14 @@ type FindingServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewFindingServiceServer(db *ent.Client, opts ...Option) levyan.FindingServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return FindingServiceServer{Store: s.Store}
 }
@@ -174,12 +175,12 @@ func (st FindingServiceServer) create(ctx context.Context, req *levyan.FindingAd
 	q.SetCurrency(req.GetCurrency())
 	q.SetCorrection(int32(req.GetCorrection()))
 	if req.HasDateResolved() {
-		q.SetDateResolved(req.GetDateResolved().AsTime())
+		q.SetDateResolved(written(req.GetDateResolved().AsTime()))
 	}
 	q.SetResolution(req.GetResolution())
 	q.SetReason(req.GetReason())
 	if req.HasDateAccepted() {
-		q.SetDateAccepted(req.GetDateAccepted().AsTime())
+		q.SetDateAccepted(written(req.GetDateAccepted().AsTime()))
 	}
 	if req.HasAcceptedBy() {
 		if k, err := OperatorGetKey(ctx, st.Db, req.GetAcceptedBy()); err != nil {
@@ -193,7 +194,7 @@ func (st FindingServiceServer) create(ctx context.Context, req *levyan.FindingAd
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -201,7 +202,10 @@ func (st FindingServiceServer) create(ctx context.Context, req *levyan.FindingAd
 }
 
 func (s FindingServiceServer) Add(ctx context.Context, req *levyan.FindingAddRequest) (*levyan.Finding, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +220,7 @@ func (s FindingServiceServer) Add(ctx context.Context, req *levyan.FindingAddReq
 	}
 
 	var stored *ent.Finding
-	if snapshotOptions(s.Rec, levyan.FindingService_Add_FullMethodName).Value {
+	if s.images(levyan.FindingService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -242,10 +246,11 @@ func (s FindingServiceServer) Add(ctx context.Context, req *levyan.FindingAddReq
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.FindingService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Finding",
+		By:     levyan.FindingService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -299,7 +304,9 @@ func (s FindingServiceServer) Get(ctx context.Context, req *levyan.FindingGetReq
 	}
 
 	q := s.Db.Finding.Query().Where(p)
-	FindingSelectInit(q, req.GetSelect())
+	if err := FindingSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -379,31 +386,61 @@ func FindingSelectedFields(m *levyan.FindingSelect) []string {
 	return vs
 }
 
-func FindingSelect(q *ent.FindingQuery, m *levyan.FindingSelect) {
+// FindingSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func FindingSelect(ctx context.Context, scope Scope, q *ent.FindingQuery, m *levyan.FindingSelect) error {
 	if !m.GetAll() {
 		fields := FindingSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasProduct() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithProduct(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetProduct())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetProduct())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasAcceptedBy() {
+		p, err := OperatorNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithAcceptedBy(func(q *ent.OperatorQuery) {
-			q.Where(operator.DateErasedIsNil())
-			OperatorSelect(q, m.GetAcceptedBy())
+			if p != nil {
+				q.Where(p)
+			}
+			err = OperatorSelect(ctx, scope, q, m.GetAcceptedBy())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func FindingSelectInit(q *ent.FindingQuery, m *levyan.FindingSelect) {
+// FindingSelectInit is [FindingSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func FindingSelectInit(ctx context.Context, scope Scope, q *ent.FindingQuery, m *levyan.FindingSelect) error {
 	if m != nil {
-		FindingSelect(q, m)
+		return FindingSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s FindingServiceServer) Patch(ctx context.Context, req *levyan.FindingPatchRequest) (*levyan.Finding, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(findingOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 26:
@@ -462,13 +499,6 @@ var findingOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_finding_proto, "
 var findingPatchColumns = entpatch.Columns{
 	1: finding.FieldId, 8: finding.ProductColumn, 9: finding.FieldKind, 10: finding.FieldSubject, 11: finding.FieldSeverity, 12: finding.FieldState, 16: finding.FieldSummary, 17: finding.FieldFacts, 18: finding.FieldRows, 19: finding.FieldAmount, 20: finding.FieldCurrency, 21: finding.FieldCorrection, 22: finding.FieldDateResolved, 23: finding.FieldResolution, 24: finding.FieldReason, 25: finding.FieldDateAccepted, 26: finding.AcceptedByColumn, 13: finding.FieldDateUpdated, 14: finding.FieldDateErased, 15: finding.FieldDateCreated}
 
-func (s FindingServiceServer) Apply(ctx context.Context, req *levyan.FindingApplyRequest) (*levyan.Finding, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.FindingService_Apply_FullMethodName)
-}
-
 func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef, doc *patchpb.Patch, by string) (*levyan.Finding, error) {
 	plan := &ormpatch.Plan{Entity: findingOrmEntity}
 	if doc != nil {
@@ -480,6 +510,14 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 22, 25, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, findingPatchColumns, s.Db.Dialect())
@@ -490,7 +528,7 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -511,7 +549,7 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 	}
 
 	var previous *levyan.Finding
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -580,7 +618,8 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Finding",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

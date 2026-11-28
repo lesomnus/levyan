@@ -7,7 +7,7 @@ package levyan;
 
 import "google/protobuf/timestamp.proto";
 import "levyan/operator.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -18,14 +18,14 @@ service OperatorService {
 	rpc Get(OperatorGetRequest) returns (Operator);
 	// Patch updates an existing Operator
 	rpc Patch(OperatorPatchRequest) returns (Operator);
-	// Apply applies a patch document to an existing Operator
-	rpc Apply(OperatorApplyRequest) returns (Operator);
 	// Erase deletes a Operator
 	rpc Erase(OperatorRef) returns (OperatorEraseResponse);
 }
 
 message OperatorAddRequest {
-	bytes id = 1;
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
 	string alias = 4 [
 		features.field_presence = IMPLICIT
 	];
@@ -38,7 +38,9 @@ message OperatorRefBySlug {
 
 message OperatorRef {
 	oneof key {
-		bytes id = 1;
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
 		OperatorRefBySlug slug = 4;
 	}
 }
@@ -58,11 +60,6 @@ message OperatorGetRequest {
 message OperatorPatchRequest {
 	OperatorRef ref = 1;
 	string alias = 8;
-}
-
-message OperatorApplyRequest {
-	OperatorRef ref = 1;
-	patch.Patch patch = 2;
 }
 
 message OperatorEraseResponse {

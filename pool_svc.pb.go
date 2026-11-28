@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1255,112 +1255,20 @@ func (b0 PoolPatchRequest_builder) Build() *PoolPatchRequest {
 	return m0
 }
 
-type PoolApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PoolRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PoolApplyRequest) Reset() {
-	*x = PoolApplyRequest{}
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PoolApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PoolApplyRequest) ProtoMessage() {}
-
-func (x *PoolApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PoolApplyRequest) GetRef() *PoolRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PoolApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PoolApplyRequest) SetRef(v *PoolRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PoolApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PoolApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PoolApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PoolApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PoolApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PoolApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PoolRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PoolApplyRequest_builder) Build() *PoolApplyRequest {
-	m0 := &PoolApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PoolListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*PoolFilter         `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PoolSelect            `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PoolListRequest) Reset() {
 	*x = PoolListRequest{}
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_pool_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1372,7 +1280,7 @@ func (x *PoolListRequest) String() string {
 func (*PoolListRequest) ProtoMessage() {}
 
 func (x *PoolListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_pool_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1413,6 +1321,13 @@ func (x *PoolListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PoolListRequest) GetSelect() *PoolSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PoolListRequest) SetFilters(v []*PoolFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1427,6 +1342,21 @@ func (x *PoolListRequest) SetAfter(v string) {
 
 func (x *PoolListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PoolListRequest) SetSelect(v *PoolSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PoolListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PoolListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PoolListRequest_builder struct {
@@ -1449,6 +1379,15 @@ type PoolListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PoolSelect
 }
 
 func (b0 PoolListRequest_builder) Build() *PoolListRequest {
@@ -1459,6 +1398,7 @@ func (b0 PoolListRequest_builder) Build() *PoolListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1472,7 +1412,7 @@ type PoolListResponse struct {
 
 func (x *PoolListResponse) Reset() {
 	*x = PoolListResponse{}
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_pool_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1484,7 +1424,7 @@ func (x *PoolListResponse) String() string {
 func (*PoolListResponse) ProtoMessage() {}
 
 func (x *PoolListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_pool_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1552,7 +1492,7 @@ type PoolFilter struct {
 
 func (x *PoolFilter) Reset() {
 	*x = PoolFilter{}
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_pool_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1564,7 +1504,7 @@ func (x *PoolFilter) String() string {
 func (*PoolFilter) ProtoMessage() {}
 
 func (x *PoolFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_pool_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_pool_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1639,9 +1579,9 @@ var File_levyan_pool_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x17levyan/pool_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18levyan/meter_svc.g.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x11levyan/pool.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\xb4\x04\n" +
-	"\x0ePoolAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x17levyan/pool_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18levyan/meter_svc.g.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x11levyan/pool.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xbc\x04\n" +
+	"\x0ePoolAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12&\n" +
 	"\x05meter\x18\b \x01(\v2\x10.levyan.MeterRefR\x05meter\x12!\n" +
@@ -1658,9 +1598,9 @@ const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"end_reason\x18\x12 \x01(\tB\x05\xaa\x01\x02\b\x02R\tendReason\"_\n" +
 	"\x0ePoolGetRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.levyan.PoolRefR\x03ref\x12*\n" +
-	"\x06select\x18\x02 \x01(\v2\x12.levyan.PoolSelectR\x06select\"\"\n" +
-	"\aPoolRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x12.levyan.PoolSelectR\x06select\"*\n" +
+	"\aPoolRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x9c\x04\n" +
 	"\n" +
 	"PoolSelect\x12\x10\n" +
@@ -1690,93 +1630,85 @@ const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"\bended_by\x18\" \x01(\v2\x13.levyan.OperatorRefR\aendedBy\x12\"\n" +
 	"\rended_by_null\x18# \x01(\bR\vendedByNull\x12\x1d\n" +
 	"\n" +
-	"end_reason\x18$ \x01(\tR\tendReason\"Y\n" +
-	"\x10PoolApplyRequest\x12!\n" +
-	"\x03ref\x18\x01 \x01(\v2\x0f.levyan.PoolRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\x98\x01\n" +
+	"end_reason\x18$ \x01(\tR\tendReason\"\xc4\x01\n" +
 	"\x0fPoolListRequest\x12,\n" +
 	"\afilters\x18\x01 \x03(\v2\x12.levyan.PoolFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12*\n" +
+	"\x06select\x18\x06 \x01(\v2\x12.levyan.PoolSelectR\x06select\"Q\n" +
 	"\x10PoolListResponse\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.levyan.PoolR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"c\n" +
 	"\n" +
 	"PoolFilter\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.levyan.PoolRefR\x03ref\x122\n" +
-	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\x84\x02\n" +
+	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\xd3\x01\n" +
 	"\vPoolService\x12+\n" +
 	"\x03Add\x12\x16.levyan.PoolAddRequest\x1a\f.levyan.Pool\x12+\n" +
 	"\x03Get\x12\x16.levyan.PoolGetRequest\x1a\f.levyan.Pool\x12/\n" +
-	"\x05Patch\x12\x18.levyan.PoolPatchRequest\x1a\f.levyan.Pool\x12/\n" +
-	"\x05Apply\x12\x18.levyan.PoolApplyRequest\x1a\f.levyan.Pool\x129\n" +
+	"\x05Patch\x12\x18.levyan.PoolPatchRequest\x1a\f.levyan.Pool\x129\n" +
 	"\x04List\x12\x17.levyan.PoolListRequest\x1a\x18.levyan.PoolListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_pool_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_levyan_pool_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_levyan_pool_svc_g_proto_goTypes = []any{
 	(*PoolAddRequest)(nil),        // 0: levyan.PoolAddRequest
 	(*PoolGetRequest)(nil),        // 1: levyan.PoolGetRequest
 	(*PoolRef)(nil),               // 2: levyan.PoolRef
 	(*PoolSelect)(nil),            // 3: levyan.PoolSelect
 	(*PoolPatchRequest)(nil),      // 4: levyan.PoolPatchRequest
-	(*PoolApplyRequest)(nil),      // 5: levyan.PoolApplyRequest
-	(*PoolListRequest)(nil),       // 6: levyan.PoolListRequest
-	(*PoolListResponse)(nil),      // 7: levyan.PoolListResponse
-	(*PoolFilter)(nil),            // 8: levyan.PoolFilter
-	(*TenantRef)(nil),             // 9: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 10: levyan.WorkspaceRef
-	(*MeterRef)(nil),              // 11: levyan.MeterRef
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*OperatorRef)(nil),           // 13: levyan.OperatorRef
-	(*TenantSelect)(nil),          // 14: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 15: levyan.WorkspaceSelect
-	(*MeterSelect)(nil),           // 16: levyan.MeterSelect
-	(*OperatorSelect)(nil),        // 17: levyan.OperatorSelect
-	(*patchpb.Patch)(nil),         // 18: patch.Patch
-	(*Pool)(nil),                  // 19: levyan.Pool
+	(*PoolListRequest)(nil),       // 5: levyan.PoolListRequest
+	(*PoolListResponse)(nil),      // 6: levyan.PoolListResponse
+	(*PoolFilter)(nil),            // 7: levyan.PoolFilter
+	(*TenantRef)(nil),             // 8: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 9: levyan.WorkspaceRef
+	(*MeterRef)(nil),              // 10: levyan.MeterRef
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*OperatorRef)(nil),           // 12: levyan.OperatorRef
+	(*TenantSelect)(nil),          // 13: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 14: levyan.WorkspaceSelect
+	(*MeterSelect)(nil),           // 15: levyan.MeterSelect
+	(*OperatorSelect)(nil),        // 16: levyan.OperatorSelect
+	(*Pool)(nil),                  // 17: levyan.Pool
 }
 var file_levyan_pool_svc_g_proto_depIdxs = []int32{
-	9,  // 0: levyan.PoolAddRequest.tenant:type_name -> levyan.TenantRef
-	10, // 1: levyan.PoolAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	11, // 2: levyan.PoolAddRequest.meter:type_name -> levyan.MeterRef
-	12, // 3: levyan.PoolAddRequest.date_effective:type_name -> google.protobuf.Timestamp
-	12, // 4: levyan.PoolAddRequest.date_expires:type_name -> google.protobuf.Timestamp
-	12, // 5: levyan.PoolAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	13, // 6: levyan.PoolAddRequest.granted_by:type_name -> levyan.OperatorRef
-	13, // 7: levyan.PoolAddRequest.ended_by:type_name -> levyan.OperatorRef
+	8,  // 0: levyan.PoolAddRequest.tenant:type_name -> levyan.TenantRef
+	9,  // 1: levyan.PoolAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	10, // 2: levyan.PoolAddRequest.meter:type_name -> levyan.MeterRef
+	11, // 3: levyan.PoolAddRequest.date_effective:type_name -> google.protobuf.Timestamp
+	11, // 4: levyan.PoolAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 5: levyan.PoolAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	12, // 6: levyan.PoolAddRequest.granted_by:type_name -> levyan.OperatorRef
+	12, // 7: levyan.PoolAddRequest.ended_by:type_name -> levyan.OperatorRef
 	2,  // 8: levyan.PoolGetRequest.ref:type_name -> levyan.PoolRef
 	3,  // 9: levyan.PoolGetRequest.select:type_name -> levyan.PoolSelect
-	14, // 10: levyan.PoolSelect.tenant:type_name -> levyan.TenantSelect
-	15, // 11: levyan.PoolSelect.workspace:type_name -> levyan.WorkspaceSelect
-	16, // 12: levyan.PoolSelect.meter:type_name -> levyan.MeterSelect
-	17, // 13: levyan.PoolSelect.granted_by:type_name -> levyan.OperatorSelect
-	17, // 14: levyan.PoolSelect.ended_by:type_name -> levyan.OperatorSelect
+	13, // 10: levyan.PoolSelect.tenant:type_name -> levyan.TenantSelect
+	14, // 11: levyan.PoolSelect.workspace:type_name -> levyan.WorkspaceSelect
+	15, // 12: levyan.PoolSelect.meter:type_name -> levyan.MeterSelect
+	16, // 13: levyan.PoolSelect.granted_by:type_name -> levyan.OperatorSelect
+	16, // 14: levyan.PoolSelect.ended_by:type_name -> levyan.OperatorSelect
 	2,  // 15: levyan.PoolPatchRequest.ref:type_name -> levyan.PoolRef
-	12, // 16: levyan.PoolPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
-	12, // 17: levyan.PoolPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	13, // 18: levyan.PoolPatchRequest.ended_by:type_name -> levyan.OperatorRef
-	2,  // 19: levyan.PoolApplyRequest.ref:type_name -> levyan.PoolRef
-	18, // 20: levyan.PoolApplyRequest.patch:type_name -> patch.Patch
-	8,  // 21: levyan.PoolListRequest.filters:type_name -> levyan.PoolFilter
-	19, // 22: levyan.PoolListResponse.items:type_name -> levyan.Pool
-	2,  // 23: levyan.PoolFilter.ref:type_name -> levyan.PoolRef
-	10, // 24: levyan.PoolFilter.workspace:type_name -> levyan.WorkspaceRef
-	0,  // 25: levyan.PoolService.Add:input_type -> levyan.PoolAddRequest
-	1,  // 26: levyan.PoolService.Get:input_type -> levyan.PoolGetRequest
-	4,  // 27: levyan.PoolService.Patch:input_type -> levyan.PoolPatchRequest
-	5,  // 28: levyan.PoolService.Apply:input_type -> levyan.PoolApplyRequest
-	6,  // 29: levyan.PoolService.List:input_type -> levyan.PoolListRequest
-	19, // 30: levyan.PoolService.Add:output_type -> levyan.Pool
-	19, // 31: levyan.PoolService.Get:output_type -> levyan.Pool
-	19, // 32: levyan.PoolService.Patch:output_type -> levyan.Pool
-	19, // 33: levyan.PoolService.Apply:output_type -> levyan.Pool
-	7,  // 34: levyan.PoolService.List:output_type -> levyan.PoolListResponse
-	30, // [30:35] is the sub-list for method output_type
-	25, // [25:30] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	11, // 16: levyan.PoolPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 17: levyan.PoolPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	12, // 18: levyan.PoolPatchRequest.ended_by:type_name -> levyan.OperatorRef
+	7,  // 19: levyan.PoolListRequest.filters:type_name -> levyan.PoolFilter
+	3,  // 20: levyan.PoolListRequest.select:type_name -> levyan.PoolSelect
+	17, // 21: levyan.PoolListResponse.items:type_name -> levyan.Pool
+	2,  // 22: levyan.PoolFilter.ref:type_name -> levyan.PoolRef
+	9,  // 23: levyan.PoolFilter.workspace:type_name -> levyan.WorkspaceRef
+	0,  // 24: levyan.PoolService.Add:input_type -> levyan.PoolAddRequest
+	1,  // 25: levyan.PoolService.Get:input_type -> levyan.PoolGetRequest
+	4,  // 26: levyan.PoolService.Patch:input_type -> levyan.PoolPatchRequest
+	5,  // 27: levyan.PoolService.List:input_type -> levyan.PoolListRequest
+	17, // 28: levyan.PoolService.Add:output_type -> levyan.Pool
+	17, // 29: levyan.PoolService.Get:output_type -> levyan.Pool
+	17, // 30: levyan.PoolService.Patch:output_type -> levyan.Pool
+	6,  // 31: levyan.PoolService.List:output_type -> levyan.PoolListResponse
+	28, // [28:32] is the sub-list for method output_type
+	24, // [24:28] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_levyan_pool_svc_g_proto_init() }
@@ -1798,7 +1730,7 @@ func file_levyan_pool_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_pool_svc_g_proto_rawDesc), len(file_levyan_pool_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

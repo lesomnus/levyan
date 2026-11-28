@@ -22,7 +22,6 @@ const (
 	PaymentAttemptService_Add_FullMethodName   = "/levyan.PaymentAttemptService/Add"
 	PaymentAttemptService_Get_FullMethodName   = "/levyan.PaymentAttemptService/Get"
 	PaymentAttemptService_Patch_FullMethodName = "/levyan.PaymentAttemptService/Patch"
-	PaymentAttemptService_Apply_FullMethodName = "/levyan.PaymentAttemptService/Apply"
 	PaymentAttemptService_List_FullMethodName  = "/levyan.PaymentAttemptService/List"
 )
 
@@ -36,8 +35,6 @@ type PaymentAttemptServiceClient interface {
 	Get(ctx context.Context, in *PaymentAttemptGetRequest, opts ...grpc.CallOption) (*PaymentAttempt, error)
 	// Patch updates an existing PaymentAttempt
 	Patch(ctx context.Context, in *PaymentAttemptPatchRequest, opts ...grpc.CallOption) (*PaymentAttempt, error)
-	// Apply applies a patch document to an existing PaymentAttempt
-	Apply(ctx context.Context, in *PaymentAttemptApplyRequest, opts ...grpc.CallOption) (*PaymentAttempt, error)
 	// List reads PaymentAttempts a page at a time.
 	List(ctx context.Context, in *PaymentAttemptListRequest, opts ...grpc.CallOption) (*PaymentAttemptListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *paymentAttemptServiceClient) Patch(ctx context.Context, in *PaymentAtte
 	return out, nil
 }
 
-func (c *paymentAttemptServiceClient) Apply(ctx context.Context, in *PaymentAttemptApplyRequest, opts ...grpc.CallOption) (*PaymentAttempt, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PaymentAttempt)
-	err := c.cc.Invoke(ctx, PaymentAttemptService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *paymentAttemptServiceClient) List(ctx context.Context, in *PaymentAttemptListRequest, opts ...grpc.CallOption) (*PaymentAttemptListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PaymentAttemptListResponse)
@@ -110,8 +97,6 @@ type PaymentAttemptServiceServer interface {
 	Get(context.Context, *PaymentAttemptGetRequest) (*PaymentAttempt, error)
 	// Patch updates an existing PaymentAttempt
 	Patch(context.Context, *PaymentAttemptPatchRequest) (*PaymentAttempt, error)
-	// Apply applies a patch document to an existing PaymentAttempt
-	Apply(context.Context, *PaymentAttemptApplyRequest) (*PaymentAttempt, error)
 	// List reads PaymentAttempts a page at a time.
 	List(context.Context, *PaymentAttemptListRequest) (*PaymentAttemptListResponse, error)
 	mustEmbedUnimplementedPaymentAttemptServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedPaymentAttemptServiceServer) Get(context.Context, *PaymentAtt
 }
 func (UnimplementedPaymentAttemptServiceServer) Patch(context.Context, *PaymentAttemptPatchRequest) (*PaymentAttempt, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPaymentAttemptServiceServer) Apply(context.Context, *PaymentAttemptApplyRequest) (*PaymentAttempt, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPaymentAttemptServiceServer) List(context.Context, *PaymentAttemptListRequest) (*PaymentAttemptListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _PaymentAttemptService_Patch_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PaymentAttemptService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PaymentAttemptApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PaymentAttemptServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PaymentAttemptService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PaymentAttemptServiceServer).Apply(ctx, req.(*PaymentAttemptApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _PaymentAttemptService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PaymentAttemptListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var PaymentAttemptService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _PaymentAttemptService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _PaymentAttemptService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

@@ -222,9 +222,6 @@ func TestAGrantIsHeldToWhatAGrantMayBe(t *testing.T) {
 	}.Build())
 	x.Equal(codes.InvalidArgument, status.Code(err), "a grant is ended now, never before")
 
-	_, err = w.S.Ungated.Grant().Apply(ctx, levyan.GrantApplyRequest_builder{Ref: levyan.GrantRef_builder{Id: v.GetId()}.Build()}.Build())
-	x.Equal(codes.FailedPrecondition, status.Code(err), "nor changed by a document")
-
 	_, err = w.S.Ungated.Grant().Erase(ctx, levyan.GrantRef_builder{Id: v.GetId()}.Build())
 	x.Equal(codes.FailedPrecondition, status.Code(err), "a grant in force is ended, not erased")
 

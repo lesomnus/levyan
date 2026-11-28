@@ -22,7 +22,6 @@ const (
 	PoolService_Add_FullMethodName   = "/levyan.PoolService/Add"
 	PoolService_Get_FullMethodName   = "/levyan.PoolService/Get"
 	PoolService_Patch_FullMethodName = "/levyan.PoolService/Patch"
-	PoolService_Apply_FullMethodName = "/levyan.PoolService/Apply"
 	PoolService_List_FullMethodName  = "/levyan.PoolService/List"
 )
 
@@ -36,8 +35,6 @@ type PoolServiceClient interface {
 	Get(ctx context.Context, in *PoolGetRequest, opts ...grpc.CallOption) (*Pool, error)
 	// Patch updates an existing Pool
 	Patch(ctx context.Context, in *PoolPatchRequest, opts ...grpc.CallOption) (*Pool, error)
-	// Apply applies a patch document to an existing Pool
-	Apply(ctx context.Context, in *PoolApplyRequest, opts ...grpc.CallOption) (*Pool, error)
 	// List reads Pools a page at a time.
 	List(ctx context.Context, in *PoolListRequest, opts ...grpc.CallOption) (*PoolListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *poolServiceClient) Patch(ctx context.Context, in *PoolPatchRequest, opt
 	return out, nil
 }
 
-func (c *poolServiceClient) Apply(ctx context.Context, in *PoolApplyRequest, opts ...grpc.CallOption) (*Pool, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Pool)
-	err := c.cc.Invoke(ctx, PoolService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *poolServiceClient) List(ctx context.Context, in *PoolListRequest, opts ...grpc.CallOption) (*PoolListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PoolListResponse)
@@ -110,8 +97,6 @@ type PoolServiceServer interface {
 	Get(context.Context, *PoolGetRequest) (*Pool, error)
 	// Patch updates an existing Pool
 	Patch(context.Context, *PoolPatchRequest) (*Pool, error)
-	// Apply applies a patch document to an existing Pool
-	Apply(context.Context, *PoolApplyRequest) (*Pool, error)
 	// List reads Pools a page at a time.
 	List(context.Context, *PoolListRequest) (*PoolListResponse, error)
 	mustEmbedUnimplementedPoolServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedPoolServiceServer) Get(context.Context, *PoolGetRequest) (*Po
 }
 func (UnimplementedPoolServiceServer) Patch(context.Context, *PoolPatchRequest) (*Pool, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPoolServiceServer) Apply(context.Context, *PoolApplyRequest) (*Pool, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPoolServiceServer) List(context.Context, *PoolListRequest) (*PoolListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _PoolService_Patch_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PoolService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PoolApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PoolServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PoolService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PoolServiceServer).Apply(ctx, req.(*PoolApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _PoolService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PoolListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var PoolService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _PoolService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _PoolService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

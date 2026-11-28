@@ -691,7 +691,7 @@ var File_levyan_subscription_proto protoreflect.FileDescriptor
 
 const file_levyan_subscription_proto_rawDesc = "" +
 	"\n" +
-	"\x19levyan/subscription.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xc9\f\n" +
+	"\x19levyan/subscription.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xcb\f\n" +
 	"\fSubscription\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12G\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x16.levyan.BillingAccountB\x06\xf2\x82\x16\x02@\x01R\x0ebillingAccount\x12\x1e\n" +
@@ -720,7 +720,7 @@ const file_levyan_subscription_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\xea\x01\xca\xfc\x15\xa2\x01\x12\a\x10\x01\x9a\x01\x02\b\x01\x1a \x12\x04page\x1a\x10\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\xec\x01\xca\xfc\x15\xa4\x01\x12\t\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x1a \x12\x04page\x1a\x10\n" +
 	"\fdate_created\x10\x0f\x1a\x06\n" +
 	"\x02id\x10\x01\x1a@\x12\x0fbilling_account\x1a\x13\n" +
 	"\x0fbilling_account\x10\b\x1a\x10\n" +

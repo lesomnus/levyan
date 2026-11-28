@@ -7,6 +7,7 @@
 package levyan
 
 import (
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1097,6 +1098,7 @@ type CreditListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *CreditSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1156,6 +1158,13 @@ func (x *CreditListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *CreditListRequest) GetSelect() *CreditSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *CreditListRequest) SetFilters(v []*CreditFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1170,6 +1179,21 @@ func (x *CreditListRequest) SetAfter(v string) {
 
 func (x *CreditListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *CreditListRequest) SetSelect(v *CreditSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *CreditListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *CreditListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type CreditListRequest_builder struct {
@@ -1192,6 +1216,15 @@ type CreditListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *CreditSelect
 }
 
 func (b0 CreditListRequest_builder) Build() *CreditListRequest {
@@ -1202,6 +1235,7 @@ func (b0 CreditListRequest_builder) Build() *CreditListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1382,9 +1416,9 @@ var File_levyan_credit_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_credit_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x19levyan/credit_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x13levyan/credit.proto\x1a\x1elevyan/credit_note_svc.g.proto\x1a\x1alevyan/invoice_svc.g.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\"\xf5\x04\n" +
-	"\x10CreditAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x19levyan/credit_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x13levyan/credit.proto\x1a\x1elevyan/credit_note_svc.g.proto\x1a\x1alevyan/invoice_svc.g.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\x85\x05\n" +
+	"\x10CreditAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12B\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x12\x1d\n" +
 	"\x06amount\x18\t \x01(\x03B\x05\xaa\x01\x02\b\x02R\x06amount\x12!\n" +
@@ -1395,16 +1429,16 @@ const file_levyan_credit_svc_g_proto_rawDesc = "" +
 	"\vcredit_note\x18\x10 \x01(\v2\x15.levyan.CreditNoteRefR\n" +
 	"creditNote\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x122\n" +
-	"\tworkspace\x18\x11 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12\x10\n" +
-	"\x03lot\x18\x12 \x01(\fR\x03lot\x12=\n" +
+	"\tworkspace\x18\x11 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12\x18\n" +
+	"\x03lot\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x03lot\x12=\n" +
 	"\fdate_expires\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12\x16\n" +
 	"\x06reason\x18\x14 \x01(\tR\x06reason\x12/\n" +
 	"\boperator\x18\x15 \x01(\v2\x13.levyan.OperatorRefR\boperator\"e\n" +
 	"\x10CreditGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.CreditRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.levyan.CreditSelectR\x06select\"$\n" +
-	"\tCreditRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.levyan.CreditSelectR\x06select\",\n" +
+	"\tCreditRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xc5\x04\n" +
 	"\fCreditSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12,\n" +
@@ -1424,12 +1458,13 @@ const file_levyan_credit_svc_g_proto_rawDesc = "" +
 	"\x03lot\x18\x12 \x01(\bR\x03lot\x12!\n" +
 	"\fdate_expires\x18\x13 \x01(\bR\vdateExpires\x12\x16\n" +
 	"\x06reason\x18\x14 \x01(\bR\x06reason\x122\n" +
-	"\boperator\x18\x15 \x01(\v2\x16.levyan.OperatorSelectR\boperator\"\x9c\x01\n" +
+	"\boperator\x18\x15 \x01(\v2\x16.levyan.OperatorSelectR\boperator\"\xca\x01\n" +
 	"\x11CreditListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.levyan.CreditFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"U\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.levyan.CreditSelectR\x06select\"U\n" +
 	"\x12CreditListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.levyan.CreditR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"w\n" +
@@ -1485,20 +1520,21 @@ var file_levyan_credit_svc_g_proto_depIdxs = []int32{
 	19, // 15: levyan.CreditSelect.workspace:type_name -> levyan.WorkspaceSelect
 	20, // 16: levyan.CreditSelect.operator:type_name -> levyan.OperatorSelect
 	6,  // 17: levyan.CreditListRequest.filters:type_name -> levyan.CreditFilter
-	21, // 18: levyan.CreditListResponse.items:type_name -> levyan.Credit
-	2,  // 19: levyan.CreditFilter.ref:type_name -> levyan.CreditRef
-	8,  // 20: levyan.CreditFilter.billing_account:type_name -> levyan.BillingAccountRef
-	0,  // 21: levyan.CreditService.Add:input_type -> levyan.CreditAddRequest
-	1,  // 22: levyan.CreditService.Get:input_type -> levyan.CreditGetRequest
-	4,  // 23: levyan.CreditService.List:input_type -> levyan.CreditListRequest
-	21, // 24: levyan.CreditService.Add:output_type -> levyan.Credit
-	21, // 25: levyan.CreditService.Get:output_type -> levyan.Credit
-	5,  // 26: levyan.CreditService.List:output_type -> levyan.CreditListResponse
-	24, // [24:27] is the sub-list for method output_type
-	21, // [21:24] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	3,  // 18: levyan.CreditListRequest.select:type_name -> levyan.CreditSelect
+	21, // 19: levyan.CreditListResponse.items:type_name -> levyan.Credit
+	2,  // 20: levyan.CreditFilter.ref:type_name -> levyan.CreditRef
+	8,  // 21: levyan.CreditFilter.billing_account:type_name -> levyan.BillingAccountRef
+	0,  // 22: levyan.CreditService.Add:input_type -> levyan.CreditAddRequest
+	1,  // 23: levyan.CreditService.Get:input_type -> levyan.CreditGetRequest
+	4,  // 24: levyan.CreditService.List:input_type -> levyan.CreditListRequest
+	21, // 25: levyan.CreditService.Add:output_type -> levyan.Credit
+	21, // 26: levyan.CreditService.Get:output_type -> levyan.Credit
+	5,  // 27: levyan.CreditService.List:output_type -> levyan.CreditListResponse
+	25, // [25:28] is the sub-list for method output_type
+	22, // [22:25] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_levyan_credit_svc_g_proto_init() }

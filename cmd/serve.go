@@ -22,7 +22,6 @@ import (
 	"github.com/lesomnus/payday/grpcx"
 	"github.com/lesomnus/payday/pdpb"
 	"github.com/lesomnus/payday/resource"
-	"github.com/lesomnus/payday/spin"
 	"github.com/lesomnus/payday/trail"
 	"github.com/lesomnus/payday/watch"
 	"github.com/lesomnus/payday/web"
@@ -304,6 +303,24 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 
 	w := watch.New(b)
 
+	// What is opened beside the pool -- the broker the Watch is built on, and
+	// roster's connection once it is dialled -- is given back when what comes
+	// after fails: on `watch.broker: postgres` the broker is a listener and a
+	// publisher with a connection each, outside the pool (payday's migrating
+	// guide, "A server's `Close` closes its `Watch`"). Said once here rather
+	// than beside each line below that closes `db`.
+	var closeRoster func() error
+	built := false
+	defer func() {
+		if built {
+			return
+		}
+		_ = w.Close()
+		if closeRoster != nil {
+			_ = closeRoster()
+		}
+	}()
+
 	// The recorders, in the order they are told, inside the transaction that
 	// makes each write. The trail is required -- a write it could not account
 	// for is undone -- and what it keeps of each kind's writes is the
@@ -473,10 +490,12 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// roster, whose accounts pay: asked whether each account a product relays
 	// a call for is in good standing, and heard saying when one is suspended
 	// or erased. Its stream runs in every process, since what it hears drops
-	// what each process knows of an account (roster's `docs/relying-app.md`);
-	// asking again before acting on what it said, and asking about everybody
-	// now and then, in one.
-	accounts, closeRoster, err := Roster(ctx, c.Auth.Roster)
+	// what each process knows of an account (roster's `docs/relying-app.md`):
+	// roster's follower comes marked so (`spin.InEveryProcess`), and is not
+	// marked again here. Asking again before acting on what it said, and
+	// asking about everybody now and then, in one.
+	var accounts *standing.Accounts
+	accounts, closeRoster, err = Roster(ctx, c.Auth.Roster)
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -485,7 +504,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	if accounts != nil {
 		s.Roster, s.Standing = accounts, accounts
 		s.Spin = append(s.Spin,
-			spin.InEveryProcess(accounts.Follower(payers.StreamLoop, s.Payers.Heard)),
+			accounts.Follower(payers.StreamLoop, s.Payers.Heard),
 			payers.Settles(&s.Payers, accounts, c.Payers.SettleEvery()),
 			payers.Reconciles(&s.Payers, accounts, c.Payers.ReconcileEvery()),
 		)
@@ -549,11 +568,15 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		s.Spin = append(s.Spin, trail.Sweep(pd.TrailStore(client), p))
 	}
 
+	built = true
 	return s, nil
 }
 
+// Close closes the Watch, and the broker it is built on, before the pool,
+// and then roster's connection. Each is closed whatever the one before
+// answered, and every error is answered.
 func (s *Server) Close() error {
-	err := s.Db.Close()
+	err := errors.Join(s.Watch.Close(), s.Db.Close())
 	if s.closeRoster != nil {
 		err = errors.Join(err, s.closeRoster())
 	}

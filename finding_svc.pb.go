@@ -10,7 +10,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2080,106 +2080,13 @@ func (b0 FindingPatchRequest_builder) Build() *FindingPatchRequest {
 	return m0
 }
 
-type FindingApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *FindingRef            `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *FindingApplyRequest) Reset() {
-	*x = FindingApplyRequest{}
-	mi := &file_levyan_finding_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FindingApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FindingApplyRequest) ProtoMessage() {}
-
-func (x *FindingApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_finding_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *FindingApplyRequest) GetRef() *FindingRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *FindingApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *FindingApplyRequest) SetRef(v *FindingRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *FindingApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *FindingApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *FindingApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *FindingApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *FindingApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type FindingApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *FindingRef
-	Patch *patchpb.Patch
-}
-
-func (b0 FindingApplyRequest_builder) Build() *FindingApplyRequest {
-	m0 := &FindingApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 var File_levyan_finding_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_finding_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1alevyan/finding_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14levyan/finding.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xa3\x06\n" +
-	"\x11FindingAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12+\n" +
+	"\x1alevyan/finding_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14levyan/finding.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\torm.proto\"\xab\x06\n" +
+	"\x11FindingAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12+\n" +
 	"\aproduct\x18\b \x01(\v2\x11.levyan.TenantRefR\aproduct\x12\x19\n" +
 	"\x04kind\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12\x1f\n" +
 	"\asubject\x18\n" +
@@ -2206,10 +2113,10 @@ const file_levyan_finding_svc_g_proto_rawDesc = "" +
 	"\x10FindingRefByOnce\x12\x12\n" +
 	"\x04kind\x18\t \x01(\tR\x04kind\x12\x18\n" +
 	"\asubject\x18\n" +
-	" \x01(\tR\asubject\"U\n" +
+	" \x01(\tR\asubject\"]\n" +
 	"\n" +
-	"FindingRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12.\n" +
+	"FindingRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12.\n" +
 	"\x04once\x18\t \x01(\v2\x18.levyan.FindingRefByOnceH\x00R\x04onceB\x05\n" +
 	"\x03key\"\xeb\x04\n" +
 	"\rFindingSelect\x12\x10\n" +
@@ -2268,17 +2175,13 @@ const file_levyan_finding_svc_g_proto_rawDesc = "" +
 	"acceptedBy\x12(\n" +
 	"\x10accepted_by_null\x185 \x01(\bR\x0eacceptedByNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"_\n" +
-	"\x13FindingApplyRequest\x12$\n" +
-	"\x03ref\x18\x01 \x01(\v2\x12.levyan.FindingRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch2\xe4\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce2\xad\x01\n" +
 	"\x0eFindingService\x121\n" +
 	"\x03Add\x12\x19.levyan.FindingAddRequest\x1a\x0f.levyan.Finding\x121\n" +
 	"\x03Get\x12\x19.levyan.FindingGetRequest\x1a\x0f.levyan.Finding\x125\n" +
-	"\x05Patch\x12\x1b.levyan.FindingPatchRequest\x1a\x0f.levyan.Finding\x125\n" +
-	"\x05Apply\x12\x1b.levyan.FindingApplyRequest\x1a\x0f.levyan.FindingB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
+	"\x05Patch\x12\x1b.levyan.FindingPatchRequest\x1a\x0f.levyan.FindingB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_finding_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_levyan_finding_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_levyan_finding_svc_g_proto_goTypes = []any{
 	(*FindingAddRequest)(nil),     // 0: levyan.FindingAddRequest
 	(*FindingRefByOnce)(nil),      // 1: levyan.FindingRefByOnce
@@ -2286,58 +2189,52 @@ var file_levyan_finding_svc_g_proto_goTypes = []any{
 	(*FindingSelect)(nil),         // 3: levyan.FindingSelect
 	(*FindingGetRequest)(nil),     // 4: levyan.FindingGetRequest
 	(*FindingPatchRequest)(nil),   // 5: levyan.FindingPatchRequest
-	(*FindingApplyRequest)(nil),   // 6: levyan.FindingApplyRequest
-	(*TenantRef)(nil),             // 7: levyan.TenantRef
-	(FindingSeverity)(0),          // 8: levyan.FindingSeverity
-	(FindingState)(0),             // 9: levyan.FindingState
-	(*FindingRows)(nil),           // 10: levyan.FindingRows
-	(FindingCorrection)(0),        // 11: levyan.FindingCorrection
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*OperatorRef)(nil),           // 13: levyan.OperatorRef
-	(*TenantSelect)(nil),          // 14: levyan.TenantSelect
-	(*OperatorSelect)(nil),        // 15: levyan.OperatorSelect
-	(*patchpb.Patch)(nil),         // 16: patch.Patch
-	(*Finding)(nil),               // 17: levyan.Finding
+	(*TenantRef)(nil),             // 6: levyan.TenantRef
+	(FindingSeverity)(0),          // 7: levyan.FindingSeverity
+	(FindingState)(0),             // 8: levyan.FindingState
+	(*FindingRows)(nil),           // 9: levyan.FindingRows
+	(FindingCorrection)(0),        // 10: levyan.FindingCorrection
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*OperatorRef)(nil),           // 12: levyan.OperatorRef
+	(*TenantSelect)(nil),          // 13: levyan.TenantSelect
+	(*OperatorSelect)(nil),        // 14: levyan.OperatorSelect
+	(*Finding)(nil),               // 15: levyan.Finding
 }
 var file_levyan_finding_svc_g_proto_depIdxs = []int32{
-	7,  // 0: levyan.FindingAddRequest.product:type_name -> levyan.TenantRef
-	8,  // 1: levyan.FindingAddRequest.severity:type_name -> levyan.FindingSeverity
-	9,  // 2: levyan.FindingAddRequest.state:type_name -> levyan.FindingState
-	10, // 3: levyan.FindingAddRequest.rows:type_name -> levyan.FindingRows
-	11, // 4: levyan.FindingAddRequest.correction:type_name -> levyan.FindingCorrection
-	12, // 5: levyan.FindingAddRequest.date_resolved:type_name -> google.protobuf.Timestamp
-	12, // 6: levyan.FindingAddRequest.date_accepted:type_name -> google.protobuf.Timestamp
-	13, // 7: levyan.FindingAddRequest.accepted_by:type_name -> levyan.OperatorRef
-	12, // 8: levyan.FindingAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	6,  // 0: levyan.FindingAddRequest.product:type_name -> levyan.TenantRef
+	7,  // 1: levyan.FindingAddRequest.severity:type_name -> levyan.FindingSeverity
+	8,  // 2: levyan.FindingAddRequest.state:type_name -> levyan.FindingState
+	9,  // 3: levyan.FindingAddRequest.rows:type_name -> levyan.FindingRows
+	10, // 4: levyan.FindingAddRequest.correction:type_name -> levyan.FindingCorrection
+	11, // 5: levyan.FindingAddRequest.date_resolved:type_name -> google.protobuf.Timestamp
+	11, // 6: levyan.FindingAddRequest.date_accepted:type_name -> google.protobuf.Timestamp
+	12, // 7: levyan.FindingAddRequest.accepted_by:type_name -> levyan.OperatorRef
+	11, // 8: levyan.FindingAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	1,  // 9: levyan.FindingRef.once:type_name -> levyan.FindingRefByOnce
-	14, // 10: levyan.FindingSelect.product:type_name -> levyan.TenantSelect
-	15, // 11: levyan.FindingSelect.accepted_by:type_name -> levyan.OperatorSelect
+	13, // 10: levyan.FindingSelect.product:type_name -> levyan.TenantSelect
+	14, // 11: levyan.FindingSelect.accepted_by:type_name -> levyan.OperatorSelect
 	2,  // 12: levyan.FindingGetRequest.ref:type_name -> levyan.FindingRef
 	3,  // 13: levyan.FindingGetRequest.select:type_name -> levyan.FindingSelect
 	2,  // 14: levyan.FindingPatchRequest.ref:type_name -> levyan.FindingRef
-	8,  // 15: levyan.FindingPatchRequest.severity:type_name -> levyan.FindingSeverity
-	9,  // 16: levyan.FindingPatchRequest.state:type_name -> levyan.FindingState
-	10, // 17: levyan.FindingPatchRequest.rows:type_name -> levyan.FindingRows
-	11, // 18: levyan.FindingPatchRequest.correction:type_name -> levyan.FindingCorrection
-	12, // 19: levyan.FindingPatchRequest.date_resolved:type_name -> google.protobuf.Timestamp
-	12, // 20: levyan.FindingPatchRequest.date_accepted:type_name -> google.protobuf.Timestamp
-	13, // 21: levyan.FindingPatchRequest.accepted_by:type_name -> levyan.OperatorRef
-	12, // 22: levyan.FindingPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 23: levyan.FindingApplyRequest.ref:type_name -> levyan.FindingRef
-	16, // 24: levyan.FindingApplyRequest.patch:type_name -> patch.Patch
-	0,  // 25: levyan.FindingService.Add:input_type -> levyan.FindingAddRequest
-	4,  // 26: levyan.FindingService.Get:input_type -> levyan.FindingGetRequest
-	5,  // 27: levyan.FindingService.Patch:input_type -> levyan.FindingPatchRequest
-	6,  // 28: levyan.FindingService.Apply:input_type -> levyan.FindingApplyRequest
-	17, // 29: levyan.FindingService.Add:output_type -> levyan.Finding
-	17, // 30: levyan.FindingService.Get:output_type -> levyan.Finding
-	17, // 31: levyan.FindingService.Patch:output_type -> levyan.Finding
-	17, // 32: levyan.FindingService.Apply:output_type -> levyan.Finding
-	29, // [29:33] is the sub-list for method output_type
-	25, // [25:29] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	7,  // 15: levyan.FindingPatchRequest.severity:type_name -> levyan.FindingSeverity
+	8,  // 16: levyan.FindingPatchRequest.state:type_name -> levyan.FindingState
+	9,  // 17: levyan.FindingPatchRequest.rows:type_name -> levyan.FindingRows
+	10, // 18: levyan.FindingPatchRequest.correction:type_name -> levyan.FindingCorrection
+	11, // 19: levyan.FindingPatchRequest.date_resolved:type_name -> google.protobuf.Timestamp
+	11, // 20: levyan.FindingPatchRequest.date_accepted:type_name -> google.protobuf.Timestamp
+	12, // 21: levyan.FindingPatchRequest.accepted_by:type_name -> levyan.OperatorRef
+	11, // 22: levyan.FindingPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	0,  // 23: levyan.FindingService.Add:input_type -> levyan.FindingAddRequest
+	4,  // 24: levyan.FindingService.Get:input_type -> levyan.FindingGetRequest
+	5,  // 25: levyan.FindingService.Patch:input_type -> levyan.FindingPatchRequest
+	15, // 26: levyan.FindingService.Add:output_type -> levyan.Finding
+	15, // 27: levyan.FindingService.Get:output_type -> levyan.Finding
+	15, // 28: levyan.FindingService.Patch:output_type -> levyan.Finding
+	26, // [26:29] is the sub-list for method output_type
+	23, // [23:26] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_levyan_finding_svc_g_proto_init() }
@@ -2358,7 +2255,7 @@ func file_levyan_finding_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_finding_svc_g_proto_rawDesc), len(file_levyan_finding_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

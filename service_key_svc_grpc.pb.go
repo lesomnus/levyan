@@ -22,7 +22,6 @@ const (
 	ServiceKeyService_Add_FullMethodName   = "/levyan.ServiceKeyService/Add"
 	ServiceKeyService_Get_FullMethodName   = "/levyan.ServiceKeyService/Get"
 	ServiceKeyService_Patch_FullMethodName = "/levyan.ServiceKeyService/Patch"
-	ServiceKeyService_Apply_FullMethodName = "/levyan.ServiceKeyService/Apply"
 	ServiceKeyService_Erase_FullMethodName = "/levyan.ServiceKeyService/Erase"
 	ServiceKeyService_List_FullMethodName  = "/levyan.ServiceKeyService/List"
 )
@@ -37,8 +36,6 @@ type ServiceKeyServiceClient interface {
 	Get(ctx context.Context, in *ServiceKeyGetRequest, opts ...grpc.CallOption) (*ServiceKey, error)
 	// Patch updates an existing ServiceKey
 	Patch(ctx context.Context, in *ServiceKeyPatchRequest, opts ...grpc.CallOption) (*ServiceKey, error)
-	// Apply applies a patch document to an existing ServiceKey
-	Apply(ctx context.Context, in *ServiceKeyApplyRequest, opts ...grpc.CallOption) (*ServiceKey, error)
 	// Erase deletes a ServiceKey
 	Erase(ctx context.Context, in *ServiceKeyRef, opts ...grpc.CallOption) (*ServiceKeyEraseResponse, error)
 	// List reads ServiceKeys a page at a time.
@@ -83,16 +80,6 @@ func (c *serviceKeyServiceClient) Patch(ctx context.Context, in *ServiceKeyPatch
 	return out, nil
 }
 
-func (c *serviceKeyServiceClient) Apply(ctx context.Context, in *ServiceKeyApplyRequest, opts ...grpc.CallOption) (*ServiceKey, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ServiceKey)
-	err := c.cc.Invoke(ctx, ServiceKeyService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *serviceKeyServiceClient) Erase(ctx context.Context, in *ServiceKeyRef, opts ...grpc.CallOption) (*ServiceKeyEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ServiceKeyEraseResponse)
@@ -123,8 +110,6 @@ type ServiceKeyServiceServer interface {
 	Get(context.Context, *ServiceKeyGetRequest) (*ServiceKey, error)
 	// Patch updates an existing ServiceKey
 	Patch(context.Context, *ServiceKeyPatchRequest) (*ServiceKey, error)
-	// Apply applies a patch document to an existing ServiceKey
-	Apply(context.Context, *ServiceKeyApplyRequest) (*ServiceKey, error)
 	// Erase deletes a ServiceKey
 	Erase(context.Context, *ServiceKeyRef) (*ServiceKeyEraseResponse, error)
 	// List reads ServiceKeys a page at a time.
@@ -147,9 +132,6 @@ func (UnimplementedServiceKeyServiceServer) Get(context.Context, *ServiceKeyGetR
 }
 func (UnimplementedServiceKeyServiceServer) Patch(context.Context, *ServiceKeyPatchRequest) (*ServiceKey, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedServiceKeyServiceServer) Apply(context.Context, *ServiceKeyApplyRequest) (*ServiceKey, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedServiceKeyServiceServer) Erase(context.Context, *ServiceKeyRef) (*ServiceKeyEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -232,24 +214,6 @@ func _ServiceKeyService_Patch_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ServiceKeyService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ServiceKeyApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ServiceKeyServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ServiceKeyService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ServiceKeyServiceServer).Apply(ctx, req.(*ServiceKeyApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _ServiceKeyService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ServiceKeyRef)
 	if err := dec(in); err != nil {
@@ -304,10 +268,6 @@ var ServiceKeyService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _ServiceKeyService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _ServiceKeyService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

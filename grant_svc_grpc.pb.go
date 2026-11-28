@@ -22,7 +22,6 @@ const (
 	GrantService_Add_FullMethodName   = "/levyan.GrantService/Add"
 	GrantService_Get_FullMethodName   = "/levyan.GrantService/Get"
 	GrantService_Patch_FullMethodName = "/levyan.GrantService/Patch"
-	GrantService_Apply_FullMethodName = "/levyan.GrantService/Apply"
 	GrantService_Erase_FullMethodName = "/levyan.GrantService/Erase"
 	GrantService_List_FullMethodName  = "/levyan.GrantService/List"
 )
@@ -37,8 +36,6 @@ type GrantServiceClient interface {
 	Get(ctx context.Context, in *GrantGetRequest, opts ...grpc.CallOption) (*Grant, error)
 	// Patch updates an existing Grant
 	Patch(ctx context.Context, in *GrantPatchRequest, opts ...grpc.CallOption) (*Grant, error)
-	// Apply applies a patch document to an existing Grant
-	Apply(ctx context.Context, in *GrantApplyRequest, opts ...grpc.CallOption) (*Grant, error)
 	// Erase deletes a Grant
 	Erase(ctx context.Context, in *GrantRef, opts ...grpc.CallOption) (*GrantEraseResponse, error)
 	// List reads Grants a page at a time.
@@ -83,16 +80,6 @@ func (c *grantServiceClient) Patch(ctx context.Context, in *GrantPatchRequest, o
 	return out, nil
 }
 
-func (c *grantServiceClient) Apply(ctx context.Context, in *GrantApplyRequest, opts ...grpc.CallOption) (*Grant, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Grant)
-	err := c.cc.Invoke(ctx, GrantService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *grantServiceClient) Erase(ctx context.Context, in *GrantRef, opts ...grpc.CallOption) (*GrantEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GrantEraseResponse)
@@ -123,8 +110,6 @@ type GrantServiceServer interface {
 	Get(context.Context, *GrantGetRequest) (*Grant, error)
 	// Patch updates an existing Grant
 	Patch(context.Context, *GrantPatchRequest) (*Grant, error)
-	// Apply applies a patch document to an existing Grant
-	Apply(context.Context, *GrantApplyRequest) (*Grant, error)
 	// Erase deletes a Grant
 	Erase(context.Context, *GrantRef) (*GrantEraseResponse, error)
 	// List reads Grants a page at a time.
@@ -147,9 +132,6 @@ func (UnimplementedGrantServiceServer) Get(context.Context, *GrantGetRequest) (*
 }
 func (UnimplementedGrantServiceServer) Patch(context.Context, *GrantPatchRequest) (*Grant, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedGrantServiceServer) Apply(context.Context, *GrantApplyRequest) (*Grant, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedGrantServiceServer) Erase(context.Context, *GrantRef) (*GrantEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -232,24 +214,6 @@ func _GrantService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
-func _GrantService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GrantApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GrantServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GrantService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GrantServiceServer).Apply(ctx, req.(*GrantApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _GrantService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GrantRef)
 	if err := dec(in); err != nil {
@@ -304,10 +268,6 @@ var GrantService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _GrantService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _GrantService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

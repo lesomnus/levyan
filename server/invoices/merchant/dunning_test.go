@@ -40,7 +40,7 @@ func (w *world) restricted(ws pdid.Id) bool {
 	w.X.NoError(err)
 	var rows []entitle.Row
 	for _, v := range vs {
-		rows = append(rows, entitle.Row{Key: v.Key, Value: grants.Value(v.Proto()), DateEffective: v.DateEffective, DateExpires: v.DateExpires, Grant: v.Id[:]})
+		rows = append(rows, entitle.Row{Key: v.Key, Value: grants.Value(v.Proto()), DateEffective: v.DateEffective, DateExpired: v.DateExpires, Grant: v.Id[:]})
 	}
 
 	return entitle.Decide("loft.restricted", rows, w.S.Clock()).Value.Has()

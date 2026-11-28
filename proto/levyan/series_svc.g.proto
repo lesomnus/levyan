@@ -6,7 +6,7 @@ import "levyan/meter_svc.g.proto";
 import "levyan/payday/tenant_svc.g.proto";
 import "levyan/series.proto";
 import "levyan/workspace_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -17,14 +17,12 @@ service SeriesService {
   rpc Get(SeriesGetRequest) returns (Series);
   // Patch updates an existing Series
   rpc Patch(SeriesPatchRequest) returns (Series);
-  // Apply applies a patch document to an existing Series
-  rpc Apply(SeriesApplyRequest) returns (Series);
   // List reads Seriess a page at a time.
   rpc List(SeriesListRequest) returns (SeriesListResponse);
 }
 
 message SeriesAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   WorkspaceRef workspace = 3;
   MeterRef meter = 8;
@@ -40,7 +38,7 @@ message SeriesGetRequest {
 
 message SeriesRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
     SeriesRefByStream stream = 2;
   }
 }
@@ -65,11 +63,6 @@ message SeriesPatchRequest {
   SeriesRef ref = 1;
 }
 
-message SeriesApplyRequest {
-  SeriesRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message SeriesListRequest {
   // Bounded because the work is: each filter is a predicate in the same query,
   // so this is what says how much of the database one request may read.
@@ -91,6 +84,16 @@ message SeriesListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  SeriesSelect select = 6;
 }
 
 message SeriesListResponse {

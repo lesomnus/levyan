@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1101,112 +1101,20 @@ func (b0 PeriodPatchRequest_builder) Build() *PeriodPatchRequest {
 	return m0
 }
 
-type PeriodApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PeriodRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PeriodApplyRequest) Reset() {
-	*x = PeriodApplyRequest{}
-	mi := &file_levyan_period_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PeriodApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PeriodApplyRequest) ProtoMessage() {}
-
-func (x *PeriodApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_period_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PeriodApplyRequest) GetRef() *PeriodRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PeriodApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PeriodApplyRequest) SetRef(v *PeriodRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PeriodApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PeriodApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PeriodApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PeriodApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PeriodApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PeriodApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PeriodRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PeriodApplyRequest_builder) Build() *PeriodApplyRequest {
-	m0 := &PeriodApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PeriodListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*PeriodFilter       `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PeriodSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PeriodListRequest) Reset() {
 	*x = PeriodListRequest{}
-	mi := &file_levyan_period_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_period_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1126,7 @@ func (x *PeriodListRequest) String() string {
 func (*PeriodListRequest) ProtoMessage() {}
 
 func (x *PeriodListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_period_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_period_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1259,6 +1167,13 @@ func (x *PeriodListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PeriodListRequest) GetSelect() *PeriodSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PeriodListRequest) SetFilters(v []*PeriodFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1273,6 +1188,21 @@ func (x *PeriodListRequest) SetAfter(v string) {
 
 func (x *PeriodListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PeriodListRequest) SetSelect(v *PeriodSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PeriodListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PeriodListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PeriodListRequest_builder struct {
@@ -1295,6 +1225,15 @@ type PeriodListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PeriodSelect
 }
 
 func (b0 PeriodListRequest_builder) Build() *PeriodListRequest {
@@ -1305,6 +1244,7 @@ func (b0 PeriodListRequest_builder) Build() *PeriodListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1318,7 +1258,7 @@ type PeriodListResponse struct {
 
 func (x *PeriodListResponse) Reset() {
 	*x = PeriodListResponse{}
-	mi := &file_levyan_period_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_period_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1330,7 +1270,7 @@ func (x *PeriodListResponse) String() string {
 func (*PeriodListResponse) ProtoMessage() {}
 
 func (x *PeriodListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_period_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_period_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1397,7 +1337,7 @@ type PeriodFilter struct {
 
 func (x *PeriodFilter) Reset() {
 	*x = PeriodFilter{}
-	mi := &file_levyan_period_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_period_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1409,7 +1349,7 @@ func (x *PeriodFilter) String() string {
 func (*PeriodFilter) ProtoMessage() {}
 
 func (x *PeriodFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_period_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_period_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1460,9 +1400,9 @@ var File_levyan_period_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_period_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x19levyan/period_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x13levyan/period.proto\x1a\x11patch/patch.proto\"\xd6\x02\n" +
-	"\x10PeriodAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x19levyan/period_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x13levyan/period.proto\x1a\torm.proto\"\xde\x02\n" +
+	"\x10PeriodAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x129\n" +
 	"\n" +
 	"date_start\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
@@ -1474,9 +1414,9 @@ const file_levyan_period_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"e\n" +
 	"\x10PeriodGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.PeriodRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.levyan.PeriodSelectR\x06select\"Y\n" +
-	"\tPeriodRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x123\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.levyan.PeriodSelectR\x06select\"a\n" +
+	"\tPeriodRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x123\n" +
 	"\x06begins\x18\x02 \x01(\v2\x19.levyan.PeriodRefByBeginsH\x00R\x06beginsB\x05\n" +
 	"\x03key\"y\n" +
 	"\x11PeriodRefByBegins\x12)\n" +
@@ -1503,28 +1443,25 @@ const file_levyan_period_svc_g_proto_rawDesc = "" +
 	"dateClosed\x12(\n" +
 	"\x10date_closed_null\x18\x17 \x01(\bR\x0edateClosedNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"]\n" +
-	"\x12PeriodApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.PeriodRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\x9c\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"\xca\x01\n" +
 	"\x11PeriodListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.levyan.PeriodFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"U\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.levyan.PeriodSelectR\x06select\"U\n" +
 	"\x12PeriodListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.levyan.PeriodR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"3\n" +
 	"\fPeriodFilter\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.PeriodRefR\x03ref2\x9a\x02\n" +
+	"\x03ref\x18\x01 \x01(\v2\x11.levyan.PeriodRefR\x03ref2\xe5\x01\n" +
 	"\rPeriodService\x12/\n" +
 	"\x03Add\x12\x18.levyan.PeriodAddRequest\x1a\x0e.levyan.Period\x12/\n" +
 	"\x03Get\x12\x18.levyan.PeriodGetRequest\x1a\x0e.levyan.Period\x123\n" +
-	"\x05Patch\x12\x1a.levyan.PeriodPatchRequest\x1a\x0e.levyan.Period\x123\n" +
-	"\x05Apply\x12\x1a.levyan.PeriodApplyRequest\x1a\x0e.levyan.Period\x12=\n" +
+	"\x05Patch\x12\x1a.levyan.PeriodPatchRequest\x1a\x0e.levyan.Period\x12=\n" +
 	"\x04List\x12\x19.levyan.PeriodListRequest\x1a\x1a.levyan.PeriodListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_period_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_period_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_period_svc_g_proto_goTypes = []any{
 	(*PeriodAddRequest)(nil),      // 0: levyan.PeriodAddRequest
 	(*PeriodGetRequest)(nil),      // 1: levyan.PeriodGetRequest
@@ -1532,51 +1469,46 @@ var file_levyan_period_svc_g_proto_goTypes = []any{
 	(*PeriodRefByBegins)(nil),     // 3: levyan.PeriodRefByBegins
 	(*PeriodSelect)(nil),          // 4: levyan.PeriodSelect
 	(*PeriodPatchRequest)(nil),    // 5: levyan.PeriodPatchRequest
-	(*PeriodApplyRequest)(nil),    // 6: levyan.PeriodApplyRequest
-	(*PeriodListRequest)(nil),     // 7: levyan.PeriodListRequest
-	(*PeriodListResponse)(nil),    // 8: levyan.PeriodListResponse
-	(*PeriodFilter)(nil),          // 9: levyan.PeriodFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 12: levyan.TenantSelect
-	(*patchpb.Patch)(nil),         // 13: patch.Patch
-	(*Period)(nil),                // 14: levyan.Period
+	(*PeriodListRequest)(nil),     // 6: levyan.PeriodListRequest
+	(*PeriodListResponse)(nil),    // 7: levyan.PeriodListResponse
+	(*PeriodFilter)(nil),          // 8: levyan.PeriodFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 11: levyan.TenantSelect
+	(*Period)(nil),                // 12: levyan.Period
 }
 var file_levyan_period_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.PeriodAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.PeriodAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	11, // 2: levyan.PeriodAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	11, // 3: levyan.PeriodAddRequest.date_closed:type_name -> google.protobuf.Timestamp
-	11, // 4: levyan.PeriodAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.PeriodAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.PeriodAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	10, // 2: levyan.PeriodAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	10, // 3: levyan.PeriodAddRequest.date_closed:type_name -> google.protobuf.Timestamp
+	10, // 4: levyan.PeriodAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 5: levyan.PeriodGetRequest.ref:type_name -> levyan.PeriodRef
 	4,  // 6: levyan.PeriodGetRequest.select:type_name -> levyan.PeriodSelect
 	3,  // 7: levyan.PeriodRef.begins:type_name -> levyan.PeriodRefByBegins
-	10, // 8: levyan.PeriodRefByBegins.tenant:type_name -> levyan.TenantRef
-	11, // 9: levyan.PeriodRefByBegins.date_start:type_name -> google.protobuf.Timestamp
-	12, // 10: levyan.PeriodSelect.tenant:type_name -> levyan.TenantSelect
+	9,  // 8: levyan.PeriodRefByBegins.tenant:type_name -> levyan.TenantRef
+	10, // 9: levyan.PeriodRefByBegins.date_start:type_name -> google.protobuf.Timestamp
+	11, // 10: levyan.PeriodSelect.tenant:type_name -> levyan.TenantSelect
 	2,  // 11: levyan.PeriodPatchRequest.ref:type_name -> levyan.PeriodRef
-	11, // 12: levyan.PeriodPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
-	11, // 13: levyan.PeriodPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 14: levyan.PeriodApplyRequest.ref:type_name -> levyan.PeriodRef
-	13, // 15: levyan.PeriodApplyRequest.patch:type_name -> patch.Patch
-	9,  // 16: levyan.PeriodListRequest.filters:type_name -> levyan.PeriodFilter
-	14, // 17: levyan.PeriodListResponse.items:type_name -> levyan.Period
-	2,  // 18: levyan.PeriodFilter.ref:type_name -> levyan.PeriodRef
-	0,  // 19: levyan.PeriodService.Add:input_type -> levyan.PeriodAddRequest
-	1,  // 20: levyan.PeriodService.Get:input_type -> levyan.PeriodGetRequest
-	5,  // 21: levyan.PeriodService.Patch:input_type -> levyan.PeriodPatchRequest
-	6,  // 22: levyan.PeriodService.Apply:input_type -> levyan.PeriodApplyRequest
-	7,  // 23: levyan.PeriodService.List:input_type -> levyan.PeriodListRequest
-	14, // 24: levyan.PeriodService.Add:output_type -> levyan.Period
-	14, // 25: levyan.PeriodService.Get:output_type -> levyan.Period
-	14, // 26: levyan.PeriodService.Patch:output_type -> levyan.Period
-	14, // 27: levyan.PeriodService.Apply:output_type -> levyan.Period
-	8,  // 28: levyan.PeriodService.List:output_type -> levyan.PeriodListResponse
-	24, // [24:29] is the sub-list for method output_type
-	19, // [19:24] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	10, // 12: levyan.PeriodPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
+	10, // 13: levyan.PeriodPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 14: levyan.PeriodListRequest.filters:type_name -> levyan.PeriodFilter
+	4,  // 15: levyan.PeriodListRequest.select:type_name -> levyan.PeriodSelect
+	12, // 16: levyan.PeriodListResponse.items:type_name -> levyan.Period
+	2,  // 17: levyan.PeriodFilter.ref:type_name -> levyan.PeriodRef
+	0,  // 18: levyan.PeriodService.Add:input_type -> levyan.PeriodAddRequest
+	1,  // 19: levyan.PeriodService.Get:input_type -> levyan.PeriodGetRequest
+	5,  // 20: levyan.PeriodService.Patch:input_type -> levyan.PeriodPatchRequest
+	6,  // 21: levyan.PeriodService.List:input_type -> levyan.PeriodListRequest
+	12, // 22: levyan.PeriodService.Add:output_type -> levyan.Period
+	12, // 23: levyan.PeriodService.Get:output_type -> levyan.Period
+	12, // 24: levyan.PeriodService.Patch:output_type -> levyan.Period
+	7,  // 25: levyan.PeriodService.List:output_type -> levyan.PeriodListResponse
+	22, // [22:26] is the sub-list for method output_type
+	18, // [18:22] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_levyan_period_svc_g_proto_init() }
@@ -1596,7 +1528,7 @@ func file_levyan_period_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_period_svc_g_proto_rawDesc), len(file_levyan_period_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

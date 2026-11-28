@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1289,112 +1289,20 @@ func (b0 AllowancePatchRequest_builder) Build() *AllowancePatchRequest {
 	return m0
 }
 
-type AllowanceApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *AllowanceRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *AllowanceApplyRequest) Reset() {
-	*x = AllowanceApplyRequest{}
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AllowanceApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AllowanceApplyRequest) ProtoMessage() {}
-
-func (x *AllowanceApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *AllowanceApplyRequest) GetRef() *AllowanceRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *AllowanceApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *AllowanceApplyRequest) SetRef(v *AllowanceRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *AllowanceApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *AllowanceApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *AllowanceApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *AllowanceApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *AllowanceApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type AllowanceApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *AllowanceRef
-	Patch *patchpb.Patch
-}
-
-func (b0 AllowanceApplyRequest_builder) Build() *AllowanceApplyRequest {
-	m0 := &AllowanceApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type AllowanceListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*AllowanceFilter    `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *AllowanceSelect       `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AllowanceListRequest) Reset() {
 	*x = AllowanceListRequest{}
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_allowance_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1406,7 +1314,7 @@ func (x *AllowanceListRequest) String() string {
 func (*AllowanceListRequest) ProtoMessage() {}
 
 func (x *AllowanceListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[6]
+	mi := &file_levyan_allowance_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1447,6 +1355,13 @@ func (x *AllowanceListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *AllowanceListRequest) GetSelect() *AllowanceSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *AllowanceListRequest) SetFilters(v []*AllowanceFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1461,6 +1376,21 @@ func (x *AllowanceListRequest) SetAfter(v string) {
 
 func (x *AllowanceListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *AllowanceListRequest) SetSelect(v *AllowanceSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *AllowanceListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *AllowanceListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type AllowanceListRequest_builder struct {
@@ -1483,6 +1413,15 @@ type AllowanceListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *AllowanceSelect
 }
 
 func (b0 AllowanceListRequest_builder) Build() *AllowanceListRequest {
@@ -1493,6 +1432,7 @@ func (b0 AllowanceListRequest_builder) Build() *AllowanceListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1506,7 +1446,7 @@ type AllowanceListResponse struct {
 
 func (x *AllowanceListResponse) Reset() {
 	*x = AllowanceListResponse{}
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_allowance_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1518,7 +1458,7 @@ func (x *AllowanceListResponse) String() string {
 func (*AllowanceListResponse) ProtoMessage() {}
 
 func (x *AllowanceListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_allowance_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1586,7 +1526,7 @@ type AllowanceFilter struct {
 
 func (x *AllowanceFilter) Reset() {
 	*x = AllowanceFilter{}
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_allowance_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1598,7 +1538,7 @@ func (x *AllowanceFilter) String() string {
 func (*AllowanceFilter) ProtoMessage() {}
 
 func (x *AllowanceFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_allowance_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_allowance_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1673,9 +1613,9 @@ var File_levyan_allowance_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_allowance_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1clevyan/allowance_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16levyan/allowance.proto\x1a\x18levyan/meter_svc.g.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\xb9\x04\n" +
-	"\x13AllowanceAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x1clevyan/allowance_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16levyan/allowance.proto\x1a\x18levyan/meter_svc.g.proto\x1a\x1blevyan/operator_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xc1\x04\n" +
+	"\x13AllowanceAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12&\n" +
 	"\x05meter\x18\b \x01(\v2\x10.levyan.MeterRefR\x05meter\x12!\n" +
@@ -1692,9 +1632,9 @@ const file_levyan_allowance_svc_g_proto_rawDesc = "" +
 	"end_reason\x18\x12 \x01(\tB\x05\xaa\x01\x02\b\x02R\tendReason\"n\n" +
 	"\x13AllowanceGetRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.AllowanceRefR\x03ref\x12/\n" +
-	"\x06select\x18\x02 \x01(\v2\x17.levyan.AllowanceSelectR\x06select\"'\n" +
-	"\fAllowanceRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x17.levyan.AllowanceSelectR\x06select\"/\n" +
+	"\fAllowanceRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xa1\x04\n" +
 	"\x0fAllowanceSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12,\n" +
@@ -1724,92 +1664,84 @@ const file_levyan_allowance_svc_g_proto_rawDesc = "" +
 	"\bended_by\x18\" \x01(\v2\x13.levyan.OperatorRefR\aendedBy\x12\"\n" +
 	"\rended_by_null\x18# \x01(\bR\vendedByNull\x12\x1d\n" +
 	"\n" +
-	"end_reason\x18$ \x01(\tR\tendReason\"c\n" +
-	"\x15AllowanceApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.levyan.AllowanceRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\xa2\x01\n" +
+	"end_reason\x18$ \x01(\tR\tendReason\"\xd3\x01\n" +
 	"\x14AllowanceListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.levyan.AllowanceFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"[\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12/\n" +
+	"\x06select\x18\x06 \x01(\v2\x17.levyan.AllowanceSelectR\x06select\"[\n" +
 	"\x15AllowanceListResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.levyan.AllowanceR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"m\n" +
 	"\x0fAllowanceFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.AllowanceRefR\x03ref\x122\n" +
-	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\xbb\x02\n" +
+	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\x80\x02\n" +
 	"\x10AllowanceService\x125\n" +
 	"\x03Add\x12\x1b.levyan.AllowanceAddRequest\x1a\x11.levyan.Allowance\x125\n" +
 	"\x03Get\x12\x1b.levyan.AllowanceGetRequest\x1a\x11.levyan.Allowance\x129\n" +
-	"\x05Patch\x12\x1d.levyan.AllowancePatchRequest\x1a\x11.levyan.Allowance\x129\n" +
-	"\x05Apply\x12\x1d.levyan.AllowanceApplyRequest\x1a\x11.levyan.Allowance\x12C\n" +
+	"\x05Patch\x12\x1d.levyan.AllowancePatchRequest\x1a\x11.levyan.Allowance\x12C\n" +
 	"\x04List\x12\x1c.levyan.AllowanceListRequest\x1a\x1d.levyan.AllowanceListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_allowance_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_levyan_allowance_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_levyan_allowance_svc_g_proto_goTypes = []any{
 	(*AllowanceAddRequest)(nil),   // 0: levyan.AllowanceAddRequest
 	(*AllowanceGetRequest)(nil),   // 1: levyan.AllowanceGetRequest
 	(*AllowanceRef)(nil),          // 2: levyan.AllowanceRef
 	(*AllowanceSelect)(nil),       // 3: levyan.AllowanceSelect
 	(*AllowancePatchRequest)(nil), // 4: levyan.AllowancePatchRequest
-	(*AllowanceApplyRequest)(nil), // 5: levyan.AllowanceApplyRequest
-	(*AllowanceListRequest)(nil),  // 6: levyan.AllowanceListRequest
-	(*AllowanceListResponse)(nil), // 7: levyan.AllowanceListResponse
-	(*AllowanceFilter)(nil),       // 8: levyan.AllowanceFilter
-	(*TenantRef)(nil),             // 9: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 10: levyan.WorkspaceRef
-	(*MeterRef)(nil),              // 11: levyan.MeterRef
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*OperatorRef)(nil),           // 13: levyan.OperatorRef
-	(*TenantSelect)(nil),          // 14: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 15: levyan.WorkspaceSelect
-	(*MeterSelect)(nil),           // 16: levyan.MeterSelect
-	(*OperatorSelect)(nil),        // 17: levyan.OperatorSelect
-	(*patchpb.Patch)(nil),         // 18: patch.Patch
-	(*Allowance)(nil),             // 19: levyan.Allowance
+	(*AllowanceListRequest)(nil),  // 5: levyan.AllowanceListRequest
+	(*AllowanceListResponse)(nil), // 6: levyan.AllowanceListResponse
+	(*AllowanceFilter)(nil),       // 7: levyan.AllowanceFilter
+	(*TenantRef)(nil),             // 8: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 9: levyan.WorkspaceRef
+	(*MeterRef)(nil),              // 10: levyan.MeterRef
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*OperatorRef)(nil),           // 12: levyan.OperatorRef
+	(*TenantSelect)(nil),          // 13: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 14: levyan.WorkspaceSelect
+	(*MeterSelect)(nil),           // 15: levyan.MeterSelect
+	(*OperatorSelect)(nil),        // 16: levyan.OperatorSelect
+	(*Allowance)(nil),             // 17: levyan.Allowance
 }
 var file_levyan_allowance_svc_g_proto_depIdxs = []int32{
-	9,  // 0: levyan.AllowanceAddRequest.tenant:type_name -> levyan.TenantRef
-	10, // 1: levyan.AllowanceAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	11, // 2: levyan.AllowanceAddRequest.meter:type_name -> levyan.MeterRef
-	12, // 3: levyan.AllowanceAddRequest.date_effective:type_name -> google.protobuf.Timestamp
-	12, // 4: levyan.AllowanceAddRequest.date_expires:type_name -> google.protobuf.Timestamp
-	12, // 5: levyan.AllowanceAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	13, // 6: levyan.AllowanceAddRequest.granted_by:type_name -> levyan.OperatorRef
-	13, // 7: levyan.AllowanceAddRequest.ended_by:type_name -> levyan.OperatorRef
+	8,  // 0: levyan.AllowanceAddRequest.tenant:type_name -> levyan.TenantRef
+	9,  // 1: levyan.AllowanceAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	10, // 2: levyan.AllowanceAddRequest.meter:type_name -> levyan.MeterRef
+	11, // 3: levyan.AllowanceAddRequest.date_effective:type_name -> google.protobuf.Timestamp
+	11, // 4: levyan.AllowanceAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 5: levyan.AllowanceAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	12, // 6: levyan.AllowanceAddRequest.granted_by:type_name -> levyan.OperatorRef
+	12, // 7: levyan.AllowanceAddRequest.ended_by:type_name -> levyan.OperatorRef
 	2,  // 8: levyan.AllowanceGetRequest.ref:type_name -> levyan.AllowanceRef
 	3,  // 9: levyan.AllowanceGetRequest.select:type_name -> levyan.AllowanceSelect
-	14, // 10: levyan.AllowanceSelect.tenant:type_name -> levyan.TenantSelect
-	15, // 11: levyan.AllowanceSelect.workspace:type_name -> levyan.WorkspaceSelect
-	16, // 12: levyan.AllowanceSelect.meter:type_name -> levyan.MeterSelect
-	17, // 13: levyan.AllowanceSelect.granted_by:type_name -> levyan.OperatorSelect
-	17, // 14: levyan.AllowanceSelect.ended_by:type_name -> levyan.OperatorSelect
+	13, // 10: levyan.AllowanceSelect.tenant:type_name -> levyan.TenantSelect
+	14, // 11: levyan.AllowanceSelect.workspace:type_name -> levyan.WorkspaceSelect
+	15, // 12: levyan.AllowanceSelect.meter:type_name -> levyan.MeterSelect
+	16, // 13: levyan.AllowanceSelect.granted_by:type_name -> levyan.OperatorSelect
+	16, // 14: levyan.AllowanceSelect.ended_by:type_name -> levyan.OperatorSelect
 	2,  // 15: levyan.AllowancePatchRequest.ref:type_name -> levyan.AllowanceRef
-	12, // 16: levyan.AllowancePatchRequest.date_expires:type_name -> google.protobuf.Timestamp
-	12, // 17: levyan.AllowancePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	13, // 18: levyan.AllowancePatchRequest.ended_by:type_name -> levyan.OperatorRef
-	2,  // 19: levyan.AllowanceApplyRequest.ref:type_name -> levyan.AllowanceRef
-	18, // 20: levyan.AllowanceApplyRequest.patch:type_name -> patch.Patch
-	8,  // 21: levyan.AllowanceListRequest.filters:type_name -> levyan.AllowanceFilter
-	19, // 22: levyan.AllowanceListResponse.items:type_name -> levyan.Allowance
-	2,  // 23: levyan.AllowanceFilter.ref:type_name -> levyan.AllowanceRef
-	10, // 24: levyan.AllowanceFilter.workspace:type_name -> levyan.WorkspaceRef
-	0,  // 25: levyan.AllowanceService.Add:input_type -> levyan.AllowanceAddRequest
-	1,  // 26: levyan.AllowanceService.Get:input_type -> levyan.AllowanceGetRequest
-	4,  // 27: levyan.AllowanceService.Patch:input_type -> levyan.AllowancePatchRequest
-	5,  // 28: levyan.AllowanceService.Apply:input_type -> levyan.AllowanceApplyRequest
-	6,  // 29: levyan.AllowanceService.List:input_type -> levyan.AllowanceListRequest
-	19, // 30: levyan.AllowanceService.Add:output_type -> levyan.Allowance
-	19, // 31: levyan.AllowanceService.Get:output_type -> levyan.Allowance
-	19, // 32: levyan.AllowanceService.Patch:output_type -> levyan.Allowance
-	19, // 33: levyan.AllowanceService.Apply:output_type -> levyan.Allowance
-	7,  // 34: levyan.AllowanceService.List:output_type -> levyan.AllowanceListResponse
-	30, // [30:35] is the sub-list for method output_type
-	25, // [25:30] is the sub-list for method input_type
-	25, // [25:25] is the sub-list for extension type_name
-	25, // [25:25] is the sub-list for extension extendee
-	0,  // [0:25] is the sub-list for field type_name
+	11, // 16: levyan.AllowancePatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 17: levyan.AllowancePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	12, // 18: levyan.AllowancePatchRequest.ended_by:type_name -> levyan.OperatorRef
+	7,  // 19: levyan.AllowanceListRequest.filters:type_name -> levyan.AllowanceFilter
+	3,  // 20: levyan.AllowanceListRequest.select:type_name -> levyan.AllowanceSelect
+	17, // 21: levyan.AllowanceListResponse.items:type_name -> levyan.Allowance
+	2,  // 22: levyan.AllowanceFilter.ref:type_name -> levyan.AllowanceRef
+	9,  // 23: levyan.AllowanceFilter.workspace:type_name -> levyan.WorkspaceRef
+	0,  // 24: levyan.AllowanceService.Add:input_type -> levyan.AllowanceAddRequest
+	1,  // 25: levyan.AllowanceService.Get:input_type -> levyan.AllowanceGetRequest
+	4,  // 26: levyan.AllowanceService.Patch:input_type -> levyan.AllowancePatchRequest
+	5,  // 27: levyan.AllowanceService.List:input_type -> levyan.AllowanceListRequest
+	17, // 28: levyan.AllowanceService.Add:output_type -> levyan.Allowance
+	17, // 29: levyan.AllowanceService.Get:output_type -> levyan.Allowance
+	17, // 30: levyan.AllowanceService.Patch:output_type -> levyan.Allowance
+	6,  // 31: levyan.AllowanceService.List:output_type -> levyan.AllowanceListResponse
+	28, // [28:32] is the sub-list for method output_type
+	24, // [24:28] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_levyan_allowance_svc_g_proto_init() }
@@ -1831,7 +1763,7 @@ func file_levyan_allowance_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_allowance_svc_g_proto_rawDesc), len(file_levyan_allowance_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

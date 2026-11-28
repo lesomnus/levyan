@@ -6,7 +6,7 @@ import "levyan/billing_account_svc.g.proto";
 import "levyan/credit_note.proto";
 import "levyan/invoice_svc.g.proto";
 import "levyan/payday/tenant_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -17,14 +17,12 @@ service CreditNoteService {
   rpc Get(CreditNoteGetRequest) returns (CreditNote);
   // Patch updates an existing CreditNote
   rpc Patch(CreditNotePatchRequest) returns (CreditNote);
-  // Apply applies a patch document to an existing CreditNote
-  rpc Apply(CreditNoteApplyRequest) returns (CreditNote);
   // List reads CreditNotes a page at a time.
   rpc List(CreditNoteListRequest) returns (CreditNoteListResponse);
 }
 
 message CreditNoteAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   InvoiceRef invoice = 8;
   BillingAccountRef billing_account = 9;
@@ -51,7 +49,7 @@ message CreditNoteGetRequest {
 
 message CreditNoteRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
     CreditNoteRefByNumber number = 22;
   }
 }
@@ -108,11 +106,6 @@ message CreditNotePatchRequest {
   bool date_updated_force = 27;
 }
 
-message CreditNoteApplyRequest {
-  CreditNoteRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message CreditNoteListRequest {
   // Bounded because the work is: each filter is a predicate in the same query,
   // so this is what says how much of the database one request may read.
@@ -134,6 +127,16 @@ message CreditNoteListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  CreditNoteSelect select = 6;
 }
 
 message CreditNoteListResponse {

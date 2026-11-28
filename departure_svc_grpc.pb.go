@@ -25,7 +25,6 @@ const (
 	DepartureService_Add_FullMethodName   = "/levyan.DepartureService/Add"
 	DepartureService_Get_FullMethodName   = "/levyan.DepartureService/Get"
 	DepartureService_Patch_FullMethodName = "/levyan.DepartureService/Patch"
-	DepartureService_Apply_FullMethodName = "/levyan.DepartureService/Apply"
 )
 
 // DepartureServiceClient is the client API for DepartureService service.
@@ -38,8 +37,6 @@ type DepartureServiceClient interface {
 	Get(ctx context.Context, in *DepartureGetRequest, opts ...grpc.CallOption) (*Departure, error)
 	// Patch updates an existing Departure
 	Patch(ctx context.Context, in *DeparturePatchRequest, opts ...grpc.CallOption) (*Departure, error)
-	// Apply applies a patch document to an existing Departure
-	Apply(ctx context.Context, in *DepartureApplyRequest, opts ...grpc.CallOption) (*Departure, error)
 }
 
 type departureServiceClient struct {
@@ -80,16 +77,6 @@ func (c *departureServiceClient) Patch(ctx context.Context, in *DeparturePatchRe
 	return out, nil
 }
 
-func (c *departureServiceClient) Apply(ctx context.Context, in *DepartureApplyRequest, opts ...grpc.CallOption) (*Departure, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Departure)
-	err := c.cc.Invoke(ctx, DepartureService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // DepartureServiceServer is the server API for DepartureService service.
 // All implementations must embed UnimplementedDepartureServiceServer
 // for forward compatibility.
@@ -100,8 +87,6 @@ type DepartureServiceServer interface {
 	Get(context.Context, *DepartureGetRequest) (*Departure, error)
 	// Patch updates an existing Departure
 	Patch(context.Context, *DeparturePatchRequest) (*Departure, error)
-	// Apply applies a patch document to an existing Departure
-	Apply(context.Context, *DepartureApplyRequest) (*Departure, error)
 	mustEmbedUnimplementedDepartureServiceServer()
 }
 
@@ -120,9 +105,6 @@ func (UnimplementedDepartureServiceServer) Get(context.Context, *DepartureGetReq
 }
 func (UnimplementedDepartureServiceServer) Patch(context.Context, *DeparturePatchRequest) (*Departure, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedDepartureServiceServer) Apply(context.Context, *DepartureApplyRequest) (*Departure, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedDepartureServiceServer) mustEmbedUnimplementedDepartureServiceServer() {}
 func (UnimplementedDepartureServiceServer) testEmbeddedByValue()                          {}
@@ -199,24 +181,6 @@ func _DepartureService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _DepartureService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DepartureApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DepartureServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DepartureService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DepartureServiceServer).Apply(ctx, req.(*DepartureApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // DepartureService_ServiceDesc is the grpc.ServiceDesc for DepartureService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -235,10 +199,6 @@ var DepartureService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _DepartureService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _DepartureService_Apply_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

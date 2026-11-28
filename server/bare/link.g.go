@@ -8,13 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	link "github.com/lesomnus/levyan/internal/ent/link"
-	offer "github.com/lesomnus/levyan/internal/ent/offer"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -38,11 +34,14 @@ type LinkServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewLinkServiceServer(db *ent.Client, opts ...Option) levyan.LinkServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return LinkServiceServer{Store: s.Store}
 }
@@ -212,12 +211,12 @@ func (st LinkServiceServer) create(ctx context.Context, req *levyan.LinkAddReque
 		}
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	}
 	q.SetBegan(int32(req.GetBegan()))
 	q.SetEnded(int32(req.GetEnded()))
@@ -233,7 +232,7 @@ func (st LinkServiceServer) create(ctx context.Context, req *levyan.LinkAddReque
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -241,7 +240,10 @@ func (st LinkServiceServer) create(ctx context.Context, req *levyan.LinkAddReque
 }
 
 func (s LinkServiceServer) Add(ctx context.Context, req *levyan.LinkAddRequest) (*levyan.Link, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -256,7 +258,7 @@ func (s LinkServiceServer) Add(ctx context.Context, req *levyan.LinkAddRequest) 
 	}
 
 	var stored *ent.Link
-	if snapshotOptions(s.Rec, levyan.LinkService_Add_FullMethodName).Value {
+	if s.images(levyan.LinkService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -282,10 +284,11 @@ func (s LinkServiceServer) Add(ctx context.Context, req *levyan.LinkAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.LinkService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Link",
+		By:     levyan.LinkService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -339,7 +342,9 @@ func (s LinkServiceServer) Get(ctx context.Context, req *levyan.LinkGetRequest) 
 	}
 
 	q := s.Db.Link.Query().Where(p)
-	LinkSelectInit(q, req.GetSelect())
+	if err := LinkSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -392,43 +397,91 @@ func LinkSelectedFields(m *levyan.LinkSelect) []string {
 	return vs
 }
 
-func LinkSelect(q *ent.LinkQuery, m *levyan.LinkSelect) {
+// LinkSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func LinkSelect(ctx context.Context, scope Scope, q *ent.LinkQuery, m *levyan.LinkSelect) error {
 	if !m.GetAll() {
 		fields := LinkSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasBillingAccount() {
+		p, err := BillingAccountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithBillingAccount(func(q *ent.BillingAccountQuery) {
-			q.Where(billingaccount.DateErasedIsNil())
-			BillingAccountSelect(q, m.GetBillingAccount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = BillingAccountSelect(ctx, scope, q, m.GetBillingAccount())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasOffer() {
+		p, err := OfferNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithOffer(func(q *ent.OfferQuery) {
-			q.Where(offer.DateErasedIsNil())
-			OfferSelect(q, m.GetOffer())
+			if p != nil {
+				q.Where(p)
+			}
+			err = OfferSelect(ctx, scope, q, m.GetOffer())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func LinkSelectInit(q *ent.LinkQuery, m *levyan.LinkSelect) {
+// LinkSelectInit is [LinkSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func LinkSelectInit(ctx context.Context, scope Scope, q *ent.LinkQuery, m *levyan.LinkSelect) error {
 	if m != nil {
-		LinkSelect(q, m)
+		return LinkSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s LinkServiceServer) Patch(ctx context.Context, req *levyan.LinkPatchRequest) (*levyan.Link, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(linkOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -477,13 +530,6 @@ var linkOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_link_proto, "Link")
 var linkPatchColumns = entpatch.Columns{
 	1: link.FieldId, 2: link.TenantColumn, 3: link.WorkspaceColumn, 8: link.FieldPayer, 9: link.BillingAccountColumn, 10: link.FieldDateStart, 11: link.FieldDateEnd, 12: link.FieldBegan, 16: link.FieldEnded, 17: link.OfferColumn, 13: link.FieldDateUpdated, 14: link.FieldDateErased, 15: link.FieldDateCreated}
 
-func (s LinkServiceServer) Apply(ctx context.Context, req *levyan.LinkApplyRequest) (*levyan.Link, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.LinkService_Apply_FullMethodName)
-}
-
 func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *patchpb.Patch, by string) (*levyan.Link, error) {
 	plan := &ormpatch.Plan{Entity: linkOrmEntity}
 	if doc != nil {
@@ -495,6 +541,14 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 10, 11, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, linkPatchColumns, s.Db.Dialect())
@@ -505,7 +559,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -526,7 +580,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 	}
 
 	var previous *levyan.Link
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -595,7 +649,8 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Link",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1217,112 +1217,20 @@ func (b0 MeterPatchRequest_builder) Build() *MeterPatchRequest {
 	return m0
 }
 
-type MeterApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *MeterRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *MeterApplyRequest) Reset() {
-	*x = MeterApplyRequest{}
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MeterApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MeterApplyRequest) ProtoMessage() {}
-
-func (x *MeterApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *MeterApplyRequest) GetRef() *MeterRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *MeterApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *MeterApplyRequest) SetRef(v *MeterRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *MeterApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *MeterApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *MeterApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *MeterApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *MeterApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type MeterApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *MeterRef
-	Patch *patchpb.Patch
-}
-
-func (b0 MeterApplyRequest_builder) Build() *MeterApplyRequest {
-	m0 := &MeterApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type MeterListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*MeterFilter        `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *MeterSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *MeterListRequest) Reset() {
 	*x = MeterListRequest{}
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_meter_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1334,7 +1242,7 @@ func (x *MeterListRequest) String() string {
 func (*MeterListRequest) ProtoMessage() {}
 
 func (x *MeterListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_meter_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1375,6 +1283,13 @@ func (x *MeterListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *MeterListRequest) GetSelect() *MeterSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *MeterListRequest) SetFilters(v []*MeterFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1389,6 +1304,21 @@ func (x *MeterListRequest) SetAfter(v string) {
 
 func (x *MeterListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *MeterListRequest) SetSelect(v *MeterSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *MeterListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *MeterListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type MeterListRequest_builder struct {
@@ -1411,6 +1341,15 @@ type MeterListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *MeterSelect
 }
 
 func (b0 MeterListRequest_builder) Build() *MeterListRequest {
@@ -1421,6 +1360,7 @@ func (b0 MeterListRequest_builder) Build() *MeterListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1434,7 +1374,7 @@ type MeterListResponse struct {
 
 func (x *MeterListResponse) Reset() {
 	*x = MeterListResponse{}
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_meter_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1446,7 +1386,7 @@ func (x *MeterListResponse) String() string {
 func (*MeterListResponse) ProtoMessage() {}
 
 func (x *MeterListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_meter_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1513,7 +1453,7 @@ type MeterFilter struct {
 
 func (x *MeterFilter) Reset() {
 	*x = MeterFilter{}
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_meter_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1525,7 +1465,7 @@ func (x *MeterFilter) String() string {
 func (*MeterFilter) ProtoMessage() {}
 
 func (x *MeterFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_meter_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_meter_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1576,9 +1516,9 @@ var File_levyan_meter_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_meter_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18levyan/meter_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12levyan/meter.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\x8f\x03\n" +
-	"\x0fMeterAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x18levyan/meter_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12levyan/meter.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\torm.proto\"\x97\x03\n" +
+	"\x0fMeterAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12\x17\n" +
@@ -1591,9 +1531,9 @@ const file_levyan_meter_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"b\n" +
 	"\x0fMeterGetRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.MeterRefR\x03ref\x12+\n" +
-	"\x06select\x18\x02 \x01(\v2\x13.levyan.MeterSelectR\x06select\"T\n" +
-	"\bMeterRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12/\n" +
+	"\x06select\x18\x02 \x01(\v2\x13.levyan.MeterSelectR\x06select\"\\\n" +
+	"\bMeterRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12/\n" +
 	"\x05keyed\x18\b \x01(\v2\x17.levyan.MeterRefByKeyedH\x00R\x05keyedB\x05\n" +
 	"\x03key\"N\n" +
 	"\x0fMeterRefByKeyed\x12\x10\n" +
@@ -1620,28 +1560,25 @@ const file_levyan_meter_svc_g_proto_rawDesc = "" +
 	" \x01(\tR\x04name\x12\x12\n" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"[\n" +
-	"\x11MeterApplyRequest\x12\"\n" +
-	"\x03ref\x18\x01 \x01(\v2\x10.levyan.MeterRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\x9a\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"\xc7\x01\n" +
 	"\x10MeterListRequest\x12-\n" +
 	"\afilters\x18\x01 \x03(\v2\x13.levyan.MeterFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"S\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12+\n" +
+	"\x06select\x18\x06 \x01(\v2\x13.levyan.MeterSelectR\x06select\"S\n" +
 	"\x11MeterListResponse\x12#\n" +
 	"\x05items\x18\x01 \x03(\v2\r.levyan.MeterR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"1\n" +
 	"\vMeterFilter\x12\"\n" +
-	"\x03ref\x18\x01 \x01(\v2\x10.levyan.MeterRefR\x03ref2\x8f\x02\n" +
+	"\x03ref\x18\x01 \x01(\v2\x10.levyan.MeterRefR\x03ref2\xdc\x01\n" +
 	"\fMeterService\x12-\n" +
 	"\x03Add\x12\x17.levyan.MeterAddRequest\x1a\r.levyan.Meter\x12-\n" +
 	"\x03Get\x12\x17.levyan.MeterGetRequest\x1a\r.levyan.Meter\x121\n" +
-	"\x05Patch\x12\x19.levyan.MeterPatchRequest\x1a\r.levyan.Meter\x121\n" +
-	"\x05Apply\x12\x19.levyan.MeterApplyRequest\x1a\r.levyan.Meter\x12;\n" +
+	"\x05Patch\x12\x19.levyan.MeterPatchRequest\x1a\r.levyan.Meter\x12;\n" +
 	"\x04List\x12\x18.levyan.MeterListRequest\x1a\x19.levyan.MeterListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_meter_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_meter_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_meter_svc_g_proto_goTypes = []any{
 	(*MeterAddRequest)(nil),       // 0: levyan.MeterAddRequest
 	(*MeterGetRequest)(nil),       // 1: levyan.MeterGetRequest
@@ -1649,50 +1586,45 @@ var file_levyan_meter_svc_g_proto_goTypes = []any{
 	(*MeterRefByKeyed)(nil),       // 3: levyan.MeterRefByKeyed
 	(*MeterSelect)(nil),           // 4: levyan.MeterSelect
 	(*MeterPatchRequest)(nil),     // 5: levyan.MeterPatchRequest
-	(*MeterApplyRequest)(nil),     // 6: levyan.MeterApplyRequest
-	(*MeterListRequest)(nil),      // 7: levyan.MeterListRequest
-	(*MeterListResponse)(nil),     // 8: levyan.MeterListResponse
-	(*MeterFilter)(nil),           // 9: levyan.MeterFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(MeterKind)(0),                // 11: levyan.MeterKind
-	(Aggregation)(0),              // 12: levyan.Aggregation
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 14: levyan.TenantSelect
-	(*patchpb.Patch)(nil),         // 15: patch.Patch
-	(*Meter)(nil),                 // 16: levyan.Meter
+	(*MeterListRequest)(nil),      // 6: levyan.MeterListRequest
+	(*MeterListResponse)(nil),     // 7: levyan.MeterListResponse
+	(*MeterFilter)(nil),           // 8: levyan.MeterFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(MeterKind)(0),                // 10: levyan.MeterKind
+	(Aggregation)(0),              // 11: levyan.Aggregation
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 13: levyan.TenantSelect
+	(*Meter)(nil),                 // 14: levyan.Meter
 }
 var file_levyan_meter_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.MeterAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.MeterAddRequest.kind:type_name -> levyan.MeterKind
-	12, // 2: levyan.MeterAddRequest.aggregation:type_name -> levyan.Aggregation
-	13, // 3: levyan.MeterAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.MeterAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.MeterAddRequest.kind:type_name -> levyan.MeterKind
+	11, // 2: levyan.MeterAddRequest.aggregation:type_name -> levyan.Aggregation
+	12, // 3: levyan.MeterAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 4: levyan.MeterGetRequest.ref:type_name -> levyan.MeterRef
 	4,  // 5: levyan.MeterGetRequest.select:type_name -> levyan.MeterSelect
 	3,  // 6: levyan.MeterRef.keyed:type_name -> levyan.MeterRefByKeyed
-	10, // 7: levyan.MeterRefByKeyed.tenant:type_name -> levyan.TenantRef
-	14, // 8: levyan.MeterSelect.tenant:type_name -> levyan.TenantSelect
+	9,  // 7: levyan.MeterRefByKeyed.tenant:type_name -> levyan.TenantRef
+	13, // 8: levyan.MeterSelect.tenant:type_name -> levyan.TenantSelect
 	2,  // 9: levyan.MeterPatchRequest.ref:type_name -> levyan.MeterRef
-	13, // 10: levyan.MeterPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 11: levyan.MeterApplyRequest.ref:type_name -> levyan.MeterRef
-	15, // 12: levyan.MeterApplyRequest.patch:type_name -> patch.Patch
-	9,  // 13: levyan.MeterListRequest.filters:type_name -> levyan.MeterFilter
-	16, // 14: levyan.MeterListResponse.items:type_name -> levyan.Meter
-	2,  // 15: levyan.MeterFilter.ref:type_name -> levyan.MeterRef
-	0,  // 16: levyan.MeterService.Add:input_type -> levyan.MeterAddRequest
-	1,  // 17: levyan.MeterService.Get:input_type -> levyan.MeterGetRequest
-	5,  // 18: levyan.MeterService.Patch:input_type -> levyan.MeterPatchRequest
-	6,  // 19: levyan.MeterService.Apply:input_type -> levyan.MeterApplyRequest
-	7,  // 20: levyan.MeterService.List:input_type -> levyan.MeterListRequest
-	16, // 21: levyan.MeterService.Add:output_type -> levyan.Meter
-	16, // 22: levyan.MeterService.Get:output_type -> levyan.Meter
-	16, // 23: levyan.MeterService.Patch:output_type -> levyan.Meter
-	16, // 24: levyan.MeterService.Apply:output_type -> levyan.Meter
-	8,  // 25: levyan.MeterService.List:output_type -> levyan.MeterListResponse
-	21, // [21:26] is the sub-list for method output_type
-	16, // [16:21] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	12, // 10: levyan.MeterPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 11: levyan.MeterListRequest.filters:type_name -> levyan.MeterFilter
+	4,  // 12: levyan.MeterListRequest.select:type_name -> levyan.MeterSelect
+	14, // 13: levyan.MeterListResponse.items:type_name -> levyan.Meter
+	2,  // 14: levyan.MeterFilter.ref:type_name -> levyan.MeterRef
+	0,  // 15: levyan.MeterService.Add:input_type -> levyan.MeterAddRequest
+	1,  // 16: levyan.MeterService.Get:input_type -> levyan.MeterGetRequest
+	5,  // 17: levyan.MeterService.Patch:input_type -> levyan.MeterPatchRequest
+	6,  // 18: levyan.MeterService.List:input_type -> levyan.MeterListRequest
+	14, // 19: levyan.MeterService.Add:output_type -> levyan.Meter
+	14, // 20: levyan.MeterService.Get:output_type -> levyan.Meter
+	14, // 21: levyan.MeterService.Patch:output_type -> levyan.Meter
+	7,  // 22: levyan.MeterService.List:output_type -> levyan.MeterListResponse
+	19, // [19:23] is the sub-list for method output_type
+	15, // [15:19] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_levyan_meter_svc_g_proto_init() }
@@ -1712,7 +1644,7 @@ func file_levyan_meter_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_meter_svc_g_proto_rawDesc), len(file_levyan_meter_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -22,7 +22,6 @@ const (
 	SubscriptionService_Add_FullMethodName   = "/levyan.SubscriptionService/Add"
 	SubscriptionService_Get_FullMethodName   = "/levyan.SubscriptionService/Get"
 	SubscriptionService_Patch_FullMethodName = "/levyan.SubscriptionService/Patch"
-	SubscriptionService_Apply_FullMethodName = "/levyan.SubscriptionService/Apply"
 	SubscriptionService_List_FullMethodName  = "/levyan.SubscriptionService/List"
 )
 
@@ -36,8 +35,6 @@ type SubscriptionServiceClient interface {
 	Get(ctx context.Context, in *SubscriptionGetRequest, opts ...grpc.CallOption) (*Subscription, error)
 	// Patch updates an existing Subscription
 	Patch(ctx context.Context, in *SubscriptionPatchRequest, opts ...grpc.CallOption) (*Subscription, error)
-	// Apply applies a patch document to an existing Subscription
-	Apply(ctx context.Context, in *SubscriptionApplyRequest, opts ...grpc.CallOption) (*Subscription, error)
 	// List reads Subscriptions a page at a time.
 	List(ctx context.Context, in *SubscriptionListRequest, opts ...grpc.CallOption) (*SubscriptionListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *subscriptionServiceClient) Patch(ctx context.Context, in *SubscriptionP
 	return out, nil
 }
 
-func (c *subscriptionServiceClient) Apply(ctx context.Context, in *SubscriptionApplyRequest, opts ...grpc.CallOption) (*Subscription, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Subscription)
-	err := c.cc.Invoke(ctx, SubscriptionService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *subscriptionServiceClient) List(ctx context.Context, in *SubscriptionListRequest, opts ...grpc.CallOption) (*SubscriptionListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SubscriptionListResponse)
@@ -110,8 +97,6 @@ type SubscriptionServiceServer interface {
 	Get(context.Context, *SubscriptionGetRequest) (*Subscription, error)
 	// Patch updates an existing Subscription
 	Patch(context.Context, *SubscriptionPatchRequest) (*Subscription, error)
-	// Apply applies a patch document to an existing Subscription
-	Apply(context.Context, *SubscriptionApplyRequest) (*Subscription, error)
 	// List reads Subscriptions a page at a time.
 	List(context.Context, *SubscriptionListRequest) (*SubscriptionListResponse, error)
 	mustEmbedUnimplementedSubscriptionServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedSubscriptionServiceServer) Get(context.Context, *Subscription
 }
 func (UnimplementedSubscriptionServiceServer) Patch(context.Context, *SubscriptionPatchRequest) (*Subscription, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedSubscriptionServiceServer) Apply(context.Context, *SubscriptionApplyRequest) (*Subscription, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedSubscriptionServiceServer) List(context.Context, *SubscriptionListRequest) (*SubscriptionListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _SubscriptionService_Patch_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SubscriptionService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SubscriptionApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SubscriptionServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SubscriptionService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SubscriptionServiceServer).Apply(ctx, req.(*SubscriptionApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _SubscriptionService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SubscriptionListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var SubscriptionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _SubscriptionService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _SubscriptionService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

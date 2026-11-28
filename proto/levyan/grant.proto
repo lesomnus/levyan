@@ -123,7 +123,7 @@ message Grant {
   bool renews = 19;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {} get: {} patch: {} erase: {}}
     indexes: [
       {
         name: "page"

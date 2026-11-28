@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2999,112 +2999,20 @@ func (b0 InvoicePatchRequest_builder) Build() *InvoicePatchRequest {
 	return m0
 }
 
-type InvoiceApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *InvoiceRef            `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *InvoiceApplyRequest) Reset() {
-	*x = InvoiceApplyRequest{}
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InvoiceApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InvoiceApplyRequest) ProtoMessage() {}
-
-func (x *InvoiceApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *InvoiceApplyRequest) GetRef() *InvoiceRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *InvoiceApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *InvoiceApplyRequest) SetRef(v *InvoiceRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *InvoiceApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *InvoiceApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *InvoiceApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *InvoiceApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *InvoiceApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type InvoiceApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *InvoiceRef
-	Patch *patchpb.Patch
-}
-
-func (b0 InvoiceApplyRequest_builder) Build() *InvoiceApplyRequest {
-	m0 := &InvoiceApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type InvoiceListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*InvoiceFilter      `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *InvoiceSelect         `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *InvoiceListRequest) Reset() {
 	*x = InvoiceListRequest{}
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_invoice_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3116,7 +3024,7 @@ func (x *InvoiceListRequest) String() string {
 func (*InvoiceListRequest) ProtoMessage() {}
 
 func (x *InvoiceListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_invoice_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3157,6 +3065,13 @@ func (x *InvoiceListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *InvoiceListRequest) GetSelect() *InvoiceSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *InvoiceListRequest) SetFilters(v []*InvoiceFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -3171,6 +3086,21 @@ func (x *InvoiceListRequest) SetAfter(v string) {
 
 func (x *InvoiceListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *InvoiceListRequest) SetSelect(v *InvoiceSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *InvoiceListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *InvoiceListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type InvoiceListRequest_builder struct {
@@ -3193,6 +3123,15 @@ type InvoiceListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *InvoiceSelect
 }
 
 func (b0 InvoiceListRequest_builder) Build() *InvoiceListRequest {
@@ -3203,6 +3142,7 @@ func (b0 InvoiceListRequest_builder) Build() *InvoiceListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -3216,7 +3156,7 @@ type InvoiceListResponse struct {
 
 func (x *InvoiceListResponse) Reset() {
 	*x = InvoiceListResponse{}
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_invoice_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3228,7 +3168,7 @@ func (x *InvoiceListResponse) String() string {
 func (*InvoiceListResponse) ProtoMessage() {}
 
 func (x *InvoiceListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_invoice_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3296,7 +3236,7 @@ type InvoiceFilter struct {
 
 func (x *InvoiceFilter) Reset() {
 	*x = InvoiceFilter{}
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_invoice_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3308,7 +3248,7 @@ func (x *InvoiceFilter) String() string {
 func (*InvoiceFilter) ProtoMessage() {}
 
 func (x *InvoiceFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_invoice_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_invoice_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3383,10 +3323,10 @@ var File_levyan_invoice_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_invoice_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1alevyan/invoice_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x14levyan/invoice.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x19levyan/period_svc.g.proto\x1a\x11patch/patch.proto\"\x87\n" +
+	"\x1alevyan/invoice_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x14levyan/invoice.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x19levyan/period_svc.g.proto\x1a\torm.proto\"\x8f\n" +
 	"\n" +
-	"\x11InvoiceAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x11InvoiceAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12B\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x12)\n" +
 	"\x06period\x18\t \x01(\v2\x11.levyan.PeriodRefR\x06period\x129\n" +
@@ -3422,10 +3362,10 @@ const file_levyan_invoice_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"h\n" +
 	"\x11InvoiceGetRequest\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.levyan.InvoiceRefR\x03ref\x12-\n" +
-	"\x06select\x18\x02 \x01(\v2\x15.levyan.InvoiceSelectR\x06select\"[\n" +
+	"\x06select\x18\x02 \x01(\v2\x15.levyan.InvoiceSelectR\x06select\"c\n" +
 	"\n" +
-	"InvoiceRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x124\n" +
+	"InvoiceRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x124\n" +
 	"\x06number\x18\x1a \x01(\v2\x1a.levyan.InvoiceRefByNumberH\x00R\x06numberB\x05\n" +
 	"\x03key\",\n" +
 	"\x12InvoiceRefByNumber\x12\x16\n" +
@@ -3504,29 +3444,26 @@ const file_levyan_invoice_svc_g_proto_rawDesc = "" +
 	"\fdate_carried\x18J \x01(\v2\x1a.google.protobuf.TimestampR\vdateCarried\x12*\n" +
 	"\x11date_carried_null\x18K \x01(\bR\x0fdateCarriedNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"_\n" +
-	"\x13InvoiceApplyRequest\x12$\n" +
-	"\x03ref\x18\x01 \x01(\v2\x12.levyan.InvoiceRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\x9e\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"\xcd\x01\n" +
 	"\x12InvoiceListRequest\x12/\n" +
 	"\afilters\x18\x01 \x03(\v2\x15.levyan.InvoiceFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"W\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12-\n" +
+	"\x06select\x18\x06 \x01(\v2\x15.levyan.InvoiceSelectR\x06select\"W\n" +
 	"\x13InvoiceListResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.levyan.InvoiceR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"y\n" +
 	"\rInvoiceFilter\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.levyan.InvoiceRefR\x03ref\x12B\n" +
-	"\x0fbilling_account\x18\x02 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xa5\x02\n" +
+	"\x0fbilling_account\x18\x02 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xee\x01\n" +
 	"\x0eInvoiceService\x121\n" +
 	"\x03Add\x12\x19.levyan.InvoiceAddRequest\x1a\x0f.levyan.Invoice\x121\n" +
 	"\x03Get\x12\x19.levyan.InvoiceGetRequest\x1a\x0f.levyan.Invoice\x125\n" +
-	"\x05Patch\x12\x1b.levyan.InvoicePatchRequest\x1a\x0f.levyan.Invoice\x125\n" +
-	"\x05Apply\x12\x1b.levyan.InvoiceApplyRequest\x1a\x0f.levyan.Invoice\x12?\n" +
+	"\x05Patch\x12\x1b.levyan.InvoicePatchRequest\x1a\x0f.levyan.Invoice\x12?\n" +
 	"\x04List\x12\x1a.levyan.InvoiceListRequest\x1a\x1b.levyan.InvoiceListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_invoice_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_invoice_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_invoice_svc_g_proto_goTypes = []any{
 	(*InvoiceAddRequest)(nil),     // 0: levyan.InvoiceAddRequest
 	(*InvoiceGetRequest)(nil),     // 1: levyan.InvoiceGetRequest
@@ -3534,73 +3471,68 @@ var file_levyan_invoice_svc_g_proto_goTypes = []any{
 	(*InvoiceRefByNumber)(nil),    // 3: levyan.InvoiceRefByNumber
 	(*InvoiceSelect)(nil),         // 4: levyan.InvoiceSelect
 	(*InvoicePatchRequest)(nil),   // 5: levyan.InvoicePatchRequest
-	(*InvoiceApplyRequest)(nil),   // 6: levyan.InvoiceApplyRequest
-	(*InvoiceListRequest)(nil),    // 7: levyan.InvoiceListRequest
-	(*InvoiceListResponse)(nil),   // 8: levyan.InvoiceListResponse
-	(*InvoiceFilter)(nil),         // 9: levyan.InvoiceFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(*BillingAccountRef)(nil),     // 11: levyan.BillingAccountRef
-	(*PeriodRef)(nil),             // 12: levyan.PeriodRef
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(InvoiceState)(0),             // 14: levyan.InvoiceState
-	(*BillTo)(nil),                // 15: levyan.BillTo
-	(*TenantSelect)(nil),          // 16: levyan.TenantSelect
-	(*BillingAccountSelect)(nil),  // 17: levyan.BillingAccountSelect
-	(*PeriodSelect)(nil),          // 18: levyan.PeriodSelect
-	(*patchpb.Patch)(nil),         // 19: patch.Patch
-	(*Invoice)(nil),               // 20: levyan.Invoice
+	(*InvoiceListRequest)(nil),    // 6: levyan.InvoiceListRequest
+	(*InvoiceListResponse)(nil),   // 7: levyan.InvoiceListResponse
+	(*InvoiceFilter)(nil),         // 8: levyan.InvoiceFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(*BillingAccountRef)(nil),     // 10: levyan.BillingAccountRef
+	(*PeriodRef)(nil),             // 11: levyan.PeriodRef
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(InvoiceState)(0),             // 13: levyan.InvoiceState
+	(*BillTo)(nil),                // 14: levyan.BillTo
+	(*TenantSelect)(nil),          // 15: levyan.TenantSelect
+	(*BillingAccountSelect)(nil),  // 16: levyan.BillingAccountSelect
+	(*PeriodSelect)(nil),          // 17: levyan.PeriodSelect
+	(*Invoice)(nil),               // 18: levyan.Invoice
 }
 var file_levyan_invoice_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.InvoiceAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.InvoiceAddRequest.billing_account:type_name -> levyan.BillingAccountRef
-	12, // 2: levyan.InvoiceAddRequest.period:type_name -> levyan.PeriodRef
-	13, // 3: levyan.InvoiceAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	13, // 4: levyan.InvoiceAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	14, // 5: levyan.InvoiceAddRequest.state:type_name -> levyan.InvoiceState
-	13, // 6: levyan.InvoiceAddRequest.date_finalized:type_name -> google.protobuf.Timestamp
-	13, // 7: levyan.InvoiceAddRequest.date_issued:type_name -> google.protobuf.Timestamp
-	13, // 8: levyan.InvoiceAddRequest.date_due:type_name -> google.protobuf.Timestamp
-	13, // 9: levyan.InvoiceAddRequest.date_settled:type_name -> google.protobuf.Timestamp
-	15, // 10: levyan.InvoiceAddRequest.bill_to:type_name -> levyan.BillTo
-	13, // 11: levyan.InvoiceAddRequest.date_carried:type_name -> google.protobuf.Timestamp
-	13, // 12: levyan.InvoiceAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.InvoiceAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.InvoiceAddRequest.billing_account:type_name -> levyan.BillingAccountRef
+	11, // 2: levyan.InvoiceAddRequest.period:type_name -> levyan.PeriodRef
+	12, // 3: levyan.InvoiceAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	12, // 4: levyan.InvoiceAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	13, // 5: levyan.InvoiceAddRequest.state:type_name -> levyan.InvoiceState
+	12, // 6: levyan.InvoiceAddRequest.date_finalized:type_name -> google.protobuf.Timestamp
+	12, // 7: levyan.InvoiceAddRequest.date_issued:type_name -> google.protobuf.Timestamp
+	12, // 8: levyan.InvoiceAddRequest.date_due:type_name -> google.protobuf.Timestamp
+	12, // 9: levyan.InvoiceAddRequest.date_settled:type_name -> google.protobuf.Timestamp
+	14, // 10: levyan.InvoiceAddRequest.bill_to:type_name -> levyan.BillTo
+	12, // 11: levyan.InvoiceAddRequest.date_carried:type_name -> google.protobuf.Timestamp
+	12, // 12: levyan.InvoiceAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 13: levyan.InvoiceGetRequest.ref:type_name -> levyan.InvoiceRef
 	4,  // 14: levyan.InvoiceGetRequest.select:type_name -> levyan.InvoiceSelect
 	3,  // 15: levyan.InvoiceRef.number:type_name -> levyan.InvoiceRefByNumber
-	16, // 16: levyan.InvoiceSelect.tenant:type_name -> levyan.TenantSelect
-	17, // 17: levyan.InvoiceSelect.billing_account:type_name -> levyan.BillingAccountSelect
-	18, // 18: levyan.InvoiceSelect.period:type_name -> levyan.PeriodSelect
+	15, // 16: levyan.InvoiceSelect.tenant:type_name -> levyan.TenantSelect
+	16, // 17: levyan.InvoiceSelect.billing_account:type_name -> levyan.BillingAccountSelect
+	17, // 18: levyan.InvoiceSelect.period:type_name -> levyan.PeriodSelect
 	2,  // 19: levyan.InvoicePatchRequest.ref:type_name -> levyan.InvoiceRef
-	13, // 20: levyan.InvoicePatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	14, // 21: levyan.InvoicePatchRequest.state:type_name -> levyan.InvoiceState
-	13, // 22: levyan.InvoicePatchRequest.date_finalized:type_name -> google.protobuf.Timestamp
-	13, // 23: levyan.InvoicePatchRequest.date_issued:type_name -> google.protobuf.Timestamp
-	13, // 24: levyan.InvoicePatchRequest.date_due:type_name -> google.protobuf.Timestamp
-	13, // 25: levyan.InvoicePatchRequest.date_settled:type_name -> google.protobuf.Timestamp
-	15, // 26: levyan.InvoicePatchRequest.bill_to:type_name -> levyan.BillTo
-	13, // 27: levyan.InvoicePatchRequest.date_carried:type_name -> google.protobuf.Timestamp
-	13, // 28: levyan.InvoicePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 29: levyan.InvoiceApplyRequest.ref:type_name -> levyan.InvoiceRef
-	19, // 30: levyan.InvoiceApplyRequest.patch:type_name -> patch.Patch
-	9,  // 31: levyan.InvoiceListRequest.filters:type_name -> levyan.InvoiceFilter
-	20, // 32: levyan.InvoiceListResponse.items:type_name -> levyan.Invoice
-	2,  // 33: levyan.InvoiceFilter.ref:type_name -> levyan.InvoiceRef
-	11, // 34: levyan.InvoiceFilter.billing_account:type_name -> levyan.BillingAccountRef
-	0,  // 35: levyan.InvoiceService.Add:input_type -> levyan.InvoiceAddRequest
-	1,  // 36: levyan.InvoiceService.Get:input_type -> levyan.InvoiceGetRequest
-	5,  // 37: levyan.InvoiceService.Patch:input_type -> levyan.InvoicePatchRequest
-	6,  // 38: levyan.InvoiceService.Apply:input_type -> levyan.InvoiceApplyRequest
-	7,  // 39: levyan.InvoiceService.List:input_type -> levyan.InvoiceListRequest
-	20, // 40: levyan.InvoiceService.Add:output_type -> levyan.Invoice
-	20, // 41: levyan.InvoiceService.Get:output_type -> levyan.Invoice
-	20, // 42: levyan.InvoiceService.Patch:output_type -> levyan.Invoice
-	20, // 43: levyan.InvoiceService.Apply:output_type -> levyan.Invoice
-	8,  // 44: levyan.InvoiceService.List:output_type -> levyan.InvoiceListResponse
-	40, // [40:45] is the sub-list for method output_type
-	35, // [35:40] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	12, // 20: levyan.InvoicePatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	13, // 21: levyan.InvoicePatchRequest.state:type_name -> levyan.InvoiceState
+	12, // 22: levyan.InvoicePatchRequest.date_finalized:type_name -> google.protobuf.Timestamp
+	12, // 23: levyan.InvoicePatchRequest.date_issued:type_name -> google.protobuf.Timestamp
+	12, // 24: levyan.InvoicePatchRequest.date_due:type_name -> google.protobuf.Timestamp
+	12, // 25: levyan.InvoicePatchRequest.date_settled:type_name -> google.protobuf.Timestamp
+	14, // 26: levyan.InvoicePatchRequest.bill_to:type_name -> levyan.BillTo
+	12, // 27: levyan.InvoicePatchRequest.date_carried:type_name -> google.protobuf.Timestamp
+	12, // 28: levyan.InvoicePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 29: levyan.InvoiceListRequest.filters:type_name -> levyan.InvoiceFilter
+	4,  // 30: levyan.InvoiceListRequest.select:type_name -> levyan.InvoiceSelect
+	18, // 31: levyan.InvoiceListResponse.items:type_name -> levyan.Invoice
+	2,  // 32: levyan.InvoiceFilter.ref:type_name -> levyan.InvoiceRef
+	10, // 33: levyan.InvoiceFilter.billing_account:type_name -> levyan.BillingAccountRef
+	0,  // 34: levyan.InvoiceService.Add:input_type -> levyan.InvoiceAddRequest
+	1,  // 35: levyan.InvoiceService.Get:input_type -> levyan.InvoiceGetRequest
+	5,  // 36: levyan.InvoiceService.Patch:input_type -> levyan.InvoicePatchRequest
+	6,  // 37: levyan.InvoiceService.List:input_type -> levyan.InvoiceListRequest
+	18, // 38: levyan.InvoiceService.Add:output_type -> levyan.Invoice
+	18, // 39: levyan.InvoiceService.Get:output_type -> levyan.Invoice
+	18, // 40: levyan.InvoiceService.Patch:output_type -> levyan.Invoice
+	7,  // 41: levyan.InvoiceService.List:output_type -> levyan.InvoiceListResponse
+	38, // [38:42] is the sub-list for method output_type
+	34, // [34:38] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_levyan_invoice_svc_g_proto_init() }
@@ -3622,7 +3554,7 @@ func file_levyan_invoice_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_invoice_svc_g_proto_rawDesc), len(file_levyan_invoice_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

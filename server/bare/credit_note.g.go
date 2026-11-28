@@ -8,12 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	creditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
-	invoice "github.com/lesomnus/levyan/internal/ent/invoice"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +34,14 @@ type CreditNoteServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewCreditNoteServiceServer(db *ent.Client, opts ...Option) levyan.CreditNoteServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return CreditNoteServiceServer{Store: s.Store}
 }
@@ -202,13 +202,13 @@ func (st CreditNoteServiceServer) create(ctx context.Context, req *levyan.Credit
 		q.SetNumber(req.GetNumber())
 	}
 	if req.HasDateIssued() {
-		q.SetDateIssued(req.GetDateIssued().AsTime())
+		q.SetDateIssued(written(req.GetDateIssued().AsTime()))
 	}
 	q.SetDocument(req.GetDocument())
 	q.SetWords(req.GetWords())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -216,7 +216,10 @@ func (st CreditNoteServiceServer) create(ctx context.Context, req *levyan.Credit
 }
 
 func (s CreditNoteServiceServer) Add(ctx context.Context, req *levyan.CreditNoteAddRequest) (*levyan.CreditNote, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -231,7 +234,7 @@ func (s CreditNoteServiceServer) Add(ctx context.Context, req *levyan.CreditNote
 	}
 
 	var stored *ent.CreditNote
-	if snapshotOptions(s.Rec, levyan.CreditNoteService_Add_FullMethodName).Value {
+	if s.images(levyan.CreditNoteService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -257,10 +260,11 @@ func (s CreditNoteServiceServer) Add(ctx context.Context, req *levyan.CreditNote
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.CreditNoteService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.CreditNote",
+		By:     levyan.CreditNoteService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -314,7 +318,9 @@ func (s CreditNoteServiceServer) Get(ctx context.Context, req *levyan.CreditNote
 	}
 
 	q := s.Db.CreditNote.Query().Where(p)
-	CreditNoteSelectInit(q, req.GetSelect())
+	if err := CreditNoteSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -391,37 +397,76 @@ func CreditNoteSelectedFields(m *levyan.CreditNoteSelect) []string {
 	return vs
 }
 
-func CreditNoteSelect(q *ent.CreditNoteQuery, m *levyan.CreditNoteSelect) {
+// CreditNoteSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func CreditNoteSelect(ctx context.Context, scope Scope, q *ent.CreditNoteQuery, m *levyan.CreditNoteSelect) error {
 	if !m.GetAll() {
 		fields := CreditNoteSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasInvoice() {
+		p, err := InvoiceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithInvoice(func(q *ent.InvoiceQuery) {
-			q.Where(invoice.DateErasedIsNil())
-			InvoiceSelect(q, m.GetInvoice())
+			if p != nil {
+				q.Where(p)
+			}
+			err = InvoiceSelect(ctx, scope, q, m.GetInvoice())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasBillingAccount() {
+		p, err := BillingAccountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithBillingAccount(func(q *ent.BillingAccountQuery) {
-			q.Where(billingaccount.DateErasedIsNil())
-			BillingAccountSelect(q, m.GetBillingAccount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = BillingAccountSelect(ctx, scope, q, m.GetBillingAccount())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func CreditNoteSelectInit(q *ent.CreditNoteQuery, m *levyan.CreditNoteSelect) {
+// CreditNoteSelectInit is [CreditNoteSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func CreditNoteSelectInit(ctx context.Context, scope Scope, q *ent.CreditNoteQuery, m *levyan.CreditNoteSelect) error {
 	if m != nil {
-		CreditNoteSelect(q, m)
+		return CreditNoteSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s CreditNoteServiceServer) Patch(ctx context.Context, req *levyan.CreditNotePatchRequest) (*levyan.CreditNote, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(creditNoteOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -470,13 +515,6 @@ var creditNoteOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_credit_note_p
 var creditNotePatchColumns = entpatch.Columns{
 	1: creditnote.FieldId, 2: creditnote.TenantColumn, 8: creditnote.InvoiceColumn, 9: creditnote.BillingAccountColumn, 10: creditnote.FieldReason, 11: creditnote.FieldAmount, 12: creditnote.FieldTax, 16: creditnote.FieldTotal, 17: creditnote.FieldReduced, 18: creditnote.FieldRefunded, 19: creditnote.FieldCredited, 20: creditnote.FieldChannel, 21: creditnote.FieldCurrency, 22: creditnote.FieldNumber, 23: creditnote.FieldDateIssued, 24: creditnote.FieldDocument, 25: creditnote.FieldWords, 13: creditnote.FieldDateUpdated, 14: creditnote.FieldDateErased, 15: creditnote.FieldDateCreated}
 
-func (s CreditNoteServiceServer) Apply(ctx context.Context, req *levyan.CreditNoteApplyRequest) (*levyan.CreditNote, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.CreditNoteService_Apply_FullMethodName)
-}
-
 func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNoteRef, doc *patchpb.Patch, by string) (*levyan.CreditNote, error) {
 	plan := &ormpatch.Plan{Entity: creditNoteOrmEntity}
 	if doc != nil {
@@ -488,6 +526,14 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 23, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, creditNotePatchColumns, s.Db.Dialect())
@@ -498,7 +544,7 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -519,7 +565,7 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 	}
 
 	var previous *levyan.CreditNote
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -588,7 +634,8 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.CreditNote",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

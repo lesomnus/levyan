@@ -8,12 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	creditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
-	invoice "github.com/lesomnus/levyan/internal/ent/invoice"
 	paymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +34,14 @@ type PaymentAttemptServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPaymentAttemptServiceServer(db *ent.Client, opts ...Option) levyan.PaymentAttemptServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PaymentAttemptServiceServer{Store: s.Store}
 }
@@ -199,7 +199,7 @@ func (st PaymentAttemptServiceServer) create(ctx context.Context, req *levyan.Pa
 	q.SetState(int32(req.GetState()))
 	q.SetSends(req.GetSends())
 	if req.HasDateSent() {
-		q.SetDateSent(req.GetDateSent().AsTime())
+		q.SetDateSent(written(req.GetDateSent().AsTime()))
 	}
 	if req.HasFailure() {
 		q.SetFailure(req.GetFailure())
@@ -207,15 +207,15 @@ func (st PaymentAttemptServiceServer) create(ctx context.Context, req *levyan.Pa
 	q.SetChannelRef(req.GetChannelRef())
 	q.SetChannelNumber(req.GetChannelNumber())
 	if req.HasDateResolved() {
-		q.SetDateResolved(req.GetDateResolved().AsTime())
+		q.SetDateResolved(written(req.GetDateResolved().AsTime()))
 	}
 	if req.HasDatePaid() {
-		q.SetDatePaid(req.GetDatePaid().AsTime())
+		q.SetDatePaid(written(req.GetDatePaid().AsTime()))
 	}
 	q.SetRecorded(req.GetRecorded())
 	q.SetReference(req.GetReference())
 	if req.HasDateTwice() {
-		q.SetDateTwice(req.GetDateTwice().AsTime())
+		q.SetDateTwice(written(req.GetDateTwice().AsTime()))
 	}
 	if req.HasExtraOf() {
 		q.SetExtraOf(req.GetExtraOf())
@@ -229,7 +229,7 @@ func (st PaymentAttemptServiceServer) create(ctx context.Context, req *levyan.Pa
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -237,7 +237,10 @@ func (st PaymentAttemptServiceServer) create(ctx context.Context, req *levyan.Pa
 }
 
 func (s PaymentAttemptServiceServer) Add(ctx context.Context, req *levyan.PaymentAttemptAddRequest) (*levyan.PaymentAttempt, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -252,7 +255,7 @@ func (s PaymentAttemptServiceServer) Add(ctx context.Context, req *levyan.Paymen
 	}
 
 	var stored *ent.PaymentAttempt
-	if snapshotOptions(s.Rec, levyan.PaymentAttemptService_Add_FullMethodName).Value {
+	if s.images(levyan.PaymentAttemptService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -278,10 +281,11 @@ func (s PaymentAttemptServiceServer) Add(ctx context.Context, req *levyan.Paymen
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.PaymentAttemptService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.PaymentAttempt",
+		By:     levyan.PaymentAttemptService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -335,7 +339,9 @@ func (s PaymentAttemptServiceServer) Get(ctx context.Context, req *levyan.Paymen
 	}
 
 	q := s.Db.PaymentAttempt.Query().Where(p)
-	PaymentAttemptSelectInit(q, req.GetSelect())
+	if err := PaymentAttemptSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -427,37 +433,76 @@ func PaymentAttemptSelectedFields(m *levyan.PaymentAttemptSelect) []string {
 	return vs
 }
 
-func PaymentAttemptSelect(q *ent.PaymentAttemptQuery, m *levyan.PaymentAttemptSelect) {
+// PaymentAttemptSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PaymentAttemptSelect(ctx context.Context, scope Scope, q *ent.PaymentAttemptQuery, m *levyan.PaymentAttemptSelect) error {
 	if !m.GetAll() {
 		fields := PaymentAttemptSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasInvoice() {
+		p, err := InvoiceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithInvoice(func(q *ent.InvoiceQuery) {
-			q.Where(invoice.DateErasedIsNil())
-			InvoiceSelect(q, m.GetInvoice())
+			if p != nil {
+				q.Where(p)
+			}
+			err = InvoiceSelect(ctx, scope, q, m.GetInvoice())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasCreditNote() {
+		p, err := CreditNoteNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithCreditNote(func(q *ent.CreditNoteQuery) {
-			q.Where(creditnote.DateErasedIsNil())
-			CreditNoteSelect(q, m.GetCreditNote())
+			if p != nil {
+				q.Where(p)
+			}
+			err = CreditNoteSelect(ctx, scope, q, m.GetCreditNote())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PaymentAttemptSelectInit(q *ent.PaymentAttemptQuery, m *levyan.PaymentAttemptSelect) {
+// PaymentAttemptSelectInit is [PaymentAttemptSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PaymentAttemptSelectInit(ctx context.Context, scope Scope, q *ent.PaymentAttemptQuery, m *levyan.PaymentAttemptSelect) error {
 	if m != nil {
-		PaymentAttemptSelect(q, m)
+		return PaymentAttemptSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PaymentAttemptServiceServer) Patch(ctx context.Context, req *levyan.PaymentAttemptPatchRequest) (*levyan.PaymentAttempt, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(paymentAttemptOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -506,13 +551,6 @@ var paymentAttemptOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_payment_a
 var paymentAttemptPatchColumns = entpatch.Columns{
 	1: paymentattempt.FieldId, 2: paymentattempt.TenantColumn, 8: paymentattempt.InvoiceColumn, 9: paymentattempt.CreditNoteColumn, 10: paymentattempt.FieldKind, 11: paymentattempt.FieldAttemptKey, 12: paymentattempt.FieldChannel, 16: paymentattempt.FieldCurrency, 17: paymentattempt.FieldAmount, 18: paymentattempt.FieldState, 19: paymentattempt.FieldSends, 20: paymentattempt.FieldDateSent, 21: paymentattempt.FieldFailure, 22: paymentattempt.FieldChannelRef, 23: paymentattempt.FieldChannelNumber, 24: paymentattempt.FieldDateResolved, 25: paymentattempt.FieldDatePaid, 26: paymentattempt.FieldRecorded, 27: paymentattempt.FieldReference, 28: paymentattempt.FieldDateTwice, 29: paymentattempt.FieldExtraOf, 30: paymentattempt.FieldRefunds, 13: paymentattempt.FieldDateUpdated, 14: paymentattempt.FieldDateErased, 15: paymentattempt.FieldDateCreated}
 
-func (s PaymentAttemptServiceServer) Apply(ctx context.Context, req *levyan.PaymentAttemptApplyRequest) (*levyan.PaymentAttempt, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.PaymentAttemptService_Apply_FullMethodName)
-}
-
 func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.PaymentAttemptRef, doc *patchpb.Patch, by string) (*levyan.PaymentAttempt, error) {
 	plan := &ormpatch.Plan{Entity: paymentAttemptOrmEntity}
 	if doc != nil {
@@ -524,6 +562,14 @@ func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.Paym
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 20, 24, 25, 28, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, paymentAttemptPatchColumns, s.Db.Dialect())
@@ -534,7 +580,7 @@ func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.Paym
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -555,7 +601,7 @@ func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.Paym
 	}
 
 	var previous *levyan.PaymentAttempt
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -624,7 +670,8 @@ func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.Paym
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.PaymentAttempt",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

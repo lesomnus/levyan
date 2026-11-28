@@ -30,9 +30,9 @@ require (
 	github.com/lesomnus/levyan/api v0.0.0-00010101000000-000000000000
 	github.com/lesomnus/mkot/otlp v0.0.0-20261116004612-c43b84a5367d
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155
-	github.com/lesomnus/payday v0.0.0-20261128033631-76f8289486c3
+	github.com/lesomnus/payday v0.0.0-20261128194708-25cd6b1096f9
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da
-	github.com/lesomnus/roster v0.1.2-0.20261128134526-19eef10a4f92
+	github.com/lesomnus/roster v0.1.2-0.20261128200316-a22c38a71c3e
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
 	github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598
 	github.com/protobuf-orm/ent v0.0.0-20261024205432-0dd7dadc81bc

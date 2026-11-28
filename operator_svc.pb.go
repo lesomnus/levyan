@@ -10,7 +10,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -751,99 +751,6 @@ func (b0 OperatorPatchRequest_builder) Build() *OperatorPatchRequest {
 	return m0
 }
 
-type OperatorApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *OperatorRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *OperatorApplyRequest) Reset() {
-	*x = OperatorApplyRequest{}
-	mi := &file_levyan_operator_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *OperatorApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*OperatorApplyRequest) ProtoMessage() {}
-
-func (x *OperatorApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_operator_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *OperatorApplyRequest) GetRef() *OperatorRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *OperatorApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *OperatorApplyRequest) SetRef(v *OperatorRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *OperatorApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *OperatorApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *OperatorApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *OperatorApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *OperatorApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type OperatorApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *OperatorRef
-	Patch *patchpb.Patch
-}
-
-func (b0 OperatorApplyRequest_builder) Build() *OperatorApplyRequest {
-	m0 := &OperatorApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type OperatorEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -855,7 +762,7 @@ type OperatorEraseResponse struct {
 
 func (x *OperatorEraseResponse) Reset() {
 	*x = OperatorEraseResponse{}
-	mi := &file_levyan_operator_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_operator_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -867,7 +774,7 @@ func (x *OperatorEraseResponse) String() string {
 func (*OperatorEraseResponse) ProtoMessage() {}
 
 func (x *OperatorEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_operator_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_operator_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -928,15 +835,15 @@ var File_levyan_operator_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_operator_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1blevyan/operator_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x15levyan/operator.proto\x1a\x11patch/patch.proto\"\x80\x01\n" +
-	"\x12OperatorAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x1b\n" +
+	"\x1blevyan/operator_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x15levyan/operator.proto\x1a\torm.proto\"\x88\x01\n" +
+	"\x12OperatorAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\")\n" +
 	"\x11OperatorRefBySlug\x12\x14\n" +
-	"\x05alias\x18\x04 \x01(\tR\x05alias\"W\n" +
-	"\vOperatorRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12/\n" +
+	"\x05alias\x18\x04 \x01(\tR\x05alias\"_\n" +
+	"\vOperatorRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12/\n" +
 	"\x04slug\x18\x04 \x01(\v2\x19.levyan.OperatorRefBySlugH\x00R\x04slugB\x05\n" +
 	"\x03key\"|\n" +
 	"\x0eOperatorSelect\x12\x10\n" +
@@ -950,20 +857,16 @@ const file_levyan_operator_svc_g_proto_rawDesc = "" +
 	"\x06select\x18\x02 \x01(\v2\x16.levyan.OperatorSelectR\x06select\"S\n" +
 	"\x14OperatorPatchRequest\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.levyan.OperatorRefR\x03ref\x12\x14\n" +
-	"\x05alias\x18\b \x01(\tR\x05alias\"a\n" +
-	"\x14OperatorApplyRequest\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.levyan.OperatorRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"/\n" +
+	"\x05alias\x18\b \x01(\tR\x05alias\"/\n" +
 	"\x15OperatorEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased2\xaa\x02\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased2\xf1\x01\n" +
 	"\x0fOperatorService\x123\n" +
 	"\x03Add\x12\x1a.levyan.OperatorAddRequest\x1a\x10.levyan.Operator\x123\n" +
 	"\x03Get\x12\x1a.levyan.OperatorGetRequest\x1a\x10.levyan.Operator\x127\n" +
-	"\x05Patch\x12\x1c.levyan.OperatorPatchRequest\x1a\x10.levyan.Operator\x127\n" +
-	"\x05Apply\x12\x1c.levyan.OperatorApplyRequest\x1a\x10.levyan.Operator\x12;\n" +
+	"\x05Patch\x12\x1c.levyan.OperatorPatchRequest\x1a\x10.levyan.Operator\x12;\n" +
 	"\x05Erase\x12\x13.levyan.OperatorRef\x1a\x1d.levyan.OperatorEraseResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_operator_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_levyan_operator_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_levyan_operator_svc_g_proto_goTypes = []any{
 	(*OperatorAddRequest)(nil),    // 0: levyan.OperatorAddRequest
 	(*OperatorRefBySlug)(nil),     // 1: levyan.OperatorRefBySlug
@@ -971,35 +874,29 @@ var file_levyan_operator_svc_g_proto_goTypes = []any{
 	(*OperatorSelect)(nil),        // 3: levyan.OperatorSelect
 	(*OperatorGetRequest)(nil),    // 4: levyan.OperatorGetRequest
 	(*OperatorPatchRequest)(nil),  // 5: levyan.OperatorPatchRequest
-	(*OperatorApplyRequest)(nil),  // 6: levyan.OperatorApplyRequest
-	(*OperatorEraseResponse)(nil), // 7: levyan.OperatorEraseResponse
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),         // 9: patch.Patch
-	(*Operator)(nil),              // 10: levyan.Operator
+	(*OperatorEraseResponse)(nil), // 6: levyan.OperatorEraseResponse
+	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(*Operator)(nil),              // 8: levyan.Operator
 }
 var file_levyan_operator_svc_g_proto_depIdxs = []int32{
-	8,  // 0: levyan.OperatorAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	1,  // 1: levyan.OperatorRef.slug:type_name -> levyan.OperatorRefBySlug
-	2,  // 2: levyan.OperatorGetRequest.ref:type_name -> levyan.OperatorRef
-	3,  // 3: levyan.OperatorGetRequest.select:type_name -> levyan.OperatorSelect
-	2,  // 4: levyan.OperatorPatchRequest.ref:type_name -> levyan.OperatorRef
-	2,  // 5: levyan.OperatorApplyRequest.ref:type_name -> levyan.OperatorRef
-	9,  // 6: levyan.OperatorApplyRequest.patch:type_name -> patch.Patch
-	0,  // 7: levyan.OperatorService.Add:input_type -> levyan.OperatorAddRequest
-	4,  // 8: levyan.OperatorService.Get:input_type -> levyan.OperatorGetRequest
-	5,  // 9: levyan.OperatorService.Patch:input_type -> levyan.OperatorPatchRequest
-	6,  // 10: levyan.OperatorService.Apply:input_type -> levyan.OperatorApplyRequest
-	2,  // 11: levyan.OperatorService.Erase:input_type -> levyan.OperatorRef
-	10, // 12: levyan.OperatorService.Add:output_type -> levyan.Operator
-	10, // 13: levyan.OperatorService.Get:output_type -> levyan.Operator
-	10, // 14: levyan.OperatorService.Patch:output_type -> levyan.Operator
-	10, // 15: levyan.OperatorService.Apply:output_type -> levyan.Operator
-	7,  // 16: levyan.OperatorService.Erase:output_type -> levyan.OperatorEraseResponse
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	7, // 0: levyan.OperatorAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	1, // 1: levyan.OperatorRef.slug:type_name -> levyan.OperatorRefBySlug
+	2, // 2: levyan.OperatorGetRequest.ref:type_name -> levyan.OperatorRef
+	3, // 3: levyan.OperatorGetRequest.select:type_name -> levyan.OperatorSelect
+	2, // 4: levyan.OperatorPatchRequest.ref:type_name -> levyan.OperatorRef
+	0, // 5: levyan.OperatorService.Add:input_type -> levyan.OperatorAddRequest
+	4, // 6: levyan.OperatorService.Get:input_type -> levyan.OperatorGetRequest
+	5, // 7: levyan.OperatorService.Patch:input_type -> levyan.OperatorPatchRequest
+	2, // 8: levyan.OperatorService.Erase:input_type -> levyan.OperatorRef
+	8, // 9: levyan.OperatorService.Add:output_type -> levyan.Operator
+	8, // 10: levyan.OperatorService.Get:output_type -> levyan.Operator
+	8, // 11: levyan.OperatorService.Patch:output_type -> levyan.Operator
+	6, // 12: levyan.OperatorService.Erase:output_type -> levyan.OperatorEraseResponse
+	9, // [9:13] is the sub-list for method output_type
+	5, // [5:9] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_levyan_operator_svc_g_proto_init() }
@@ -1018,7 +915,7 @@ func file_levyan_operator_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_operator_svc_g_proto_rawDesc), len(file_levyan_operator_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

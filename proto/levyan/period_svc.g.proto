@@ -4,7 +4,7 @@ package levyan;
 import "google/protobuf/timestamp.proto";
 import "levyan/payday/tenant_svc.g.proto";
 import "levyan/period.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -15,14 +15,12 @@ service PeriodService {
   rpc Get(PeriodGetRequest) returns (Period);
   // Patch updates an existing Period
   rpc Patch(PeriodPatchRequest) returns (Period);
-  // Apply applies a patch document to an existing Period
-  rpc Apply(PeriodApplyRequest) returns (Period);
   // List reads Periods a page at a time.
   rpc List(PeriodListRequest) returns (PeriodListResponse);
 }
 
 message PeriodAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   google.protobuf.Timestamp date_start = 8;
   google.protobuf.Timestamp date_end = 9;
@@ -38,7 +36,7 @@ message PeriodGetRequest {
 
 message PeriodRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
     PeriodRefByBegins begins = 2;
   }
 }
@@ -84,11 +82,6 @@ message PeriodPatchRequest {
   bool date_updated_force = 27;
 }
 
-message PeriodApplyRequest {
-  PeriodRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message PeriodListRequest {
   // Bounded because the work is: each filter is a predicate in the same query,
   // so this is what says how much of the database one request may read.
@@ -110,6 +103,16 @@ message PeriodListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  PeriodSelect select = 6;
 }
 
 message PeriodListResponse {

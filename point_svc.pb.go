@@ -7,6 +7,7 @@
 package levyan
 
 import (
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1112,6 +1113,7 @@ type PointListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PointSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1171,6 +1173,13 @@ func (x *PointListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PointListRequest) GetSelect() *PointSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PointListRequest) SetFilters(v []*PointFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1185,6 +1194,21 @@ func (x *PointListRequest) SetAfter(v string) {
 
 func (x *PointListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PointListRequest) SetSelect(v *PointSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PointListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PointListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PointListRequest_builder struct {
@@ -1207,6 +1231,15 @@ type PointListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PointSelect
 }
 
 func (b0 PointListRequest_builder) Build() *PointListRequest {
@@ -1217,6 +1250,7 @@ func (b0 PointListRequest_builder) Build() *PointListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1372,9 +1406,9 @@ var File_levyan_point_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_point_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18levyan/point_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x12levyan/point.proto\x1a\x19levyan/series_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\"\xa0\x03\n" +
-	"\x0fPointAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x18levyan/point_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x12levyan/point.proto\x1a\x19levyan/series_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xa8\x03\n" +
+	"\x0fPointAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12)\n" +
 	"\x06series\x18\b \x01(\v2\x11.levyan.SeriesRefR\x06series\x12=\n" +
@@ -1390,9 +1424,9 @@ const file_levyan_point_svc_g_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\r.levyan.PointR\x05items\"b\n" +
 	"\x0fPointGetRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.PointRefR\x03ref\x12+\n" +
-	"\x06select\x18\x02 \x01(\v2\x13.levyan.PointSelectR\x06select\"Z\n" +
-	"\bPointRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x125\n" +
+	"\x06select\x18\x02 \x01(\v2\x13.levyan.PointSelectR\x06select\"b\n" +
+	"\bPointRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x125\n" +
 	"\acounted\x18\b \x01(\v2\x19.levyan.PointRefByCountedH\x00R\acountedB\x05\n" +
 	"\x03key\"\xbc\x01\n" +
 	"\x11PointRefByCounted\x12)\n" +
@@ -1412,12 +1446,13 @@ const file_levyan_point_svc_g_proto_rawDesc = "" +
 	"\x04late\x18\f \x01(\bR\x04late\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
-	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\x9a\x01\n" +
+	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\xc7\x01\n" +
 	"\x10PointListRequest\x12-\n" +
 	"\afilters\x18\x01 \x03(\v2\x13.levyan.PointFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"S\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12+\n" +
+	"\x06select\x18\x06 \x01(\v2\x13.levyan.PointSelectR\x06select\"S\n" +
 	"\x11PointListResponse\x12#\n" +
 	"\x05items\x18\x01 \x03(\v2\r.levyan.PointR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"1\n" +
@@ -1469,21 +1504,22 @@ var file_levyan_point_svc_g_proto_depIdxs = []int32{
 	16, // 15: levyan.PointSelect.workspace:type_name -> levyan.WorkspaceSelect
 	17, // 16: levyan.PointSelect.series:type_name -> levyan.SeriesSelect
 	9,  // 17: levyan.PointListRequest.filters:type_name -> levyan.PointFilter
-	14, // 18: levyan.PointListResponse.items:type_name -> levyan.Point
-	4,  // 19: levyan.PointFilter.ref:type_name -> levyan.PointRef
-	0,  // 20: levyan.PointService.Add:input_type -> levyan.PointAddRequest
-	1,  // 21: levyan.PointService.AddMany:input_type -> levyan.PointAddManyRequest
-	3,  // 22: levyan.PointService.Get:input_type -> levyan.PointGetRequest
-	7,  // 23: levyan.PointService.List:input_type -> levyan.PointListRequest
-	14, // 24: levyan.PointService.Add:output_type -> levyan.Point
-	2,  // 25: levyan.PointService.AddMany:output_type -> levyan.PointAddManyResponse
-	14, // 26: levyan.PointService.Get:output_type -> levyan.Point
-	8,  // 27: levyan.PointService.List:output_type -> levyan.PointListResponse
-	24, // [24:28] is the sub-list for method output_type
-	20, // [20:24] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	6,  // 18: levyan.PointListRequest.select:type_name -> levyan.PointSelect
+	14, // 19: levyan.PointListResponse.items:type_name -> levyan.Point
+	4,  // 20: levyan.PointFilter.ref:type_name -> levyan.PointRef
+	0,  // 21: levyan.PointService.Add:input_type -> levyan.PointAddRequest
+	1,  // 22: levyan.PointService.AddMany:input_type -> levyan.PointAddManyRequest
+	3,  // 23: levyan.PointService.Get:input_type -> levyan.PointGetRequest
+	7,  // 24: levyan.PointService.List:input_type -> levyan.PointListRequest
+	14, // 25: levyan.PointService.Add:output_type -> levyan.Point
+	2,  // 26: levyan.PointService.AddMany:output_type -> levyan.PointAddManyResponse
+	14, // 27: levyan.PointService.Get:output_type -> levyan.Point
+	8,  // 28: levyan.PointService.List:output_type -> levyan.PointListResponse
+	25, // [25:29] is the sub-list for method output_type
+	21, // [21:25] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_levyan_point_svc_g_proto_init() }

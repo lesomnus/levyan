@@ -423,7 +423,7 @@ var File_levyan_pool_proto protoreflect.FileDescriptor
 
 const file_levyan_pool_proto_rawDesc = "" +
 	"\n" +
-	"\x11levyan/pool.proto\x12\x06levyan\x1a\x12levyan/meter.proto\x1a\x15levyan/operator.proto\x1a\x1alevyan/payday/tenant.proto\x1a\x16levyan/workspace.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xe4\a\n" +
+	"\x11levyan/pool.proto\x12\x06levyan\x1a\x12levyan/meter.proto\x1a\x15levyan/operator.proto\x1a\x1alevyan/payday/tenant.proto\x1a\x16levyan/workspace.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xe6\a\n" +
 	"\x04Pool\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12.\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0e.levyan.TenantB\x06\xf2\x82\x16\x02@\x01R\x06tenant\x127\n" +
@@ -442,7 +442,7 @@ const file_levyan_pool_proto_rawDesc = "" +
 	"granted_by\x18\x10 \x01(\v2\x10.levyan.OperatorB\b\xf2\x82\x16\x048\x01@\x01R\tgrantedBy\x123\n" +
 	"\bended_by\x18\x11 \x01(\v2\x10.levyan.OperatorB\x06\xf2\x82\x16\x028\x01R\aendedBy\x12%\n" +
 	"\n" +
-	"end_reason\x18\x12 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x01R\tendReason:\xd9\x01\xca\xfc\x15p\x12\a\x10\x01\x9a\x01\x02\b\x01\x1a,\x12\x04page\x1a\n" +
+	"end_reason\x18\x12 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x01R\tendReason:\xdb\x01\xca\xfc\x15r\x12\t\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x1a,\x12\x04page\x1a\n" +
 	"\n" +
 	"\x06tenant\x10\x02\x1a\x10\n" +
 	"\fdate_created\x10\x0f\x1a\x06\n" +

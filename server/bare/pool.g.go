@@ -8,13 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	meter "github.com/lesomnus/levyan/internal/ent/meter"
-	operator "github.com/lesomnus/levyan/internal/ent/operator"
 	pool "github.com/lesomnus/levyan/internal/ent/pool"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -39,11 +35,14 @@ type PoolServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPoolServiceServer(db *ent.Client, opts ...Option) levyan.PoolServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PoolServiceServer{Store: s.Store}
 }
@@ -221,19 +220,19 @@ func (st PoolServiceServer) create(ctx context.Context, req *levyan.PoolAddReque
 	}
 	q.SetQuantity(req.GetQuantity())
 	if req.HasDateEffective() {
-		q.SetDateEffective(req.GetDateEffective().AsTime())
+		q.SetDateEffective(written(req.GetDateEffective().AsTime()))
 	} else {
 		q.SetDateEffective(st.now())
 	}
 	if req.HasDateExpires() {
-		q.SetDateExpires(req.GetDateExpires().AsTime())
+		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
 	} else {
 		q.SetDateExpires(st.now())
 	}
 	q.SetReason(req.GetReason())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -262,7 +261,10 @@ func (st PoolServiceServer) create(ctx context.Context, req *levyan.PoolAddReque
 }
 
 func (s PoolServiceServer) Add(ctx context.Context, req *levyan.PoolAddRequest) (*levyan.Pool, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -277,7 +279,7 @@ func (s PoolServiceServer) Add(ctx context.Context, req *levyan.PoolAddRequest) 
 	}
 
 	var stored *ent.Pool
-	if snapshotOptions(s.Rec, levyan.PoolService_Add_FullMethodName).Value {
+	if s.images(levyan.PoolService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -303,10 +305,11 @@ func (s PoolServiceServer) Add(ctx context.Context, req *levyan.PoolAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.PoolService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Pool",
+		By:     levyan.PoolService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -360,7 +363,9 @@ func (s PoolServiceServer) Get(ctx context.Context, req *levyan.PoolGetRequest) 
 	}
 
 	q := s.Db.Pool.Query().Where(p)
-	PoolSelectInit(q, req.GetSelect())
+	if err := PoolSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -413,49 +418,106 @@ func PoolSelectedFields(m *levyan.PoolSelect) []string {
 	return vs
 }
 
-func PoolSelect(q *ent.PoolQuery, m *levyan.PoolSelect) {
+// PoolSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PoolSelect(ctx context.Context, scope Scope, q *ent.PoolQuery, m *levyan.PoolSelect) error {
 	if !m.GetAll() {
 		fields := PoolSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasMeter() {
+		p, err := MeterNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithMeter(func(q *ent.MeterQuery) {
-			q.Where(meter.DateErasedIsNil())
-			MeterSelect(q, m.GetMeter())
+			if p != nil {
+				q.Where(p)
+			}
+			err = MeterSelect(ctx, scope, q, m.GetMeter())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasGrantedBy() {
+		p, err := OperatorNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithGrantedBy(func(q *ent.OperatorQuery) {
-			q.Where(operator.DateErasedIsNil())
-			OperatorSelect(q, m.GetGrantedBy())
+			if p != nil {
+				q.Where(p)
+			}
+			err = OperatorSelect(ctx, scope, q, m.GetGrantedBy())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasEndedBy() {
+		p, err := OperatorNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithEndedBy(func(q *ent.OperatorQuery) {
-			q.Where(operator.DateErasedIsNil())
-			OperatorSelect(q, m.GetEndedBy())
+			if p != nil {
+				q.Where(p)
+			}
+			err = OperatorSelect(ctx, scope, q, m.GetEndedBy())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PoolSelectInit(q *ent.PoolQuery, m *levyan.PoolSelect) {
+// PoolSelectInit is [PoolSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PoolSelectInit(ctx context.Context, scope Scope, q *ent.PoolQuery, m *levyan.PoolSelect) error {
 	if m != nil {
-		PoolSelect(q, m)
+		return PoolSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PoolServiceServer) Patch(ctx context.Context, req *levyan.PoolPatchRequest) (*levyan.Pool, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(poolOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 17:
@@ -514,13 +576,6 @@ var poolOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_pool_proto, "Pool")
 var poolPatchColumns = entpatch.Columns{
 	1: pool.FieldId, 2: pool.TenantColumn, 3: pool.WorkspaceColumn, 8: pool.MeterColumn, 9: pool.FieldQuantity, 10: pool.FieldDateEffective, 11: pool.FieldDateExpires, 12: pool.FieldReason, 13: pool.FieldDateUpdated, 14: pool.FieldDateErased, 15: pool.FieldDateCreated, 16: pool.GrantedByColumn, 17: pool.EndedByColumn, 18: pool.FieldEndReason}
 
-func (s PoolServiceServer) Apply(ctx context.Context, req *levyan.PoolApplyRequest) (*levyan.Pool, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.PoolService_Apply_FullMethodName)
-}
-
 func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *patchpb.Patch, by string) (*levyan.Pool, error) {
 	plan := &ormpatch.Plan{Entity: poolOrmEntity}
 	if doc != nil {
@@ -532,6 +587,14 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 10, 11, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, poolPatchColumns, s.Db.Dialect())
@@ -542,7 +605,7 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -563,7 +626,7 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 	}
 
 	var previous *levyan.Pool
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -632,7 +695,8 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Pool",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

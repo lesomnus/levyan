@@ -25,7 +25,6 @@ const (
 	OfferService_Add_FullMethodName   = "/levyan.OfferService/Add"
 	OfferService_Get_FullMethodName   = "/levyan.OfferService/Get"
 	OfferService_Patch_FullMethodName = "/levyan.OfferService/Patch"
-	OfferService_Apply_FullMethodName = "/levyan.OfferService/Apply"
 )
 
 // OfferServiceClient is the client API for OfferService service.
@@ -38,8 +37,6 @@ type OfferServiceClient interface {
 	Get(ctx context.Context, in *OfferGetRequest, opts ...grpc.CallOption) (*Offer, error)
 	// Patch updates an existing Offer
 	Patch(ctx context.Context, in *OfferPatchRequest, opts ...grpc.CallOption) (*Offer, error)
-	// Apply applies a patch document to an existing Offer
-	Apply(ctx context.Context, in *OfferApplyRequest, opts ...grpc.CallOption) (*Offer, error)
 }
 
 type offerServiceClient struct {
@@ -80,16 +77,6 @@ func (c *offerServiceClient) Patch(ctx context.Context, in *OfferPatchRequest, o
 	return out, nil
 }
 
-func (c *offerServiceClient) Apply(ctx context.Context, in *OfferApplyRequest, opts ...grpc.CallOption) (*Offer, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Offer)
-	err := c.cc.Invoke(ctx, OfferService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // OfferServiceServer is the server API for OfferService service.
 // All implementations must embed UnimplementedOfferServiceServer
 // for forward compatibility.
@@ -100,8 +87,6 @@ type OfferServiceServer interface {
 	Get(context.Context, *OfferGetRequest) (*Offer, error)
 	// Patch updates an existing Offer
 	Patch(context.Context, *OfferPatchRequest) (*Offer, error)
-	// Apply applies a patch document to an existing Offer
-	Apply(context.Context, *OfferApplyRequest) (*Offer, error)
 	mustEmbedUnimplementedOfferServiceServer()
 }
 
@@ -120,9 +105,6 @@ func (UnimplementedOfferServiceServer) Get(context.Context, *OfferGetRequest) (*
 }
 func (UnimplementedOfferServiceServer) Patch(context.Context, *OfferPatchRequest) (*Offer, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedOfferServiceServer) Apply(context.Context, *OfferApplyRequest) (*Offer, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedOfferServiceServer) mustEmbedUnimplementedOfferServiceServer() {}
 func (UnimplementedOfferServiceServer) testEmbeddedByValue()                      {}
@@ -199,24 +181,6 @@ func _OfferService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
-func _OfferService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OfferApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OfferServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OfferService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OfferServiceServer).Apply(ctx, req.(*OfferApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // OfferService_ServiceDesc is the grpc.ServiceDesc for OfferService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -235,10 +199,6 @@ var OfferService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _OfferService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _OfferService_Apply_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

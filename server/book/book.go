@@ -20,7 +20,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/lesomnus/payday/audit"
 	"github.com/lesomnus/payday/meter"
 	"github.com/lesomnus/payday/pderr"
 	"github.com/protobuf-orm/ent/dialect"
@@ -28,7 +27,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	levyan "github.com/lesomnus/levyan"
@@ -106,28 +104,6 @@ func (s bookTenant) Patch(ctx context.Context, req *levyan.TenantPatchRequest) (
 	}
 
 	return s.TenantServiceServer.Patch(ctx, req)
-}
-
-// termsFields are a product's terms, by their numbers.
-var termsFields = func() map[uint32]string {
-	md := (&levyan.Tenant{}).ProtoReflect().Descriptor()
-	out := map[uint32]string{}
-	for _, name := range []string{"zone", "channel", "currency"} {
-		out[uint32(md.Fields().ByName(protoreflect.Name(name)).Number())] = name
-	}
-	return out
-}()
-
-// Apply may not say a product's terms: a document is not held to what they
-// may be, and Patch is.
-func (s bookTenant) Apply(ctx context.Context, req *levyan.TenantApplyRequest) (*levyan.Tenant, error) {
-	for _, n := range audit.FieldsOf(req.GetPatch(), (&levyan.Tenant{}).ProtoReflect().Descriptor()) {
-		if name, ok := termsFields[n]; ok {
-			return nil, pderr.Invalidf(name, "a product's terms are said by a Patch, which holds them to what they may be")
-		}
-	}
-
-	return s.TenantServiceServer.Apply(ctx, req)
 }
 
 // terms refuses what a product's terms may not be: a zone that is none, a

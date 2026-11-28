@@ -10,6 +10,7 @@
 package levyan
 
 import (
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -901,9 +902,9 @@ var File_levyan_workspace_event_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_workspace_event_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\"levyan/workspace_event_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_event.proto\x1a\x1clevyan/workspace_svc.g.proto\"\x88\x03\n" +
-	"\x18WorkspaceEventAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\"levyan/workspace_event_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_event.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\x90\x03\n" +
+	"\x18WorkspaceEventAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x125\n" +
 	"\x04kind\x18\b \x01(\x0e2\x1a.levyan.WorkspaceEventKindB\x05\xaa\x01\x02\b\x02R\x04kind\x12?\n" +
@@ -914,9 +915,9 @@ const file_levyan_workspace_event_svc_g_proto_rawDesc = "" +
 	"\x1bWorkspaceEventRefByHappened\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12?\n" +
-	"\rdate_occurred\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\fdateOccurred\"o\n" +
-	"\x11WorkspaceEventRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12A\n" +
+	"\rdate_occurred\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\fdateOccurred\"w\n" +
+	"\x11WorkspaceEventRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12A\n" +
 	"\bhappened\x18\x02 \x01(\v2#.levyan.WorkspaceEventRefByHappenedH\x00R\bhappenedB\x05\n" +
 	"\x03key\"\xb6\x02\n" +
 	"\x14WorkspaceEventSelect\x12\x10\n" +

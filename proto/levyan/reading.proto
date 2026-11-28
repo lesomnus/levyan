@@ -70,9 +70,7 @@ message Reading {
 
   option (orm.message) = {
     rpc: {
-      crud: true
-      patch: {disabled: true}
-      erase: {disabled: true}
+      get: {}
       add: {
         many: {}
       }

@@ -11,7 +11,6 @@ import (
 	departure "github.com/lesomnus/levyan/internal/ent/departure"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -34,11 +33,14 @@ type DepartureServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewDepartureServiceServer(db *ent.Client, opts ...Option) levyan.DepartureServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return DepartureServiceServer{Store: s.Store}
 }
@@ -126,19 +128,19 @@ func (st DepartureServiceServer) create(ctx context.Context, req *levyan.Departu
 	}
 	q.SetReason(int32(req.GetReason()))
 	if req.HasDateHeard() {
-		q.SetDateHeard(req.GetDateHeard().AsTime())
+		q.SetDateHeard(written(req.GetDateHeard().AsTime()))
 	} else {
 		q.SetDateHeard(st.now())
 	}
 	if req.HasDateSettled() {
-		q.SetDateSettled(req.GetDateSettled().AsTime())
+		q.SetDateSettled(written(req.GetDateSettled().AsTime()))
 	}
 	if req.HasDateBack() {
-		q.SetDateBack(req.GetDateBack().AsTime())
+		q.SetDateBack(written(req.GetDateBack().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -146,7 +148,10 @@ func (st DepartureServiceServer) create(ctx context.Context, req *levyan.Departu
 }
 
 func (s DepartureServiceServer) Add(ctx context.Context, req *levyan.DepartureAddRequest) (*levyan.Departure, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +166,7 @@ func (s DepartureServiceServer) Add(ctx context.Context, req *levyan.DepartureAd
 	}
 
 	var stored *ent.Departure
-	if snapshotOptions(s.Rec, levyan.DepartureService_Add_FullMethodName).Value {
+	if s.images(levyan.DepartureService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -187,10 +192,11 @@ func (s DepartureServiceServer) Add(ctx context.Context, req *levyan.DepartureAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.DepartureService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Departure",
+		By:     levyan.DepartureService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -244,7 +250,9 @@ func (s DepartureServiceServer) Get(ctx context.Context, req *levyan.DepartureGe
 	}
 
 	q := s.Db.Departure.Query().Where(p)
-	DepartureSelectInit(q, req.GetSelect())
+	if err := DepartureSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -297,20 +305,31 @@ func DepartureSelectedFields(m *levyan.DepartureSelect) []string {
 	return vs
 }
 
-func DepartureSelect(q *ent.DepartureQuery, m *levyan.DepartureSelect) {
+// DepartureSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func DepartureSelect(ctx context.Context, scope Scope, q *ent.DepartureQuery, m *levyan.DepartureSelect) error {
 	if !m.GetAll() {
 		fields := DepartureSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func DepartureSelectInit(q *ent.DepartureQuery, m *levyan.DepartureSelect) {
+// DepartureSelectInit is [DepartureSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func DepartureSelectInit(ctx context.Context, scope Scope, q *ent.DepartureQuery, m *levyan.DepartureSelect) error {
 	if m != nil {
-		DepartureSelect(q, m)
+		return DepartureSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s DepartureServiceServer) Patch(ctx context.Context, req *levyan.DeparturePatchRequest) (*levyan.Departure, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(departureOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -359,13 +378,6 @@ var departureOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_departure_prot
 var departurePatchColumns = entpatch.Columns{
 	1: departure.FieldId, 8: departure.FieldAccount, 9: departure.FieldReason, 10: departure.FieldDateHeard, 11: departure.FieldDateSettled, 12: departure.FieldDateBack, 13: departure.FieldDateUpdated, 14: departure.FieldDateErased, 15: departure.FieldDateCreated}
 
-func (s DepartureServiceServer) Apply(ctx context.Context, req *levyan.DepartureApplyRequest) (*levyan.Departure, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.DepartureService_Apply_FullMethodName)
-}
-
 func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.DepartureRef, doc *patchpb.Patch, by string) (*levyan.Departure, error) {
 	plan := &ormpatch.Plan{Entity: departureOrmEntity}
 	if doc != nil {
@@ -377,6 +389,14 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 10, 11, 12, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, departurePatchColumns, s.Db.Dialect())
@@ -387,7 +407,7 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -408,7 +428,7 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 	}
 
 	var previous *levyan.Departure
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -477,7 +497,8 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Departure",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

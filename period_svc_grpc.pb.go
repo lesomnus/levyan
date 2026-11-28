@@ -22,7 +22,6 @@ const (
 	PeriodService_Add_FullMethodName   = "/levyan.PeriodService/Add"
 	PeriodService_Get_FullMethodName   = "/levyan.PeriodService/Get"
 	PeriodService_Patch_FullMethodName = "/levyan.PeriodService/Patch"
-	PeriodService_Apply_FullMethodName = "/levyan.PeriodService/Apply"
 	PeriodService_List_FullMethodName  = "/levyan.PeriodService/List"
 )
 
@@ -36,8 +35,6 @@ type PeriodServiceClient interface {
 	Get(ctx context.Context, in *PeriodGetRequest, opts ...grpc.CallOption) (*Period, error)
 	// Patch updates an existing Period
 	Patch(ctx context.Context, in *PeriodPatchRequest, opts ...grpc.CallOption) (*Period, error)
-	// Apply applies a patch document to an existing Period
-	Apply(ctx context.Context, in *PeriodApplyRequest, opts ...grpc.CallOption) (*Period, error)
 	// List reads Periods a page at a time.
 	List(ctx context.Context, in *PeriodListRequest, opts ...grpc.CallOption) (*PeriodListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *periodServiceClient) Patch(ctx context.Context, in *PeriodPatchRequest,
 	return out, nil
 }
 
-func (c *periodServiceClient) Apply(ctx context.Context, in *PeriodApplyRequest, opts ...grpc.CallOption) (*Period, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Period)
-	err := c.cc.Invoke(ctx, PeriodService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *periodServiceClient) List(ctx context.Context, in *PeriodListRequest, opts ...grpc.CallOption) (*PeriodListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PeriodListResponse)
@@ -110,8 +97,6 @@ type PeriodServiceServer interface {
 	Get(context.Context, *PeriodGetRequest) (*Period, error)
 	// Patch updates an existing Period
 	Patch(context.Context, *PeriodPatchRequest) (*Period, error)
-	// Apply applies a patch document to an existing Period
-	Apply(context.Context, *PeriodApplyRequest) (*Period, error)
 	// List reads Periods a page at a time.
 	List(context.Context, *PeriodListRequest) (*PeriodListResponse, error)
 	mustEmbedUnimplementedPeriodServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedPeriodServiceServer) Get(context.Context, *PeriodGetRequest) 
 }
 func (UnimplementedPeriodServiceServer) Patch(context.Context, *PeriodPatchRequest) (*Period, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPeriodServiceServer) Apply(context.Context, *PeriodApplyRequest) (*Period, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPeriodServiceServer) List(context.Context, *PeriodListRequest) (*PeriodListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _PeriodService_Patch_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PeriodService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PeriodApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PeriodServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PeriodService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PeriodServiceServer).Apply(ctx, req.(*PeriodApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _PeriodService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PeriodListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var PeriodService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _PeriodService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _PeriodService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

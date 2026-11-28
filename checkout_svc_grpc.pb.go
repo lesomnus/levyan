@@ -25,7 +25,6 @@ const (
 	CheckoutService_Add_FullMethodName   = "/levyan.CheckoutService/Add"
 	CheckoutService_Get_FullMethodName   = "/levyan.CheckoutService/Get"
 	CheckoutService_Patch_FullMethodName = "/levyan.CheckoutService/Patch"
-	CheckoutService_Apply_FullMethodName = "/levyan.CheckoutService/Apply"
 )
 
 // CheckoutServiceClient is the client API for CheckoutService service.
@@ -38,8 +37,6 @@ type CheckoutServiceClient interface {
 	Get(ctx context.Context, in *CheckoutGetRequest, opts ...grpc.CallOption) (*Checkout, error)
 	// Patch updates an existing Checkout
 	Patch(ctx context.Context, in *CheckoutPatchRequest, opts ...grpc.CallOption) (*Checkout, error)
-	// Apply applies a patch document to an existing Checkout
-	Apply(ctx context.Context, in *CheckoutApplyRequest, opts ...grpc.CallOption) (*Checkout, error)
 }
 
 type checkoutServiceClient struct {
@@ -80,16 +77,6 @@ func (c *checkoutServiceClient) Patch(ctx context.Context, in *CheckoutPatchRequ
 	return out, nil
 }
 
-func (c *checkoutServiceClient) Apply(ctx context.Context, in *CheckoutApplyRequest, opts ...grpc.CallOption) (*Checkout, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Checkout)
-	err := c.cc.Invoke(ctx, CheckoutService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // CheckoutServiceServer is the server API for CheckoutService service.
 // All implementations must embed UnimplementedCheckoutServiceServer
 // for forward compatibility.
@@ -100,8 +87,6 @@ type CheckoutServiceServer interface {
 	Get(context.Context, *CheckoutGetRequest) (*Checkout, error)
 	// Patch updates an existing Checkout
 	Patch(context.Context, *CheckoutPatchRequest) (*Checkout, error)
-	// Apply applies a patch document to an existing Checkout
-	Apply(context.Context, *CheckoutApplyRequest) (*Checkout, error)
 	mustEmbedUnimplementedCheckoutServiceServer()
 }
 
@@ -120,9 +105,6 @@ func (UnimplementedCheckoutServiceServer) Get(context.Context, *CheckoutGetReque
 }
 func (UnimplementedCheckoutServiceServer) Patch(context.Context, *CheckoutPatchRequest) (*Checkout, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedCheckoutServiceServer) Apply(context.Context, *CheckoutApplyRequest) (*Checkout, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedCheckoutServiceServer) mustEmbedUnimplementedCheckoutServiceServer() {}
 func (UnimplementedCheckoutServiceServer) testEmbeddedByValue()                         {}
@@ -199,24 +181,6 @@ func _CheckoutService_Patch_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CheckoutService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CheckoutApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CheckoutServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CheckoutService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CheckoutServiceServer).Apply(ctx, req.(*CheckoutApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // CheckoutService_ServiceDesc is the grpc.ServiceDesc for CheckoutService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -235,10 +199,6 @@ var CheckoutService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _CheckoutService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _CheckoutService_Apply_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

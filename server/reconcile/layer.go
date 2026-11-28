@@ -19,9 +19,6 @@ import (
 // stacks (`cmd.Build`): it is of a kind there is, and of something; it is
 // found open, or found and put right at once, and never accepted as it is
 // found; accepted, it says by whom and why.
-//
-// Apply is refused: a finding is what a pass wrote, or an operator accepted,
-// and no document's.
 type Layer struct {
 	levyan.Overlay
 }
@@ -106,8 +103,4 @@ func (s layerFinding) Patch(ctx context.Context, req *levyan.FindingPatchRequest
 	}
 
 	return s.FindingServiceServer.Patch(ctx, req)
-}
-
-func (s layerFinding) Apply(ctx context.Context, req *levyan.FindingApplyRequest) (*levyan.Finding, error) {
-	return nil, status.Error(codes.FailedPrecondition, "a finding is what reconciliation wrote, or an operator accepted, and no document's")
 }

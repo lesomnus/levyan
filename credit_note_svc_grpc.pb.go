@@ -22,7 +22,6 @@ const (
 	CreditNoteService_Add_FullMethodName   = "/levyan.CreditNoteService/Add"
 	CreditNoteService_Get_FullMethodName   = "/levyan.CreditNoteService/Get"
 	CreditNoteService_Patch_FullMethodName = "/levyan.CreditNoteService/Patch"
-	CreditNoteService_Apply_FullMethodName = "/levyan.CreditNoteService/Apply"
 	CreditNoteService_List_FullMethodName  = "/levyan.CreditNoteService/List"
 )
 
@@ -36,8 +35,6 @@ type CreditNoteServiceClient interface {
 	Get(ctx context.Context, in *CreditNoteGetRequest, opts ...grpc.CallOption) (*CreditNote, error)
 	// Patch updates an existing CreditNote
 	Patch(ctx context.Context, in *CreditNotePatchRequest, opts ...grpc.CallOption) (*CreditNote, error)
-	// Apply applies a patch document to an existing CreditNote
-	Apply(ctx context.Context, in *CreditNoteApplyRequest, opts ...grpc.CallOption) (*CreditNote, error)
 	// List reads CreditNotes a page at a time.
 	List(ctx context.Context, in *CreditNoteListRequest, opts ...grpc.CallOption) (*CreditNoteListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *creditNoteServiceClient) Patch(ctx context.Context, in *CreditNotePatch
 	return out, nil
 }
 
-func (c *creditNoteServiceClient) Apply(ctx context.Context, in *CreditNoteApplyRequest, opts ...grpc.CallOption) (*CreditNote, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreditNote)
-	err := c.cc.Invoke(ctx, CreditNoteService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *creditNoteServiceClient) List(ctx context.Context, in *CreditNoteListRequest, opts ...grpc.CallOption) (*CreditNoteListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreditNoteListResponse)
@@ -110,8 +97,6 @@ type CreditNoteServiceServer interface {
 	Get(context.Context, *CreditNoteGetRequest) (*CreditNote, error)
 	// Patch updates an existing CreditNote
 	Patch(context.Context, *CreditNotePatchRequest) (*CreditNote, error)
-	// Apply applies a patch document to an existing CreditNote
-	Apply(context.Context, *CreditNoteApplyRequest) (*CreditNote, error)
 	// List reads CreditNotes a page at a time.
 	List(context.Context, *CreditNoteListRequest) (*CreditNoteListResponse, error)
 	mustEmbedUnimplementedCreditNoteServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedCreditNoteServiceServer) Get(context.Context, *CreditNoteGetR
 }
 func (UnimplementedCreditNoteServiceServer) Patch(context.Context, *CreditNotePatchRequest) (*CreditNote, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedCreditNoteServiceServer) Apply(context.Context, *CreditNoteApplyRequest) (*CreditNote, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedCreditNoteServiceServer) List(context.Context, *CreditNoteListRequest) (*CreditNoteListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _CreditNoteService_Patch_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CreditNoteService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreditNoteApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CreditNoteServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CreditNoteService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CreditNoteServiceServer).Apply(ctx, req.(*CreditNoteApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _CreditNoteService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreditNoteListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var CreditNoteService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _CreditNoteService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _CreditNoteService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

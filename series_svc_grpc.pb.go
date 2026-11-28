@@ -22,7 +22,6 @@ const (
 	SeriesService_Add_FullMethodName   = "/levyan.SeriesService/Add"
 	SeriesService_Get_FullMethodName   = "/levyan.SeriesService/Get"
 	SeriesService_Patch_FullMethodName = "/levyan.SeriesService/Patch"
-	SeriesService_Apply_FullMethodName = "/levyan.SeriesService/Apply"
 	SeriesService_List_FullMethodName  = "/levyan.SeriesService/List"
 )
 
@@ -36,8 +35,6 @@ type SeriesServiceClient interface {
 	Get(ctx context.Context, in *SeriesGetRequest, opts ...grpc.CallOption) (*Series, error)
 	// Patch updates an existing Series
 	Patch(ctx context.Context, in *SeriesPatchRequest, opts ...grpc.CallOption) (*Series, error)
-	// Apply applies a patch document to an existing Series
-	Apply(ctx context.Context, in *SeriesApplyRequest, opts ...grpc.CallOption) (*Series, error)
 	// List reads Seriess a page at a time.
 	List(ctx context.Context, in *SeriesListRequest, opts ...grpc.CallOption) (*SeriesListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *seriesServiceClient) Patch(ctx context.Context, in *SeriesPatchRequest,
 	return out, nil
 }
 
-func (c *seriesServiceClient) Apply(ctx context.Context, in *SeriesApplyRequest, opts ...grpc.CallOption) (*Series, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Series)
-	err := c.cc.Invoke(ctx, SeriesService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *seriesServiceClient) List(ctx context.Context, in *SeriesListRequest, opts ...grpc.CallOption) (*SeriesListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SeriesListResponse)
@@ -110,8 +97,6 @@ type SeriesServiceServer interface {
 	Get(context.Context, *SeriesGetRequest) (*Series, error)
 	// Patch updates an existing Series
 	Patch(context.Context, *SeriesPatchRequest) (*Series, error)
-	// Apply applies a patch document to an existing Series
-	Apply(context.Context, *SeriesApplyRequest) (*Series, error)
 	// List reads Seriess a page at a time.
 	List(context.Context, *SeriesListRequest) (*SeriesListResponse, error)
 	mustEmbedUnimplementedSeriesServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedSeriesServiceServer) Get(context.Context, *SeriesGetRequest) 
 }
 func (UnimplementedSeriesServiceServer) Patch(context.Context, *SeriesPatchRequest) (*Series, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedSeriesServiceServer) Apply(context.Context, *SeriesApplyRequest) (*Series, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedSeriesServiceServer) List(context.Context, *SeriesListRequest) (*SeriesListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _SeriesService_Patch_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
-func _SeriesService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SeriesApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(SeriesServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: SeriesService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(SeriesServiceServer).Apply(ctx, req.(*SeriesApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _SeriesService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SeriesListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var SeriesService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _SeriesService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _SeriesService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1401,112 +1401,20 @@ func (b0 StatementPatchRequest_builder) Build() *StatementPatchRequest {
 	return m0
 }
 
-type StatementApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *StatementRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *StatementApplyRequest) Reset() {
-	*x = StatementApplyRequest{}
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StatementApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StatementApplyRequest) ProtoMessage() {}
-
-func (x *StatementApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *StatementApplyRequest) GetRef() *StatementRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *StatementApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *StatementApplyRequest) SetRef(v *StatementRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *StatementApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *StatementApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *StatementApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *StatementApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *StatementApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type StatementApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *StatementRef
-	Patch *patchpb.Patch
-}
-
-func (b0 StatementApplyRequest_builder) Build() *StatementApplyRequest {
-	m0 := &StatementApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type StatementListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*StatementFilter    `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *StatementSelect       `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *StatementListRequest) Reset() {
 	*x = StatementListRequest{}
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_statement_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1518,7 +1426,7 @@ func (x *StatementListRequest) String() string {
 func (*StatementListRequest) ProtoMessage() {}
 
 func (x *StatementListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_statement_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1559,6 +1467,13 @@ func (x *StatementListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *StatementListRequest) GetSelect() *StatementSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *StatementListRequest) SetFilters(v []*StatementFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1573,6 +1488,21 @@ func (x *StatementListRequest) SetAfter(v string) {
 
 func (x *StatementListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *StatementListRequest) SetSelect(v *StatementSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *StatementListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *StatementListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type StatementListRequest_builder struct {
@@ -1595,6 +1525,15 @@ type StatementListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *StatementSelect
 }
 
 func (b0 StatementListRequest_builder) Build() *StatementListRequest {
@@ -1605,6 +1544,7 @@ func (b0 StatementListRequest_builder) Build() *StatementListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1618,7 +1558,7 @@ type StatementListResponse struct {
 
 func (x *StatementListResponse) Reset() {
 	*x = StatementListResponse{}
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_statement_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1630,7 +1570,7 @@ func (x *StatementListResponse) String() string {
 func (*StatementListResponse) ProtoMessage() {}
 
 func (x *StatementListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_statement_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1699,7 +1639,7 @@ type StatementFilter struct {
 
 func (x *StatementFilter) Reset() {
 	*x = StatementFilter{}
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_statement_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1711,7 +1651,7 @@ func (x *StatementFilter) String() string {
 func (*StatementFilter) ProtoMessage() {}
 
 func (x *StatementFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_statement_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_statement_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1810,9 +1750,9 @@ var File_levyan_statement_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_statement_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1clevyan/statement_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x19levyan/period_svc.g.proto\x1a\x16levyan/statement.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\xab\x05\n" +
-	"\x13StatementAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x1clevyan/statement_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x19levyan/period_svc.g.proto\x1a\x16levyan/statement.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xbb\x05\n" +
+	"\x13StatementAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12)\n" +
 	"\x06period\x18\b \x01(\v2\x11.levyan.PeriodRefR\x06period\x129\n" +
@@ -1826,16 +1766,16 @@ const file_levyan_statement_svc_g_proto_rawDesc = "" +
 	"\x05lines\x18\x10 \x01(\v2\x16.levyan.StatementLinesR\x05lines\x12\x1b\n" +
 	"\x05total\x18\x11 \x01(\x03B\x05\xaa\x01\x02\b\x02R\x05total\x12\x1b\n" +
 	"\x05exact\x18\x12 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05exact\x12\x1d\n" +
-	"\x06rating\x18\x13 \x01(\rB\x05\xaa\x01\x02\b\x02R\x06rating\x12\x14\n" +
-	"\x05payer\x18\x14 \x01(\fR\x05payer\x12B\n" +
+	"\x06rating\x18\x13 \x01(\rB\x05\xaa\x01\x02\b\x02R\x06rating\x12\x1c\n" +
+	"\x05payer\x18\x14 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05payer\x12B\n" +
 	"\x0fbilling_account\x18\x15 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x12$\n" +
 	"\n" +
 	"first_unit\x18\x16 \x01(\bB\x05\xaa\x01\x02\b\x02R\tfirstUnit\"n\n" +
 	"\x13StatementGetRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.StatementRefR\x03ref\x12/\n" +
-	"\x06select\x18\x02 \x01(\v2\x17.levyan.StatementSelectR\x06select\"_\n" +
-	"\fStatementRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x126\n" +
+	"\x06select\x18\x02 \x01(\v2\x17.levyan.StatementSelectR\x06select\"g\n" +
+	"\fStatementRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x126\n" +
 	"\x06closed\x18\x02 \x01(\v2\x1c.levyan.StatementRefByClosedH\x00R\x06closedB\x05\n" +
 	"\x03key\"\xa0\x01\n" +
 	"\x14StatementRefByClosed\x12)\n" +
@@ -1865,30 +1805,27 @@ const file_levyan_statement_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"first_unit\x18\x16 \x01(\bR\tfirstUnit\"?\n" +
 	"\x15StatementPatchRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.levyan.StatementRefR\x03ref\"c\n" +
-	"\x15StatementApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.levyan.StatementRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\xa2\x01\n" +
+	"\x03ref\x18\x01 \x01(\v2\x14.levyan.StatementRefR\x03ref\"\xd3\x01\n" +
 	"\x14StatementListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.levyan.StatementFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"[\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12/\n" +
+	"\x06select\x18\x06 \x01(\v2\x17.levyan.StatementSelectR\x06select\"[\n" +
 	"\x15StatementListResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.levyan.StatementR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb1\x01\n" +
 	"\x0fStatementFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.StatementRefR\x03ref\x122\n" +
 	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12B\n" +
-	"\x0fbilling_account\x18\x03 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xbb\x02\n" +
+	"\x0fbilling_account\x18\x03 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\x80\x02\n" +
 	"\x10StatementService\x125\n" +
 	"\x03Add\x12\x1b.levyan.StatementAddRequest\x1a\x11.levyan.Statement\x125\n" +
 	"\x03Get\x12\x1b.levyan.StatementGetRequest\x1a\x11.levyan.Statement\x129\n" +
-	"\x05Patch\x12\x1d.levyan.StatementPatchRequest\x1a\x11.levyan.Statement\x129\n" +
-	"\x05Apply\x12\x1d.levyan.StatementApplyRequest\x1a\x11.levyan.Statement\x12C\n" +
+	"\x05Patch\x12\x1d.levyan.StatementPatchRequest\x1a\x11.levyan.Statement\x12C\n" +
 	"\x04List\x12\x1c.levyan.StatementListRequest\x1a\x1d.levyan.StatementListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_statement_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_statement_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_statement_svc_g_proto_goTypes = []any{
 	(*StatementAddRequest)(nil),   // 0: levyan.StatementAddRequest
 	(*StatementGetRequest)(nil),   // 1: levyan.StatementGetRequest
@@ -1896,65 +1833,60 @@ var file_levyan_statement_svc_g_proto_goTypes = []any{
 	(*StatementRefByClosed)(nil),  // 3: levyan.StatementRefByClosed
 	(*StatementSelect)(nil),       // 4: levyan.StatementSelect
 	(*StatementPatchRequest)(nil), // 5: levyan.StatementPatchRequest
-	(*StatementApplyRequest)(nil), // 6: levyan.StatementApplyRequest
-	(*StatementListRequest)(nil),  // 7: levyan.StatementListRequest
-	(*StatementListResponse)(nil), // 8: levyan.StatementListResponse
-	(*StatementFilter)(nil),       // 9: levyan.StatementFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 11: levyan.WorkspaceRef
-	(*PeriodRef)(nil),             // 12: levyan.PeriodRef
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(*StatementLines)(nil),        // 14: levyan.StatementLines
-	(*BillingAccountRef)(nil),     // 15: levyan.BillingAccountRef
-	(*TenantSelect)(nil),          // 16: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 17: levyan.WorkspaceSelect
-	(*PeriodSelect)(nil),          // 18: levyan.PeriodSelect
-	(*BillingAccountSelect)(nil),  // 19: levyan.BillingAccountSelect
-	(*patchpb.Patch)(nil),         // 20: patch.Patch
-	(*Statement)(nil),             // 21: levyan.Statement
+	(*StatementListRequest)(nil),  // 6: levyan.StatementListRequest
+	(*StatementListResponse)(nil), // 7: levyan.StatementListResponse
+	(*StatementFilter)(nil),       // 8: levyan.StatementFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 10: levyan.WorkspaceRef
+	(*PeriodRef)(nil),             // 11: levyan.PeriodRef
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*StatementLines)(nil),        // 13: levyan.StatementLines
+	(*BillingAccountRef)(nil),     // 14: levyan.BillingAccountRef
+	(*TenantSelect)(nil),          // 15: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 16: levyan.WorkspaceSelect
+	(*PeriodSelect)(nil),          // 17: levyan.PeriodSelect
+	(*BillingAccountSelect)(nil),  // 18: levyan.BillingAccountSelect
+	(*Statement)(nil),             // 19: levyan.Statement
 }
 var file_levyan_statement_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.StatementAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.StatementAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	12, // 2: levyan.StatementAddRequest.period:type_name -> levyan.PeriodRef
-	13, // 3: levyan.StatementAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	13, // 4: levyan.StatementAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	13, // 5: levyan.StatementAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	14, // 6: levyan.StatementAddRequest.lines:type_name -> levyan.StatementLines
-	15, // 7: levyan.StatementAddRequest.billing_account:type_name -> levyan.BillingAccountRef
+	9,  // 0: levyan.StatementAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.StatementAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	11, // 2: levyan.StatementAddRequest.period:type_name -> levyan.PeriodRef
+	12, // 3: levyan.StatementAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	12, // 4: levyan.StatementAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	12, // 5: levyan.StatementAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	13, // 6: levyan.StatementAddRequest.lines:type_name -> levyan.StatementLines
+	14, // 7: levyan.StatementAddRequest.billing_account:type_name -> levyan.BillingAccountRef
 	2,  // 8: levyan.StatementGetRequest.ref:type_name -> levyan.StatementRef
 	4,  // 9: levyan.StatementGetRequest.select:type_name -> levyan.StatementSelect
 	3,  // 10: levyan.StatementRef.closed:type_name -> levyan.StatementRefByClosed
-	10, // 11: levyan.StatementRefByClosed.tenant:type_name -> levyan.TenantRef
-	11, // 12: levyan.StatementRefByClosed.workspace:type_name -> levyan.WorkspaceRef
-	12, // 13: levyan.StatementRefByClosed.period:type_name -> levyan.PeriodRef
-	16, // 14: levyan.StatementSelect.tenant:type_name -> levyan.TenantSelect
-	17, // 15: levyan.StatementSelect.workspace:type_name -> levyan.WorkspaceSelect
-	18, // 16: levyan.StatementSelect.period:type_name -> levyan.PeriodSelect
-	19, // 17: levyan.StatementSelect.billing_account:type_name -> levyan.BillingAccountSelect
+	9,  // 11: levyan.StatementRefByClosed.tenant:type_name -> levyan.TenantRef
+	10, // 12: levyan.StatementRefByClosed.workspace:type_name -> levyan.WorkspaceRef
+	11, // 13: levyan.StatementRefByClosed.period:type_name -> levyan.PeriodRef
+	15, // 14: levyan.StatementSelect.tenant:type_name -> levyan.TenantSelect
+	16, // 15: levyan.StatementSelect.workspace:type_name -> levyan.WorkspaceSelect
+	17, // 16: levyan.StatementSelect.period:type_name -> levyan.PeriodSelect
+	18, // 17: levyan.StatementSelect.billing_account:type_name -> levyan.BillingAccountSelect
 	2,  // 18: levyan.StatementPatchRequest.ref:type_name -> levyan.StatementRef
-	2,  // 19: levyan.StatementApplyRequest.ref:type_name -> levyan.StatementRef
-	20, // 20: levyan.StatementApplyRequest.patch:type_name -> patch.Patch
-	9,  // 21: levyan.StatementListRequest.filters:type_name -> levyan.StatementFilter
-	21, // 22: levyan.StatementListResponse.items:type_name -> levyan.Statement
-	2,  // 23: levyan.StatementFilter.ref:type_name -> levyan.StatementRef
-	11, // 24: levyan.StatementFilter.workspace:type_name -> levyan.WorkspaceRef
-	15, // 25: levyan.StatementFilter.billing_account:type_name -> levyan.BillingAccountRef
-	0,  // 26: levyan.StatementService.Add:input_type -> levyan.StatementAddRequest
-	1,  // 27: levyan.StatementService.Get:input_type -> levyan.StatementGetRequest
-	5,  // 28: levyan.StatementService.Patch:input_type -> levyan.StatementPatchRequest
-	6,  // 29: levyan.StatementService.Apply:input_type -> levyan.StatementApplyRequest
-	7,  // 30: levyan.StatementService.List:input_type -> levyan.StatementListRequest
-	21, // 31: levyan.StatementService.Add:output_type -> levyan.Statement
-	21, // 32: levyan.StatementService.Get:output_type -> levyan.Statement
-	21, // 33: levyan.StatementService.Patch:output_type -> levyan.Statement
-	21, // 34: levyan.StatementService.Apply:output_type -> levyan.Statement
-	8,  // 35: levyan.StatementService.List:output_type -> levyan.StatementListResponse
-	31, // [31:36] is the sub-list for method output_type
-	26, // [26:31] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	8,  // 19: levyan.StatementListRequest.filters:type_name -> levyan.StatementFilter
+	4,  // 20: levyan.StatementListRequest.select:type_name -> levyan.StatementSelect
+	19, // 21: levyan.StatementListResponse.items:type_name -> levyan.Statement
+	2,  // 22: levyan.StatementFilter.ref:type_name -> levyan.StatementRef
+	10, // 23: levyan.StatementFilter.workspace:type_name -> levyan.WorkspaceRef
+	14, // 24: levyan.StatementFilter.billing_account:type_name -> levyan.BillingAccountRef
+	0,  // 25: levyan.StatementService.Add:input_type -> levyan.StatementAddRequest
+	1,  // 26: levyan.StatementService.Get:input_type -> levyan.StatementGetRequest
+	5,  // 27: levyan.StatementService.Patch:input_type -> levyan.StatementPatchRequest
+	6,  // 28: levyan.StatementService.List:input_type -> levyan.StatementListRequest
+	19, // 29: levyan.StatementService.Add:output_type -> levyan.Statement
+	19, // 30: levyan.StatementService.Get:output_type -> levyan.Statement
+	19, // 31: levyan.StatementService.Patch:output_type -> levyan.Statement
+	7,  // 32: levyan.StatementService.List:output_type -> levyan.StatementListResponse
+	29, // [29:33] is the sub-list for method output_type
+	25, // [25:29] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_levyan_statement_svc_g_proto_init() }
@@ -1977,7 +1909,7 @@ func file_levyan_statement_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_statement_svc_g_proto_rawDesc), len(file_levyan_statement_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

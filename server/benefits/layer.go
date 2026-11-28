@@ -29,7 +29,6 @@ import (
 //   - A Patch ends it, and nothing else: its end moved to a moment no later
 //     than it was, no earlier than its beginning, and in no period whose
 //     close has begun -- and who ended it and why, beside.
-//   - Apply is refused: a document is held to none of this.
 //
 // A pool (#43) is held to the same, but that it always expires -- after it
 // is in force from -- and that an end moves its expiry, no earlier than the
@@ -268,10 +267,6 @@ func (s layerAllowance) Patch(ctx context.Context, req *levyan.AllowancePatchReq
 	return s.AllowanceServiceServer.Patch(ctx, req)
 }
 
-func (s layerAllowance) Apply(ctx context.Context, req *levyan.AllowanceApplyRequest) (*levyan.Allowance, error) {
-	return nil, status.Error(codes.FailedPrecondition, "an allowance is ended by its Patch, which holds what it may be, and never by a document")
-}
-
 type layerPool struct {
 	Layer
 	levyan.PoolServiceServer
@@ -362,8 +357,4 @@ func (s layerPool) Patch(ctx context.Context, req *levyan.PoolPatchRequest) (*le
 	req = proto.CloneOf(req)
 	req.SetDateExpires(timestamppb.New(expires))
 	return s.PoolServiceServer.Patch(ctx, req)
-}
-
-func (s layerPool) Apply(ctx context.Context, req *levyan.PoolApplyRequest) (*levyan.Pool, error) {
-	return nil, status.Error(codes.FailedPrecondition, "a pool is ended by its Patch, which holds what it may be, and never by a document")
 }

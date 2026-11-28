@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1262,99 +1262,6 @@ func (b0 HolderPatchRequest_builder) Build() *HolderPatchRequest {
 	return m0
 }
 
-type HolderApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *HolderRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *HolderApplyRequest) Reset() {
-	*x = HolderApplyRequest{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *HolderApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*HolderApplyRequest) ProtoMessage() {}
-
-func (x *HolderApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *HolderApplyRequest) GetRef() *HolderRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *HolderApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *HolderApplyRequest) SetRef(v *HolderRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *HolderApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *HolderApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *HolderApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *HolderApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *HolderApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type HolderApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *HolderRef
-	Patch *patchpb.Patch
-}
-
-func (b0 HolderApplyRequest_builder) Build() *HolderApplyRequest {
-	m0 := &HolderApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type HolderEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1366,7 +1273,7 @@ type HolderEraseResponse struct {
 
 func (x *HolderEraseResponse) Reset() {
 	*x = HolderEraseResponse{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1378,7 +1285,7 @@ func (x *HolderEraseResponse) String() string {
 func (*HolderEraseResponse) ProtoMessage() {}
 
 func (x *HolderEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1441,13 +1348,14 @@ type HolderListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *HolderSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *HolderListRequest) Reset() {
 	*x = HolderListRequest{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1459,7 +1367,7 @@ func (x *HolderListRequest) String() string {
 func (*HolderListRequest) ProtoMessage() {}
 
 func (x *HolderListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1500,6 +1408,13 @@ func (x *HolderListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *HolderListRequest) GetSelect() *HolderSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *HolderListRequest) SetFilters(v []*HolderFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1514,6 +1429,21 @@ func (x *HolderListRequest) SetAfter(v string) {
 
 func (x *HolderListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *HolderListRequest) SetSelect(v *HolderSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *HolderListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *HolderListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type HolderListRequest_builder struct {
@@ -1536,6 +1466,15 @@ type HolderListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *HolderSelect
 }
 
 func (b0 HolderListRequest_builder) Build() *HolderListRequest {
@@ -1546,6 +1485,7 @@ func (b0 HolderListRequest_builder) Build() *HolderListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1559,7 +1499,7 @@ type HolderListResponse struct {
 
 func (x *HolderListResponse) Reset() {
 	*x = HolderListResponse{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1571,7 +1511,7 @@ func (x *HolderListResponse) String() string {
 func (*HolderListResponse) ProtoMessage() {}
 
 func (x *HolderListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1640,7 +1580,7 @@ type HolderFilter struct {
 
 func (x *HolderFilter) Reset() {
 	*x = HolderFilter{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[10]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1592,7 @@ func (x *HolderFilter) String() string {
 func (*HolderFilter) ProtoMessage() {}
 
 func (x *HolderFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[10]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,7 +1686,7 @@ type HolderWatchRequest struct {
 
 func (x *HolderWatchRequest) Reset() {
 	*x = HolderWatchRequest{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[11]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1758,7 +1698,7 @@ func (x *HolderWatchRequest) String() string {
 func (*HolderWatchRequest) ProtoMessage() {}
 
 func (x *HolderWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[11]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1796,13 +1736,15 @@ func (x *HolderWatchRequest) SetSkipSnapshot(v bool) {
 type HolderWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*HolderFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -1830,7 +1772,7 @@ type HolderWatchResponse struct {
 
 func (x *HolderWatchResponse) Reset() {
 	*x = HolderWatchResponse{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[12]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1842,7 +1784,7 @@ func (x *HolderWatchResponse) String() string {
 func (*HolderWatchResponse) ProtoMessage() {}
 
 func (x *HolderWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[12]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +1836,7 @@ type HolderWatchItem struct {
 
 func (x *HolderWatchItem) Reset() {
 	*x = HolderWatchItem{}
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[13]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1906,7 +1848,7 @@ func (x *HolderWatchItem) String() string {
 func (*HolderWatchItem) ProtoMessage() {}
 
 func (x *HolderWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[13]
+	mi := &file_levyan_payday_holder_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1983,7 +1925,7 @@ type HolderWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -1991,7 +1933,8 @@ type HolderWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Holder
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2019,24 +1962,24 @@ var File_levyan_payday_holder_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_payday_holder_svc_g_proto_rawDesc = "" +
 	"\n" +
-	" levyan/payday/holder_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1alevyan/payday/holder.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xf2\x02\n" +
-	"\x10HolderAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	" levyan/payday/holder_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1alevyan/payday/holder.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\torm.proto\"\x82\x03\n" +
+	"\x10HolderAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12<\n" +
 	"\x06labels\x18\a \x03(\v2$.levyan.HolderAddRequest.LabelsEntryR\x06labels\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12\x18\n" +
-	"\aaccount\x18\t \x01(\fR\aaccount\x1a9\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12 \n" +
+	"\aaccount\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\aaccount\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"e\n" +
 	"\x10HolderGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.HolderRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.levyan.HolderSelectR\x06select\"S\n" +
-	"\tHolderRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12-\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.levyan.HolderSelectR\x06select\"[\n" +
+	"\tHolderRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12-\n" +
 	"\x04slug\x18\x04 \x01(\v2\x17.levyan.HolderRefBySlugH\x00R\x04slugB\x05\n" +
 	"\x03key\"R\n" +
 	"\x0fHolderRefBySlug\x12\x14\n" +
@@ -2053,7 +1996,7 @@ const file_levyan_payday_holder_svc_g_proto_rawDesc = "" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x18\n" +
-	"\aaccount\x18\t \x01(\bR\aaccount\"\x9c\x03\n" +
+	"\aaccount\x18\t \x01(\bR\aaccount\"\xa4\x03\n" +
 	"\x12HolderPatchRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.HolderRefR\x03ref\x12\x14\n" +
 	"\x05alias\x18\b \x01(\tR\x05alias\x12\x12\n" +
@@ -2062,22 +2005,20 @@ const file_levyan_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12>\n" +
 	"\x06labels\x18\x0e \x03(\v2&.levyan.HolderPatchRequest.LabelsEntryR\x06labels\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x18\n" +
-	"\aaccount\x18\x12 \x01(\fR\aaccount\x12!\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12 \n" +
+	"\aaccount\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\aaccount\x12!\n" +
 	"\faccount_null\x18\x13 \x01(\bR\vaccountNull\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"]\n" +
-	"\x12HolderApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.HolderRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"-\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"-\n" +
 	"\x13HolderEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9c\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xca\x01\n" +
 	"\x11HolderListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.levyan.HolderFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"U\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.levyan.HolderSelectR\x06select\"U\n" +
 	"\x12HolderListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.levyan.HolderR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xd3\x01\n" +
@@ -2096,17 +2037,16 @@ const file_levyan_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x0fHolderWatchItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\fR\x02id\x12$\n" +
 	"\x05value\x18\x02 \x01(\v2\x0e.levyan.HolderR\x05value\x12\x1d\n" +
-	"\x06action\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06action2\x97\x03\n" +
+	"\x06action\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06action2\xe2\x02\n" +
 	"\rHolderService\x12/\n" +
 	"\x03Add\x12\x18.levyan.HolderAddRequest\x1a\x0e.levyan.Holder\x12/\n" +
 	"\x03Get\x12\x18.levyan.HolderGetRequest\x1a\x0e.levyan.Holder\x123\n" +
-	"\x05Patch\x12\x1a.levyan.HolderPatchRequest\x1a\x0e.levyan.Holder\x123\n" +
-	"\x05Apply\x12\x1a.levyan.HolderApplyRequest\x1a\x0e.levyan.Holder\x127\n" +
+	"\x05Patch\x12\x1a.levyan.HolderPatchRequest\x1a\x0e.levyan.Holder\x127\n" +
 	"\x05Erase\x12\x11.levyan.HolderRef\x1a\x1b.levyan.HolderEraseResponse\x12=\n" +
 	"\x04List\x12\x19.levyan.HolderListRequest\x1a\x1a.levyan.HolderListResponse\x12B\n" +
 	"\x05Watch\x12\x1a.levyan.HolderWatchRequest\x1a\x1b.levyan.HolderWatchResponse0\x01B\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_payday_holder_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_levyan_payday_holder_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_levyan_payday_holder_svc_g_proto_goTypes = []any{
 	(*HolderAddRequest)(nil),      // 0: levyan.HolderAddRequest
 	(*HolderGetRequest)(nil),      // 1: levyan.HolderGetRequest
@@ -2114,64 +2054,59 @@ var file_levyan_payday_holder_svc_g_proto_goTypes = []any{
 	(*HolderRefBySlug)(nil),       // 3: levyan.HolderRefBySlug
 	(*HolderSelect)(nil),          // 4: levyan.HolderSelect
 	(*HolderPatchRequest)(nil),    // 5: levyan.HolderPatchRequest
-	(*HolderApplyRequest)(nil),    // 6: levyan.HolderApplyRequest
-	(*HolderEraseResponse)(nil),   // 7: levyan.HolderEraseResponse
-	(*HolderListRequest)(nil),     // 8: levyan.HolderListRequest
-	(*HolderListResponse)(nil),    // 9: levyan.HolderListResponse
-	(*HolderFilter)(nil),          // 10: levyan.HolderFilter
-	(*HolderWatchRequest)(nil),    // 11: levyan.HolderWatchRequest
-	(*HolderWatchResponse)(nil),   // 12: levyan.HolderWatchResponse
-	(*HolderWatchItem)(nil),       // 13: levyan.HolderWatchItem
-	nil,                           // 14: levyan.HolderAddRequest.LabelsEntry
-	nil,                           // 15: levyan.HolderPatchRequest.LabelsEntry
-	nil,                           // 16: levyan.HolderFilter.LabelsEntry
-	(*TenantRef)(nil),             // 17: levyan.TenantRef
-	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 19: levyan.TenantSelect
-	(*patchpb.Patch)(nil),         // 20: patch.Patch
-	(*Holder)(nil),                // 21: levyan.Holder
+	(*HolderEraseResponse)(nil),   // 6: levyan.HolderEraseResponse
+	(*HolderListRequest)(nil),     // 7: levyan.HolderListRequest
+	(*HolderListResponse)(nil),    // 8: levyan.HolderListResponse
+	(*HolderFilter)(nil),          // 9: levyan.HolderFilter
+	(*HolderWatchRequest)(nil),    // 10: levyan.HolderWatchRequest
+	(*HolderWatchResponse)(nil),   // 11: levyan.HolderWatchResponse
+	(*HolderWatchItem)(nil),       // 12: levyan.HolderWatchItem
+	nil,                           // 13: levyan.HolderAddRequest.LabelsEntry
+	nil,                           // 14: levyan.HolderPatchRequest.LabelsEntry
+	nil,                           // 15: levyan.HolderFilter.LabelsEntry
+	(*TenantRef)(nil),             // 16: levyan.TenantRef
+	(*timestamppb.Timestamp)(nil), // 17: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 18: levyan.TenantSelect
+	(*Holder)(nil),                // 19: levyan.Holder
 }
 var file_levyan_payday_holder_svc_g_proto_depIdxs = []int32{
-	17, // 0: levyan.HolderAddRequest.tenant:type_name -> levyan.TenantRef
-	14, // 1: levyan.HolderAddRequest.labels:type_name -> levyan.HolderAddRequest.LabelsEntry
-	18, // 2: levyan.HolderAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	16, // 0: levyan.HolderAddRequest.tenant:type_name -> levyan.TenantRef
+	13, // 1: levyan.HolderAddRequest.labels:type_name -> levyan.HolderAddRequest.LabelsEntry
+	17, // 2: levyan.HolderAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 3: levyan.HolderGetRequest.ref:type_name -> levyan.HolderRef
 	4,  // 4: levyan.HolderGetRequest.select:type_name -> levyan.HolderSelect
 	3,  // 5: levyan.HolderRef.slug:type_name -> levyan.HolderRefBySlug
-	17, // 6: levyan.HolderRefBySlug.tenant:type_name -> levyan.TenantRef
-	19, // 7: levyan.HolderSelect.tenant:type_name -> levyan.TenantSelect
+	16, // 6: levyan.HolderRefBySlug.tenant:type_name -> levyan.TenantRef
+	18, // 7: levyan.HolderSelect.tenant:type_name -> levyan.TenantSelect
 	2,  // 8: levyan.HolderPatchRequest.ref:type_name -> levyan.HolderRef
-	15, // 9: levyan.HolderPatchRequest.labels:type_name -> levyan.HolderPatchRequest.LabelsEntry
-	18, // 10: levyan.HolderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 11: levyan.HolderApplyRequest.ref:type_name -> levyan.HolderRef
-	20, // 12: levyan.HolderApplyRequest.patch:type_name -> patch.Patch
-	10, // 13: levyan.HolderListRequest.filters:type_name -> levyan.HolderFilter
-	21, // 14: levyan.HolderListResponse.items:type_name -> levyan.Holder
-	2,  // 15: levyan.HolderFilter.ref:type_name -> levyan.HolderRef
-	17, // 16: levyan.HolderFilter.tenant:type_name -> levyan.TenantRef
-	16, // 17: levyan.HolderFilter.labels:type_name -> levyan.HolderFilter.LabelsEntry
-	10, // 18: levyan.HolderWatchRequest.filters:type_name -> levyan.HolderFilter
-	13, // 19: levyan.HolderWatchResponse.items:type_name -> levyan.HolderWatchItem
-	21, // 20: levyan.HolderWatchItem.value:type_name -> levyan.Holder
-	0,  // 21: levyan.HolderService.Add:input_type -> levyan.HolderAddRequest
-	1,  // 22: levyan.HolderService.Get:input_type -> levyan.HolderGetRequest
-	5,  // 23: levyan.HolderService.Patch:input_type -> levyan.HolderPatchRequest
-	6,  // 24: levyan.HolderService.Apply:input_type -> levyan.HolderApplyRequest
-	2,  // 25: levyan.HolderService.Erase:input_type -> levyan.HolderRef
-	8,  // 26: levyan.HolderService.List:input_type -> levyan.HolderListRequest
-	11, // 27: levyan.HolderService.Watch:input_type -> levyan.HolderWatchRequest
-	21, // 28: levyan.HolderService.Add:output_type -> levyan.Holder
-	21, // 29: levyan.HolderService.Get:output_type -> levyan.Holder
-	21, // 30: levyan.HolderService.Patch:output_type -> levyan.Holder
-	21, // 31: levyan.HolderService.Apply:output_type -> levyan.Holder
-	7,  // 32: levyan.HolderService.Erase:output_type -> levyan.HolderEraseResponse
-	9,  // 33: levyan.HolderService.List:output_type -> levyan.HolderListResponse
-	12, // 34: levyan.HolderService.Watch:output_type -> levyan.HolderWatchResponse
-	28, // [28:35] is the sub-list for method output_type
-	21, // [21:28] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	14, // 9: levyan.HolderPatchRequest.labels:type_name -> levyan.HolderPatchRequest.LabelsEntry
+	17, // 10: levyan.HolderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	9,  // 11: levyan.HolderListRequest.filters:type_name -> levyan.HolderFilter
+	4,  // 12: levyan.HolderListRequest.select:type_name -> levyan.HolderSelect
+	19, // 13: levyan.HolderListResponse.items:type_name -> levyan.Holder
+	2,  // 14: levyan.HolderFilter.ref:type_name -> levyan.HolderRef
+	16, // 15: levyan.HolderFilter.tenant:type_name -> levyan.TenantRef
+	15, // 16: levyan.HolderFilter.labels:type_name -> levyan.HolderFilter.LabelsEntry
+	9,  // 17: levyan.HolderWatchRequest.filters:type_name -> levyan.HolderFilter
+	12, // 18: levyan.HolderWatchResponse.items:type_name -> levyan.HolderWatchItem
+	19, // 19: levyan.HolderWatchItem.value:type_name -> levyan.Holder
+	0,  // 20: levyan.HolderService.Add:input_type -> levyan.HolderAddRequest
+	1,  // 21: levyan.HolderService.Get:input_type -> levyan.HolderGetRequest
+	5,  // 22: levyan.HolderService.Patch:input_type -> levyan.HolderPatchRequest
+	2,  // 23: levyan.HolderService.Erase:input_type -> levyan.HolderRef
+	7,  // 24: levyan.HolderService.List:input_type -> levyan.HolderListRequest
+	10, // 25: levyan.HolderService.Watch:input_type -> levyan.HolderWatchRequest
+	19, // 26: levyan.HolderService.Add:output_type -> levyan.Holder
+	19, // 27: levyan.HolderService.Get:output_type -> levyan.Holder
+	19, // 28: levyan.HolderService.Patch:output_type -> levyan.Holder
+	6,  // 29: levyan.HolderService.Erase:output_type -> levyan.HolderEraseResponse
+	8,  // 30: levyan.HolderService.List:output_type -> levyan.HolderListResponse
+	11, // 31: levyan.HolderService.Watch:output_type -> levyan.HolderWatchResponse
+	26, // [26:32] is the sub-list for method output_type
+	20, // [20:26] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_levyan_payday_holder_svc_g_proto_init() }
@@ -2191,7 +2126,7 @@ func file_levyan_payday_holder_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_payday_holder_svc_g_proto_rawDesc), len(file_levyan_payday_holder_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

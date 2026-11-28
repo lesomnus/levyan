@@ -10,7 +10,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -986,115 +986,22 @@ func (b0 OfferPatchRequest_builder) Build() *OfferPatchRequest {
 	return m0
 }
 
-type OfferApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *OfferRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *OfferApplyRequest) Reset() {
-	*x = OfferApplyRequest{}
-	mi := &file_levyan_offer_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *OfferApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*OfferApplyRequest) ProtoMessage() {}
-
-func (x *OfferApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_offer_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *OfferApplyRequest) GetRef() *OfferRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *OfferApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *OfferApplyRequest) SetRef(v *OfferRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *OfferApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *OfferApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *OfferApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *OfferApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *OfferApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type OfferApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *OfferRef
-	Patch *patchpb.Patch
-}
-
-func (b0 OfferApplyRequest_builder) Build() *OfferApplyRequest {
-	m0 := &OfferApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 var File_levyan_offer_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_offer_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18levyan/offer_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12levyan/offer.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\xd5\x02\n" +
-	"\x0fOfferAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x18levyan/offer_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12levyan/offer.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xe3\x02\n" +
+	"\x0fOfferAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
-	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12\x1f\n" +
-	"\aaccount\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\aaccount\x122\n" +
+	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12%\n" +
+	"\aaccount\x18\b \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aaccount\x122\n" +
 	"\x06answer\x18\t \x01(\x0e2\x13.levyan.OfferAnswerB\x05\xaa\x01\x02\b\x02R\x06answer\x12?\n" +
 	"\rdate_answered\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\fdateAnswered\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"#\n" +
-	"\bOfferRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"+\n" +
+	"\bOfferRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xc2\x02\n" +
 	"\vOfferSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12,\n" +
@@ -1117,62 +1024,52 @@ const file_levyan_offer_svc_g_proto_rawDesc = "" +
 	"\rdate_answered\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\fdateAnswered\x12,\n" +
 	"\x12date_answered_null\x18\x15 \x01(\bR\x10dateAnsweredNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"[\n" +
-	"\x11OfferApplyRequest\x12\"\n" +
-	"\x03ref\x18\x01 \x01(\v2\x10.levyan.OfferRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch2\xd2\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce2\x9f\x01\n" +
 	"\fOfferService\x12-\n" +
 	"\x03Add\x12\x17.levyan.OfferAddRequest\x1a\r.levyan.Offer\x12-\n" +
 	"\x03Get\x12\x17.levyan.OfferGetRequest\x1a\r.levyan.Offer\x121\n" +
-	"\x05Patch\x12\x19.levyan.OfferPatchRequest\x1a\r.levyan.Offer\x121\n" +
-	"\x05Apply\x12\x19.levyan.OfferApplyRequest\x1a\r.levyan.OfferB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
+	"\x05Patch\x12\x19.levyan.OfferPatchRequest\x1a\r.levyan.OfferB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_offer_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_levyan_offer_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_levyan_offer_svc_g_proto_goTypes = []any{
 	(*OfferAddRequest)(nil),       // 0: levyan.OfferAddRequest
 	(*OfferRef)(nil),              // 1: levyan.OfferRef
 	(*OfferSelect)(nil),           // 2: levyan.OfferSelect
 	(*OfferGetRequest)(nil),       // 3: levyan.OfferGetRequest
 	(*OfferPatchRequest)(nil),     // 4: levyan.OfferPatchRequest
-	(*OfferApplyRequest)(nil),     // 5: levyan.OfferApplyRequest
-	(*TenantRef)(nil),             // 6: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 7: levyan.WorkspaceRef
-	(OfferAnswer)(0),              // 8: levyan.OfferAnswer
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 10: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 11: levyan.WorkspaceSelect
-	(*patchpb.Patch)(nil),         // 12: patch.Patch
-	(*Offer)(nil),                 // 13: levyan.Offer
+	(*TenantRef)(nil),             // 5: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 6: levyan.WorkspaceRef
+	(OfferAnswer)(0),              // 7: levyan.OfferAnswer
+	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 9: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 10: levyan.WorkspaceSelect
+	(*Offer)(nil),                 // 11: levyan.Offer
 }
 var file_levyan_offer_svc_g_proto_depIdxs = []int32{
-	6,  // 0: levyan.OfferAddRequest.tenant:type_name -> levyan.TenantRef
-	7,  // 1: levyan.OfferAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	8,  // 2: levyan.OfferAddRequest.answer:type_name -> levyan.OfferAnswer
-	9,  // 3: levyan.OfferAddRequest.date_answered:type_name -> google.protobuf.Timestamp
-	9,  // 4: levyan.OfferAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	10, // 5: levyan.OfferSelect.tenant:type_name -> levyan.TenantSelect
-	11, // 6: levyan.OfferSelect.workspace:type_name -> levyan.WorkspaceSelect
+	5,  // 0: levyan.OfferAddRequest.tenant:type_name -> levyan.TenantRef
+	6,  // 1: levyan.OfferAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	7,  // 2: levyan.OfferAddRequest.answer:type_name -> levyan.OfferAnswer
+	8,  // 3: levyan.OfferAddRequest.date_answered:type_name -> google.protobuf.Timestamp
+	8,  // 4: levyan.OfferAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 5: levyan.OfferSelect.tenant:type_name -> levyan.TenantSelect
+	10, // 6: levyan.OfferSelect.workspace:type_name -> levyan.WorkspaceSelect
 	1,  // 7: levyan.OfferGetRequest.ref:type_name -> levyan.OfferRef
 	2,  // 8: levyan.OfferGetRequest.select:type_name -> levyan.OfferSelect
 	1,  // 9: levyan.OfferPatchRequest.ref:type_name -> levyan.OfferRef
-	8,  // 10: levyan.OfferPatchRequest.answer:type_name -> levyan.OfferAnswer
-	9,  // 11: levyan.OfferPatchRequest.date_answered:type_name -> google.protobuf.Timestamp
-	9,  // 12: levyan.OfferPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	1,  // 13: levyan.OfferApplyRequest.ref:type_name -> levyan.OfferRef
-	12, // 14: levyan.OfferApplyRequest.patch:type_name -> patch.Patch
-	0,  // 15: levyan.OfferService.Add:input_type -> levyan.OfferAddRequest
-	3,  // 16: levyan.OfferService.Get:input_type -> levyan.OfferGetRequest
-	4,  // 17: levyan.OfferService.Patch:input_type -> levyan.OfferPatchRequest
-	5,  // 18: levyan.OfferService.Apply:input_type -> levyan.OfferApplyRequest
-	13, // 19: levyan.OfferService.Add:output_type -> levyan.Offer
-	13, // 20: levyan.OfferService.Get:output_type -> levyan.Offer
-	13, // 21: levyan.OfferService.Patch:output_type -> levyan.Offer
-	13, // 22: levyan.OfferService.Apply:output_type -> levyan.Offer
-	19, // [19:23] is the sub-list for method output_type
-	15, // [15:19] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	7,  // 10: levyan.OfferPatchRequest.answer:type_name -> levyan.OfferAnswer
+	8,  // 11: levyan.OfferPatchRequest.date_answered:type_name -> google.protobuf.Timestamp
+	8,  // 12: levyan.OfferPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	0,  // 13: levyan.OfferService.Add:input_type -> levyan.OfferAddRequest
+	3,  // 14: levyan.OfferService.Get:input_type -> levyan.OfferGetRequest
+	4,  // 15: levyan.OfferService.Patch:input_type -> levyan.OfferPatchRequest
+	11, // 16: levyan.OfferService.Add:output_type -> levyan.Offer
+	11, // 17: levyan.OfferService.Get:output_type -> levyan.Offer
+	11, // 18: levyan.OfferService.Patch:output_type -> levyan.Offer
+	16, // [16:19] is the sub-list for method output_type
+	13, // [13:16] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_levyan_offer_svc_g_proto_init() }
@@ -1192,7 +1089,7 @@ func file_levyan_offer_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_offer_svc_g_proto_rawDesc), len(file_levyan_offer_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

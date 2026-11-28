@@ -250,7 +250,7 @@ a generated one.
 
 ## The price book
 
-- A **meter** is never erased (`erase: {disabled: true}`): its key would come
+- A **meter** is never erased (its `rpc` names no `erase`): its key would come
   free, and a key taken again to count something else bills one name two ways.
   What it is -- key, unit, kind, aggregation, `unbounded_zero` -- is
   immutable.

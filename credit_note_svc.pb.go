@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1606,112 +1606,20 @@ func (b0 CreditNotePatchRequest_builder) Build() *CreditNotePatchRequest {
 	return m0
 }
 
-type CreditNoteApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *CreditNoteRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *CreditNoteApplyRequest) Reset() {
-	*x = CreditNoteApplyRequest{}
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreditNoteApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreditNoteApplyRequest) ProtoMessage() {}
-
-func (x *CreditNoteApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CreditNoteApplyRequest) GetRef() *CreditNoteRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *CreditNoteApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *CreditNoteApplyRequest) SetRef(v *CreditNoteRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *CreditNoteApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *CreditNoteApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *CreditNoteApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *CreditNoteApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *CreditNoteApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type CreditNoteApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *CreditNoteRef
-	Patch *patchpb.Patch
-}
-
-func (b0 CreditNoteApplyRequest_builder) Build() *CreditNoteApplyRequest {
-	m0 := &CreditNoteApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type CreditNoteListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*CreditNoteFilter   `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *CreditNoteSelect      `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CreditNoteListRequest) Reset() {
 	*x = CreditNoteListRequest{}
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +1631,7 @@ func (x *CreditNoteListRequest) String() string {
 func (*CreditNoteListRequest) ProtoMessage() {}
 
 func (x *CreditNoteListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1764,6 +1672,13 @@ func (x *CreditNoteListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *CreditNoteListRequest) GetSelect() *CreditNoteSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *CreditNoteListRequest) SetFilters(v []*CreditNoteFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1778,6 +1693,21 @@ func (x *CreditNoteListRequest) SetAfter(v string) {
 
 func (x *CreditNoteListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *CreditNoteListRequest) SetSelect(v *CreditNoteSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *CreditNoteListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *CreditNoteListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type CreditNoteListRequest_builder struct {
@@ -1800,6 +1730,15 @@ type CreditNoteListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *CreditNoteSelect
 }
 
 func (b0 CreditNoteListRequest_builder) Build() *CreditNoteListRequest {
@@ -1810,6 +1749,7 @@ func (b0 CreditNoteListRequest_builder) Build() *CreditNoteListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1823,7 +1763,7 @@ type CreditNoteListResponse struct {
 
 func (x *CreditNoteListResponse) Reset() {
 	*x = CreditNoteListResponse{}
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1835,7 +1775,7 @@ func (x *CreditNoteListResponse) String() string {
 func (*CreditNoteListResponse) ProtoMessage() {}
 
 func (x *CreditNoteListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1904,7 +1844,7 @@ type CreditNoteFilter struct {
 
 func (x *CreditNoteFilter) Reset() {
 	*x = CreditNoteFilter{}
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1916,7 +1856,7 @@ func (x *CreditNoteFilter) String() string {
 func (*CreditNoteFilter) ProtoMessage() {}
 
 func (x *CreditNoteFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_credit_note_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2015,9 +1955,9 @@ var File_levyan_credit_note_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_credit_note_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1elevyan/credit_note_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x18levyan/credit_note.proto\x1a\x1alevyan/invoice_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xd0\x05\n" +
-	"\x14CreditNoteAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x1elevyan/credit_note_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x18levyan/credit_note.proto\x1a\x1alevyan/invoice_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\torm.proto\"\xd8\x05\n" +
+	"\x14CreditNoteAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12,\n" +
 	"\ainvoice\x18\b \x01(\v2\x12.levyan.InvoiceRefR\ainvoice\x12B\n" +
 	"\x0fbilling_account\x18\t \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x127\n" +
@@ -2039,9 +1979,9 @@ const file_levyan_credit_note_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"q\n" +
 	"\x14CreditNoteGetRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.levyan.CreditNoteRefR\x03ref\x120\n" +
-	"\x06select\x18\x02 \x01(\v2\x18.levyan.CreditNoteSelectR\x06select\"a\n" +
-	"\rCreditNoteRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x127\n" +
+	"\x06select\x18\x02 \x01(\v2\x18.levyan.CreditNoteSelectR\x06select\"i\n" +
+	"\rCreditNoteRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x127\n" +
 	"\x06number\x18\x16 \x01(\v2\x1d.levyan.CreditNoteRefByNumberH\x00R\x06numberB\x05\n" +
 	"\x03key\"/\n" +
 	"\x15CreditNoteRefByNumber\x12\x16\n" +
@@ -2077,30 +2017,27 @@ const file_levyan_credit_note_svc_g_proto_rawDesc = "" +
 	"\x10date_issued_null\x18/ \x01(\bR\x0edateIssuedNull\x12\x1a\n" +
 	"\bdocument\x180 \x01(\tR\bdocument\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"e\n" +
-	"\x16CreditNoteApplyRequest\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.levyan.CreditNoteRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\xa4\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"\xd6\x01\n" +
 	"\x15CreditNoteListRequest\x122\n" +
 	"\afilters\x18\x01 \x03(\v2\x18.levyan.CreditNoteFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"]\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x120\n" +
+	"\x06select\x18\x06 \x01(\v2\x18.levyan.CreditNoteSelectR\x06select\"]\n" +
 	"\x16CreditNoteListResponse\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.levyan.CreditNoteR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xad\x01\n" +
 	"\x10CreditNoteFilter\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.levyan.CreditNoteRefR\x03ref\x12,\n" +
 	"\ainvoice\x18\x02 \x01(\v2\x12.levyan.InvoiceRefR\ainvoice\x12B\n" +
-	"\x0fbilling_account\x18\x03 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xc6\x02\n" +
+	"\x0fbilling_account\x18\x03 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\x89\x02\n" +
 	"\x11CreditNoteService\x127\n" +
 	"\x03Add\x12\x1c.levyan.CreditNoteAddRequest\x1a\x12.levyan.CreditNote\x127\n" +
 	"\x03Get\x12\x1c.levyan.CreditNoteGetRequest\x1a\x12.levyan.CreditNote\x12;\n" +
-	"\x05Patch\x12\x1e.levyan.CreditNotePatchRequest\x1a\x12.levyan.CreditNote\x12;\n" +
-	"\x05Apply\x12\x1e.levyan.CreditNoteApplyRequest\x1a\x12.levyan.CreditNote\x12E\n" +
+	"\x05Patch\x12\x1e.levyan.CreditNotePatchRequest\x1a\x12.levyan.CreditNote\x12E\n" +
 	"\x04List\x12\x1d.levyan.CreditNoteListRequest\x1a\x1e.levyan.CreditNoteListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_credit_note_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_credit_note_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_credit_note_svc_g_proto_goTypes = []any{
 	(*CreditNoteAddRequest)(nil),   // 0: levyan.CreditNoteAddRequest
 	(*CreditNoteGetRequest)(nil),   // 1: levyan.CreditNoteGetRequest
@@ -2108,59 +2045,54 @@ var file_levyan_credit_note_svc_g_proto_goTypes = []any{
 	(*CreditNoteRefByNumber)(nil),  // 3: levyan.CreditNoteRefByNumber
 	(*CreditNoteSelect)(nil),       // 4: levyan.CreditNoteSelect
 	(*CreditNotePatchRequest)(nil), // 5: levyan.CreditNotePatchRequest
-	(*CreditNoteApplyRequest)(nil), // 6: levyan.CreditNoteApplyRequest
-	(*CreditNoteListRequest)(nil),  // 7: levyan.CreditNoteListRequest
-	(*CreditNoteListResponse)(nil), // 8: levyan.CreditNoteListResponse
-	(*CreditNoteFilter)(nil),       // 9: levyan.CreditNoteFilter
-	(*TenantRef)(nil),              // 10: levyan.TenantRef
-	(*InvoiceRef)(nil),             // 11: levyan.InvoiceRef
-	(*BillingAccountRef)(nil),      // 12: levyan.BillingAccountRef
-	(CreditNoteReason)(0),          // 13: levyan.CreditNoteReason
-	(*timestamppb.Timestamp)(nil),  // 14: google.protobuf.Timestamp
-	(*TenantSelect)(nil),           // 15: levyan.TenantSelect
-	(*InvoiceSelect)(nil),          // 16: levyan.InvoiceSelect
-	(*BillingAccountSelect)(nil),   // 17: levyan.BillingAccountSelect
-	(*patchpb.Patch)(nil),          // 18: patch.Patch
-	(*CreditNote)(nil),             // 19: levyan.CreditNote
+	(*CreditNoteListRequest)(nil),  // 6: levyan.CreditNoteListRequest
+	(*CreditNoteListResponse)(nil), // 7: levyan.CreditNoteListResponse
+	(*CreditNoteFilter)(nil),       // 8: levyan.CreditNoteFilter
+	(*TenantRef)(nil),              // 9: levyan.TenantRef
+	(*InvoiceRef)(nil),             // 10: levyan.InvoiceRef
+	(*BillingAccountRef)(nil),      // 11: levyan.BillingAccountRef
+	(CreditNoteReason)(0),          // 12: levyan.CreditNoteReason
+	(*timestamppb.Timestamp)(nil),  // 13: google.protobuf.Timestamp
+	(*TenantSelect)(nil),           // 14: levyan.TenantSelect
+	(*InvoiceSelect)(nil),          // 15: levyan.InvoiceSelect
+	(*BillingAccountSelect)(nil),   // 16: levyan.BillingAccountSelect
+	(*CreditNote)(nil),             // 17: levyan.CreditNote
 }
 var file_levyan_credit_note_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.CreditNoteAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.CreditNoteAddRequest.invoice:type_name -> levyan.InvoiceRef
-	12, // 2: levyan.CreditNoteAddRequest.billing_account:type_name -> levyan.BillingAccountRef
-	13, // 3: levyan.CreditNoteAddRequest.reason:type_name -> levyan.CreditNoteReason
-	14, // 4: levyan.CreditNoteAddRequest.date_issued:type_name -> google.protobuf.Timestamp
-	14, // 5: levyan.CreditNoteAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.CreditNoteAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.CreditNoteAddRequest.invoice:type_name -> levyan.InvoiceRef
+	11, // 2: levyan.CreditNoteAddRequest.billing_account:type_name -> levyan.BillingAccountRef
+	12, // 3: levyan.CreditNoteAddRequest.reason:type_name -> levyan.CreditNoteReason
+	13, // 4: levyan.CreditNoteAddRequest.date_issued:type_name -> google.protobuf.Timestamp
+	13, // 5: levyan.CreditNoteAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 6: levyan.CreditNoteGetRequest.ref:type_name -> levyan.CreditNoteRef
 	4,  // 7: levyan.CreditNoteGetRequest.select:type_name -> levyan.CreditNoteSelect
 	3,  // 8: levyan.CreditNoteRef.number:type_name -> levyan.CreditNoteRefByNumber
-	15, // 9: levyan.CreditNoteSelect.tenant:type_name -> levyan.TenantSelect
-	16, // 10: levyan.CreditNoteSelect.invoice:type_name -> levyan.InvoiceSelect
-	17, // 11: levyan.CreditNoteSelect.billing_account:type_name -> levyan.BillingAccountSelect
+	14, // 9: levyan.CreditNoteSelect.tenant:type_name -> levyan.TenantSelect
+	15, // 10: levyan.CreditNoteSelect.invoice:type_name -> levyan.InvoiceSelect
+	16, // 11: levyan.CreditNoteSelect.billing_account:type_name -> levyan.BillingAccountSelect
 	2,  // 12: levyan.CreditNotePatchRequest.ref:type_name -> levyan.CreditNoteRef
-	14, // 13: levyan.CreditNotePatchRequest.date_issued:type_name -> google.protobuf.Timestamp
-	14, // 14: levyan.CreditNotePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 15: levyan.CreditNoteApplyRequest.ref:type_name -> levyan.CreditNoteRef
-	18, // 16: levyan.CreditNoteApplyRequest.patch:type_name -> patch.Patch
-	9,  // 17: levyan.CreditNoteListRequest.filters:type_name -> levyan.CreditNoteFilter
-	19, // 18: levyan.CreditNoteListResponse.items:type_name -> levyan.CreditNote
-	2,  // 19: levyan.CreditNoteFilter.ref:type_name -> levyan.CreditNoteRef
-	11, // 20: levyan.CreditNoteFilter.invoice:type_name -> levyan.InvoiceRef
-	12, // 21: levyan.CreditNoteFilter.billing_account:type_name -> levyan.BillingAccountRef
-	0,  // 22: levyan.CreditNoteService.Add:input_type -> levyan.CreditNoteAddRequest
-	1,  // 23: levyan.CreditNoteService.Get:input_type -> levyan.CreditNoteGetRequest
-	5,  // 24: levyan.CreditNoteService.Patch:input_type -> levyan.CreditNotePatchRequest
-	6,  // 25: levyan.CreditNoteService.Apply:input_type -> levyan.CreditNoteApplyRequest
-	7,  // 26: levyan.CreditNoteService.List:input_type -> levyan.CreditNoteListRequest
-	19, // 27: levyan.CreditNoteService.Add:output_type -> levyan.CreditNote
-	19, // 28: levyan.CreditNoteService.Get:output_type -> levyan.CreditNote
-	19, // 29: levyan.CreditNoteService.Patch:output_type -> levyan.CreditNote
-	19, // 30: levyan.CreditNoteService.Apply:output_type -> levyan.CreditNote
-	8,  // 31: levyan.CreditNoteService.List:output_type -> levyan.CreditNoteListResponse
-	27, // [27:32] is the sub-list for method output_type
-	22, // [22:27] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	13, // 13: levyan.CreditNotePatchRequest.date_issued:type_name -> google.protobuf.Timestamp
+	13, // 14: levyan.CreditNotePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 15: levyan.CreditNoteListRequest.filters:type_name -> levyan.CreditNoteFilter
+	4,  // 16: levyan.CreditNoteListRequest.select:type_name -> levyan.CreditNoteSelect
+	17, // 17: levyan.CreditNoteListResponse.items:type_name -> levyan.CreditNote
+	2,  // 18: levyan.CreditNoteFilter.ref:type_name -> levyan.CreditNoteRef
+	10, // 19: levyan.CreditNoteFilter.invoice:type_name -> levyan.InvoiceRef
+	11, // 20: levyan.CreditNoteFilter.billing_account:type_name -> levyan.BillingAccountRef
+	0,  // 21: levyan.CreditNoteService.Add:input_type -> levyan.CreditNoteAddRequest
+	1,  // 22: levyan.CreditNoteService.Get:input_type -> levyan.CreditNoteGetRequest
+	5,  // 23: levyan.CreditNoteService.Patch:input_type -> levyan.CreditNotePatchRequest
+	6,  // 24: levyan.CreditNoteService.List:input_type -> levyan.CreditNoteListRequest
+	17, // 25: levyan.CreditNoteService.Add:output_type -> levyan.CreditNote
+	17, // 26: levyan.CreditNoteService.Get:output_type -> levyan.CreditNote
+	17, // 27: levyan.CreditNoteService.Patch:output_type -> levyan.CreditNote
+	7,  // 28: levyan.CreditNoteService.List:output_type -> levyan.CreditNoteListResponse
+	25, // [25:29] is the sub-list for method output_type
+	21, // [21:25] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_levyan_credit_note_svc_g_proto_init() }
@@ -2182,7 +2114,7 @@ func file_levyan_credit_note_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_credit_note_svc_g_proto_rawDesc), len(file_levyan_credit_note_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

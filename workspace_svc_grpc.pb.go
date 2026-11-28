@@ -22,7 +22,6 @@ const (
 	WorkspaceService_Add_FullMethodName   = "/levyan.WorkspaceService/Add"
 	WorkspaceService_Get_FullMethodName   = "/levyan.WorkspaceService/Get"
 	WorkspaceService_Patch_FullMethodName = "/levyan.WorkspaceService/Patch"
-	WorkspaceService_Apply_FullMethodName = "/levyan.WorkspaceService/Apply"
 	WorkspaceService_List_FullMethodName  = "/levyan.WorkspaceService/List"
 )
 
@@ -36,8 +35,6 @@ type WorkspaceServiceClient interface {
 	Get(ctx context.Context, in *WorkspaceGetRequest, opts ...grpc.CallOption) (*Workspace, error)
 	// Patch updates an existing Workspace
 	Patch(ctx context.Context, in *WorkspacePatchRequest, opts ...grpc.CallOption) (*Workspace, error)
-	// Apply applies a patch document to an existing Workspace
-	Apply(ctx context.Context, in *WorkspaceApplyRequest, opts ...grpc.CallOption) (*Workspace, error)
 	// List reads Workspaces a page at a time.
 	List(ctx context.Context, in *WorkspaceListRequest, opts ...grpc.CallOption) (*WorkspaceListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *workspaceServiceClient) Patch(ctx context.Context, in *WorkspacePatchRe
 	return out, nil
 }
 
-func (c *workspaceServiceClient) Apply(ctx context.Context, in *WorkspaceApplyRequest, opts ...grpc.CallOption) (*Workspace, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Workspace)
-	err := c.cc.Invoke(ctx, WorkspaceService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *workspaceServiceClient) List(ctx context.Context, in *WorkspaceListRequest, opts ...grpc.CallOption) (*WorkspaceListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(WorkspaceListResponse)
@@ -110,8 +97,6 @@ type WorkspaceServiceServer interface {
 	Get(context.Context, *WorkspaceGetRequest) (*Workspace, error)
 	// Patch updates an existing Workspace
 	Patch(context.Context, *WorkspacePatchRequest) (*Workspace, error)
-	// Apply applies a patch document to an existing Workspace
-	Apply(context.Context, *WorkspaceApplyRequest) (*Workspace, error)
 	// List reads Workspaces a page at a time.
 	List(context.Context, *WorkspaceListRequest) (*WorkspaceListResponse, error)
 	mustEmbedUnimplementedWorkspaceServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedWorkspaceServiceServer) Get(context.Context, *WorkspaceGetReq
 }
 func (UnimplementedWorkspaceServiceServer) Patch(context.Context, *WorkspacePatchRequest) (*Workspace, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedWorkspaceServiceServer) Apply(context.Context, *WorkspaceApplyRequest) (*Workspace, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedWorkspaceServiceServer) List(context.Context, *WorkspaceListRequest) (*WorkspaceListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _WorkspaceService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _WorkspaceService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(WorkspaceApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(WorkspaceServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: WorkspaceService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(WorkspaceServiceServer).Apply(ctx, req.(*WorkspaceApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _WorkspaceService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(WorkspaceListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var WorkspaceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _WorkspaceService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _WorkspaceService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

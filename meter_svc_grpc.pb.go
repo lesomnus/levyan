@@ -22,7 +22,6 @@ const (
 	MeterService_Add_FullMethodName   = "/levyan.MeterService/Add"
 	MeterService_Get_FullMethodName   = "/levyan.MeterService/Get"
 	MeterService_Patch_FullMethodName = "/levyan.MeterService/Patch"
-	MeterService_Apply_FullMethodName = "/levyan.MeterService/Apply"
 	MeterService_List_FullMethodName  = "/levyan.MeterService/List"
 )
 
@@ -36,8 +35,6 @@ type MeterServiceClient interface {
 	Get(ctx context.Context, in *MeterGetRequest, opts ...grpc.CallOption) (*Meter, error)
 	// Patch updates an existing Meter
 	Patch(ctx context.Context, in *MeterPatchRequest, opts ...grpc.CallOption) (*Meter, error)
-	// Apply applies a patch document to an existing Meter
-	Apply(ctx context.Context, in *MeterApplyRequest, opts ...grpc.CallOption) (*Meter, error)
 	// List reads Meters a page at a time.
 	List(ctx context.Context, in *MeterListRequest, opts ...grpc.CallOption) (*MeterListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *meterServiceClient) Patch(ctx context.Context, in *MeterPatchRequest, o
 	return out, nil
 }
 
-func (c *meterServiceClient) Apply(ctx context.Context, in *MeterApplyRequest, opts ...grpc.CallOption) (*Meter, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Meter)
-	err := c.cc.Invoke(ctx, MeterService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *meterServiceClient) List(ctx context.Context, in *MeterListRequest, opts ...grpc.CallOption) (*MeterListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(MeterListResponse)
@@ -110,8 +97,6 @@ type MeterServiceServer interface {
 	Get(context.Context, *MeterGetRequest) (*Meter, error)
 	// Patch updates an existing Meter
 	Patch(context.Context, *MeterPatchRequest) (*Meter, error)
-	// Apply applies a patch document to an existing Meter
-	Apply(context.Context, *MeterApplyRequest) (*Meter, error)
 	// List reads Meters a page at a time.
 	List(context.Context, *MeterListRequest) (*MeterListResponse, error)
 	mustEmbedUnimplementedMeterServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedMeterServiceServer) Get(context.Context, *MeterGetRequest) (*
 }
 func (UnimplementedMeterServiceServer) Patch(context.Context, *MeterPatchRequest) (*Meter, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedMeterServiceServer) Apply(context.Context, *MeterApplyRequest) (*Meter, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedMeterServiceServer) List(context.Context, *MeterListRequest) (*MeterListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _MeterService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
-func _MeterService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MeterApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MeterServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: MeterService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MeterServiceServer).Apply(ctx, req.(*MeterApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _MeterService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MeterListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var MeterService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _MeterService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _MeterService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

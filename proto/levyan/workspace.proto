@@ -69,8 +69,9 @@ message Workspace {
     // entity is resolved by, only beside a Patch. No caller is given it
     // (`server/policy`).
     rpc: {
-      crud: true
-      erase: {disabled: true}
+      add: {}
+      get: {}
+      patch: {}
     }
     indexes: [
       {

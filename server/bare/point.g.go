@@ -9,9 +9,6 @@ import (
 	ent "github.com/lesomnus/levyan/internal/ent"
 	point "github.com/lesomnus/levyan/internal/ent/point"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	series "github.com/lesomnus/levyan/internal/ent/series"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -33,11 +30,14 @@ type PointServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPointServiceServer(db *ent.Client, opts ...Option) levyan.PointServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PointServiceServer{Store: s.Store}
 }
@@ -186,19 +186,19 @@ func (st PointServiceServer) create(ctx context.Context, req *levyan.PointAddReq
 		})
 	}
 	if req.HasDateStarted() {
-		q.SetDateStarted(req.GetDateStarted().AsTime())
+		q.SetDateStarted(written(req.GetDateStarted().AsTime()))
 	} else {
 		q.SetDateStarted(st.now())
 	}
 	if req.HasDateCounted() {
-		q.SetDateCounted(req.GetDateCounted().AsTime())
+		q.SetDateCounted(written(req.GetDateCounted().AsTime()))
 	} else {
 		q.SetDateCounted(st.now())
 	}
 	q.SetValue(req.GetValue())
 	q.SetLate(req.GetLate())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -206,7 +206,10 @@ func (st PointServiceServer) create(ctx context.Context, req *levyan.PointAddReq
 }
 
 func (s PointServiceServer) Add(ctx context.Context, req *levyan.PointAddRequest) (*levyan.Point, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -221,7 +224,7 @@ func (s PointServiceServer) Add(ctx context.Context, req *levyan.PointAddRequest
 	}
 
 	var stored *ent.Point
-	if snapshotOptions(s.Rec, levyan.PointService_Add_FullMethodName).Value {
+	if s.images(levyan.PointService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -247,10 +250,11 @@ func (s PointServiceServer) Add(ctx context.Context, req *levyan.PointAddRequest
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.PointService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Point",
+		By:     levyan.PointService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -278,6 +282,9 @@ const pointAddManyRows = 500
 // is written. A refusal by the database is the whole statement's, and does
 // not say which row it was about.
 func (s PointServiceServer) AddMany(ctx context.Context, req *levyan.PointAddManyRequest) (*levyan.PointAddManyResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	items := req.GetItems()
 	if len(items) > PointAddManyMax {
 		return nil, status.Errorf(codes.InvalidArgument, "items: at most %d in one call, and there are %d", PointAddManyMax, len(items))
@@ -286,7 +293,7 @@ func (s PointServiceServer) AddMany(ctx context.Context, req *levyan.PointAddMan
 		return levyan.PointAddManyResponse_builder{}.Build(), nil
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -295,7 +302,7 @@ func (s PointServiceServer) AddMany(ctx context.Context, req *levyan.PointAddMan
 	st := s
 	st.Db = tx.Db
 
-	images := snapshotOptions(s.Rec, levyan.PointService_AddMany_FullMethodName).Value
+	images := s.images(levyan.PointService_AddMany_FullMethodName).Value
 	qs := make([]*ent.PointCreate, len(items))
 	dss := make([][]func(v *levyan.Point), len(items))
 	stored := make([]*ent.Point, len(items))
@@ -339,10 +346,11 @@ func (s PointServiceServer) AddMany(ctx context.Context, req *levyan.PointAddMan
 			if stored[i] != nil {
 				value = s.image(stored[i].Proto())
 			}
-			if err := record(ctx, s.Rec, st.Db, Change{
-				By:    levyan.PointService_AddMany_FullMethodName,
-				Key:   u.Id,
-				Value: value,
+			if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+				Entity: "levyan.Point",
+				By:     levyan.PointService_AddMany_FullMethodName,
+				Key:    u.Id,
+				Value:  value,
 			}); err != nil {
 				return nil, err
 			}
@@ -428,7 +436,9 @@ func (s PointServiceServer) Get(ctx context.Context, req *levyan.PointGetRequest
 	}
 
 	q := s.Db.Point.Query().Where(p)
-	PointSelectInit(q, req.GetSelect())
+	if err := PointSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -475,34 +485,70 @@ func PointSelectedFields(m *levyan.PointSelect) []string {
 	return vs
 }
 
-func PointSelect(q *ent.PointQuery, m *levyan.PointSelect) {
+// PointSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PointSelect(ctx context.Context, scope Scope, q *ent.PointQuery, m *levyan.PointSelect) error {
 	if !m.GetAll() {
 		fields := PointSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasSeries() {
+		p, err := SeriesNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithSeries(func(q *ent.SeriesQuery) {
-			q.Where(series.DateErasedIsNil())
-			SeriesSelect(q, m.GetSeries())
+			if p != nil {
+				q.Where(p)
+			}
+			err = SeriesSelect(ctx, scope, q, m.GetSeries())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PointSelectInit(q *ent.PointQuery, m *levyan.PointSelect) {
+// PointSelectInit is [PointSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PointSelectInit(ctx context.Context, scope Scope, q *ent.PointQuery, m *levyan.PointSelect) error {
 	if m != nil {
-		PointSelect(q, m)
+		return PointSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 // PointPick answers with the predicate this reference selects on,

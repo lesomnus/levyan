@@ -8,12 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	invoice "github.com/lesomnus/levyan/internal/ent/invoice"
-	period "github.com/lesomnus/levyan/internal/ent/period"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +34,14 @@ type InvoiceServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewInvoiceServiceServer(db *ent.Client, opts ...Option) levyan.InvoiceServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return InvoiceServiceServer{Store: s.Store}
 }
@@ -190,12 +190,12 @@ func (st InvoiceServiceServer) create(ctx context.Context, req *levyan.InvoiceAd
 		})
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	} else {
 		q.SetDateEnd(st.now())
 	}
@@ -214,17 +214,17 @@ func (st InvoiceServiceServer) create(ctx context.Context, req *levyan.InvoiceAd
 		q.SetNumber(req.GetNumber())
 	}
 	if req.HasDateFinalized() {
-		q.SetDateFinalized(req.GetDateFinalized().AsTime())
+		q.SetDateFinalized(written(req.GetDateFinalized().AsTime()))
 	}
 	if req.HasDateIssued() {
-		q.SetDateIssued(req.GetDateIssued().AsTime())
+		q.SetDateIssued(written(req.GetDateIssued().AsTime()))
 	}
 	q.SetDocument(req.GetDocument())
 	if req.HasDateDue() {
-		q.SetDateDue(req.GetDateDue().AsTime())
+		q.SetDateDue(written(req.GetDateDue().AsTime()))
 	}
 	if req.HasDateSettled() {
-		q.SetDateSettled(req.GetDateSettled().AsTime())
+		q.SetDateSettled(written(req.GetDateSettled().AsTime()))
 	}
 	if req.HasBillTo() {
 		q.SetBillTo(req.GetBillTo())
@@ -234,11 +234,11 @@ func (st InvoiceServiceServer) create(ctx context.Context, req *levyan.InvoiceAd
 	q.SetCarried(req.GetCarried())
 	q.SetReason(req.GetReason())
 	if req.HasDateCarried() {
-		q.SetDateCarried(req.GetDateCarried().AsTime())
+		q.SetDateCarried(written(req.GetDateCarried().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -246,7 +246,10 @@ func (st InvoiceServiceServer) create(ctx context.Context, req *levyan.InvoiceAd
 }
 
 func (s InvoiceServiceServer) Add(ctx context.Context, req *levyan.InvoiceAddRequest) (*levyan.Invoice, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -261,7 +264,7 @@ func (s InvoiceServiceServer) Add(ctx context.Context, req *levyan.InvoiceAddReq
 	}
 
 	var stored *ent.Invoice
-	if snapshotOptions(s.Rec, levyan.InvoiceService_Add_FullMethodName).Value {
+	if s.images(levyan.InvoiceService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -287,10 +290,11 @@ func (s InvoiceServiceServer) Add(ctx context.Context, req *levyan.InvoiceAddReq
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.InvoiceService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Invoice",
+		By:     levyan.InvoiceService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -344,7 +348,9 @@ func (s InvoiceServiceServer) Get(ctx context.Context, req *levyan.InvoiceGetReq
 	}
 
 	q := s.Db.Invoice.Query().Where(p)
-	InvoiceSelectInit(q, req.GetSelect())
+	if err := InvoiceSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -457,37 +463,76 @@ func InvoiceSelectedFields(m *levyan.InvoiceSelect) []string {
 	return vs
 }
 
-func InvoiceSelect(q *ent.InvoiceQuery, m *levyan.InvoiceSelect) {
+// InvoiceSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func InvoiceSelect(ctx context.Context, scope Scope, q *ent.InvoiceQuery, m *levyan.InvoiceSelect) error {
 	if !m.GetAll() {
 		fields := InvoiceSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasBillingAccount() {
+		p, err := BillingAccountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithBillingAccount(func(q *ent.BillingAccountQuery) {
-			q.Where(billingaccount.DateErasedIsNil())
-			BillingAccountSelect(q, m.GetBillingAccount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = BillingAccountSelect(ctx, scope, q, m.GetBillingAccount())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasPeriod() {
+		p, err := PeriodNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithPeriod(func(q *ent.PeriodQuery) {
-			q.Where(period.DateErasedIsNil())
-			PeriodSelect(q, m.GetPeriod())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PeriodSelect(ctx, scope, q, m.GetPeriod())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func InvoiceSelectInit(q *ent.InvoiceQuery, m *levyan.InvoiceSelect) {
+// InvoiceSelectInit is [InvoiceSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func InvoiceSelectInit(ctx context.Context, scope Scope, q *ent.InvoiceQuery, m *levyan.InvoiceSelect) error {
 	if m != nil {
-		InvoiceSelect(q, m)
+		return InvoiceSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s InvoiceServiceServer) Patch(ctx context.Context, req *levyan.InvoicePatchRequest) (*levyan.Invoice, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(invoiceOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -536,13 +581,6 @@ var invoiceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_invoice_proto, "
 var invoicePatchColumns = entpatch.Columns{
 	1: invoice.FieldId, 2: invoice.TenantColumn, 8: invoice.BillingAccountColumn, 9: invoice.PeriodColumn, 10: invoice.FieldDateStart, 11: invoice.FieldDateEnd, 12: invoice.FieldChannel, 16: invoice.FieldCurrency, 17: invoice.FieldState, 18: invoice.FieldSubtotal, 19: invoice.FieldTax, 20: invoice.FieldTaxRate, 21: invoice.FieldTotal, 22: invoice.FieldCredited, 23: invoice.FieldDue, 24: invoice.FieldPaid, 25: invoice.FieldReduced, 26: invoice.FieldNumber, 27: invoice.FieldDateFinalized, 28: invoice.FieldDateIssued, 29: invoice.FieldDocument, 30: invoice.FieldDateDue, 31: invoice.FieldDateSettled, 32: invoice.FieldBillTo, 33: invoice.FieldChannelRef, 34: invoice.FieldChannelNumber, 35: invoice.FieldCarried, 36: invoice.FieldReason, 37: invoice.FieldDateCarried, 13: invoice.FieldDateUpdated, 14: invoice.FieldDateErased, 15: invoice.FieldDateCreated}
 
-func (s InvoiceServiceServer) Apply(ctx context.Context, req *levyan.InvoiceApplyRequest) (*levyan.Invoice, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.InvoiceService_Apply_FullMethodName)
-}
-
 func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef, doc *patchpb.Patch, by string) (*levyan.Invoice, error) {
 	plan := &ormpatch.Plan{Entity: invoiceOrmEntity}
 	if doc != nil {
@@ -554,6 +592,14 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 10, 11, 27, 28, 30, 31, 37, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, invoicePatchColumns, s.Db.Dialect())
@@ -564,7 +610,7 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -585,7 +631,7 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 	}
 
 	var previous *levyan.Invoice
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -654,7 +700,8 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Invoice",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

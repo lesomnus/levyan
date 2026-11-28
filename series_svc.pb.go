@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -935,112 +935,20 @@ func (b0 SeriesPatchRequest_builder) Build() *SeriesPatchRequest {
 	return m0
 }
 
-type SeriesApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *SeriesRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *SeriesApplyRequest) Reset() {
-	*x = SeriesApplyRequest{}
-	mi := &file_levyan_series_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SeriesApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SeriesApplyRequest) ProtoMessage() {}
-
-func (x *SeriesApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_series_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *SeriesApplyRequest) GetRef() *SeriesRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *SeriesApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *SeriesApplyRequest) SetRef(v *SeriesRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *SeriesApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *SeriesApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *SeriesApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *SeriesApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *SeriesApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type SeriesApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *SeriesRef
-	Patch *patchpb.Patch
-}
-
-func (b0 SeriesApplyRequest_builder) Build() *SeriesApplyRequest {
-	m0 := &SeriesApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type SeriesListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*SeriesFilter       `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *SeriesSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SeriesListRequest) Reset() {
 	*x = SeriesListRequest{}
-	mi := &file_levyan_series_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_series_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +960,7 @@ func (x *SeriesListRequest) String() string {
 func (*SeriesListRequest) ProtoMessage() {}
 
 func (x *SeriesListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_series_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_series_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1093,6 +1001,13 @@ func (x *SeriesListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *SeriesListRequest) GetSelect() *SeriesSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *SeriesListRequest) SetFilters(v []*SeriesFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1107,6 +1022,21 @@ func (x *SeriesListRequest) SetAfter(v string) {
 
 func (x *SeriesListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *SeriesListRequest) SetSelect(v *SeriesSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *SeriesListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *SeriesListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type SeriesListRequest_builder struct {
@@ -1129,6 +1059,15 @@ type SeriesListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *SeriesSelect
 }
 
 func (b0 SeriesListRequest_builder) Build() *SeriesListRequest {
@@ -1139,6 +1078,7 @@ func (b0 SeriesListRequest_builder) Build() *SeriesListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1152,7 +1092,7 @@ type SeriesListResponse struct {
 
 func (x *SeriesListResponse) Reset() {
 	*x = SeriesListResponse{}
-	mi := &file_levyan_series_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_series_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1164,7 +1104,7 @@ func (x *SeriesListResponse) String() string {
 func (*SeriesListResponse) ProtoMessage() {}
 
 func (x *SeriesListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_series_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_series_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1231,7 +1171,7 @@ type SeriesFilter struct {
 
 func (x *SeriesFilter) Reset() {
 	*x = SeriesFilter{}
-	mi := &file_levyan_series_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_series_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1243,7 +1183,7 @@ func (x *SeriesFilter) String() string {
 func (*SeriesFilter) ProtoMessage() {}
 
 func (x *SeriesFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_series_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_series_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,9 +1234,9 @@ var File_levyan_series_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_series_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x19levyan/series_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18levyan/meter_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x13levyan/series.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\x11patch/patch.proto\"\xa6\x02\n" +
-	"\x10SeriesAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x19levyan/series_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18levyan/meter_svc.g.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x13levyan/series.proto\x1a\x1clevyan/workspace_svc.g.proto\x1a\torm.proto\"\xae\x02\n" +
+	"\x10SeriesAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x122\n" +
 	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12&\n" +
 	"\x05meter\x18\b \x01(\v2\x10.levyan.MeterRefR\x05meter\x12\x1d\n" +
@@ -1306,9 +1246,9 @@ const file_levyan_series_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"e\n" +
 	"\x10SeriesGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.SeriesRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.levyan.SeriesSelectR\x06select\"Y\n" +
-	"\tSeriesRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x123\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.levyan.SeriesSelectR\x06select\"a\n" +
+	"\tSeriesRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x123\n" +
 	"\x06stream\x18\x02 \x01(\v2\x19.levyan.SeriesRefByStreamH\x00R\x06streamB\x05\n" +
 	"\x03key\"V\n" +
 	"\x11SeriesRefByStream\x12)\n" +
@@ -1326,28 +1266,25 @@ const file_levyan_series_svc_g_proto_rawDesc = "" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"9\n" +
 	"\x12SeriesPatchRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.SeriesRefR\x03ref\"]\n" +
-	"\x12SeriesApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.SeriesRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\x9c\x01\n" +
+	"\x03ref\x18\x01 \x01(\v2\x11.levyan.SeriesRefR\x03ref\"\xca\x01\n" +
 	"\x11SeriesListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.levyan.SeriesFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"U\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.levyan.SeriesSelectR\x06select\"U\n" +
 	"\x12SeriesListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.levyan.SeriesR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"3\n" +
 	"\fSeriesFilter\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.levyan.SeriesRefR\x03ref2\x9a\x02\n" +
+	"\x03ref\x18\x01 \x01(\v2\x11.levyan.SeriesRefR\x03ref2\xe5\x01\n" +
 	"\rSeriesService\x12/\n" +
 	"\x03Add\x12\x18.levyan.SeriesAddRequest\x1a\x0e.levyan.Series\x12/\n" +
 	"\x03Get\x12\x18.levyan.SeriesGetRequest\x1a\x0e.levyan.Series\x123\n" +
-	"\x05Patch\x12\x1a.levyan.SeriesPatchRequest\x1a\x0e.levyan.Series\x123\n" +
-	"\x05Apply\x12\x1a.levyan.SeriesApplyRequest\x1a\x0e.levyan.Series\x12=\n" +
+	"\x05Patch\x12\x1a.levyan.SeriesPatchRequest\x1a\x0e.levyan.Series\x12=\n" +
 	"\x04List\x12\x19.levyan.SeriesListRequest\x1a\x1a.levyan.SeriesListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_series_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_series_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_series_svc_g_proto_goTypes = []any{
 	(*SeriesAddRequest)(nil),      // 0: levyan.SeriesAddRequest
 	(*SeriesGetRequest)(nil),      // 1: levyan.SeriesGetRequest
@@ -1355,53 +1292,48 @@ var file_levyan_series_svc_g_proto_goTypes = []any{
 	(*SeriesRefByStream)(nil),     // 3: levyan.SeriesRefByStream
 	(*SeriesSelect)(nil),          // 4: levyan.SeriesSelect
 	(*SeriesPatchRequest)(nil),    // 5: levyan.SeriesPatchRequest
-	(*SeriesApplyRequest)(nil),    // 6: levyan.SeriesApplyRequest
-	(*SeriesListRequest)(nil),     // 7: levyan.SeriesListRequest
-	(*SeriesListResponse)(nil),    // 8: levyan.SeriesListResponse
-	(*SeriesFilter)(nil),          // 9: levyan.SeriesFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(*WorkspaceRef)(nil),          // 11: levyan.WorkspaceRef
-	(*MeterRef)(nil),              // 12: levyan.MeterRef
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 14: levyan.TenantSelect
-	(*WorkspaceSelect)(nil),       // 15: levyan.WorkspaceSelect
-	(*MeterSelect)(nil),           // 16: levyan.MeterSelect
-	(*patchpb.Patch)(nil),         // 17: patch.Patch
-	(*Series)(nil),                // 18: levyan.Series
+	(*SeriesListRequest)(nil),     // 6: levyan.SeriesListRequest
+	(*SeriesListResponse)(nil),    // 7: levyan.SeriesListResponse
+	(*SeriesFilter)(nil),          // 8: levyan.SeriesFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(*WorkspaceRef)(nil),          // 10: levyan.WorkspaceRef
+	(*MeterRef)(nil),              // 11: levyan.MeterRef
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 13: levyan.TenantSelect
+	(*WorkspaceSelect)(nil),       // 14: levyan.WorkspaceSelect
+	(*MeterSelect)(nil),           // 15: levyan.MeterSelect
+	(*Series)(nil),                // 16: levyan.Series
 }
 var file_levyan_series_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.SeriesAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.SeriesAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	12, // 2: levyan.SeriesAddRequest.meter:type_name -> levyan.MeterRef
-	13, // 3: levyan.SeriesAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.SeriesAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.SeriesAddRequest.workspace:type_name -> levyan.WorkspaceRef
+	11, // 2: levyan.SeriesAddRequest.meter:type_name -> levyan.MeterRef
+	12, // 3: levyan.SeriesAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 4: levyan.SeriesGetRequest.ref:type_name -> levyan.SeriesRef
 	4,  // 5: levyan.SeriesGetRequest.select:type_name -> levyan.SeriesSelect
 	3,  // 6: levyan.SeriesRef.stream:type_name -> levyan.SeriesRefByStream
-	10, // 7: levyan.SeriesRefByStream.tenant:type_name -> levyan.TenantRef
-	14, // 8: levyan.SeriesSelect.tenant:type_name -> levyan.TenantSelect
-	15, // 9: levyan.SeriesSelect.workspace:type_name -> levyan.WorkspaceSelect
-	16, // 10: levyan.SeriesSelect.meter:type_name -> levyan.MeterSelect
+	9,  // 7: levyan.SeriesRefByStream.tenant:type_name -> levyan.TenantRef
+	13, // 8: levyan.SeriesSelect.tenant:type_name -> levyan.TenantSelect
+	14, // 9: levyan.SeriesSelect.workspace:type_name -> levyan.WorkspaceSelect
+	15, // 10: levyan.SeriesSelect.meter:type_name -> levyan.MeterSelect
 	2,  // 11: levyan.SeriesPatchRequest.ref:type_name -> levyan.SeriesRef
-	2,  // 12: levyan.SeriesApplyRequest.ref:type_name -> levyan.SeriesRef
-	17, // 13: levyan.SeriesApplyRequest.patch:type_name -> patch.Patch
-	9,  // 14: levyan.SeriesListRequest.filters:type_name -> levyan.SeriesFilter
-	18, // 15: levyan.SeriesListResponse.items:type_name -> levyan.Series
-	2,  // 16: levyan.SeriesFilter.ref:type_name -> levyan.SeriesRef
-	0,  // 17: levyan.SeriesService.Add:input_type -> levyan.SeriesAddRequest
-	1,  // 18: levyan.SeriesService.Get:input_type -> levyan.SeriesGetRequest
-	5,  // 19: levyan.SeriesService.Patch:input_type -> levyan.SeriesPatchRequest
-	6,  // 20: levyan.SeriesService.Apply:input_type -> levyan.SeriesApplyRequest
-	7,  // 21: levyan.SeriesService.List:input_type -> levyan.SeriesListRequest
-	18, // 22: levyan.SeriesService.Add:output_type -> levyan.Series
-	18, // 23: levyan.SeriesService.Get:output_type -> levyan.Series
-	18, // 24: levyan.SeriesService.Patch:output_type -> levyan.Series
-	18, // 25: levyan.SeriesService.Apply:output_type -> levyan.Series
-	8,  // 26: levyan.SeriesService.List:output_type -> levyan.SeriesListResponse
-	22, // [22:27] is the sub-list for method output_type
-	17, // [17:22] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	8,  // 12: levyan.SeriesListRequest.filters:type_name -> levyan.SeriesFilter
+	4,  // 13: levyan.SeriesListRequest.select:type_name -> levyan.SeriesSelect
+	16, // 14: levyan.SeriesListResponse.items:type_name -> levyan.Series
+	2,  // 15: levyan.SeriesFilter.ref:type_name -> levyan.SeriesRef
+	0,  // 16: levyan.SeriesService.Add:input_type -> levyan.SeriesAddRequest
+	1,  // 17: levyan.SeriesService.Get:input_type -> levyan.SeriesGetRequest
+	5,  // 18: levyan.SeriesService.Patch:input_type -> levyan.SeriesPatchRequest
+	6,  // 19: levyan.SeriesService.List:input_type -> levyan.SeriesListRequest
+	16, // 20: levyan.SeriesService.Add:output_type -> levyan.Series
+	16, // 21: levyan.SeriesService.Get:output_type -> levyan.Series
+	16, // 22: levyan.SeriesService.Patch:output_type -> levyan.Series
+	7,  // 23: levyan.SeriesService.List:output_type -> levyan.SeriesListResponse
+	20, // [20:24] is the sub-list for method output_type
+	16, // [16:20] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_levyan_series_svc_g_proto_init() }
@@ -1423,7 +1355,7 @@ func file_levyan_series_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_series_svc_g_proto_rawDesc), len(file_levyan_series_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

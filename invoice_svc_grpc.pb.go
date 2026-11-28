@@ -22,7 +22,6 @@ const (
 	InvoiceService_Add_FullMethodName   = "/levyan.InvoiceService/Add"
 	InvoiceService_Get_FullMethodName   = "/levyan.InvoiceService/Get"
 	InvoiceService_Patch_FullMethodName = "/levyan.InvoiceService/Patch"
-	InvoiceService_Apply_FullMethodName = "/levyan.InvoiceService/Apply"
 	InvoiceService_List_FullMethodName  = "/levyan.InvoiceService/List"
 )
 
@@ -36,8 +35,6 @@ type InvoiceServiceClient interface {
 	Get(ctx context.Context, in *InvoiceGetRequest, opts ...grpc.CallOption) (*Invoice, error)
 	// Patch updates an existing Invoice
 	Patch(ctx context.Context, in *InvoicePatchRequest, opts ...grpc.CallOption) (*Invoice, error)
-	// Apply applies a patch document to an existing Invoice
-	Apply(ctx context.Context, in *InvoiceApplyRequest, opts ...grpc.CallOption) (*Invoice, error)
 	// List reads Invoices a page at a time.
 	List(ctx context.Context, in *InvoiceListRequest, opts ...grpc.CallOption) (*InvoiceListResponse, error)
 }
@@ -80,16 +77,6 @@ func (c *invoiceServiceClient) Patch(ctx context.Context, in *InvoicePatchReques
 	return out, nil
 }
 
-func (c *invoiceServiceClient) Apply(ctx context.Context, in *InvoiceApplyRequest, opts ...grpc.CallOption) (*Invoice, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Invoice)
-	err := c.cc.Invoke(ctx, InvoiceService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *invoiceServiceClient) List(ctx context.Context, in *InvoiceListRequest, opts ...grpc.CallOption) (*InvoiceListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InvoiceListResponse)
@@ -110,8 +97,6 @@ type InvoiceServiceServer interface {
 	Get(context.Context, *InvoiceGetRequest) (*Invoice, error)
 	// Patch updates an existing Invoice
 	Patch(context.Context, *InvoicePatchRequest) (*Invoice, error)
-	// Apply applies a patch document to an existing Invoice
-	Apply(context.Context, *InvoiceApplyRequest) (*Invoice, error)
 	// List reads Invoices a page at a time.
 	List(context.Context, *InvoiceListRequest) (*InvoiceListResponse, error)
 	mustEmbedUnimplementedInvoiceServiceServer()
@@ -132,9 +117,6 @@ func (UnimplementedInvoiceServiceServer) Get(context.Context, *InvoiceGetRequest
 }
 func (UnimplementedInvoiceServiceServer) Patch(context.Context, *InvoicePatchRequest) (*Invoice, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedInvoiceServiceServer) Apply(context.Context, *InvoiceApplyRequest) (*Invoice, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedInvoiceServiceServer) List(context.Context, *InvoiceListRequest) (*InvoiceListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
@@ -214,24 +196,6 @@ func _InvoiceService_Patch_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
-func _InvoiceService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InvoiceApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(InvoiceServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: InvoiceService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(InvoiceServiceServer).Apply(ctx, req.(*InvoiceApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _InvoiceService_List_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(InvoiceListRequest)
 	if err := dec(in); err != nil {
@@ -268,10 +232,6 @@ var InvoiceService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _InvoiceService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _InvoiceService_Apply_Handler,
 		},
 		{
 			MethodName: "List",

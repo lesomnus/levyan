@@ -10,7 +10,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1288,107 +1288,14 @@ func (b0 CheckoutPatchRequest_builder) Build() *CheckoutPatchRequest {
 	return m0
 }
 
-type CheckoutApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *CheckoutRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *CheckoutApplyRequest) Reset() {
-	*x = CheckoutApplyRequest{}
-	mi := &file_levyan_checkout_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CheckoutApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CheckoutApplyRequest) ProtoMessage() {}
-
-func (x *CheckoutApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_checkout_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CheckoutApplyRequest) GetRef() *CheckoutRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *CheckoutApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *CheckoutApplyRequest) SetRef(v *CheckoutRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *CheckoutApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *CheckoutApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *CheckoutApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *CheckoutApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *CheckoutApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type CheckoutApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *CheckoutRef
-	Patch *patchpb.Patch
-}
-
-func (b0 CheckoutApplyRequest_builder) Build() *CheckoutApplyRequest {
-	m0 := &CheckoutApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 var File_levyan_checkout_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_checkout_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1blevyan/checkout_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x15levyan/checkout.proto\x1a\x1flevyan/subscription_svc.g.proto\x1a\x11patch/patch.proto\"\xbb\x03\n" +
-	"\x12CheckoutAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x1f\n" +
-	"\aaccount\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\aaccount\x12B\n" +
+	"\x1blevyan/checkout_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x15levyan/checkout.proto\x1a\x1flevyan/subscription_svc.g.proto\x1a\torm.proto\"\xc9\x03\n" +
+	"\x12CheckoutAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12%\n" +
+	"\aaccount\x18\b \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aaccount\x12B\n" +
 	"\x0fbilling_account\x18\t \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x12\x17\n" +
 	"\x03mor\x18\n" +
 	" \x01(\tB\x05\xaa\x01\x02\b\x02R\x03mor\x12.\n" +
@@ -1400,9 +1307,9 @@ const file_levyan_checkout_svc_g_proto_rawDesc = "" +
 	"\x1bCheckoutRefByMorTransaction\x12\x10\n" +
 	"\x03mor\x18\n" +
 	" \x01(\tR\x03mor\x12'\n" +
-	"\x0fmor_transaction\x18\v \x01(\tR\x0emorTransaction\"v\n" +
-	"\vCheckoutRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12N\n" +
+	"\x0fmor_transaction\x18\v \x01(\tR\x0emorTransaction\"~\n" +
+	"\vCheckoutRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12N\n" +
 	"\x0fmor_transaction\x18\n" +
 	" \x01(\v2#.levyan.CheckoutRefByMorTransactionH\x00R\x0emorTransactionB\x05\n" +
 	"\x03key\"\x98\x03\n" +
@@ -1431,17 +1338,13 @@ const file_levyan_checkout_svc_g_proto_rawDesc = "" +
 	"\tdate_done\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\bdateDone\x12$\n" +
 	"\x0edate_done_null\x18# \x01(\bR\fdateDoneNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"a\n" +
-	"\x14CheckoutApplyRequest\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.levyan.CheckoutRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch2\xed\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce2\xb4\x01\n" +
 	"\x0fCheckoutService\x123\n" +
 	"\x03Add\x12\x1a.levyan.CheckoutAddRequest\x1a\x10.levyan.Checkout\x123\n" +
 	"\x03Get\x12\x1a.levyan.CheckoutGetRequest\x1a\x10.levyan.Checkout\x127\n" +
-	"\x05Patch\x12\x1c.levyan.CheckoutPatchRequest\x1a\x10.levyan.Checkout\x127\n" +
-	"\x05Apply\x12\x1c.levyan.CheckoutApplyRequest\x1a\x10.levyan.CheckoutB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
+	"\x05Patch\x12\x1c.levyan.CheckoutPatchRequest\x1a\x10.levyan.CheckoutB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_checkout_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_levyan_checkout_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_levyan_checkout_svc_g_proto_goTypes = []any{
 	(*CheckoutAddRequest)(nil),          // 0: levyan.CheckoutAddRequest
 	(*CheckoutRefByMorTransaction)(nil), // 1: levyan.CheckoutRefByMorTransaction
@@ -1449,47 +1352,41 @@ var file_levyan_checkout_svc_g_proto_goTypes = []any{
 	(*CheckoutSelect)(nil),              // 3: levyan.CheckoutSelect
 	(*CheckoutGetRequest)(nil),          // 4: levyan.CheckoutGetRequest
 	(*CheckoutPatchRequest)(nil),        // 5: levyan.CheckoutPatchRequest
-	(*CheckoutApplyRequest)(nil),        // 6: levyan.CheckoutApplyRequest
-	(*BillingAccountRef)(nil),           // 7: levyan.BillingAccountRef
-	(CheckoutState)(0),                  // 8: levyan.CheckoutState
-	(*SubscriptionRef)(nil),             // 9: levyan.SubscriptionRef
-	(*timestamppb.Timestamp)(nil),       // 10: google.protobuf.Timestamp
-	(*BillingAccountSelect)(nil),        // 11: levyan.BillingAccountSelect
-	(*SubscriptionSelect)(nil),          // 12: levyan.SubscriptionSelect
-	(*patchpb.Patch)(nil),               // 13: patch.Patch
-	(*Checkout)(nil),                    // 14: levyan.Checkout
+	(*BillingAccountRef)(nil),           // 6: levyan.BillingAccountRef
+	(CheckoutState)(0),                  // 7: levyan.CheckoutState
+	(*SubscriptionRef)(nil),             // 8: levyan.SubscriptionRef
+	(*timestamppb.Timestamp)(nil),       // 9: google.protobuf.Timestamp
+	(*BillingAccountSelect)(nil),        // 10: levyan.BillingAccountSelect
+	(*SubscriptionSelect)(nil),          // 11: levyan.SubscriptionSelect
+	(*Checkout)(nil),                    // 12: levyan.Checkout
 }
 var file_levyan_checkout_svc_g_proto_depIdxs = []int32{
-	7,  // 0: levyan.CheckoutAddRequest.billing_account:type_name -> levyan.BillingAccountRef
-	8,  // 1: levyan.CheckoutAddRequest.state:type_name -> levyan.CheckoutState
-	9,  // 2: levyan.CheckoutAddRequest.subscription:type_name -> levyan.SubscriptionRef
-	10, // 3: levyan.CheckoutAddRequest.date_done:type_name -> google.protobuf.Timestamp
-	10, // 4: levyan.CheckoutAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	6,  // 0: levyan.CheckoutAddRequest.billing_account:type_name -> levyan.BillingAccountRef
+	7,  // 1: levyan.CheckoutAddRequest.state:type_name -> levyan.CheckoutState
+	8,  // 2: levyan.CheckoutAddRequest.subscription:type_name -> levyan.SubscriptionRef
+	9,  // 3: levyan.CheckoutAddRequest.date_done:type_name -> google.protobuf.Timestamp
+	9,  // 4: levyan.CheckoutAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	1,  // 5: levyan.CheckoutRef.mor_transaction:type_name -> levyan.CheckoutRefByMorTransaction
-	11, // 6: levyan.CheckoutSelect.billing_account:type_name -> levyan.BillingAccountSelect
-	12, // 7: levyan.CheckoutSelect.subscription:type_name -> levyan.SubscriptionSelect
+	10, // 6: levyan.CheckoutSelect.billing_account:type_name -> levyan.BillingAccountSelect
+	11, // 7: levyan.CheckoutSelect.subscription:type_name -> levyan.SubscriptionSelect
 	2,  // 8: levyan.CheckoutGetRequest.ref:type_name -> levyan.CheckoutRef
 	3,  // 9: levyan.CheckoutGetRequest.select:type_name -> levyan.CheckoutSelect
 	2,  // 10: levyan.CheckoutPatchRequest.ref:type_name -> levyan.CheckoutRef
-	8,  // 11: levyan.CheckoutPatchRequest.state:type_name -> levyan.CheckoutState
-	9,  // 12: levyan.CheckoutPatchRequest.subscription:type_name -> levyan.SubscriptionRef
-	10, // 13: levyan.CheckoutPatchRequest.date_done:type_name -> google.protobuf.Timestamp
-	10, // 14: levyan.CheckoutPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 15: levyan.CheckoutApplyRequest.ref:type_name -> levyan.CheckoutRef
-	13, // 16: levyan.CheckoutApplyRequest.patch:type_name -> patch.Patch
-	0,  // 17: levyan.CheckoutService.Add:input_type -> levyan.CheckoutAddRequest
-	4,  // 18: levyan.CheckoutService.Get:input_type -> levyan.CheckoutGetRequest
-	5,  // 19: levyan.CheckoutService.Patch:input_type -> levyan.CheckoutPatchRequest
-	6,  // 20: levyan.CheckoutService.Apply:input_type -> levyan.CheckoutApplyRequest
-	14, // 21: levyan.CheckoutService.Add:output_type -> levyan.Checkout
-	14, // 22: levyan.CheckoutService.Get:output_type -> levyan.Checkout
-	14, // 23: levyan.CheckoutService.Patch:output_type -> levyan.Checkout
-	14, // 24: levyan.CheckoutService.Apply:output_type -> levyan.Checkout
-	21, // [21:25] is the sub-list for method output_type
-	17, // [17:21] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	7,  // 11: levyan.CheckoutPatchRequest.state:type_name -> levyan.CheckoutState
+	8,  // 12: levyan.CheckoutPatchRequest.subscription:type_name -> levyan.SubscriptionRef
+	9,  // 13: levyan.CheckoutPatchRequest.date_done:type_name -> google.protobuf.Timestamp
+	9,  // 14: levyan.CheckoutPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	0,  // 15: levyan.CheckoutService.Add:input_type -> levyan.CheckoutAddRequest
+	4,  // 16: levyan.CheckoutService.Get:input_type -> levyan.CheckoutGetRequest
+	5,  // 17: levyan.CheckoutService.Patch:input_type -> levyan.CheckoutPatchRequest
+	12, // 18: levyan.CheckoutService.Add:output_type -> levyan.Checkout
+	12, // 19: levyan.CheckoutService.Get:output_type -> levyan.Checkout
+	12, // 20: levyan.CheckoutService.Patch:output_type -> levyan.Checkout
+	18, // [18:21] is the sub-list for method output_type
+	15, // [15:18] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_levyan_checkout_svc_g_proto_init() }
@@ -1510,7 +1407,7 @@ func file_levyan_checkout_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_checkout_svc_g_proto_rawDesc), len(file_levyan_checkout_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -13,7 +13,6 @@ deps:
   # pin a commit when it does.
   - buf.build/payday/payday:dev
   - buf.build/orm/orm
-  - buf.build/patch/patch
 lint:
   use:
     - STANDARD

@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2431,112 +2431,20 @@ func (b0 SubscriptionPatchRequest_builder) Build() *SubscriptionPatchRequest {
 	return m0
 }
 
-type SubscriptionApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *SubscriptionRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *SubscriptionApplyRequest) Reset() {
-	*x = SubscriptionApplyRequest{}
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SubscriptionApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SubscriptionApplyRequest) ProtoMessage() {}
-
-func (x *SubscriptionApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *SubscriptionApplyRequest) GetRef() *SubscriptionRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *SubscriptionApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *SubscriptionApplyRequest) SetRef(v *SubscriptionRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *SubscriptionApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *SubscriptionApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *SubscriptionApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *SubscriptionApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *SubscriptionApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type SubscriptionApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *SubscriptionRef
-	Patch *patchpb.Patch
-}
-
-func (b0 SubscriptionApplyRequest_builder) Build() *SubscriptionApplyRequest {
-	m0 := &SubscriptionApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type SubscriptionListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*SubscriptionFilter `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *SubscriptionSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SubscriptionListRequest) Reset() {
 	*x = SubscriptionListRequest{}
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_subscription_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2548,7 +2456,7 @@ func (x *SubscriptionListRequest) String() string {
 func (*SubscriptionListRequest) ProtoMessage() {}
 
 func (x *SubscriptionListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_subscription_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2589,6 +2497,13 @@ func (x *SubscriptionListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *SubscriptionListRequest) GetSelect() *SubscriptionSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *SubscriptionListRequest) SetFilters(v []*SubscriptionFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2603,6 +2518,21 @@ func (x *SubscriptionListRequest) SetAfter(v string) {
 
 func (x *SubscriptionListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *SubscriptionListRequest) SetSelect(v *SubscriptionSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *SubscriptionListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *SubscriptionListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type SubscriptionListRequest_builder struct {
@@ -2625,6 +2555,15 @@ type SubscriptionListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *SubscriptionSelect
 }
 
 func (b0 SubscriptionListRequest_builder) Build() *SubscriptionListRequest {
@@ -2635,6 +2574,7 @@ func (b0 SubscriptionListRequest_builder) Build() *SubscriptionListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2648,7 +2588,7 @@ type SubscriptionListResponse struct {
 
 func (x *SubscriptionListResponse) Reset() {
 	*x = SubscriptionListResponse{}
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_subscription_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2660,7 +2600,7 @@ func (x *SubscriptionListResponse) String() string {
 func (*SubscriptionListResponse) ProtoMessage() {}
 
 func (x *SubscriptionListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_subscription_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2728,7 +2668,7 @@ type SubscriptionFilter struct {
 
 func (x *SubscriptionFilter) Reset() {
 	*x = SubscriptionFilter{}
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_subscription_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2740,7 +2680,7 @@ func (x *SubscriptionFilter) String() string {
 func (*SubscriptionFilter) ProtoMessage() {}
 
 func (x *SubscriptionFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_subscription_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_subscription_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2815,9 +2755,9 @@ var File_levyan_subscription_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1flevyan/subscription_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x19levyan/subscription.proto\x1a\x11patch/patch.proto\"\x89\t\n" +
-	"\x16SubscriptionAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12B\n" +
+	"\x1flevyan/subscription_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x19levyan/subscription.proto\x1a\torm.proto\"\x91\t\n" +
+	"\x16SubscriptionAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12B\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x12\x17\n" +
 	"\x03mor\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x03mor\x120\n" +
 	"\x10mor_subscription\x18\n" +
@@ -2844,9 +2784,9 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"w\n" +
 	"\x16SubscriptionGetRequest\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.levyan.SubscriptionRefR\x03ref\x122\n" +
-	"\x06select\x18\x02 \x01(\v2\x1a.levyan.SubscriptionSelectR\x06select\"\x81\x01\n" +
-	"\x0fSubscriptionRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12U\n" +
+	"\x06select\x18\x02 \x01(\v2\x1a.levyan.SubscriptionSelectR\x06select\"\x89\x01\n" +
+	"\x0fSubscriptionRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12U\n" +
 	"\x10mor_subscription\x18\t \x01(\v2(.levyan.SubscriptionRefByMorSubscriptionH\x00R\x0fmorSubscriptionB\x05\n" +
 	"\x03key\"_\n" +
 	" SubscriptionRefByMorSubscription\x12\x10\n" +
@@ -2909,29 +2849,26 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\x10date_mor_updated\x18: \x01(\v2\x1a.google.protobuf.TimestampR\x0edateMorUpdated\x12=\n" +
 	"\fdate_checked\x18< \x01(\v2\x1a.google.protobuf.TimestampR\vdateChecked\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"i\n" +
-	"\x18SubscriptionApplyRequest\x12)\n" +
-	"\x03ref\x18\x01 \x01(\v2\x17.levyan.SubscriptionRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\xa8\x01\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"\xdc\x01\n" +
 	"\x17SubscriptionListRequest\x124\n" +
 	"\afilters\x18\x01 \x03(\v2\x1a.levyan.SubscriptionFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"a\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x122\n" +
+	"\x06select\x18\x06 \x01(\v2\x1a.levyan.SubscriptionSelectR\x06select\"a\n" +
 	"\x18SubscriptionListResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.levyan.SubscriptionR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x83\x01\n" +
 	"\x12SubscriptionFilter\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.levyan.SubscriptionRefR\x03ref\x12B\n" +
-	"\x0fbilling_account\x18\x02 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xdc\x02\n" +
+	"\x0fbilling_account\x18\x02 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\x9b\x02\n" +
 	"\x13SubscriptionService\x12;\n" +
 	"\x03Add\x12\x1e.levyan.SubscriptionAddRequest\x1a\x14.levyan.Subscription\x12;\n" +
 	"\x03Get\x12\x1e.levyan.SubscriptionGetRequest\x1a\x14.levyan.Subscription\x12?\n" +
-	"\x05Patch\x12 .levyan.SubscriptionPatchRequest\x1a\x14.levyan.Subscription\x12?\n" +
-	"\x05Apply\x12 .levyan.SubscriptionApplyRequest\x1a\x14.levyan.Subscription\x12I\n" +
+	"\x05Patch\x12 .levyan.SubscriptionPatchRequest\x1a\x14.levyan.Subscription\x12I\n" +
 	"\x04List\x12\x1f.levyan.SubscriptionListRequest\x1a .levyan.SubscriptionListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_subscription_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_subscription_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_subscription_svc_g_proto_goTypes = []any{
 	(*SubscriptionAddRequest)(nil),           // 0: levyan.SubscriptionAddRequest
 	(*SubscriptionGetRequest)(nil),           // 1: levyan.SubscriptionGetRequest
@@ -2939,66 +2876,61 @@ var file_levyan_subscription_svc_g_proto_goTypes = []any{
 	(*SubscriptionRefByMorSubscription)(nil), // 3: levyan.SubscriptionRefByMorSubscription
 	(*SubscriptionSelect)(nil),               // 4: levyan.SubscriptionSelect
 	(*SubscriptionPatchRequest)(nil),         // 5: levyan.SubscriptionPatchRequest
-	(*SubscriptionApplyRequest)(nil),         // 6: levyan.SubscriptionApplyRequest
-	(*SubscriptionListRequest)(nil),          // 7: levyan.SubscriptionListRequest
-	(*SubscriptionListResponse)(nil),         // 8: levyan.SubscriptionListResponse
-	(*SubscriptionFilter)(nil),               // 9: levyan.SubscriptionFilter
-	(*BillingAccountRef)(nil),                // 10: levyan.BillingAccountRef
-	(SubscriptionStatus)(0),                  // 11: levyan.SubscriptionStatus
-	(*timestamppb.Timestamp)(nil),            // 12: google.protobuf.Timestamp
-	(SubscriptionChange)(0),                  // 13: levyan.SubscriptionChange
-	(*BillingAccountSelect)(nil),             // 14: levyan.BillingAccountSelect
-	(*patchpb.Patch)(nil),                    // 15: patch.Patch
-	(*Subscription)(nil),                     // 16: levyan.Subscription
+	(*SubscriptionListRequest)(nil),          // 6: levyan.SubscriptionListRequest
+	(*SubscriptionListResponse)(nil),         // 7: levyan.SubscriptionListResponse
+	(*SubscriptionFilter)(nil),               // 8: levyan.SubscriptionFilter
+	(*BillingAccountRef)(nil),                // 9: levyan.BillingAccountRef
+	(SubscriptionStatus)(0),                  // 10: levyan.SubscriptionStatus
+	(*timestamppb.Timestamp)(nil),            // 11: google.protobuf.Timestamp
+	(SubscriptionChange)(0),                  // 12: levyan.SubscriptionChange
+	(*BillingAccountSelect)(nil),             // 13: levyan.BillingAccountSelect
+	(*Subscription)(nil),                     // 14: levyan.Subscription
 }
 var file_levyan_subscription_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.SubscriptionAddRequest.billing_account:type_name -> levyan.BillingAccountRef
-	11, // 1: levyan.SubscriptionAddRequest.status:type_name -> levyan.SubscriptionStatus
-	12, // 2: levyan.SubscriptionAddRequest.date_period_start:type_name -> google.protobuf.Timestamp
-	12, // 3: levyan.SubscriptionAddRequest.date_period_end:type_name -> google.protobuf.Timestamp
-	12, // 4: levyan.SubscriptionAddRequest.date_next:type_name -> google.protobuf.Timestamp
-	13, // 5: levyan.SubscriptionAddRequest.change:type_name -> levyan.SubscriptionChange
-	12, // 6: levyan.SubscriptionAddRequest.date_change:type_name -> google.protobuf.Timestamp
-	12, // 7: levyan.SubscriptionAddRequest.date_canceled:type_name -> google.protobuf.Timestamp
-	12, // 8: levyan.SubscriptionAddRequest.date_mor_updated:type_name -> google.protobuf.Timestamp
-	12, // 9: levyan.SubscriptionAddRequest.date_checked:type_name -> google.protobuf.Timestamp
-	12, // 10: levyan.SubscriptionAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.SubscriptionAddRequest.billing_account:type_name -> levyan.BillingAccountRef
+	10, // 1: levyan.SubscriptionAddRequest.status:type_name -> levyan.SubscriptionStatus
+	11, // 2: levyan.SubscriptionAddRequest.date_period_start:type_name -> google.protobuf.Timestamp
+	11, // 3: levyan.SubscriptionAddRequest.date_period_end:type_name -> google.protobuf.Timestamp
+	11, // 4: levyan.SubscriptionAddRequest.date_next:type_name -> google.protobuf.Timestamp
+	12, // 5: levyan.SubscriptionAddRequest.change:type_name -> levyan.SubscriptionChange
+	11, // 6: levyan.SubscriptionAddRequest.date_change:type_name -> google.protobuf.Timestamp
+	11, // 7: levyan.SubscriptionAddRequest.date_canceled:type_name -> google.protobuf.Timestamp
+	11, // 8: levyan.SubscriptionAddRequest.date_mor_updated:type_name -> google.protobuf.Timestamp
+	11, // 9: levyan.SubscriptionAddRequest.date_checked:type_name -> google.protobuf.Timestamp
+	11, // 10: levyan.SubscriptionAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 11: levyan.SubscriptionGetRequest.ref:type_name -> levyan.SubscriptionRef
 	4,  // 12: levyan.SubscriptionGetRequest.select:type_name -> levyan.SubscriptionSelect
 	3,  // 13: levyan.SubscriptionRef.mor_subscription:type_name -> levyan.SubscriptionRefByMorSubscription
-	14, // 14: levyan.SubscriptionSelect.billing_account:type_name -> levyan.BillingAccountSelect
+	13, // 14: levyan.SubscriptionSelect.billing_account:type_name -> levyan.BillingAccountSelect
 	2,  // 15: levyan.SubscriptionPatchRequest.ref:type_name -> levyan.SubscriptionRef
-	11, // 16: levyan.SubscriptionPatchRequest.status:type_name -> levyan.SubscriptionStatus
-	12, // 17: levyan.SubscriptionPatchRequest.date_period_start:type_name -> google.protobuf.Timestamp
-	12, // 18: levyan.SubscriptionPatchRequest.date_period_end:type_name -> google.protobuf.Timestamp
-	12, // 19: levyan.SubscriptionPatchRequest.date_next:type_name -> google.protobuf.Timestamp
-	13, // 20: levyan.SubscriptionPatchRequest.change:type_name -> levyan.SubscriptionChange
-	12, // 21: levyan.SubscriptionPatchRequest.date_change:type_name -> google.protobuf.Timestamp
-	12, // 22: levyan.SubscriptionPatchRequest.date_canceled:type_name -> google.protobuf.Timestamp
-	12, // 23: levyan.SubscriptionPatchRequest.date_mor_updated:type_name -> google.protobuf.Timestamp
-	12, // 24: levyan.SubscriptionPatchRequest.date_checked:type_name -> google.protobuf.Timestamp
-	12, // 25: levyan.SubscriptionPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 26: levyan.SubscriptionApplyRequest.ref:type_name -> levyan.SubscriptionRef
-	15, // 27: levyan.SubscriptionApplyRequest.patch:type_name -> patch.Patch
-	9,  // 28: levyan.SubscriptionListRequest.filters:type_name -> levyan.SubscriptionFilter
-	16, // 29: levyan.SubscriptionListResponse.items:type_name -> levyan.Subscription
-	2,  // 30: levyan.SubscriptionFilter.ref:type_name -> levyan.SubscriptionRef
-	10, // 31: levyan.SubscriptionFilter.billing_account:type_name -> levyan.BillingAccountRef
-	0,  // 32: levyan.SubscriptionService.Add:input_type -> levyan.SubscriptionAddRequest
-	1,  // 33: levyan.SubscriptionService.Get:input_type -> levyan.SubscriptionGetRequest
-	5,  // 34: levyan.SubscriptionService.Patch:input_type -> levyan.SubscriptionPatchRequest
-	6,  // 35: levyan.SubscriptionService.Apply:input_type -> levyan.SubscriptionApplyRequest
-	7,  // 36: levyan.SubscriptionService.List:input_type -> levyan.SubscriptionListRequest
-	16, // 37: levyan.SubscriptionService.Add:output_type -> levyan.Subscription
-	16, // 38: levyan.SubscriptionService.Get:output_type -> levyan.Subscription
-	16, // 39: levyan.SubscriptionService.Patch:output_type -> levyan.Subscription
-	16, // 40: levyan.SubscriptionService.Apply:output_type -> levyan.Subscription
-	8,  // 41: levyan.SubscriptionService.List:output_type -> levyan.SubscriptionListResponse
-	37, // [37:42] is the sub-list for method output_type
-	32, // [32:37] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	10, // 16: levyan.SubscriptionPatchRequest.status:type_name -> levyan.SubscriptionStatus
+	11, // 17: levyan.SubscriptionPatchRequest.date_period_start:type_name -> google.protobuf.Timestamp
+	11, // 18: levyan.SubscriptionPatchRequest.date_period_end:type_name -> google.protobuf.Timestamp
+	11, // 19: levyan.SubscriptionPatchRequest.date_next:type_name -> google.protobuf.Timestamp
+	12, // 20: levyan.SubscriptionPatchRequest.change:type_name -> levyan.SubscriptionChange
+	11, // 21: levyan.SubscriptionPatchRequest.date_change:type_name -> google.protobuf.Timestamp
+	11, // 22: levyan.SubscriptionPatchRequest.date_canceled:type_name -> google.protobuf.Timestamp
+	11, // 23: levyan.SubscriptionPatchRequest.date_mor_updated:type_name -> google.protobuf.Timestamp
+	11, // 24: levyan.SubscriptionPatchRequest.date_checked:type_name -> google.protobuf.Timestamp
+	11, // 25: levyan.SubscriptionPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 26: levyan.SubscriptionListRequest.filters:type_name -> levyan.SubscriptionFilter
+	4,  // 27: levyan.SubscriptionListRequest.select:type_name -> levyan.SubscriptionSelect
+	14, // 28: levyan.SubscriptionListResponse.items:type_name -> levyan.Subscription
+	2,  // 29: levyan.SubscriptionFilter.ref:type_name -> levyan.SubscriptionRef
+	9,  // 30: levyan.SubscriptionFilter.billing_account:type_name -> levyan.BillingAccountRef
+	0,  // 31: levyan.SubscriptionService.Add:input_type -> levyan.SubscriptionAddRequest
+	1,  // 32: levyan.SubscriptionService.Get:input_type -> levyan.SubscriptionGetRequest
+	5,  // 33: levyan.SubscriptionService.Patch:input_type -> levyan.SubscriptionPatchRequest
+	6,  // 34: levyan.SubscriptionService.List:input_type -> levyan.SubscriptionListRequest
+	14, // 35: levyan.SubscriptionService.Add:output_type -> levyan.Subscription
+	14, // 36: levyan.SubscriptionService.Get:output_type -> levyan.Subscription
+	14, // 37: levyan.SubscriptionService.Patch:output_type -> levyan.Subscription
+	7,  // 38: levyan.SubscriptionService.List:output_type -> levyan.SubscriptionListResponse
+	35, // [35:39] is the sub-list for method output_type
+	31, // [31:35] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_levyan_subscription_svc_g_proto_init() }
@@ -3018,7 +2950,7 @@ func file_levyan_subscription_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_subscription_svc_g_proto_rawDesc), len(file_levyan_subscription_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

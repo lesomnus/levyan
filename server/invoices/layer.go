@@ -41,8 +41,6 @@ import (
 //     (#43) is a lot of its own: of a billing account or of a workspace, one
 //     of the two, with its expiry and why; what is spent of it, comes back to
 //     it and expires of it names it, and the balance's movements name none.
-//
-// Apply is refused for all of them: a document is held to none of this.
 type Layer struct {
 	levyan.Overlay
 }
@@ -71,8 +69,6 @@ var (
 	_ levyan.Server               = Layer{}
 	_ enttx.Binder[levyan.Server] = Layer{}
 )
-
-var refuseApply = status.Error(codes.FailedPrecondition, "an invoice's rows are changed by the ledger's Patch, which holds what they may be, and never by a document")
 
 // next is where an invoice may go from each state.
 var next = map[levyan.InvoiceState][]levyan.InvoiceState{
@@ -168,10 +164,6 @@ func (s layerInvoice) Patch(ctx context.Context, req *levyan.InvoicePatchRequest
 	return s.InvoiceServiceServer.Patch(ctx, req)
 }
 
-func (s layerInvoice) Apply(ctx context.Context, req *levyan.InvoiceApplyRequest) (*levyan.Invoice, error) {
-	return nil, refuseApply
-}
-
 type layerInvoiceLine struct {
 	Layer
 	levyan.InvoiceLineServiceServer
@@ -259,10 +251,6 @@ func (s layerCreditNote) admit(ctx context.Context, req *levyan.CreditNoteAddReq
 	return req, nil
 }
 
-func (s layerCreditNote) Apply(ctx context.Context, req *levyan.CreditNoteApplyRequest) (*levyan.CreditNote, error) {
-	return nil, refuseApply
-}
-
 type layerAttempt struct {
 	Layer
 	levyan.PaymentAttemptServiceServer
@@ -325,10 +313,6 @@ func (s layerAttempt) Patch(ctx context.Context, req *levyan.PaymentAttemptPatch
 	}
 
 	return s.PaymentAttemptServiceServer.Patch(ctx, req)
-}
-
-func (s layerAttempt) Apply(ctx context.Context, req *levyan.PaymentAttemptApplyRequest) (*levyan.PaymentAttempt, error) {
-	return nil, refuseApply
 }
 
 // marks says whether `req` writes of attempt `was`, which ended, only what may

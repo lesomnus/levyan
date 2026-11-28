@@ -7,7 +7,7 @@
 package levyan
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -889,112 +889,20 @@ func (b0 WorkspacePatchRequest_builder) Build() *WorkspacePatchRequest {
 	return m0
 }
 
-type WorkspaceApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *WorkspaceRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkspaceApplyRequest) Reset() {
-	*x = WorkspaceApplyRequest{}
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkspaceApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkspaceApplyRequest) ProtoMessage() {}
-
-func (x *WorkspaceApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *WorkspaceApplyRequest) GetRef() *WorkspaceRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *WorkspaceApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *WorkspaceApplyRequest) SetRef(v *WorkspaceRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *WorkspaceApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *WorkspaceApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *WorkspaceApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *WorkspaceApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *WorkspaceApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type WorkspaceApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *WorkspaceRef
-	Patch *patchpb.Patch
-}
-
-func (b0 WorkspaceApplyRequest_builder) Build() *WorkspaceApplyRequest {
-	m0 := &WorkspaceApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type WorkspaceListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*WorkspaceFilter    `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *WorkspaceSelect       `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *WorkspaceListRequest) Reset() {
 	*x = WorkspaceListRequest{}
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_workspace_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1006,7 +914,7 @@ func (x *WorkspaceListRequest) String() string {
 func (*WorkspaceListRequest) ProtoMessage() {}
 
 func (x *WorkspaceListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[7]
+	mi := &file_levyan_workspace_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1047,6 +955,13 @@ func (x *WorkspaceListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *WorkspaceListRequest) GetSelect() *WorkspaceSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *WorkspaceListRequest) SetFilters(v []*WorkspaceFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1061,6 +976,21 @@ func (x *WorkspaceListRequest) SetAfter(v string) {
 
 func (x *WorkspaceListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *WorkspaceListRequest) SetSelect(v *WorkspaceSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *WorkspaceListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *WorkspaceListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type WorkspaceListRequest_builder struct {
@@ -1083,6 +1013,15 @@ type WorkspaceListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *WorkspaceSelect
 }
 
 func (b0 WorkspaceListRequest_builder) Build() *WorkspaceListRequest {
@@ -1093,6 +1032,7 @@ func (b0 WorkspaceListRequest_builder) Build() *WorkspaceListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1106,7 +1046,7 @@ type WorkspaceListResponse struct {
 
 func (x *WorkspaceListResponse) Reset() {
 	*x = WorkspaceListResponse{}
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_workspace_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1118,7 +1058,7 @@ func (x *WorkspaceListResponse) String() string {
 func (*WorkspaceListResponse) ProtoMessage() {}
 
 func (x *WorkspaceListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[8]
+	mi := &file_levyan_workspace_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1185,7 +1125,7 @@ type WorkspaceFilter struct {
 
 func (x *WorkspaceFilter) Reset() {
 	*x = WorkspaceFilter{}
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_workspace_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1197,7 +1137,7 @@ func (x *WorkspaceFilter) String() string {
 func (*WorkspaceFilter) ProtoMessage() {}
 
 func (x *WorkspaceFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_workspace_svc_g_proto_msgTypes[9]
+	mi := &file_levyan_workspace_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1248,18 +1188,18 @@ var File_levyan_workspace_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_workspace_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1clevyan/workspace_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x16levyan/workspace.proto\x1a\x11patch/patch.proto\"\xbe\x01\n" +
-	"\x13WorkspaceAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12)\n" +
+	"\x1clevyan/workspace_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x16levyan/workspace.proto\x1a\torm.proto\"\xc6\x01\n" +
+	"\x13WorkspaceAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12\x17\n" +
 	"\x03key\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\x03key\x12\x14\n" +
 	"\x05label\x18\t \x01(\tR\x05label\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"n\n" +
 	"\x13WorkspaceGetRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref\x12/\n" +
-	"\x06select\x18\x02 \x01(\v2\x17.levyan.WorkspaceSelectR\x06select\"\\\n" +
-	"\fWorkspaceRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x123\n" +
+	"\x06select\x18\x02 \x01(\v2\x17.levyan.WorkspaceSelectR\x06select\"d\n" +
+	"\fWorkspaceRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x123\n" +
 	"\x05keyed\x18\b \x01(\v2\x1b.levyan.WorkspaceRefByKeyedH\x00R\x05keyedB\x05\n" +
 	"\x03key\"R\n" +
 	"\x13WorkspaceRefByKeyed\x12\x10\n" +
@@ -1275,28 +1215,25 @@ const file_levyan_workspace_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"U\n" +
 	"\x15WorkspacePatchRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref\x12\x14\n" +
-	"\x05label\x18\x12 \x01(\tR\x05label\"c\n" +
-	"\x15WorkspaceApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\xa2\x01\n" +
+	"\x05label\x18\x12 \x01(\tR\x05label\"\xd3\x01\n" +
 	"\x14WorkspaceListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.levyan.WorkspaceFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"[\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12/\n" +
+	"\x06select\x18\x06 \x01(\v2\x17.levyan.WorkspaceSelectR\x06select\"[\n" +
 	"\x15WorkspaceListResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.levyan.WorkspaceR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"9\n" +
 	"\x0fWorkspaceFilter\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref2\xbb\x02\n" +
+	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref2\x80\x02\n" +
 	"\x10WorkspaceService\x125\n" +
 	"\x03Add\x12\x1b.levyan.WorkspaceAddRequest\x1a\x11.levyan.Workspace\x125\n" +
 	"\x03Get\x12\x1b.levyan.WorkspaceGetRequest\x1a\x11.levyan.Workspace\x129\n" +
-	"\x05Patch\x12\x1d.levyan.WorkspacePatchRequest\x1a\x11.levyan.Workspace\x129\n" +
-	"\x05Apply\x12\x1d.levyan.WorkspaceApplyRequest\x1a\x11.levyan.Workspace\x12C\n" +
+	"\x05Patch\x12\x1d.levyan.WorkspacePatchRequest\x1a\x11.levyan.Workspace\x12C\n" +
 	"\x04List\x12\x1c.levyan.WorkspaceListRequest\x1a\x1d.levyan.WorkspaceListResponseB\x1cZ\x1agithub.com/lesomnus/levyanb\beditionsp\xe8\a"
 
-var file_levyan_workspace_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_levyan_workspace_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_levyan_workspace_svc_g_proto_goTypes = []any{
 	(*WorkspaceAddRequest)(nil),   // 0: levyan.WorkspaceAddRequest
 	(*WorkspaceGetRequest)(nil),   // 1: levyan.WorkspaceGetRequest
@@ -1304,45 +1241,40 @@ var file_levyan_workspace_svc_g_proto_goTypes = []any{
 	(*WorkspaceRefByKeyed)(nil),   // 3: levyan.WorkspaceRefByKeyed
 	(*WorkspaceSelect)(nil),       // 4: levyan.WorkspaceSelect
 	(*WorkspacePatchRequest)(nil), // 5: levyan.WorkspacePatchRequest
-	(*WorkspaceApplyRequest)(nil), // 6: levyan.WorkspaceApplyRequest
-	(*WorkspaceListRequest)(nil),  // 7: levyan.WorkspaceListRequest
-	(*WorkspaceListResponse)(nil), // 8: levyan.WorkspaceListResponse
-	(*WorkspaceFilter)(nil),       // 9: levyan.WorkspaceFilter
-	(*TenantRef)(nil),             // 10: levyan.TenantRef
-	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 12: levyan.TenantSelect
-	(*patchpb.Patch)(nil),         // 13: patch.Patch
-	(*Workspace)(nil),             // 14: levyan.Workspace
+	(*WorkspaceListRequest)(nil),  // 6: levyan.WorkspaceListRequest
+	(*WorkspaceListResponse)(nil), // 7: levyan.WorkspaceListResponse
+	(*WorkspaceFilter)(nil),       // 8: levyan.WorkspaceFilter
+	(*TenantRef)(nil),             // 9: levyan.TenantRef
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 11: levyan.TenantSelect
+	(*Workspace)(nil),             // 12: levyan.Workspace
 }
 var file_levyan_workspace_svc_g_proto_depIdxs = []int32{
-	10, // 0: levyan.WorkspaceAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.WorkspaceAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: levyan.WorkspaceAddRequest.tenant:type_name -> levyan.TenantRef
+	10, // 1: levyan.WorkspaceAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 2: levyan.WorkspaceGetRequest.ref:type_name -> levyan.WorkspaceRef
 	4,  // 3: levyan.WorkspaceGetRequest.select:type_name -> levyan.WorkspaceSelect
 	3,  // 4: levyan.WorkspaceRef.keyed:type_name -> levyan.WorkspaceRefByKeyed
-	10, // 5: levyan.WorkspaceRefByKeyed.tenant:type_name -> levyan.TenantRef
-	12, // 6: levyan.WorkspaceSelect.tenant:type_name -> levyan.TenantSelect
+	9,  // 5: levyan.WorkspaceRefByKeyed.tenant:type_name -> levyan.TenantRef
+	11, // 6: levyan.WorkspaceSelect.tenant:type_name -> levyan.TenantSelect
 	2,  // 7: levyan.WorkspacePatchRequest.ref:type_name -> levyan.WorkspaceRef
-	2,  // 8: levyan.WorkspaceApplyRequest.ref:type_name -> levyan.WorkspaceRef
-	13, // 9: levyan.WorkspaceApplyRequest.patch:type_name -> patch.Patch
-	9,  // 10: levyan.WorkspaceListRequest.filters:type_name -> levyan.WorkspaceFilter
-	14, // 11: levyan.WorkspaceListResponse.items:type_name -> levyan.Workspace
-	2,  // 12: levyan.WorkspaceFilter.ref:type_name -> levyan.WorkspaceRef
-	0,  // 13: levyan.WorkspaceService.Add:input_type -> levyan.WorkspaceAddRequest
-	1,  // 14: levyan.WorkspaceService.Get:input_type -> levyan.WorkspaceGetRequest
-	5,  // 15: levyan.WorkspaceService.Patch:input_type -> levyan.WorkspacePatchRequest
-	6,  // 16: levyan.WorkspaceService.Apply:input_type -> levyan.WorkspaceApplyRequest
-	7,  // 17: levyan.WorkspaceService.List:input_type -> levyan.WorkspaceListRequest
-	14, // 18: levyan.WorkspaceService.Add:output_type -> levyan.Workspace
-	14, // 19: levyan.WorkspaceService.Get:output_type -> levyan.Workspace
-	14, // 20: levyan.WorkspaceService.Patch:output_type -> levyan.Workspace
-	14, // 21: levyan.WorkspaceService.Apply:output_type -> levyan.Workspace
-	8,  // 22: levyan.WorkspaceService.List:output_type -> levyan.WorkspaceListResponse
-	18, // [18:23] is the sub-list for method output_type
-	13, // [13:18] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	8,  // 8: levyan.WorkspaceListRequest.filters:type_name -> levyan.WorkspaceFilter
+	4,  // 9: levyan.WorkspaceListRequest.select:type_name -> levyan.WorkspaceSelect
+	12, // 10: levyan.WorkspaceListResponse.items:type_name -> levyan.Workspace
+	2,  // 11: levyan.WorkspaceFilter.ref:type_name -> levyan.WorkspaceRef
+	0,  // 12: levyan.WorkspaceService.Add:input_type -> levyan.WorkspaceAddRequest
+	1,  // 13: levyan.WorkspaceService.Get:input_type -> levyan.WorkspaceGetRequest
+	5,  // 14: levyan.WorkspaceService.Patch:input_type -> levyan.WorkspacePatchRequest
+	6,  // 15: levyan.WorkspaceService.List:input_type -> levyan.WorkspaceListRequest
+	12, // 16: levyan.WorkspaceService.Add:output_type -> levyan.Workspace
+	12, // 17: levyan.WorkspaceService.Get:output_type -> levyan.Workspace
+	12, // 18: levyan.WorkspaceService.Patch:output_type -> levyan.Workspace
+	7,  // 19: levyan.WorkspaceService.List:output_type -> levyan.WorkspaceListResponse
+	16, // [16:20] is the sub-list for method output_type
+	12, // [12:16] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_levyan_workspace_svc_g_proto_init() }
@@ -1362,7 +1294,7 @@ func file_levyan_workspace_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_workspace_svc_g_proto_rawDesc), len(file_levyan_workspace_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

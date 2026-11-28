@@ -104,8 +104,9 @@ message Allowance {
     // Patch is how it is ended (`server/benefits`), and nothing else of it
     // changes.
     rpc: {
-      crud: true
-      erase: {disabled: true}
+      add: {}
+      get: {}
+      patch: {}
     }
     indexes: [
       {

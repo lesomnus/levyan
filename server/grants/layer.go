@@ -36,7 +36,6 @@ const Lag = time.Minute
 //     later once the grant has ended -- but for one that renews and lapsed.
 //     The row is read where the Patch writes, so [Grants] holds it first
 //     (`FOR UPDATE`) and two changes of one grant are never one version.
-//   - Apply is refused: a document is not held to any of this.
 //   - Erase takes a grant out of every list once it has been over for
 //     [Listed], which is what an erase of one is for; one that has not is
 //     ended rather than erased, or the product would keep it until its end.
@@ -171,12 +170,6 @@ func (s layerGrant) Patch(ctx context.Context, req *levyan.GrantPatchRequest) (*
 	req.SetVersion(was.GetVersion() + 1)
 
 	return s.GrantServiceServer.Patch(ctx, req)
-}
-
-// Apply is refused: a grant's end and its renewal are moved by a Patch, which
-// holds them to what they may be, and nothing else of a grant changes.
-func (s layerGrant) Apply(ctx context.Context, req *levyan.GrantApplyRequest) (*levyan.Grant, error) {
-	return nil, status.Error(codes.FailedPrecondition, "a grant is changed by a Patch, which holds what it may be, and never by a document")
 }
 
 // Erase takes a grant out of every list, once it has been over for [Listed].

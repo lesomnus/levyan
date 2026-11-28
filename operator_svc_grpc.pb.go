@@ -25,7 +25,6 @@ const (
 	OperatorService_Add_FullMethodName   = "/levyan.OperatorService/Add"
 	OperatorService_Get_FullMethodName   = "/levyan.OperatorService/Get"
 	OperatorService_Patch_FullMethodName = "/levyan.OperatorService/Patch"
-	OperatorService_Apply_FullMethodName = "/levyan.OperatorService/Apply"
 	OperatorService_Erase_FullMethodName = "/levyan.OperatorService/Erase"
 )
 
@@ -39,8 +38,6 @@ type OperatorServiceClient interface {
 	Get(ctx context.Context, in *OperatorGetRequest, opts ...grpc.CallOption) (*Operator, error)
 	// Patch updates an existing Operator
 	Patch(ctx context.Context, in *OperatorPatchRequest, opts ...grpc.CallOption) (*Operator, error)
-	// Apply applies a patch document to an existing Operator
-	Apply(ctx context.Context, in *OperatorApplyRequest, opts ...grpc.CallOption) (*Operator, error)
 	// Erase deletes a Operator
 	Erase(ctx context.Context, in *OperatorRef, opts ...grpc.CallOption) (*OperatorEraseResponse, error)
 }
@@ -83,16 +80,6 @@ func (c *operatorServiceClient) Patch(ctx context.Context, in *OperatorPatchRequ
 	return out, nil
 }
 
-func (c *operatorServiceClient) Apply(ctx context.Context, in *OperatorApplyRequest, opts ...grpc.CallOption) (*Operator, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Operator)
-	err := c.cc.Invoke(ctx, OperatorService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *operatorServiceClient) Erase(ctx context.Context, in *OperatorRef, opts ...grpc.CallOption) (*OperatorEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OperatorEraseResponse)
@@ -113,8 +100,6 @@ type OperatorServiceServer interface {
 	Get(context.Context, *OperatorGetRequest) (*Operator, error)
 	// Patch updates an existing Operator
 	Patch(context.Context, *OperatorPatchRequest) (*Operator, error)
-	// Apply applies a patch document to an existing Operator
-	Apply(context.Context, *OperatorApplyRequest) (*Operator, error)
 	// Erase deletes a Operator
 	Erase(context.Context, *OperatorRef) (*OperatorEraseResponse, error)
 	mustEmbedUnimplementedOperatorServiceServer()
@@ -135,9 +120,6 @@ func (UnimplementedOperatorServiceServer) Get(context.Context, *OperatorGetReque
 }
 func (UnimplementedOperatorServiceServer) Patch(context.Context, *OperatorPatchRequest) (*Operator, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedOperatorServiceServer) Apply(context.Context, *OperatorApplyRequest) (*Operator, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedOperatorServiceServer) Erase(context.Context, *OperatorRef) (*OperatorEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -217,24 +199,6 @@ func _OperatorService_Patch_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _OperatorService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OperatorApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OperatorServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OperatorService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OperatorServiceServer).Apply(ctx, req.(*OperatorApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _OperatorService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(OperatorRef)
 	if err := dec(in); err != nil {
@@ -271,10 +235,6 @@ var OperatorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _OperatorService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _OperatorService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

@@ -86,7 +86,7 @@ func Handler(keys auth.Handler) auth.Handler {
 			Method:      id.Method + " for " + Header,
 			Id:          a.String(),
 			Grant:       id.Grant,
-			DateExpires: id.DateExpires,
+			DateExpired: id.DateExpired,
 		}, nil
 	})
 }

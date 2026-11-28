@@ -11,7 +11,6 @@ import (
 	meter "github.com/lesomnus/levyan/internal/ent/meter"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -35,11 +34,14 @@ type MeterServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewMeterServiceServer(db *ent.Client, opts ...Option) levyan.MeterServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return MeterServiceServer{Store: s.Store}
 }
@@ -152,7 +154,7 @@ func (st MeterServiceServer) create(ctx context.Context, req *levyan.MeterAddReq
 	q.SetUnboundedZero(req.GetUnboundedZero())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -160,7 +162,10 @@ func (st MeterServiceServer) create(ctx context.Context, req *levyan.MeterAddReq
 }
 
 func (s MeterServiceServer) Add(ctx context.Context, req *levyan.MeterAddRequest) (*levyan.Meter, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +180,7 @@ func (s MeterServiceServer) Add(ctx context.Context, req *levyan.MeterAddRequest
 	}
 
 	var stored *ent.Meter
-	if snapshotOptions(s.Rec, levyan.MeterService_Add_FullMethodName).Value {
+	if s.images(levyan.MeterService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -201,10 +206,11 @@ func (s MeterServiceServer) Add(ctx context.Context, req *levyan.MeterAddRequest
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.MeterService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Meter",
+		By:     levyan.MeterService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -258,7 +264,9 @@ func (s MeterServiceServer) Get(ctx context.Context, req *levyan.MeterGetRequest
 	}
 
 	q := s.Db.Meter.Query().Where(p)
-	MeterSelectInit(q, req.GetSelect())
+	if err := MeterSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -317,25 +325,46 @@ func MeterSelectedFields(m *levyan.MeterSelect) []string {
 	return vs
 }
 
-func MeterSelect(q *ent.MeterQuery, m *levyan.MeterSelect) {
+// MeterSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func MeterSelect(ctx context.Context, scope Scope, q *ent.MeterQuery, m *levyan.MeterSelect) error {
 	if !m.GetAll() {
 		fields := MeterSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func MeterSelectInit(q *ent.MeterQuery, m *levyan.MeterSelect) {
+// MeterSelectInit is [MeterSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func MeterSelectInit(ctx context.Context, scope Scope, q *ent.MeterQuery, m *levyan.MeterSelect) error {
 	if m != nil {
-		MeterSelect(q, m)
+		return MeterSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s MeterServiceServer) Patch(ctx context.Context, req *levyan.MeterPatchRequest) (*levyan.Meter, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(meterOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -384,13 +413,6 @@ var meterOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_meter_proto, "Mete
 var meterPatchColumns = entpatch.Columns{
 	1: meter.FieldId, 2: meter.TenantColumn, 5: meter.FieldName, 6: meter.FieldDesc, 8: meter.FieldKey, 9: meter.FieldUnit, 10: meter.FieldKind, 11: meter.FieldAggregation, 12: meter.FieldUnboundedZero, 13: meter.FieldDateUpdated, 14: meter.FieldDateErased, 15: meter.FieldDateCreated}
 
-func (s MeterServiceServer) Apply(ctx context.Context, req *levyan.MeterApplyRequest) (*levyan.Meter, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.MeterService_Apply_FullMethodName)
-}
-
 func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc *patchpb.Patch, by string) (*levyan.Meter, error) {
 	plan := &ormpatch.Plan{Entity: meterOrmEntity}
 	if doc != nil {
@@ -402,6 +424,14 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, meterPatchColumns, s.Db.Dialect())
@@ -412,7 +442,7 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -433,7 +463,7 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 	}
 
 	var previous *levyan.Meter
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -502,7 +532,8 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Meter",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

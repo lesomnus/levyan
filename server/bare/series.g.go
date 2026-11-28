@@ -8,12 +8,9 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	meter "github.com/lesomnus/levyan/internal/ent/meter"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	series "github.com/lesomnus/levyan/internal/ent/series"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +34,14 @@ type SeriesServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewSeriesServiceServer(db *ent.Client, opts ...Option) levyan.SeriesServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return SeriesServiceServer{Store: s.Store}
 }
@@ -192,7 +192,7 @@ func (st SeriesServiceServer) create(ctx context.Context, req *levyan.SeriesAddR
 	q.SetDigest(req.GetDigest())
 	q.SetSource(req.GetSource())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -200,7 +200,10 @@ func (st SeriesServiceServer) create(ctx context.Context, req *levyan.SeriesAddR
 }
 
 func (s SeriesServiceServer) Add(ctx context.Context, req *levyan.SeriesAddRequest) (*levyan.Series, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -215,7 +218,7 @@ func (s SeriesServiceServer) Add(ctx context.Context, req *levyan.SeriesAddReque
 	}
 
 	var stored *ent.Series
-	if snapshotOptions(s.Rec, levyan.SeriesService_Add_FullMethodName).Value {
+	if s.images(levyan.SeriesService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -241,10 +244,11 @@ func (s SeriesServiceServer) Add(ctx context.Context, req *levyan.SeriesAddReque
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.SeriesService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.Series",
+		By:     levyan.SeriesService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -298,7 +302,9 @@ func (s SeriesServiceServer) Get(ctx context.Context, req *levyan.SeriesGetReque
 	}
 
 	q := s.Db.Series.Query().Where(p)
-	SeriesSelectInit(q, req.GetSelect())
+	if err := SeriesSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -339,37 +345,76 @@ func SeriesSelectedFields(m *levyan.SeriesSelect) []string {
 	return vs
 }
 
-func SeriesSelect(q *ent.SeriesQuery, m *levyan.SeriesSelect) {
+// SeriesSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func SeriesSelect(ctx context.Context, scope Scope, q *ent.SeriesQuery, m *levyan.SeriesSelect) error {
 	if !m.GetAll() {
 		fields := SeriesSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasMeter() {
+		p, err := MeterNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithMeter(func(q *ent.MeterQuery) {
-			q.Where(meter.DateErasedIsNil())
-			MeterSelect(q, m.GetMeter())
+			if p != nil {
+				q.Where(p)
+			}
+			err = MeterSelect(ctx, scope, q, m.GetMeter())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func SeriesSelectInit(q *ent.SeriesQuery, m *levyan.SeriesSelect) {
+// SeriesSelectInit is [SeriesSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func SeriesSelectInit(ctx context.Context, scope Scope, q *ent.SeriesQuery, m *levyan.SeriesSelect) error {
 	if m != nil {
-		SeriesSelect(q, m)
+		return SeriesSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s SeriesServiceServer) Patch(ctx context.Context, req *levyan.SeriesPatchRequest) (*levyan.Series, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(seriesOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -418,13 +463,6 @@ var seriesOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_series_proto, "Se
 var seriesPatchColumns = entpatch.Columns{
 	1: series.FieldId, 2: series.TenantColumn, 3: series.WorkspaceColumn, 8: series.MeterColumn, 9: series.FieldDigest, 10: series.FieldSource, 14: series.FieldDateErased, 15: series.FieldDateCreated}
 
-func (s SeriesServiceServer) Apply(ctx context.Context, req *levyan.SeriesApplyRequest) (*levyan.Series, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), levyan.SeriesService_Apply_FullMethodName)
-}
-
 func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, doc *patchpb.Patch, by string) (*levyan.Series, error) {
 	plan := &ormpatch.Plan{Entity: seriesOrmEntity}
 	if doc != nil {
@@ -436,6 +474,14 @@ func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, d
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, seriesPatchColumns, s.Db.Dialect())
@@ -446,7 +492,7 @@ func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, d
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -467,7 +513,7 @@ func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, d
 	}
 
 	var previous *levyan.Series
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -533,7 +579,8 @@ func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, d
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "levyan.Series",
 			By:       by,
 			Key:      k,
 			Patch:    doc,

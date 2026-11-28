@@ -8,9 +8,7 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	workspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -32,11 +30,14 @@ type WorkspaceEventServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewWorkspaceEventServiceServer(db *ent.Client, opts ...Option) levyan.WorkspaceEventServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return WorkspaceEventServiceServer{Store: s.Store}
 }
@@ -164,15 +165,15 @@ func (st WorkspaceEventServiceServer) create(ctx context.Context, req *levyan.Wo
 	}
 	q.SetKind(int32(req.GetKind()))
 	if req.HasDateOccurred() {
-		q.SetDateOccurred(req.GetDateOccurred().AsTime())
+		q.SetDateOccurred(written(req.GetDateOccurred().AsTime()))
 	} else {
 		q.SetDateOccurred(st.now())
 	}
 	if req.HasDateLateThrough() {
-		q.SetDateLateThrough(req.GetDateLateThrough().AsTime())
+		q.SetDateLateThrough(written(req.GetDateLateThrough().AsTime()))
 	}
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -180,7 +181,10 @@ func (st WorkspaceEventServiceServer) create(ctx context.Context, req *levyan.Wo
 }
 
 func (s WorkspaceEventServiceServer) Add(ctx context.Context, req *levyan.WorkspaceEventAddRequest) (*levyan.WorkspaceEvent, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -195,7 +199,7 @@ func (s WorkspaceEventServiceServer) Add(ctx context.Context, req *levyan.Worksp
 	}
 
 	var stored *ent.WorkspaceEvent
-	if snapshotOptions(s.Rec, levyan.WorkspaceEventService_Add_FullMethodName).Value {
+	if s.images(levyan.WorkspaceEventService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -221,10 +225,11 @@ func (s WorkspaceEventServiceServer) Add(ctx context.Context, req *levyan.Worksp
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    levyan.WorkspaceEventService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "levyan.WorkspaceEvent",
+		By:     levyan.WorkspaceEventService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -278,7 +283,9 @@ func (s WorkspaceEventServiceServer) Get(ctx context.Context, req *levyan.Worksp
 	}
 
 	q := s.Db.WorkspaceEvent.Query().Where(p)
-	WorkspaceEventSelectInit(q, req.GetSelect())
+	if err := WorkspaceEventSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -322,28 +329,55 @@ func WorkspaceEventSelectedFields(m *levyan.WorkspaceEventSelect) []string {
 	return vs
 }
 
-func WorkspaceEventSelect(q *ent.WorkspaceEventQuery, m *levyan.WorkspaceEventSelect) {
+// WorkspaceEventSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func WorkspaceEventSelect(ctx context.Context, scope Scope, q *ent.WorkspaceEventQuery, m *levyan.WorkspaceEventSelect) error {
 	if !m.GetAll() {
 		fields := WorkspaceEventSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasWorkspace() {
+		p, err := WorkspaceNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithWorkspace(func(q *ent.WorkspaceQuery) {
-			q.Where(workspace.DateErasedIsNil())
-			WorkspaceSelect(q, m.GetWorkspace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = WorkspaceSelect(ctx, scope, q, m.GetWorkspace())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func WorkspaceEventSelectInit(q *ent.WorkspaceEventQuery, m *levyan.WorkspaceEventSelect) {
+// WorkspaceEventSelectInit is [WorkspaceEventSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func WorkspaceEventSelectInit(ctx context.Context, scope Scope, q *ent.WorkspaceEventQuery, m *levyan.WorkspaceEventSelect) error {
 	if m != nil {
-		WorkspaceEventSelect(q, m)
+		return WorkspaceEventSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 // WorkspaceEventPick answers with the predicate this reference selects on,

@@ -11,7 +11,7 @@ import "levyan/link.proto";
 import "levyan/offer_svc.g.proto";
 import "levyan/payday/tenant_svc.g.proto";
 import "levyan/workspace_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -22,16 +22,17 @@ service LinkService {
 	rpc Get(LinkGetRequest) returns (Link);
 	// Patch updates an existing Link
 	rpc Patch(LinkPatchRequest) returns (Link);
-	// Apply applies a patch document to an existing Link
-	rpc Apply(LinkApplyRequest) returns (Link);
 }
 
 message LinkAddRequest {
-	bytes id = 1;
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
 	TenantRef tenant = 2;
 	WorkspaceRef workspace = 3;
 	bytes payer = 8 [
-		features.field_presence = IMPLICIT
+		(orm.field) = {type: TYPE_UUID}
+		, features.field_presence = IMPLICIT
 	];
 	BillingAccountRef billing_account = 9;
 	google.protobuf.Timestamp date_start = 10;
@@ -48,7 +49,9 @@ message LinkAddRequest {
 
 message LinkRef {
 	oneof key {
-		bytes id = 1;
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
 	}
 }
 
@@ -96,9 +99,4 @@ message LinkPatchRequest {
 	// refused rather than assumed, because an unset field cannot be told
 	// apart from a caller who never considered locking at all.
 	bool date_updated_force = 27;
-}
-
-message LinkApplyRequest {
-	LinkRef ref = 1;
-	patch.Patch patch = 2;
 }

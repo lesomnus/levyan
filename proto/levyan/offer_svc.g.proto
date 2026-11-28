@@ -9,7 +9,7 @@ import "google/protobuf/timestamp.proto";
 import "levyan/offer.proto";
 import "levyan/payday/tenant_svc.g.proto";
 import "levyan/workspace_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/levyan";
 
@@ -20,16 +20,17 @@ service OfferService {
 	rpc Get(OfferGetRequest) returns (Offer);
 	// Patch updates an existing Offer
 	rpc Patch(OfferPatchRequest) returns (Offer);
-	// Apply applies a patch document to an existing Offer
-	rpc Apply(OfferApplyRequest) returns (Offer);
 }
 
 message OfferAddRequest {
-	bytes id = 1;
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
 	TenantRef tenant = 2;
 	WorkspaceRef workspace = 3;
 	bytes account = 8 [
-		features.field_presence = IMPLICIT
+		(orm.field) = {type: TYPE_UUID}
+		, features.field_presence = IMPLICIT
 	];
 	OfferAnswer answer = 9 [
 		features.field_presence = IMPLICIT
@@ -40,7 +41,9 @@ message OfferAddRequest {
 
 message OfferRef {
 	oneof key {
-		bytes id = 1;
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
 	}
 }
 
@@ -84,9 +87,4 @@ message OfferPatchRequest {
 	// refused rather than assumed, because an unset field cannot be told
 	// apart from a caller who never considered locking at all.
 	bool date_updated_force = 27;
-}
-
-message OfferApplyRequest {
-	OfferRef ref = 1;
-	patch.Patch patch = 2;
 }

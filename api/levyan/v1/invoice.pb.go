@@ -1709,17 +1709,17 @@ func (b0 Credit_builder) Build() *Credit {
 // do and by when; the members of the workspaces it bills, that they are to
 // be restricted, and from when. levyan tells nobody itself (docs/apps.md).
 type Dunning struct {
-	state                     protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Invoice        string                 `protobuf:"bytes,1,opt,name=invoice"`
-	xxx_hidden_BillingAccount string                 `protobuf:"bytes,2,opt,name=billing_account,json=billingAccount"`
-	xxx_hidden_Kind           DeclineKind            `protobuf:"varint,3,opt,name=kind,enum=levyan.v1.DeclineKind"`
-	xxx_hidden_DateFailed     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_failed,json=dateFailed"`
-	xxx_hidden_DateNextRetry  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_next_retry,json=dateNextRetry"`
-	xxx_hidden_DateGraceEnds  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_grace_ends,json=dateGraceEnds"`
-	xxx_hidden_DateRestricted *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_restricted,json=dateRestricted"`
-	xxx_hidden_DateReadonly   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_readonly,json=dateReadonly"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Invoice         string                 `protobuf:"bytes,1,opt,name=invoice"`
+	xxx_hidden_BillingAccount  string                 `protobuf:"bytes,2,opt,name=billing_account,json=billingAccount"`
+	xxx_hidden_Kind            DeclineKind            `protobuf:"varint,3,opt,name=kind,enum=levyan.v1.DeclineKind"`
+	xxx_hidden_DateFailed      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_failed,json=dateFailed"`
+	xxx_hidden_DateNextRetried *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_next_retried,json=dateNextRetried"`
+	xxx_hidden_DateGraceEnded  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_grace_ended,json=dateGraceEnded"`
+	xxx_hidden_DateRestricted  *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_restricted,json=dateRestricted"`
+	xxx_hidden_DateReadonly    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_readonly,json=dateReadonly"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *Dunning) Reset() {
@@ -1775,16 +1775,16 @@ func (x *Dunning) GetDateFailed() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Dunning) GetDateNextRetry() *timestamppb.Timestamp {
+func (x *Dunning) GetDateNextRetried() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateNextRetry
+		return x.xxx_hidden_DateNextRetried
 	}
 	return nil
 }
 
-func (x *Dunning) GetDateGraceEnds() *timestamppb.Timestamp {
+func (x *Dunning) GetDateGraceEnded() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateGraceEnds
+		return x.xxx_hidden_DateGraceEnded
 	}
 	return nil
 }
@@ -1819,12 +1819,12 @@ func (x *Dunning) SetDateFailed(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateFailed = v
 }
 
-func (x *Dunning) SetDateNextRetry(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateNextRetry = v
+func (x *Dunning) SetDateNextRetried(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateNextRetried = v
 }
 
-func (x *Dunning) SetDateGraceEnds(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateGraceEnds = v
+func (x *Dunning) SetDateGraceEnded(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateGraceEnded = v
 }
 
 func (x *Dunning) SetDateRestricted(v *timestamppb.Timestamp) {
@@ -1842,18 +1842,18 @@ func (x *Dunning) HasDateFailed() bool {
 	return x.xxx_hidden_DateFailed != nil
 }
 
-func (x *Dunning) HasDateNextRetry() bool {
+func (x *Dunning) HasDateNextRetried() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateNextRetry != nil
+	return x.xxx_hidden_DateNextRetried != nil
 }
 
-func (x *Dunning) HasDateGraceEnds() bool {
+func (x *Dunning) HasDateGraceEnded() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateGraceEnds != nil
+	return x.xxx_hidden_DateGraceEnded != nil
 }
 
 func (x *Dunning) HasDateRestricted() bool {
@@ -1874,12 +1874,12 @@ func (x *Dunning) ClearDateFailed() {
 	x.xxx_hidden_DateFailed = nil
 }
 
-func (x *Dunning) ClearDateNextRetry() {
-	x.xxx_hidden_DateNextRetry = nil
+func (x *Dunning) ClearDateNextRetried() {
+	x.xxx_hidden_DateNextRetried = nil
 }
 
-func (x *Dunning) ClearDateGraceEnds() {
-	x.xxx_hidden_DateGraceEnds = nil
+func (x *Dunning) ClearDateGraceEnded() {
+	x.xxx_hidden_DateGraceEnded = nil
 }
 
 func (x *Dunning) ClearDateRestricted() {
@@ -1908,12 +1908,12 @@ type Dunning_builder struct {
 	// when no retry is to come: then it is charged as soon as its billing
 	// account is collectable again, and never else -- a method to replace is
 	// never tried again as it is.
-	DateNextRetry *timestamppb.Timestamp
+	DateNextRetried *timestamppb.Timestamp
 	// When its grace ends, and from when what it bills -- every workspace of
 	// its lines -- is restricted (`<product>.restricted`): as its grace ends,
 	// or at once, from its first failure. It is restricted from then until it
 	// is paid.
-	DateGraceEnds  *timestamppb.Timestamp
+	DateGraceEnded *timestamppb.Timestamp
 	DateRestricted *timestamppb.Timestamp
 	// From when what it bills is read-only (`<product>.readonly`), the second
 	// stage of its restriction: sixty days after its first failure, by
@@ -1930,8 +1930,8 @@ func (b0 Dunning_builder) Build() *Dunning {
 	x.xxx_hidden_BillingAccount = b.BillingAccount
 	x.xxx_hidden_Kind = b.Kind
 	x.xxx_hidden_DateFailed = b.DateFailed
-	x.xxx_hidden_DateNextRetry = b.DateNextRetry
-	x.xxx_hidden_DateGraceEnds = b.DateGraceEnds
+	x.xxx_hidden_DateNextRetried = b.DateNextRetried
+	x.xxx_hidden_DateGraceEnded = b.DateGraceEnded
 	x.xxx_hidden_DateRestricted = b.DateRestricted
 	x.xxx_hidden_DateReadonly = b.DateReadonly
 	return m0
@@ -2358,15 +2358,15 @@ const file_levyan_v1_invoice_proto_rawDesc = "" +
 	"\x04left\x18\x05 \x01(\x03R\x04left\x12\x1a\n" +
 	"\bcurrency\x18\x06 \x01(\tR\bcurrency\x12=\n" +
 	"\fdate_expired\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
-	"\fdate_created\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"\xc3\x03\n" +
+	"\fdate_created\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"\xc9\x03\n" +
 	"\aDunning\x12\x18\n" +
 	"\ainvoice\x18\x01 \x01(\tR\ainvoice\x12'\n" +
 	"\x0fbilling_account\x18\x02 \x01(\tR\x0ebillingAccount\x12*\n" +
 	"\x04kind\x18\x03 \x01(\x0e2\x16.levyan.v1.DeclineKindR\x04kind\x12;\n" +
 	"\vdate_failed\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"dateFailed\x12B\n" +
-	"\x0fdate_next_retry\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rdateNextRetry\x12B\n" +
-	"\x0fdate_grace_ends\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\rdateGraceEnds\x12C\n" +
+	"dateFailed\x12F\n" +
+	"\x11date_next_retried\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0fdateNextRetried\x12D\n" +
+	"\x10date_grace_ended\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateGraceEnded\x12C\n" +
 	"\x0fdate_restricted\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x0edateRestricted\x12?\n" +
 	"\rdate_readonly\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\fdateReadonly\"\xa0\x01\n" +
 	"\vInvoiceLine\x12\x1c\n" +
@@ -2458,8 +2458,8 @@ var file_levyan_v1_invoice_proto_depIdxs = []int32{
 	20, // 18: levyan.v1.Credit.date_created:type_name -> google.protobuf.Timestamp
 	1,  // 19: levyan.v1.Dunning.kind:type_name -> levyan.v1.DeclineKind
 	20, // 20: levyan.v1.Dunning.date_failed:type_name -> google.protobuf.Timestamp
-	20, // 21: levyan.v1.Dunning.date_next_retry:type_name -> google.protobuf.Timestamp
-	20, // 22: levyan.v1.Dunning.date_grace_ends:type_name -> google.protobuf.Timestamp
+	20, // 21: levyan.v1.Dunning.date_next_retried:type_name -> google.protobuf.Timestamp
+	20, // 22: levyan.v1.Dunning.date_grace_ended:type_name -> google.protobuf.Timestamp
 	20, // 23: levyan.v1.Dunning.date_restricted:type_name -> google.protobuf.Timestamp
 	20, // 24: levyan.v1.Dunning.date_readonly:type_name -> google.protobuf.Timestamp
 	22, // 25: levyan.v1.InvoiceLine.period:type_name -> levyan.v1.Period

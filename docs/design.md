@@ -646,12 +646,12 @@ Paddle은 멱등 키를 받지 않는다. 문서의 어느 API도 받지 않고,
 
 - **엔티티**(도메인 40–43, 모두 global)
   - `Checkout`(40): 결제창. 시작한 계정(`account`), 결제 계정, MoR의 이름(`mor`, `paddle`)과 그 거래(`mor_transaction`, MoR마다 유일), 상태(`OPEN`, `COMPLETED`, `CANCELED`), 만든 구독, 끝난 때(`date_done`). 계정의 호출이 계정으로서 서버를 거쳐 쓴다(trail의 actor는 그 계정). 알림이 끝낸 것은 deployment가 쓴다.
-  - `Subscription`(41): 구독 사본. 결제 계정, `mor`, MoR의 구독 id(`mor_subscription`, MoR마다 유일)와 고객 id, 상태(`SubscriptionStatus`, `mor.SubscriptionStatus`와 같은 값), 통화, 지금 기간, 다음 청구(`date_next`), 예정된 변경(`change`: CANCEL, PAUSE, RESUME과 `date_change`), 해지된 때, 결제수단(`method_type`, `method_brand`, `method_last4`; `method_last4`만 `personal`), 가장 새 거래(`last_transaction`, `last_progress`, `awaiting_payer`), MoR의 `updated_at`(`date_mor_updated`), levyan이 물은 때(`date_checked`). 서버를 거쳐 쓴다.
+  - `Subscription`(41): 구독 사본. 결제 계정, `mor`, MoR의 구독 id(`mor_subscription`, MoR마다 유일)와 고객 id, 상태(`SubscriptionStatus`, `mor.SubscriptionStatus`와 같은 값), 통화, 지금 기간, 다음 청구(`date_next_billed`), 예정된 변경(`change`: CANCEL, PAUSE, RESUME과 `date_changed`), 해지된 때, 결제수단(`method_type`, `method_brand`, `method_last4`; `method_last4`만 `personal`), 가장 새 거래(`last_transaction`, `last_progress`, `awaiting_payer`), MoR의 `updated_at`(`date_mor_updated`), levyan이 물은 때(`date_checked`). 서버를 거쳐 쓴다.
   - `Notice`(42): inbox. `mor`, 이벤트 id(`mor_event`, MoR마다 유일), 종류(`type`, `kind`), 온 길(`via`: WEBHOOK, EVENTS), 가리키는 것(`mor_transaction`, `mor_subscription`, `mor_adjustment`), MoR이 말한 일어난 때, 거래를 물은 답(`transaction`: 상태, `Progress`, 합계, 결제된 때, 기다림, 결제수단의 종류, 실패, 줄과 조정), 결과(`outcome`: APPLIED, UNCHANGED, FOREIGN, DROPPED, REFUSED), 찾은 결제 계정·사본·결제창, 시도 횟수와 마지막 오류와 다음 시도, 끝난 때. ent로만 쓰고 trail에서 뺀다(`trail: off`, 아래).
   - `NoticeCursor`(43): 이벤트 스트림을 어디까지 읽었는지. MoR마다 하나. ent로만 쓰고 trail에서 뺀다.
   - `BillingAccount`에 `collection`(`CollectionState`)과 `date_collection`(그렇게 된 때)을 더했다.
 - **API**(`levyan.v1.PayerService`, 지불자): `GetBillingAccount`(결제 계정, 수금 상태, 살아 있는 구독이나 마지막 구독), `StartCheckout`(결제 계정, 돌아올 주소 → 결제창과 그것을 여는 값: `merchant`, `environment`, `transaction`, `client_token`, `script`, `url`, `country`), `CompleteCheckout`(levyan의 결제창 id → 결제창의 상태, 구독, 수금 상태). 스키마의 `levyan.PayerService`에 같은 이름으로 선언했고 policy 표의 지불자 열에 더했다.
-  - 제품의 `WorkspaceService`: `Payer`에 `collection`을 더했다. 지금 내는 결제 계정의 상태, 이유, 그리고 예정된 해지·일시정지의 때(`date_ends`)다. 결제수단은 제품에게 보이지 않는다.
+  - 제품의 `WorkspaceService`: `Payer`에 `collection`을 더했다. 지금 내는 결제 계정의 상태, 이유, 그리고 예정된 해지·일시정지의 때(`date_ended`)다. 결제수단은 제품에게 보이지 않는다.
   - API의 열거형(`CheckoutState`, `CollectionState`, `SubscriptionStatus`, `SubscriptionChange`)은 스키마의 것과 값마다 같다(`server/api`의 시험).
 - **`server/subscriptions`**: 결제창(`Start`, `Complete`), 사본(`Observe`, `ObserveTransaction`), 수금 상태(`CollectionOf`), inbox(`Inbox`: `Keep`, 웹훅 핸들러), 처리(`Taker`), 끌어오기(`Puller`). 결제 계정 하나의 결제창·사본·수금 상태를 쓰는 트랜잭션은 그 결제 계정 행을 먼저 잡는다(PostgreSQL은 `FOR UPDATE`).
 - **웹훅**: `POST /webhooks/mor/paddle`, 두 번째 리스너(`server.http`)에. 본문은 1 MiB까지, 4초 안에 담고 답한다. 서명이 맞지 않거나 낡으면 400, 담지 못하거나 비밀을 읽지 못하면 503(Paddle이 다시 보낸다). `server.http.addr`가 없으면 경고하고 받지 않는다.
@@ -1406,7 +1406,7 @@ levyan#1의 "2026-11-01, 대표" 댓글이 3번에 답했다.
 - **설정 `dunning`**: `every`, 그리고 `kinds.temporary`, `replace`, `fraud`, `other`의 `retries`, `grace`, `restrict`(`after_grace`, `at_once`), `readonly_after`. `kinds.payerless`에는 `grace`, `restrict`, `readonly_after`만 있다. 적지 않은 것은 행의 기본값이다. `payers.grace`는 없앴다.
 - **`grants`**: 제한 키(`grants.Restricted`)를 두 규칙이 함께 쓴다(`payers.Restricted`를 옮겼다). `Grants.Follow`가 따를 규칙을 받는다. 받지 않으면 전처럼 모든 규칙이다.
 - **`payers`**: `Payers.Payerless`와 `payers.Payerless.Row`가 표의 `payerless` 행이다. 규칙의 이름은 `payers.grace` 그대로다.
-- **API**: `Dunning`(청구서, 결제 계정, `kind`, `date_failed`, `date_next_retry`, `date_grace_ends`, `date_restricted`)과 `DeclineKind`(스키마와 값마다 같다). `GetBillingAccountResponse.dunning`(반복), `GetInvoiceResponse.dunning`, `Payer.dunning`(반복)이다. 필드를 더했을 뿐이다(`buf breaking`).
+- **API**: `Dunning`(청구서, 결제 계정, `kind`, `date_failed`, `date_next_retried`, `date_grace_ended`, `date_restricted`)과 `DeclineKind`(스키마와 값마다 같다). `GetBillingAccountResponse.dunning`(반복), `GetInvoiceResponse.dunning`, `Payer.dunning`(반복)이다. 필드를 더했을 뿐이다(`buf breaking`).
 - **운영자**: `levyan-admin invoice show`가 연체 상태를 보여 준다.
 - **스키마는 바뀌지 않았다.** 연체 상태는 셈하는 것이고 쓰지 않는다.
 - **2단계**(2026-11-01)
@@ -1434,7 +1434,7 @@ levyan#1의 "2026-11-01, 대표" 댓글이 3번에 답했다.
 - **`payers.grace`는 없앴다.** 표는 하나여야 하고, 한 값을 두 곳에서 말하지 않는다. 그 키를 적은 설정은 엄격한 키 검사가 위치와 함께 거부한다. 출시 전이라 옮겨 주는 길을 두지 않았다.
 - **제한되는 워크스페이스는 그 청구서의 줄의 워크스페이스다.** 줄은 그 결제 계정이 그 청구서의 기간에 낸 워크스페이스의 내역이다. 0원 줄(무료 워크스페이스)도 포함한다. 그 뒤에 다른 사람이 내게 된 워크스페이스도 포함한다(17장 110번).
 - **두 규칙이 한 워크스페이스를 제한하면 둘 다 끝날 때까지 제한된다(17장 32번의 답).** 규칙마다 자기 Grant를 주고, 둘 다 ON이다. 앱의 사본(`entitle.Decide`)은 그 시점에 유효한 Grant 중 나중에 시작한 것으로 정하는데, 둘 다 ON이라 어느 쪽이 정해도 ON이다. 하나가 끝나면 남은 것이 정한다. 그래서 제한 키에는 32번의 질문(다른 값)이 생기지 않는다.
-- **API의 `kind`는 마지막 거절의 종류다.** `DECLINE_KIND_UNSPECIFIED`가 그 밖이다(스키마와 같다). `date_next_retry`는 일정의 다음 시도이거나 다시 수금할 수 있게 된 때다. 지난 시각이면 다음 루프가 한다. 일정에 남은 것이 없으면 비운다.
+- **API의 `kind`는 마지막 거절의 종류다.** `DECLINE_KIND_UNSPECIFIED`가 그 밖이다(스키마와 같다). `date_next_retried`는 일정의 다음 시도이거나 다시 수금할 수 있게 된 때다. 지난 시각이면 다음 루프가 한다. 일정에 남은 것이 없으면 비운다.
 - **`GetBillingAccount`와 `GetPayer`의 `dunning`은 반복 필드다.** 결제 계정에는 연체 청구서가 여럿일 수 있고(달마다 하나), 워크스페이스는 전에 내던 결제 계정의 청구서로도 제한된다. 먼저 제한되는 것부터 준다. 지불자는 대신 부르는 제품의 청구서만 보고, 제품은 그 워크스페이스를 청구한 연체 청구서를 모두 본다. 지금 내는 결제 계정의 것이 아니어도 그렇다.
 - **읽기.** 지불자의 호출은 결제 계정과 청구서를 wall이 있는 스택으로 읽은 뒤, 그 청구서의 시도를 ent로 읽는다(wall이 답한 것에 대해서만). 제품의 `GetPayer`는 지금처럼 그 제품의 행을 ent로 읽는다. `server/api`에는 표만 넘기고 `Ungated`는 넘기지 않는다.
 - 시험용 채널(`invoicestest`)은 거절의 네 종류로 답한다(`DeclineReplace`, `DeclineFraud`, `DeclineOther`; `Decline`은 일시적).

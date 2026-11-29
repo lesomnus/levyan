@@ -116,9 +116,9 @@ func Error(v string) predicate.Notice {
 	return predicate.Notice(sql.FieldEQ(FieldError, v))
 }
 
-// DateRetry applies equality check predicate on the "date_retry" field. It's identical to DateRetryEQ.
-func DateRetry(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldEQ(FieldDateRetry, v))
+// DateRetried applies equality check predicate on the "date_retried" field. It's identical to DateRetriedEQ.
+func DateRetried(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldEQ(FieldDateRetried, v))
 }
 
 // DateDone applies equality check predicate on the "date_done" field. It's identical to DateDoneEQ.
@@ -821,54 +821,54 @@ func ErrorContainsFold(v string) predicate.Notice {
 	return predicate.Notice(sql.FieldContainsFold(FieldError, v))
 }
 
-// DateRetryEQ applies the EQ predicate on the "date_retry" field.
-func DateRetryEQ(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldEQ(FieldDateRetry, v))
+// DateRetriedEQ applies the EQ predicate on the "date_retried" field.
+func DateRetriedEQ(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldEQ(FieldDateRetried, v))
 }
 
-// DateRetryNEQ applies the NEQ predicate on the "date_retry" field.
-func DateRetryNEQ(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldNEQ(FieldDateRetry, v))
+// DateRetriedNEQ applies the NEQ predicate on the "date_retried" field.
+func DateRetriedNEQ(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldNEQ(FieldDateRetried, v))
 }
 
-// DateRetryIn applies the In predicate on the "date_retry" field.
-func DateRetryIn(vs ...time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldIn(FieldDateRetry, vs...))
+// DateRetriedIn applies the In predicate on the "date_retried" field.
+func DateRetriedIn(vs ...time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldIn(FieldDateRetried, vs...))
 }
 
-// DateRetryNotIn applies the NotIn predicate on the "date_retry" field.
-func DateRetryNotIn(vs ...time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldNotIn(FieldDateRetry, vs...))
+// DateRetriedNotIn applies the NotIn predicate on the "date_retried" field.
+func DateRetriedNotIn(vs ...time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldNotIn(FieldDateRetried, vs...))
 }
 
-// DateRetryGT applies the GT predicate on the "date_retry" field.
-func DateRetryGT(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldGT(FieldDateRetry, v))
+// DateRetriedGT applies the GT predicate on the "date_retried" field.
+func DateRetriedGT(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldGT(FieldDateRetried, v))
 }
 
-// DateRetryGTE applies the GTE predicate on the "date_retry" field.
-func DateRetryGTE(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldGTE(FieldDateRetry, v))
+// DateRetriedGTE applies the GTE predicate on the "date_retried" field.
+func DateRetriedGTE(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldGTE(FieldDateRetried, v))
 }
 
-// DateRetryLT applies the LT predicate on the "date_retry" field.
-func DateRetryLT(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldLT(FieldDateRetry, v))
+// DateRetriedLT applies the LT predicate on the "date_retried" field.
+func DateRetriedLT(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldLT(FieldDateRetried, v))
 }
 
-// DateRetryLTE applies the LTE predicate on the "date_retry" field.
-func DateRetryLTE(v time.Time) predicate.Notice {
-	return predicate.Notice(sql.FieldLTE(FieldDateRetry, v))
+// DateRetriedLTE applies the LTE predicate on the "date_retried" field.
+func DateRetriedLTE(v time.Time) predicate.Notice {
+	return predicate.Notice(sql.FieldLTE(FieldDateRetried, v))
 }
 
-// DateRetryIsNil applies the IsNil predicate on the "date_retry" field.
-func DateRetryIsNil() predicate.Notice {
-	return predicate.Notice(sql.FieldIsNull(FieldDateRetry))
+// DateRetriedIsNil applies the IsNil predicate on the "date_retried" field.
+func DateRetriedIsNil() predicate.Notice {
+	return predicate.Notice(sql.FieldIsNull(FieldDateRetried))
 }
 
-// DateRetryNotNil applies the NotNil predicate on the "date_retry" field.
-func DateRetryNotNil() predicate.Notice {
-	return predicate.Notice(sql.FieldNotNull(FieldDateRetry))
+// DateRetriedNotNil applies the NotNil predicate on the "date_retried" field.
+func DateRetriedNotNil() predicate.Notice {
+	return predicate.Notice(sql.FieldNotNull(FieldDateRetried))
 }
 
 // DateDoneEQ applies the EQ predicate on the "date_done" field.

@@ -196,7 +196,7 @@ MoR 채널의 결제 계정(`channel`이 `CHANNEL_MOR`)은 지불자가 Paddle�
    페이지를 그리지 않고 `window.url`(Paddle의 결제 페이지)로 보내도 된다. 다시 불러도 같은 결제창이 온다(열려 있는 동안). 이미 구독이 있는 결제 계정, MoR 채널이 아닌 결제 계정, MoR이 설정되지 않은 levyan은 FailedPrecondition이다.
 2. **`CompleteCheckout(checkout)`**: 지불자가 `success_url`로 돌아오면 부른다. `checkout`은 levyan의 결제창 id(`checkout.id`)다. 아직 `OPEN`이면 잠시 뒤 다시 부른다(Paddle이 구독을 만드는 중이다). levyan은 Paddle의 알림으로도 끝내므로 지불자가 돌아오지 않아도 구독은 잡힌다. `CANCELED`면 새로 `StartCheckout`한다.
 3. **결제 화면**: `GetBillingAccount(id)`의 `collection`(수금할 수 있는지와 이유)과 `subscription`(상태, 다음 청구, 예정된 해지, 결제수단의 종류·브랜드·끝 네 자리), 그리고 `dunning`(결제가 실패한 청구서, 6장)을 그린다. `collection.state`가
-   - `COLLECTABLE`: 정상. `date_ends`가 있으면 그때 해지되거나 일시정지된다(지불자가 Paddle에서 예약했다).
+   - `COLLECTABLE`: 정상. `date_ended`가 있으면 그때 해지되거나 일시정지된다(지불자가 Paddle에서 예약했다).
    - `NO_SUBSCRIPTION`: 결제수단을 등록하게 한다(`StartCheckout`).
    - `PAST_DUE`: 결제가 실패해 Paddle이 다시 시도하는 중이다.
    - `NEEDS_ACTION`: 결제가 지불자를 기다린다(국내 카드의 앱 승인, 은행의 확인). Paddle이 보낸 안내를 따르게 한다.
@@ -284,14 +284,14 @@ outbox 행은 파기되는 워크스페이스의 행이 아니라 배포의 것�
 
 - **지불자의 결제 화면**: `GetBillingAccount(id)`의 `dunning`(그 결제 계정의 이 제품 청구서 중 결제가 실패하고 아직 받을 것이 있는 것, 먼저 제한되는 것부터)과 `GetInvoice(id)`의 `dunning`.
 - **워크스페이스의 배너**: 제품 키로 부르는 `GetPayer(workspace)`의 `payer.dunning`. 그 워크스페이스를 청구한 청구서 중 결제가 실패한 것이다. 전에 내던 결제 계정의 것도 들어 있다.
-- **`Dunning`**: `kind`(마지막 거절의 종류), `date_failed`(첫 실패), `date_next_retry`(다음 청구. 지난 시각이면 곧 한다. 없으면 일정에 남은 것이 없고, 다시 수금할 수 있게 되어야 청구한다), `date_grace_ends`, `date_restricted`, `date_readonly`(읽기 전용이 되는 때).
+- **`Dunning`**: `kind`(마지막 거절의 종류), `date_failed`(첫 실패), `date_next_retried`(다음 청구. 지난 시각이면 곧 한다. 없으면 일정에 남은 것이 없고, 다시 수금할 수 있게 되어야 청구한다), `date_grace_ended`, `date_restricted`, `date_readonly`(읽기 전용이 되는 때).
 
 ### 무엇을 언제 보여 주는가
 
 | 언제 | 누구에게 | 무엇을 |
 | --- | --- | --- |
-| `dunning`이 생겼을 때(첫 실패) | 지불자 | 결제가 실패했다. `kind`가 일시적·그 밖이면 "`date_next_retry`에 다시 시도합니다. `date_restricted`까지 결제되지 않으면 제한됩니다". 교체 필요면 **바로** "결제수단을 바꿔 주세요". `collection.state`가 `NO_SUBSCRIPTION`·`CANCELED`면 `StartCheckout`으로, `NEEDS_ACTION`이면 Paddle의 안내(카드사 앱의 승인)를 따르게 한다. 부정 의심이면 "결제가 거절되어 제한되었습니다. 다른 결제수단을 써 주세요" |
-| 다시 시도가 실패할 때 | 지불자 | 같은 화면이 `date_next_retry`를 다음으로 옮겨 보여 준다 |
+| `dunning`이 생겼을 때(첫 실패) | 지불자 | 결제가 실패했다. `kind`가 일시적·그 밖이면 "`date_next_retried`에 다시 시도합니다. `date_restricted`까지 결제되지 않으면 제한됩니다". 교체 필요면 **바로** "결제수단을 바꿔 주세요". `collection.state`가 `NO_SUBSCRIPTION`·`CANCELED`면 `StartCheckout`으로, `NEEDS_ACTION`이면 Paddle의 안내(카드사 앱의 승인)를 따르게 한다. 부정 의심이면 "결제가 거절되어 제한되었습니다. 다른 결제수단을 써 주세요" |
+| 다시 시도가 실패할 때 | 지불자 | 같은 화면이 `date_next_retried`를 다음으로 옮겨 보여 준다 |
 | `date_restricted` 전 | 지불자, 워크스페이스의 소유자 | "`date_restricted`부터 제한됩니다"라는 배너. 메일을 보낸다면 며칠 전에(앱이 정한다) |
 | `date_restricted`부터 | 워크스페이스의 구성원 | "결제가 밀려 제한되었습니다". 막는 것은 `<제품>.restricted` Grant로 한다(3장). 결제하러 가는 길은 지불자와 소유자에게 보인다 |
 | `date_readonly` 전 | 지불자, 워크스페이스의 소유자 | "`date_readonly`부터 읽기 전용이 됩니다"라는 배너. 메일을 보낸다면 며칠 전에(앱이 정한다) |

@@ -156,7 +156,7 @@ func TestAPayerSubscribesInTheMerchantsCheckout(t *testing.T) {
 	payer, err = p.workspaces().GetPayer(p.product, levyanv1.GetPayerRequest_builder{Workspace: ws.String()}.Build())
 	x.NoError(err)
 	x.Equal(levyanv1.CollectionState_COLLECTION_STATE_COLLECTABLE, payer.GetPayer().GetCollection().GetState())
-	x.NotNil(payer.GetPayer().GetCollection().GetDateEnds(), "asked again as the checkout was refused: canceled at the period's end")
+	x.NotNil(payer.GetPayer().GetCollection().GetDateEnded(), "asked again as the checkout was refused: canceled at the period's end")
 }
 
 // mirrored is the merchant's id of the subscription levyan mirrors as `id`.

@@ -29,9 +29,9 @@ message SubscriptionAddRequest {
   string currency = 16 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_period_start = 17;
   google.protobuf.Timestamp date_period_end = 18;
-  google.protobuf.Timestamp date_next = 19;
+  google.protobuf.Timestamp date_next_billed = 19;
   SubscriptionChange change = 20 [features.field_presence = IMPLICIT];
-  google.protobuf.Timestamp date_change = 21;
+  google.protobuf.Timestamp date_changed = 21;
   google.protobuf.Timestamp date_canceled = 22;
   string method_type = 23 [features.field_presence = IMPLICIT];
   string method_brand = 24 [features.field_presence = IMPLICIT];
@@ -71,9 +71,9 @@ message SubscriptionSelect {
   bool currency = 16;
   bool date_period_start = 17;
   bool date_period_end = 18;
-  bool date_next = 19;
+  bool date_next_billed = 19;
   bool change = 20;
-  bool date_change = 21;
+  bool date_changed = 21;
   bool date_canceled = 22;
   bool method_type = 23;
   bool method_brand = 24;
@@ -105,19 +105,19 @@ message SubscriptionPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_period_end clears.
   bool date_period_end_null = 37;
-  google.protobuf.Timestamp date_next = 38;
-  // Clear date_next instead of writing it.
+  google.protobuf.Timestamp date_next_billed = 38;
+  // Clear date_next_billed instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
-  // outright: setting both this and date_next clears.
-  bool date_next_null = 39;
+  // outright: setting both this and date_next_billed clears.
+  bool date_next_billed_null = 39;
   SubscriptionChange change = 40;
-  google.protobuf.Timestamp date_change = 42;
-  // Clear date_change instead of writing it.
+  google.protobuf.Timestamp date_changed = 42;
+  // Clear date_changed instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
-  // outright: setting both this and date_change clears.
-  bool date_change_null = 43;
+  // outright: setting both this and date_changed clears.
+  bool date_changed_null = 43;
   google.protobuf.Timestamp date_canceled = 44;
   // Clear date_canceled instead of writing it.
   // It takes a field of its own because an unset value already means

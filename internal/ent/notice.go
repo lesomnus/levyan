@@ -48,8 +48,8 @@ type Notice struct {
 	Tries int32 `json:"tries,omitempty"`
 	// Error holds the value of the "error" field.
 	Error string `json:"error,omitempty"`
-	// DateRetry holds the value of the "date_retry" field.
-	DateRetry *time.Time `json:"date_retry,omitempty"`
+	// DateRetried holds the value of the "date_retried" field.
+	DateRetried *time.Time `json:"date_retried,omitempty"`
 	// DateDone holds the value of the "date_done" field.
 	DateDone *time.Time `json:"date_done,omitempty"`
 	// DateCreated holds the value of the "date_created" field.
@@ -121,7 +121,7 @@ func (*Notice) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case notice.FieldMor, notice.FieldMorEvent, notice.FieldType, notice.FieldMorTransaction, notice.FieldMorSubscription, notice.FieldMorAdjustment, notice.FieldError:
 			values[i] = new(sql.NullString)
-		case notice.FieldDateOccurred, notice.FieldDateRetry, notice.FieldDateDone, notice.FieldDateCreated:
+		case notice.FieldDateOccurred, notice.FieldDateRetried, notice.FieldDateDone, notice.FieldDateCreated:
 			values[i] = new(sql.NullTime)
 		case notice.FieldBillingAccountId, notice.FieldSubscriptionId, notice.FieldCheckoutId:
 			values[i] = new(sql.Null[uuid.UUID])
@@ -229,12 +229,12 @@ func (_m *Notice) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Error = value.String
 			}
-		case notice.FieldDateRetry:
+		case notice.FieldDateRetried:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_retry", values[i])
+				return fmt.Errorf("unexpected type %T for field date_retried", values[i])
 			} else if value.Valid {
-				_m.DateRetry = new(time.Time)
-				*_m.DateRetry = value.Time
+				_m.DateRetried = new(time.Time)
+				*_m.DateRetried = value.Time
 			}
 		case notice.FieldDateDone:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -359,8 +359,8 @@ func (_m *Notice) String() string {
 	builder.WriteString("error=")
 	builder.WriteString(_m.Error)
 	builder.WriteString(", ")
-	if v := _m.DateRetry; v != nil {
-		builder.WriteString("date_retry=")
+	if v := _m.DateRetried; v != nil {
+		builder.WriteString("date_retried=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

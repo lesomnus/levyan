@@ -65,12 +65,12 @@ type Invoice struct {
 // when it is charged next, if it is; when its grace ends and what it bills
 // is restricted; and when that is read-only, the second stage.
 type Dunning struct {
-	Kind           string     `json:"kind"`
-	DateFailed     time.Time  `json:"date_failed"`
-	DateNextRetry  *time.Time `json:"date_next_retry,omitempty"`
-	DateGraceEnds  time.Time  `json:"date_grace_ends"`
-	DateRestricted time.Time  `json:"date_restricted"`
-	DateReadonly   time.Time  `json:"date_readonly"`
+	Kind            string     `json:"kind"`
+	DateFailed      time.Time  `json:"date_failed"`
+	DateNextRetried *time.Time `json:"date_next_retried,omitempty"`
+	DateGraceEnded  time.Time  `json:"date_grace_ended"`
+	DateRestricted  time.Time  `json:"date_restricted"`
+	DateReadonly    time.Time  `json:"date_readonly"`
 }
 
 // InvoiceLine is one statement on an invoice.
@@ -305,10 +305,10 @@ func (a *Routes) showInvoice(w http.ResponseWriter, r *http.Request, id pdid.Id,
 	}
 	if len(ds) > 0 {
 		d := ds[0]
-		out.Dunning = &Dunning{Kind: d.Kind.String(), DateFailed: d.Failed.UTC(), DateGraceEnds: d.GraceEnds.UTC(), DateRestricted: d.Restricted.UTC(), DateReadonly: d.Readonly.UTC()}
+		out.Dunning = &Dunning{Kind: d.Kind.String(), DateFailed: d.Failed.UTC(), DateGraceEnded: d.GraceEnds.UTC(), DateRestricted: d.Restricted.UTC(), DateReadonly: d.Readonly.UTC()}
 		if !d.Retry.IsZero() {
 			at := d.Retry.UTC()
-			out.Dunning.DateNextRetry = &at
+			out.Dunning.DateNextRetried = &at
 		}
 	}
 

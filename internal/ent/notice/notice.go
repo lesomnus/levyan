@@ -40,8 +40,8 @@ const (
 	FieldTries = "tries"
 	// FieldError holds the string denoting the error field in the database.
 	FieldError = "error"
-	// FieldDateRetry holds the string denoting the date_retry field in the database.
-	FieldDateRetry = "date_retry"
+	// FieldDateRetried holds the string denoting the date_retried field in the database.
+	FieldDateRetried = "date_retried"
 	// FieldDateDone holds the string denoting the date_done field in the database.
 	FieldDateDone = "date_done"
 	// FieldDateCreated holds the string denoting the date_created field in the database.
@@ -99,7 +99,7 @@ var Columns = []string{
 	FieldOutcome,
 	FieldTries,
 	FieldError,
-	FieldDateRetry,
+	FieldDateRetried,
 	FieldDateDone,
 	FieldDateCreated,
 	FieldBillingAccountId,
@@ -192,9 +192,9 @@ func ByError(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldError, opts...).ToFunc()
 }
 
-// ByDateRetry orders the results by the date_retry field.
-func ByDateRetry(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateRetry, opts...).ToFunc()
+// ByDateRetried orders the results by the date_retried field.
+func ByDateRetried(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateRetried, opts...).ToFunc()
 }
 
 // ByDateDone orders the results by the date_done field.

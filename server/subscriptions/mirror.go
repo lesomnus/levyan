@@ -341,10 +341,10 @@ func CollectionOf(ctx context.Context, db *ent.Client, b *ent.BillingAccount) (C
 		// None mirrored yet, ever.
 		out.State, out.Since = levyan.CollectionState_COLLECTION_STATE_NO_SUBSCRIPTION, b.DateCreated
 	}
-	if m := live(ms); m != nil && m.DateChange != nil {
+	if m := live(ms); m != nil && m.DateChanged != nil {
 		switch levyan.SubscriptionChange(m.Change) {
 		case levyan.SubscriptionChange_SUBSCRIPTION_CHANGE_CANCEL, levyan.SubscriptionChange_SUBSCRIPTION_CHANGE_PAUSE:
-			out.Ends = *m.DateChange
+			out.Ends = *m.DateChanged
 		}
 	}
 
@@ -362,11 +362,11 @@ func fill(req *levyan.SubscriptionAddRequest, sub mor.Subscription) {
 		req.SetDatePeriodEnd(tsOf(sub.Period.End))
 	}
 	if !sub.Next.IsZero() {
-		req.SetDateNext(tsOf(sub.Next))
+		req.SetDateNextBilled(tsOf(sub.Next))
 	}
 	if c := sub.Change; c != nil {
 		req.SetChange(changeOf(c.Kind))
-		req.SetDateChange(tsOf(c.At))
+		req.SetDateChanged(tsOf(c.At))
 	}
 	if !sub.Canceled.IsZero() {
 		req.SetDateCanceled(tsOf(sub.Canceled))
@@ -388,16 +388,16 @@ func patch(req *levyan.SubscriptionPatchRequest, sub mor.Subscription) {
 		req.SetDatePeriodEnd(tsOf(sub.Period.End))
 	}
 	if sub.Next.IsZero() {
-		req.SetDateNextNull(true)
+		req.SetDateNextBilledNull(true)
 	} else {
-		req.SetDateNext(tsOf(sub.Next))
+		req.SetDateNextBilled(tsOf(sub.Next))
 	}
 	if c := sub.Change; c != nil {
 		req.SetChange(changeOf(c.Kind))
-		req.SetDateChange(tsOf(c.At))
+		req.SetDateChanged(tsOf(c.At))
 	} else {
 		req.SetChange(levyan.SubscriptionChange_SUBSCRIPTION_CHANGE_UNSPECIFIED)
-		req.SetDateChangeNull(true)
+		req.SetDateChangedNull(true)
 	}
 	if sub.Canceled.IsZero() {
 		req.SetDateCanceledNull(true)

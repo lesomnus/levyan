@@ -66,12 +66,12 @@ message Subscription {
   google.protobuf.Timestamp date_period_end = 18 [(orm.field) = {nullable: true}];
 
   // When the MoR bills it next: unset when it will not.
-  google.protobuf.Timestamp date_next = 19 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_next_billed = 19 [(orm.field) = {nullable: true}];
 
   // What the MoR will do to it at a time of its own -- cancel it, pause it,
   // resume it -- and when; unspecified for nothing.
   SubscriptionChange change = 20;
-  google.protobuf.Timestamp date_change = 21 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_changed = 21 [(orm.field) = {nullable: true}];
 
   // When it was canceled: unset for one that is not.
   google.protobuf.Timestamp date_canceled = 22 [(orm.field) = {nullable: true}];

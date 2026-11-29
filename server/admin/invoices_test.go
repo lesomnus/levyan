@@ -308,9 +308,9 @@ func TestAnOperatorSeesWhatIsDoneOfAnInvoiceWhoseChargeFailed(t *testing.T) {
 	x.NotNil(got.Dunning)
 	x.Equal("temporary", got.Dunning.Kind)
 	x.True(failed.Equal(got.Dunning.DateFailed))
-	x.NotNil(got.Dunning.DateNextRetry)
-	x.True(failed.AddDate(0, 0, 1).Equal(*got.Dunning.DateNextRetry), "a day after")
-	x.True(failed.AddDate(0, 0, 14).Equal(got.Dunning.DateGraceEnds))
+	x.NotNil(got.Dunning.DateNextRetried)
+	x.True(failed.AddDate(0, 0, 1).Equal(*got.Dunning.DateNextRetried), "a day after")
+	x.True(failed.AddDate(0, 0, 14).Equal(got.Dunning.DateGraceEnded))
 	x.True(failed.AddDate(0, 0, 14).Equal(got.Dunning.DateRestricted))
 	x.True(failed.AddDate(0, 0, 60).Equal(got.Dunning.DateReadonly))
 
@@ -324,5 +324,5 @@ func TestAnOperatorSeesWhatIsDoneOfAnInvoiceWhoseChargeFailed(t *testing.T) {
 	x.Equal("uncollectible", spent.State)
 	x.Len(spent.Attempts, 4)
 	x.NotNil(spent.Dunning, "still owed")
-	x.Nil(spent.Dunning.DateNextRetry, "no retry left")
+	x.Nil(spent.Dunning.DateNextRetried, "no retry left")
 }

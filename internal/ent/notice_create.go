@@ -113,16 +113,16 @@ func (_c *NoticeCreate) SetError(v string) *NoticeCreate {
 	return _c
 }
 
-// SetDateRetry sets the "date_retry" field.
-func (_c *NoticeCreate) SetDateRetry(v time.Time) *NoticeCreate {
-	_c.mutation.SetDateRetry(v)
+// SetDateRetried sets the "date_retried" field.
+func (_c *NoticeCreate) SetDateRetried(v time.Time) *NoticeCreate {
+	_c.mutation.SetDateRetried(v)
 	return _c
 }
 
-// SetNillableDateRetry sets the "date_retry" field if the given value is not nil.
-func (_c *NoticeCreate) SetNillableDateRetry(v *time.Time) *NoticeCreate {
+// SetNillableDateRetried sets the "date_retried" field if the given value is not nil.
+func (_c *NoticeCreate) SetNillableDateRetried(v *time.Time) *NoticeCreate {
 	if v != nil {
-		_c.SetDateRetry(*v)
+		_c.SetDateRetried(*v)
 	}
 	return _c
 }
@@ -401,9 +401,9 @@ func (_c *NoticeCreate) createSpec() (*Notice, *sqlgraph.CreateSpec, error) {
 		_spec.SetField(notice.FieldError, field.TypeString, value)
 		_node.Error = value
 	}
-	if value, ok := _c.mutation.DateRetry(); ok {
-		_spec.SetField(notice.FieldDateRetry, field.TypeTime, value)
-		_node.DateRetry = &value
+	if value, ok := _c.mutation.DateRetried(); ok {
+		_spec.SetField(notice.FieldDateRetried, field.TypeTime, value)
+		_node.DateRetried = &value
 	}
 	if value, ok := _c.mutation.DateDone(); ok {
 		_spec.SetField(notice.FieldDateDone, field.TypeTime, value)

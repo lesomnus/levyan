@@ -35,7 +35,7 @@ type Mutation struct {
 	tries                  *int32
 	addtries               *int32
 	error                  *string
-	date_retry             *time.Time
+	date_retried           *time.Time
 	date_done              *time.Time
 	date_created           *time.Time
 	clearedFields          map[string]struct{}
@@ -427,40 +427,40 @@ func (m *Mutation) ResetError() {
 	delete(m.exprs, FieldError)
 }
 
-// SetDateRetry sets the "date_retry" field.
-func (m *Mutation) SetDateRetry(t time.Time) {
-	m.date_retry = &t
-	delete(m.clearedFields, FieldDateRetry)
-	delete(m.exprs, FieldDateRetry)
+// SetDateRetried sets the "date_retried" field.
+func (m *Mutation) SetDateRetried(t time.Time) {
+	m.date_retried = &t
+	delete(m.clearedFields, FieldDateRetried)
+	delete(m.exprs, FieldDateRetried)
 }
 
-// DateRetry returns the value of the "date_retry" field in the mutation.
-func (m *Mutation) DateRetry() (r time.Time, exists bool) {
-	v := m.date_retry
+// DateRetried returns the value of the "date_retried" field in the mutation.
+func (m *Mutation) DateRetried() (r time.Time, exists bool) {
+	v := m.date_retried
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearDateRetry clears the value of the "date_retry" field.
-func (m *Mutation) ClearDateRetry() {
-	m.date_retry = nil
-	delete(m.exprs, FieldDateRetry)
-	m.clearedFields[FieldDateRetry] = struct{}{}
+// ClearDateRetried clears the value of the "date_retried" field.
+func (m *Mutation) ClearDateRetried() {
+	m.date_retried = nil
+	delete(m.exprs, FieldDateRetried)
+	m.clearedFields[FieldDateRetried] = struct{}{}
 }
 
-// DateRetryCleared returns if the "date_retry" field was cleared in this mutation.
-func (m *Mutation) DateRetryCleared() bool {
-	_, ok := m.clearedFields[FieldDateRetry]
+// DateRetriedCleared returns if the "date_retried" field was cleared in this mutation.
+func (m *Mutation) DateRetriedCleared() bool {
+	_, ok := m.clearedFields[FieldDateRetried]
 	return ok
 }
 
-// ResetDateRetry resets all changes to the "date_retry" field.
-func (m *Mutation) ResetDateRetry() {
-	m.date_retry = nil
-	delete(m.clearedFields, FieldDateRetry)
-	delete(m.exprs, FieldDateRetry)
+// ResetDateRetried resets all changes to the "date_retried" field.
+func (m *Mutation) ResetDateRetried() {
+	m.date_retried = nil
+	delete(m.clearedFields, FieldDateRetried)
+	delete(m.exprs, FieldDateRetried)
 }
 
 // SetDateDone sets the "date_done" field.
@@ -786,8 +786,8 @@ func (m *Mutation) Fields() []string {
 	if m.error != nil || m.exprs[FieldError] != nil {
 		fields = append(fields, FieldError)
 	}
-	if m.date_retry != nil || m.exprs[FieldDateRetry] != nil {
-		fields = append(fields, FieldDateRetry)
+	if m.date_retried != nil || m.exprs[FieldDateRetried] != nil {
+		fields = append(fields, FieldDateRetried)
 	}
 	if m.date_done != nil || m.exprs[FieldDateDone] != nil {
 		fields = append(fields, FieldDateDone)
@@ -844,8 +844,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Tries()
 	case FieldError:
 		return m.Error()
-	case FieldDateRetry:
-		return m.DateRetry()
+	case FieldDateRetried:
+		return m.DateRetried()
 	case FieldDateDone:
 		return m.DateDone()
 	case FieldDateCreated:
@@ -1005,7 +1005,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetError(v)
 		return nil
-	case FieldDateRetry:
+	case FieldDateRetried:
 		v, ok := value.(time.Time)
 		if !ok {
 			if e, ok := value.(sql.Querier); ok {
@@ -1013,7 +1013,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			}
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDateRetry(v)
+		m.SetDateRetried(v)
 		return nil
 	case FieldDateDone:
 		v, ok := value.(time.Time)
@@ -1113,8 +1113,8 @@ func (m *Mutation) SetFieldExpr(name string, expr sql.Querier) error {
 		m.ResetTries()
 	case FieldError:
 		m.ResetError()
-	case FieldDateRetry:
-		m.ResetDateRetry()
+	case FieldDateRetried:
+		m.ResetDateRetried()
 	case FieldDateDone:
 		m.ResetDateDone()
 	case FieldDateCreated:
@@ -1158,8 +1158,8 @@ func (m *Mutation) ExprFields() []string {
 	if _, ok := m.exprs[FieldError]; ok {
 		fields = append(fields, FieldError)
 	}
-	if _, ok := m.exprs[FieldDateRetry]; ok {
-		fields = append(fields, FieldDateRetry)
+	if _, ok := m.exprs[FieldDateRetried]; ok {
+		fields = append(fields, FieldDateRetried)
 	}
 	if _, ok := m.exprs[FieldDateDone]; ok {
 		fields = append(fields, FieldDateDone)
@@ -1250,8 +1250,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldTransaction) {
 		fields = append(fields, FieldTransaction)
 	}
-	if m.FieldCleared(FieldDateRetry) {
-		fields = append(fields, FieldDateRetry)
+	if m.FieldCleared(FieldDateRetried) {
+		fields = append(fields, FieldDateRetried)
 	}
 	if m.FieldCleared(FieldDateDone) {
 		fields = append(fields, FieldDateDone)
@@ -1288,8 +1288,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldTransaction:
 		m.ClearTransaction()
 		return nil
-	case FieldDateRetry:
-		m.ClearDateRetry()
+	case FieldDateRetried:
+		m.ClearDateRetried()
 		return nil
 	case FieldDateDone:
 		m.ClearDateDone()
@@ -1353,8 +1353,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldError:
 		m.ResetError()
 		return nil
-	case FieldDateRetry:
-		m.ResetDateRetry()
+	case FieldDateRetried:
+		m.ResetDateRetried()
 		return nil
 	case FieldDateDone:
 		m.ResetDateDone()

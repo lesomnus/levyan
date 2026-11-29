@@ -118,23 +118,23 @@ func (_u *SubscriptionUpdate) ClearDatePeriodEnd() *SubscriptionUpdate {
 	return _u
 }
 
-// SetDateNext sets the "date_next" field.
-func (_u *SubscriptionUpdate) SetDateNext(v time.Time) *SubscriptionUpdate {
-	_u.mutation.SetDateNext(v)
+// SetDateNextBilled sets the "date_next_billed" field.
+func (_u *SubscriptionUpdate) SetDateNextBilled(v time.Time) *SubscriptionUpdate {
+	_u.mutation.SetDateNextBilled(v)
 	return _u
 }
 
-// SetNillableDateNext sets the "date_next" field if the given value is not nil.
-func (_u *SubscriptionUpdate) SetNillableDateNext(v *time.Time) *SubscriptionUpdate {
+// SetNillableDateNextBilled sets the "date_next_billed" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableDateNextBilled(v *time.Time) *SubscriptionUpdate {
 	if v != nil {
-		_u.SetDateNext(*v)
+		_u.SetDateNextBilled(*v)
 	}
 	return _u
 }
 
-// ClearDateNext clears the value of the "date_next" field.
-func (_u *SubscriptionUpdate) ClearDateNext() *SubscriptionUpdate {
-	_u.mutation.ClearDateNext()
+// ClearDateNextBilled clears the value of the "date_next_billed" field.
+func (_u *SubscriptionUpdate) ClearDateNextBilled() *SubscriptionUpdate {
+	_u.mutation.ClearDateNextBilled()
 	return _u
 }
 
@@ -159,23 +159,23 @@ func (_u *SubscriptionUpdate) AddChange(v int32) *SubscriptionUpdate {
 	return _u
 }
 
-// SetDateChange sets the "date_change" field.
-func (_u *SubscriptionUpdate) SetDateChange(v time.Time) *SubscriptionUpdate {
-	_u.mutation.SetDateChange(v)
+// SetDateChanged sets the "date_changed" field.
+func (_u *SubscriptionUpdate) SetDateChanged(v time.Time) *SubscriptionUpdate {
+	_u.mutation.SetDateChanged(v)
 	return _u
 }
 
-// SetNillableDateChange sets the "date_change" field if the given value is not nil.
-func (_u *SubscriptionUpdate) SetNillableDateChange(v *time.Time) *SubscriptionUpdate {
+// SetNillableDateChanged sets the "date_changed" field if the given value is not nil.
+func (_u *SubscriptionUpdate) SetNillableDateChanged(v *time.Time) *SubscriptionUpdate {
 	if v != nil {
-		_u.SetDateChange(*v)
+		_u.SetDateChanged(*v)
 	}
 	return _u
 }
 
-// ClearDateChange clears the value of the "date_change" field.
-func (_u *SubscriptionUpdate) ClearDateChange() *SubscriptionUpdate {
-	_u.mutation.ClearDateChange()
+// ClearDateChanged clears the value of the "date_changed" field.
+func (_u *SubscriptionUpdate) ClearDateChanged() *SubscriptionUpdate {
+	_u.mutation.ClearDateChanged()
 	return _u
 }
 
@@ -461,14 +461,14 @@ func (_u *SubscriptionUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.DatePeriodEndCleared() {
 		_spec.ClearField(subscription.FieldDatePeriodEnd, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateNext(); ok {
-		_spec.SetField(subscription.FieldDateNext, field.TypeTime, value)
+	if value, ok := _u.mutation.DateNextBilled(); ok {
+		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateNext); ok {
-		_spec.SetField(subscription.FieldDateNext, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateNextBilled); ok {
+		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, e)
 	}
-	if _u.mutation.DateNextCleared() {
-		_spec.ClearField(subscription.FieldDateNext, field.TypeTime)
+	if _u.mutation.DateNextBilledCleared() {
+		_spec.ClearField(subscription.FieldDateNextBilled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Change(); ok {
 		_spec.SetField(subscription.FieldChange, field.TypeInt32, value)
@@ -479,14 +479,14 @@ func (_u *SubscriptionUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if value, ok := _u.mutation.AddedChange(); ok {
 		_spec.AddField(subscription.FieldChange, field.TypeInt32, value)
 	}
-	if value, ok := _u.mutation.DateChange(); ok {
-		_spec.SetField(subscription.FieldDateChange, field.TypeTime, value)
+	if value, ok := _u.mutation.DateChanged(); ok {
+		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChange); ok {
-		_spec.SetField(subscription.FieldDateChange, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChanged); ok {
+		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, e)
 	}
-	if _u.mutation.DateChangeCleared() {
-		_spec.ClearField(subscription.FieldDateChange, field.TypeTime)
+	if _u.mutation.DateChangedCleared() {
+		_spec.ClearField(subscription.FieldDateChanged, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateCanceled(); ok {
 		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, value)
@@ -683,23 +683,23 @@ func (_u *SubscriptionUpdateOne) ClearDatePeriodEnd() *SubscriptionUpdateOne {
 	return _u
 }
 
-// SetDateNext sets the "date_next" field.
-func (_u *SubscriptionUpdateOne) SetDateNext(v time.Time) *SubscriptionUpdateOne {
-	_u.mutation.SetDateNext(v)
+// SetDateNextBilled sets the "date_next_billed" field.
+func (_u *SubscriptionUpdateOne) SetDateNextBilled(v time.Time) *SubscriptionUpdateOne {
+	_u.mutation.SetDateNextBilled(v)
 	return _u
 }
 
-// SetNillableDateNext sets the "date_next" field if the given value is not nil.
-func (_u *SubscriptionUpdateOne) SetNillableDateNext(v *time.Time) *SubscriptionUpdateOne {
+// SetNillableDateNextBilled sets the "date_next_billed" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableDateNextBilled(v *time.Time) *SubscriptionUpdateOne {
 	if v != nil {
-		_u.SetDateNext(*v)
+		_u.SetDateNextBilled(*v)
 	}
 	return _u
 }
 
-// ClearDateNext clears the value of the "date_next" field.
-func (_u *SubscriptionUpdateOne) ClearDateNext() *SubscriptionUpdateOne {
-	_u.mutation.ClearDateNext()
+// ClearDateNextBilled clears the value of the "date_next_billed" field.
+func (_u *SubscriptionUpdateOne) ClearDateNextBilled() *SubscriptionUpdateOne {
+	_u.mutation.ClearDateNextBilled()
 	return _u
 }
 
@@ -724,23 +724,23 @@ func (_u *SubscriptionUpdateOne) AddChange(v int32) *SubscriptionUpdateOne {
 	return _u
 }
 
-// SetDateChange sets the "date_change" field.
-func (_u *SubscriptionUpdateOne) SetDateChange(v time.Time) *SubscriptionUpdateOne {
-	_u.mutation.SetDateChange(v)
+// SetDateChanged sets the "date_changed" field.
+func (_u *SubscriptionUpdateOne) SetDateChanged(v time.Time) *SubscriptionUpdateOne {
+	_u.mutation.SetDateChanged(v)
 	return _u
 }
 
-// SetNillableDateChange sets the "date_change" field if the given value is not nil.
-func (_u *SubscriptionUpdateOne) SetNillableDateChange(v *time.Time) *SubscriptionUpdateOne {
+// SetNillableDateChanged sets the "date_changed" field if the given value is not nil.
+func (_u *SubscriptionUpdateOne) SetNillableDateChanged(v *time.Time) *SubscriptionUpdateOne {
 	if v != nil {
-		_u.SetDateChange(*v)
+		_u.SetDateChanged(*v)
 	}
 	return _u
 }
 
-// ClearDateChange clears the value of the "date_change" field.
-func (_u *SubscriptionUpdateOne) ClearDateChange() *SubscriptionUpdateOne {
-	_u.mutation.ClearDateChange()
+// ClearDateChanged clears the value of the "date_changed" field.
+func (_u *SubscriptionUpdateOne) ClearDateChanged() *SubscriptionUpdateOne {
+	_u.mutation.ClearDateChanged()
 	return _u
 }
 
@@ -1056,14 +1056,14 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 	if _u.mutation.DatePeriodEndCleared() {
 		_spec.ClearField(subscription.FieldDatePeriodEnd, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateNext(); ok {
-		_spec.SetField(subscription.FieldDateNext, field.TypeTime, value)
+	if value, ok := _u.mutation.DateNextBilled(); ok {
+		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateNext); ok {
-		_spec.SetField(subscription.FieldDateNext, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateNextBilled); ok {
+		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, e)
 	}
-	if _u.mutation.DateNextCleared() {
-		_spec.ClearField(subscription.FieldDateNext, field.TypeTime)
+	if _u.mutation.DateNextBilledCleared() {
+		_spec.ClearField(subscription.FieldDateNextBilled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Change(); ok {
 		_spec.SetField(subscription.FieldChange, field.TypeInt32, value)
@@ -1074,14 +1074,14 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 	if value, ok := _u.mutation.AddedChange(); ok {
 		_spec.AddField(subscription.FieldChange, field.TypeInt32, value)
 	}
-	if value, ok := _u.mutation.DateChange(); ok {
-		_spec.SetField(subscription.FieldDateChange, field.TypeTime, value)
+	if value, ok := _u.mutation.DateChanged(); ok {
+		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChange); ok {
-		_spec.SetField(subscription.FieldDateChange, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChanged); ok {
+		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, e)
 	}
-	if _u.mutation.DateChangeCleared() {
-		_spec.ClearField(subscription.FieldDateChange, field.TypeTime)
+	if _u.mutation.DateChangedCleared() {
+		_spec.ClearField(subscription.FieldDateChanged, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateCanceled(); ok {
 		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, value)

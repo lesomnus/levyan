@@ -26,12 +26,12 @@ func dunningOf(d invoices.Dunned) *levyanv1.Dunning {
 		BillingAccount: pdid.Id(d.Invoice.BillingAccountId).String(),
 		Kind:           levyanv1.DeclineKind(d.Kind),
 		DateFailed:     timestamppb.New(d.Failed),
-		DateGraceEnds:  timestamppb.New(d.GraceEnds),
+		DateGraceEnded: timestamppb.New(d.GraceEnds),
 		DateRestricted: timestamppb.New(d.Restricted),
 		DateReadonly:   timestamppb.New(d.Readonly),
 	}.Build()
 	if !d.Retry.IsZero() {
-		out.SetDateNextRetry(timestamppb.New(d.Retry))
+		out.SetDateNextRetried(timestamppb.New(d.Retry))
 	}
 
 	return out

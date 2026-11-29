@@ -224,10 +224,10 @@ func (st PoolServiceServer) create(ctx context.Context, req *levyan.PoolAddReque
 	} else {
 		q.SetDateEffective(st.now())
 	}
-	if req.HasDateExpires() {
-		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
+	if req.HasDateExpired() {
+		q.SetDateExpired(written(req.GetDateExpired().AsTime()))
 	} else {
-		q.SetDateExpires(st.now())
+		q.SetDateExpired(st.now())
 	}
 	q.SetReason(req.GetReason())
 	q.SetDateUpdated(st.now())
@@ -396,8 +396,8 @@ func PoolSelectedFields(m *levyan.PoolSelect) []string {
 	if m.GetDateEffective() {
 		vs = append(vs, pool.FieldDateEffective)
 	}
-	if m.GetDateExpires() {
-		vs = append(vs, pool.FieldDateExpires)
+	if m.GetDateExpired() {
+		vs = append(vs, pool.FieldDateExpired)
 	}
 	if m.GetReason() {
 		vs = append(vs, pool.FieldReason)
@@ -574,7 +574,7 @@ func PoolGetKey(ctx context.Context, db *ent.Client, ref *levyan.PoolRef) (uuid.
 var poolOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_pool_proto, "Pool")
 
 var poolPatchColumns = entpatch.Columns{
-	1: pool.FieldId, 2: pool.TenantColumn, 3: pool.WorkspaceColumn, 8: pool.MeterColumn, 9: pool.FieldQuantity, 10: pool.FieldDateEffective, 11: pool.FieldDateExpires, 12: pool.FieldReason, 13: pool.FieldDateUpdated, 14: pool.FieldDateErased, 15: pool.FieldDateCreated, 16: pool.GrantedByColumn, 17: pool.EndedByColumn, 18: pool.FieldEndReason}
+	1: pool.FieldId, 2: pool.TenantColumn, 3: pool.WorkspaceColumn, 8: pool.MeterColumn, 9: pool.FieldQuantity, 10: pool.FieldDateEffective, 11: pool.FieldDateExpired, 12: pool.FieldReason, 13: pool.FieldDateUpdated, 14: pool.FieldDateErased, 15: pool.FieldDateCreated, 16: pool.GrantedByColumn, 17: pool.EndedByColumn, 18: pool.FieldEndReason}
 
 func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *patchpb.Patch, by string) (*levyan.Pool, error) {
 	plan := &ormpatch.Plan{Entity: poolOrmEntity}

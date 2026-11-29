@@ -30,7 +30,7 @@ type PoolAddRequest struct {
 	xxx_hidden_Meter         *MeterRef              `protobuf:"bytes,8,opt,name=meter"`
 	xxx_hidden_Quantity      int64                  `protobuf:"varint,9,opt,name=quantity"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Reason        string                 `protobuf:"bytes,12,opt,name=reason"`
 	xxx_hidden_DateCreated   *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	xxx_hidden_GrantedBy     *OperatorRef           `protobuf:"bytes,16,opt,name=granted_by,json=grantedBy"`
@@ -109,9 +109,9 @@ func (x *PoolAddRequest) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *PoolAddRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *PoolAddRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -179,8 +179,8 @@ func (x *PoolAddRequest) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *PoolAddRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *PoolAddRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *PoolAddRequest) SetReason(v string) {
@@ -238,11 +238,11 @@ func (x *PoolAddRequest) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *PoolAddRequest) HasDateExpires() bool {
+func (x *PoolAddRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *PoolAddRequest) HasDateCreated() bool {
@@ -287,8 +287,8 @@ func (x *PoolAddRequest) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *PoolAddRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *PoolAddRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *PoolAddRequest) ClearDateCreated() {
@@ -312,7 +312,7 @@ type PoolAddRequest_builder struct {
 	Meter         *MeterRef
 	Quantity      int64
 	DateEffective *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 	Reason        string
 	DateCreated   *timestamppb.Timestamp
 	GrantedBy     *OperatorRef
@@ -333,7 +333,7 @@ func (b0 PoolAddRequest_builder) Build() *PoolAddRequest {
 	x.xxx_hidden_Meter = b.Meter
 	x.xxx_hidden_Quantity = b.Quantity
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_Reason = b.Reason
 	x.xxx_hidden_DateCreated = b.DateCreated
 	x.xxx_hidden_GrantedBy = b.GrantedBy
@@ -569,7 +569,7 @@ type PoolSelect struct {
 	xxx_hidden_Meter         *MeterSelect           `protobuf:"bytes,8,opt,name=meter"`
 	xxx_hidden_Quantity      bool                   `protobuf:"varint,9,opt,name=quantity"`
 	xxx_hidden_DateEffective bool                   `protobuf:"varint,10,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   bool                   `protobuf:"varint,11,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   bool                   `protobuf:"varint,11,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Reason        bool                   `protobuf:"varint,12,opt,name=reason"`
 	xxx_hidden_DateUpdated   bool                   `protobuf:"varint,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased    bool                   `protobuf:"varint,14,opt,name=date_erased,json=dateErased"`
@@ -650,9 +650,9 @@ func (x *PoolSelect) GetDateEffective() bool {
 	return false
 }
 
-func (x *PoolSelect) GetDateExpires() bool {
+func (x *PoolSelect) GetDateExpired() bool {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return false
 }
@@ -733,8 +733,8 @@ func (x *PoolSelect) SetDateEffective(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 14)
 }
 
-func (x *PoolSelect) SetDateExpires(v bool) {
-	x.xxx_hidden_DateExpires = v
+func (x *PoolSelect) SetDateExpired(v bool) {
+	x.xxx_hidden_DateExpired = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 14)
 }
 
@@ -813,7 +813,7 @@ func (x *PoolSelect) HasDateEffective() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
-func (x *PoolSelect) HasDateExpires() bool {
+func (x *PoolSelect) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
@@ -896,9 +896,9 @@ func (x *PoolSelect) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = false
 }
 
-func (x *PoolSelect) ClearDateExpires() {
+func (x *PoolSelect) ClearDateExpired() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
-	x.xxx_hidden_DateExpires = false
+	x.xxx_hidden_DateExpired = false
 }
 
 func (x *PoolSelect) ClearReason() {
@@ -943,7 +943,7 @@ type PoolSelect_builder struct {
 	Meter         *MeterSelect
 	Quantity      *bool
 	DateEffective *bool
-	DateExpires   *bool
+	DateExpired   *bool
 	Reason        *bool
 	DateUpdated   *bool
 	DateErased    *bool
@@ -972,9 +972,9 @@ func (b0 PoolSelect_builder) Build() *PoolSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 14)
 		x.xxx_hidden_DateEffective = *b.DateEffective
 	}
-	if b.DateExpires != nil {
+	if b.DateExpired != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 14)
-		x.xxx_hidden_DateExpires = *b.DateExpires
+		x.xxx_hidden_DateExpired = *b.DateExpired
 	}
 	if b.Reason != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 14)
@@ -1004,7 +1004,7 @@ func (b0 PoolSelect_builder) Build() *PoolSelect {
 type PoolPatchRequest struct {
 	state                       protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref              *PoolRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_DateExpires      *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired      *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateUpdated      *timestamppb.Timestamp `protobuf:"bytes,26,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateUpdatedForce bool                   `protobuf:"varint,27,opt,name=date_updated_force,json=dateUpdatedForce"`
 	xxx_hidden_EndedBy          *OperatorRef           `protobuf:"bytes,34,opt,name=ended_by,json=endedBy"`
@@ -1048,9 +1048,9 @@ func (x *PoolPatchRequest) GetRef() *PoolRef {
 	return nil
 }
 
-func (x *PoolPatchRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *PoolPatchRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -1097,8 +1097,8 @@ func (x *PoolPatchRequest) SetRef(v *PoolRef) {
 	x.xxx_hidden_Ref = v
 }
 
-func (x *PoolPatchRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *PoolPatchRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *PoolPatchRequest) SetDateUpdated(v *timestamppb.Timestamp) {
@@ -1131,11 +1131,11 @@ func (x *PoolPatchRequest) HasRef() bool {
 	return x.xxx_hidden_Ref != nil
 }
 
-func (x *PoolPatchRequest) HasDateExpires() bool {
+func (x *PoolPatchRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *PoolPatchRequest) HasDateUpdated() bool {
@@ -1177,8 +1177,8 @@ func (x *PoolPatchRequest) ClearRef() {
 	x.xxx_hidden_Ref = nil
 }
 
-func (x *PoolPatchRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *PoolPatchRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *PoolPatchRequest) ClearDateUpdated() {
@@ -1208,7 +1208,7 @@ type PoolPatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Ref         *PoolRef
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// The version this update requires the stored date_updated to be.
 	// It is a precondition, not a write: the update applies only if the row
 	// still holds this value, and the server stamps the new version itself.
@@ -1237,7 +1237,7 @@ func (b0 PoolPatchRequest_builder) Build() *PoolPatchRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateUpdated = b.DateUpdated
 	if b.DateUpdatedForce != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
@@ -1588,7 +1588,7 @@ const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"\bquantity\x18\t \x01(\x03B\x05\xaa\x01\x02\b\x02R\bquantity\x12A\n" +
 	"\x0edate_effective\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12=\n" +
-	"\fdate_expires\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12\x1d\n" +
+	"\fdate_expired\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12\x1d\n" +
 	"\x06reason\x18\f \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x122\n" +
 	"\n" +
@@ -1611,7 +1611,7 @@ const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"\bquantity\x18\t \x01(\bR\bquantity\x12%\n" +
 	"\x0edate_effective\x18\n" +
 	" \x01(\bR\rdateEffective\x12!\n" +
-	"\fdate_expires\x18\v \x01(\bR\vdateExpires\x12\x16\n" +
+	"\fdate_expired\x18\v \x01(\bR\vdateExpired\x12\x16\n" +
 	"\x06reason\x18\f \x01(\bR\x06reason\x12!\n" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
@@ -1624,7 +1624,7 @@ const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"end_reason\x18\x12 \x01(\bR\tendReason\"\xd4\x02\n" +
 	"\x10PoolPatchRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.levyan.PoolRefR\x03ref\x12=\n" +
-	"\fdate_expires\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12=\n" +
+	"\fdate_expired\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12.\n" +
 	"\bended_by\x18\" \x01(\v2\x13.levyan.OperatorRefR\aendedBy\x12\"\n" +
@@ -1676,7 +1676,7 @@ var file_levyan_pool_svc_g_proto_depIdxs = []int32{
 	9,  // 1: levyan.PoolAddRequest.workspace:type_name -> levyan.WorkspaceRef
 	10, // 2: levyan.PoolAddRequest.meter:type_name -> levyan.MeterRef
 	11, // 3: levyan.PoolAddRequest.date_effective:type_name -> google.protobuf.Timestamp
-	11, // 4: levyan.PoolAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 4: levyan.PoolAddRequest.date_expired:type_name -> google.protobuf.Timestamp
 	11, // 5: levyan.PoolAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	12, // 6: levyan.PoolAddRequest.granted_by:type_name -> levyan.OperatorRef
 	12, // 7: levyan.PoolAddRequest.ended_by:type_name -> levyan.OperatorRef
@@ -1688,7 +1688,7 @@ var file_levyan_pool_svc_g_proto_depIdxs = []int32{
 	16, // 13: levyan.PoolSelect.granted_by:type_name -> levyan.OperatorSelect
 	16, // 14: levyan.PoolSelect.ended_by:type_name -> levyan.OperatorSelect
 	2,  // 15: levyan.PoolPatchRequest.ref:type_name -> levyan.PoolRef
-	11, // 16: levyan.PoolPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 16: levyan.PoolPatchRequest.date_expired:type_name -> google.protobuf.Timestamp
 	11, // 17: levyan.PoolPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
 	12, // 18: levyan.PoolPatchRequest.ended_by:type_name -> levyan.OperatorRef
 	7,  // 19: levyan.PoolListRequest.filters:type_name -> levyan.PoolFilter

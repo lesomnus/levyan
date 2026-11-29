@@ -35,8 +35,8 @@ func (e *Allowance) Proto() *levyan.Allowance {
 	}
 	x.SetQuantity(e.Quantity)
 	x.SetDateEffective(timestamppb.New(e.DateEffective))
-	if e.DateExpires != nil {
-		x.SetDateExpires(timestamppb.New(*e.DateExpires))
+	if e.DateExpired != nil {
+		x.SetDateExpired(timestamppb.New(*e.DateExpired))
 	}
 	x.SetReason(e.Reason)
 	x.SetDateUpdated(timestamppb.New(e.DateUpdated))

@@ -224,8 +224,8 @@ func (st AllowanceServiceServer) create(ctx context.Context, req *levyan.Allowan
 	} else {
 		q.SetDateEffective(st.now())
 	}
-	if req.HasDateExpires() {
-		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
+	if req.HasDateExpired() {
+		q.SetDateExpired(written(req.GetDateExpired().AsTime()))
 	}
 	q.SetReason(req.GetReason())
 	q.SetDateUpdated(st.now())
@@ -394,8 +394,8 @@ func AllowanceSelectedFields(m *levyan.AllowanceSelect) []string {
 	if m.GetDateEffective() {
 		vs = append(vs, allowance.FieldDateEffective)
 	}
-	if m.GetDateExpires() {
-		vs = append(vs, allowance.FieldDateExpires)
+	if m.GetDateExpired() {
+		vs = append(vs, allowance.FieldDateExpired)
 	}
 	if m.GetReason() {
 		vs = append(vs, allowance.FieldReason)
@@ -572,7 +572,7 @@ func AllowanceGetKey(ctx context.Context, db *ent.Client, ref *levyan.AllowanceR
 var allowanceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_allowance_proto, "Allowance")
 
 var allowancePatchColumns = entpatch.Columns{
-	1: allowance.FieldId, 2: allowance.TenantColumn, 3: allowance.WorkspaceColumn, 8: allowance.MeterColumn, 9: allowance.FieldQuantity, 10: allowance.FieldDateEffective, 11: allowance.FieldDateExpires, 12: allowance.FieldReason, 13: allowance.FieldDateUpdated, 14: allowance.FieldDateErased, 15: allowance.FieldDateCreated, 16: allowance.GrantedByColumn, 17: allowance.EndedByColumn, 18: allowance.FieldEndReason}
+	1: allowance.FieldId, 2: allowance.TenantColumn, 3: allowance.WorkspaceColumn, 8: allowance.MeterColumn, 9: allowance.FieldQuantity, 10: allowance.FieldDateEffective, 11: allowance.FieldDateExpired, 12: allowance.FieldReason, 13: allowance.FieldDateUpdated, 14: allowance.FieldDateErased, 15: allowance.FieldDateCreated, 16: allowance.GrantedByColumn, 17: allowance.EndedByColumn, 18: allowance.FieldEndReason}
 
 func (s AllowanceServiceServer) apply(ctx context.Context, ref *levyan.AllowanceRef, doc *patchpb.Patch, by string) (*levyan.Allowance, error) {
 	plan := &ormpatch.Plan{Entity: allowanceOrmEntity}

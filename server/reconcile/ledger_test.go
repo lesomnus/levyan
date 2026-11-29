@@ -249,7 +249,7 @@ func TestALotIsHeldToItsRows(t *testing.T) {
 		Currency:       "KRW",
 		Kind:           levyan.CreditKind_CREDIT_KIND_GRANTED,
 		Lot:            gone.Bytes(),
-		DateExpires:    timestamppb.New(inv.DateStart),
+		DateExpired:    timestamppb.New(inv.DateStart),
 		Reason:         proto.String("지난 프로모션"),
 		Operator:       levyan.OperatorRef_builder{Id: op.Bytes()}.Build(),
 	}.Build())

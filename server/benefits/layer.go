@@ -113,12 +113,12 @@ func (s layerAllowance) admit(ctx context.Context, req *levyan.AllowanceAddReque
 		from = req.GetDateEffective().AsTime().UTC().Truncate(time.Microsecond)
 	}
 	req.SetDateEffective(timestamppb.New(from))
-	if req.HasDateExpires() {
-		until := req.GetDateExpires().AsTime().UTC().Truncate(time.Microsecond)
+	if req.HasDateExpired() {
+		until := req.GetDateExpired().AsTime().UTC().Truncate(time.Microsecond)
 		if !until.After(from) {
-			return nil, pderr.Invalidf("date_expires", "an allowance ends after it begins")
+			return nil, pderr.Invalidf("date_expired", "an allowance ends after it begins")
 		}
-		req.SetDateExpires(timestamppb.New(until))
+		req.SetDateExpired(timestamppb.New(until))
 	}
 
 	if err := s.unclosed(ctx, req.GetTenant().GetId(), from, "date_effective"); err != nil {
@@ -230,14 +230,14 @@ func (s layerAllowance) Patch(ctx context.Context, req *levyan.AllowancePatchReq
 	rest.ClearRef()
 	rest.ClearDateUpdated()
 	rest.ClearDateUpdatedForce()
-	rest.ClearDateExpires()
+	rest.ClearDateExpired()
 	rest.ClearEndedBy()
 	rest.ClearEndReason()
 	switch {
 	case proto.Size(rest) > 0:
 		return nil, status.Error(codes.FailedPrecondition, "an allowance is what it was given as: only its end moves, as it is ended")
-	case !req.HasDateExpires():
-		return nil, pderr.Invalidf("date_expires", "an allowance is ended at a moment")
+	case !req.HasDateExpired():
+		return nil, pderr.Invalidf("date_expired", "an allowance is ended at a moment")
 	}
 
 	was, err := s.Next().Allowance().Get(ctx, levyan.AllowanceGetRequest_builder{
@@ -251,19 +251,19 @@ func (s layerAllowance) Patch(ctx context.Context, req *levyan.AllowancePatchReq
 		return nil, err
 	}
 
-	until := req.GetDateExpires().AsTime().UTC().Truncate(time.Microsecond)
+	until := req.GetDateExpired().AsTime().UTC().Truncate(time.Microsecond)
 	switch {
 	case until.Before(was.GetDateEffective().AsTime()):
-		return nil, pderr.Invalidf("date_expires", "an allowance ends no earlier than it begins")
-	case was.HasDateExpires() && until.After(was.GetDateExpires().AsTime()):
+		return nil, pderr.Invalidf("date_expired", "an allowance ends no earlier than it begins")
+	case was.HasDateExpired() && until.After(was.GetDateExpired().AsTime()):
 		return nil, status.Error(codes.FailedPrecondition, "an allowance's end moves no later: another is given for longer")
 	}
-	if err := s.unclosed(ctx, was.GetTenant().GetId(), until, "date_expires"); err != nil {
+	if err := s.unclosed(ctx, was.GetTenant().GetId(), until, "date_expired"); err != nil {
 		return nil, err
 	}
 
 	req = proto.CloneOf(req)
-	req.SetDateExpires(timestamppb.New(until))
+	req.SetDateExpired(timestamppb.New(until))
 	return s.AllowanceServiceServer.Patch(ctx, req)
 }
 
@@ -286,8 +286,8 @@ func (s layerPool) admit(ctx context.Context, req *levyan.PoolAddRequest) (*levy
 		return nil, pderr.Invalidf("meter", "a pool is a bundle of a meter")
 	case req.GetQuantity() <= 0:
 		return nil, pderr.Invalidf("quantity", "a pool holds more than nothing")
-	case !req.HasDateExpires():
-		return nil, pderr.Invalidf("date_expires", "every pool expires")
+	case !req.HasDateExpired():
+		return nil, pderr.Invalidf("date_expired", "every pool expires")
 	case req.GetEndedBy() != nil || req.GetEndReason() != "":
 		return nil, pderr.Invalidf("ended_by", "a pool is given before it is ended")
 	}
@@ -301,11 +301,11 @@ func (s layerPool) admit(ctx context.Context, req *levyan.PoolAddRequest) (*levy
 		from = req.GetDateEffective().AsTime().UTC().Truncate(time.Microsecond)
 	}
 	req.SetDateEffective(timestamppb.New(from))
-	expires := req.GetDateExpires().AsTime().UTC().Truncate(time.Microsecond)
+	expires := req.GetDateExpired().AsTime().UTC().Truncate(time.Microsecond)
 	if !expires.After(from) {
-		return nil, pderr.Invalidf("date_expires", "a pool expires after it is in force from")
+		return nil, pderr.Invalidf("date_expired", "a pool expires after it is in force from")
 	}
-	req.SetDateExpires(timestamppb.New(expires))
+	req.SetDateExpired(timestamppb.New(expires))
 
 	if err := s.unclosed(ctx, req.GetTenant().GetId(), from, "date_effective"); err != nil {
 		return nil, err
@@ -322,14 +322,14 @@ func (s layerPool) Patch(ctx context.Context, req *levyan.PoolPatchRequest) (*le
 	rest.ClearRef()
 	rest.ClearDateUpdated()
 	rest.ClearDateUpdatedForce()
-	rest.ClearDateExpires()
+	rest.ClearDateExpired()
 	rest.ClearEndedBy()
 	rest.ClearEndReason()
 	switch {
 	case proto.Size(rest) > 0:
 		return nil, status.Error(codes.FailedPrecondition, "a pool is what it was given as: only its expiry moves, as it is ended")
-	case !req.HasDateExpires():
-		return nil, pderr.Invalidf("date_expires", "a pool is ended at a moment")
+	case !req.HasDateExpired():
+		return nil, pderr.Invalidf("date_expired", "a pool is ended at a moment")
 	}
 
 	was, err := s.Next().Pool().Get(ctx, levyan.PoolGetRequest_builder{
@@ -343,18 +343,18 @@ func (s layerPool) Patch(ctx context.Context, req *levyan.PoolPatchRequest) (*le
 		return nil, err
 	}
 
-	expires := req.GetDateExpires().AsTime().UTC().Truncate(time.Microsecond)
+	expires := req.GetDateExpired().AsTime().UTC().Truncate(time.Microsecond)
 	switch {
 	case expires.Before(was.GetDateEffective().AsTime()):
-		return nil, pderr.Invalidf("date_expires", "a pool expires no earlier than it is in force from")
-	case expires.After(was.GetDateExpires().AsTime()):
+		return nil, pderr.Invalidf("date_expired", "a pool expires no earlier than it is in force from")
+	case expires.After(was.GetDateExpired().AsTime()):
 		return nil, status.Error(codes.FailedPrecondition, "a pool's expiry moves no later: another is given for longer")
 	}
-	if err := s.unclosed(ctx, was.GetTenant().GetId(), expires, "date_expires"); err != nil {
+	if err := s.unclosed(ctx, was.GetTenant().GetId(), expires, "date_expired"); err != nil {
 		return nil, err
 	}
 
 	req = proto.CloneOf(req)
-	req.SetDateExpires(timestamppb.New(expires))
+	req.SetDateExpired(timestamppb.New(expires))
 	return s.PoolServiceServer.Patch(ctx, req)
 }

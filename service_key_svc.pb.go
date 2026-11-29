@@ -29,7 +29,7 @@ type ServiceKeyAddRequest struct {
 	xxx_hidden_Alias       string                 `protobuf:"bytes,4,opt,name=alias"`
 	xxx_hidden_Desc        string                 `protobuf:"bytes,6,opt,name=desc"`
 	xxx_hidden_Secret      []byte                 `protobuf:"bytes,8,opt,name=secret"`
-	xxx_hidden_DateExpires *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -97,9 +97,9 @@ func (x *ServiceKeyAddRequest) GetSecret() []byte {
 	return nil
 }
 
-func (x *ServiceKeyAddRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *ServiceKeyAddRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -138,8 +138,8 @@ func (x *ServiceKeyAddRequest) SetSecret(v []byte) {
 	x.xxx_hidden_Secret = v
 }
 
-func (x *ServiceKeyAddRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *ServiceKeyAddRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *ServiceKeyAddRequest) SetDateCreated(v *timestamppb.Timestamp) {
@@ -160,11 +160,11 @@ func (x *ServiceKeyAddRequest) HasTenant() bool {
 	return x.xxx_hidden_Tenant != nil
 }
 
-func (x *ServiceKeyAddRequest) HasDateExpires() bool {
+func (x *ServiceKeyAddRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *ServiceKeyAddRequest) HasDateCreated() bool {
@@ -183,8 +183,8 @@ func (x *ServiceKeyAddRequest) ClearTenant() {
 	x.xxx_hidden_Tenant = nil
 }
 
-func (x *ServiceKeyAddRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *ServiceKeyAddRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *ServiceKeyAddRequest) ClearDateCreated() {
@@ -199,7 +199,7 @@ type ServiceKeyAddRequest_builder struct {
 	Alias       string
 	Desc        string
 	Secret      []byte
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	DateCreated *timestamppb.Timestamp
 }
 
@@ -215,7 +215,7 @@ func (b0 ServiceKeyAddRequest_builder) Build() *ServiceKeyAddRequest {
 	x.xxx_hidden_Alias = b.Alias
 	x.xxx_hidden_Desc = b.Desc
 	x.xxx_hidden_Secret = b.Secret
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
 }
@@ -636,7 +636,7 @@ type ServiceKeySelect struct {
 	xxx_hidden_Alias       bool                   `protobuf:"varint,4,opt,name=alias"`
 	xxx_hidden_Desc        bool                   `protobuf:"varint,6,opt,name=desc"`
 	xxx_hidden_Secret      bool                   `protobuf:"varint,8,opt,name=secret"`
-	xxx_hidden_DateExpires bool                   `protobuf:"varint,9,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired bool                   `protobuf:"varint,9,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateErased  bool                   `protobuf:"varint,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated bool                   `protobuf:"varint,15,opt,name=date_created,json=dateCreated"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
@@ -705,9 +705,9 @@ func (x *ServiceKeySelect) GetSecret() bool {
 	return false
 }
 
-func (x *ServiceKeySelect) GetDateExpires() bool {
+func (x *ServiceKeySelect) GetDateExpired() bool {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return false
 }
@@ -750,8 +750,8 @@ func (x *ServiceKeySelect) SetSecret(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 8)
 }
 
-func (x *ServiceKeySelect) SetDateExpires(v bool) {
-	x.xxx_hidden_DateExpires = v
+func (x *ServiceKeySelect) SetDateExpired(v bool) {
+	x.xxx_hidden_DateExpired = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 8)
 }
 
@@ -800,7 +800,7 @@ func (x *ServiceKeySelect) HasSecret() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
 }
 
-func (x *ServiceKeySelect) HasDateExpires() bool {
+func (x *ServiceKeySelect) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
@@ -845,9 +845,9 @@ func (x *ServiceKeySelect) ClearSecret() {
 	x.xxx_hidden_Secret = false
 }
 
-func (x *ServiceKeySelect) ClearDateExpires() {
+func (x *ServiceKeySelect) ClearDateExpired() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
-	x.xxx_hidden_DateExpires = false
+	x.xxx_hidden_DateExpired = false
 }
 
 func (x *ServiceKeySelect) ClearDateErased() {
@@ -868,7 +868,7 @@ type ServiceKeySelect_builder struct {
 	Alias       *bool
 	Desc        *bool
 	Secret      *bool
-	DateExpires *bool
+	DateExpired *bool
 	DateErased  *bool
 	DateCreated *bool
 }
@@ -894,9 +894,9 @@ func (b0 ServiceKeySelect_builder) Build() *ServiceKeySelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 8)
 		x.xxx_hidden_Secret = *b.Secret
 	}
-	if b.DateExpires != nil {
+	if b.DateExpired != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 8)
-		x.xxx_hidden_DateExpires = *b.DateExpires
+		x.xxx_hidden_DateExpired = *b.DateExpired
 	}
 	if b.DateErased != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 8)
@@ -1431,7 +1431,7 @@ const file_levyan_service_key_svc_g_proto_rawDesc = "" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12\x1d\n" +
 	"\x06secret\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\x06secret\x12=\n" +
-	"\fdate_expires\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12=\n" +
+	"\fdate_expired\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"q\n" +
 	"\x14ServiceKeyGetRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.levyan.ServiceKeyRefR\x03ref\x120\n" +
@@ -1450,7 +1450,7 @@ const file_levyan_service_key_svc_g_proto_rawDesc = "" +
 	"\x05alias\x18\x04 \x01(\bR\x05alias\x12\x12\n" +
 	"\x04desc\x18\x06 \x01(\bR\x04desc\x12\x16\n" +
 	"\x06secret\x18\b \x01(\bR\x06secret\x12!\n" +
-	"\fdate_expires\x18\t \x01(\bR\vdateExpires\x12\x1f\n" +
+	"\fdate_expired\x18\t \x01(\bR\vdateExpired\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"k\n" +
@@ -1497,7 +1497,7 @@ var file_levyan_service_key_svc_g_proto_goTypes = []any{
 }
 var file_levyan_service_key_svc_g_proto_depIdxs = []int32{
 	10, // 0: levyan.ServiceKeyAddRequest.tenant:type_name -> levyan.TenantRef
-	11, // 1: levyan.ServiceKeyAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	11, // 1: levyan.ServiceKeyAddRequest.date_expired:type_name -> google.protobuf.Timestamp
 	11, // 2: levyan.ServiceKeyAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 3: levyan.ServiceKeyGetRequest.ref:type_name -> levyan.ServiceKeyRef
 	4,  // 4: levyan.ServiceKeyGetRequest.select:type_name -> levyan.ServiceKeySelect

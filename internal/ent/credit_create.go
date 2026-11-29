@@ -89,16 +89,16 @@ func (_c *CreditCreate) SetNillableLot(v *uuid.UUID) *CreditCreate {
 	return _c
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_c *CreditCreate) SetDateExpires(v time.Time) *CreditCreate {
-	_c.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_c *CreditCreate) SetDateExpired(v time.Time) *CreditCreate {
+	_c.mutation.SetDateExpired(v)
 	return _c
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_c *CreditCreate) SetNillableDateExpires(v *time.Time) *CreditCreate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_c *CreditCreate) SetNillableDateExpired(v *time.Time) *CreditCreate {
 	if v != nil {
-		_c.SetDateExpires(*v)
+		_c.SetDateExpired(*v)
 	}
 	return _c
 }
@@ -365,9 +365,9 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		_spec.SetField(credit.FieldLot, field.TypeUuid, value)
 		_node.Lot = &value
 	}
-	if value, ok := _c.mutation.DateExpires(); ok {
-		_spec.SetField(credit.FieldDateExpires, field.TypeTime, value)
-		_node.DateExpires = &value
+	if value, ok := _c.mutation.DateExpired(); ok {
+		_spec.SetField(credit.FieldDateExpired, field.TypeTime, value)
+		_node.DateExpired = &value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
 		_spec.SetField(credit.FieldReason, field.TypeString, value)

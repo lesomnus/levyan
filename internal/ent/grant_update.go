@@ -29,23 +29,23 @@ func (_u *GrantUpdate) Where(ps ...predicate.Grant) *GrantUpdate {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *GrantUpdate) SetDateExpires(v time.Time) *GrantUpdate {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *GrantUpdate) SetDateExpired(v time.Time) *GrantUpdate {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *GrantUpdate) SetNillableDateExpires(v *time.Time) *GrantUpdate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *GrantUpdate) SetNillableDateExpired(v *time.Time) *GrantUpdate {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *GrantUpdate) ClearDateExpires() *GrantUpdate {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *GrantUpdate) ClearDateExpired() *GrantUpdate {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -182,14 +182,14 @@ func (_u *GrantUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DateEffectiveCleared() {
 		_spec.ClearField(grant.FieldDateEffective, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(grant.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(grant.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateExpires); ok {
-		_spec.SetField(grant.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(grant.FieldDateExpired); ok {
+		_spec.SetField(grant.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(grant.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(grant.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, value)
@@ -246,23 +246,23 @@ type GrantUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *GrantUpdateOne) SetDateExpires(v time.Time) *GrantUpdateOne {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *GrantUpdateOne) SetDateExpired(v time.Time) *GrantUpdateOne {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *GrantUpdateOne) SetNillableDateExpires(v *time.Time) *GrantUpdateOne {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *GrantUpdateOne) SetNillableDateExpired(v *time.Time) *GrantUpdateOne {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *GrantUpdateOne) ClearDateExpires() *GrantUpdateOne {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *GrantUpdateOne) ClearDateExpired() *GrantUpdateOne {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -429,14 +429,14 @@ func (_u *GrantUpdateOne) sqlSave(ctx context.Context) (_node *Grant, err error)
 	if _u.mutation.DateEffectiveCleared() {
 		_spec.ClearField(grant.FieldDateEffective, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(grant.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(grant.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateExpires); ok {
-		_spec.SetField(grant.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(grant.FieldDateExpired); ok {
+		_spec.SetField(grant.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(grant.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(grant.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, value)

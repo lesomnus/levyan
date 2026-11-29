@@ -26,7 +26,7 @@ func (Pool) Fields() []ent.Field {
 		field.Time("date_effective").
 			Immutable().
 			Optional(),
-		field.Time("date_expires").
+		field.Time("date_expired").
 			Optional(),
 		field.String("reason").
 			Immutable(),
@@ -83,7 +83,7 @@ func (Pool) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("tenant_id", "date_created", "id").
 			StorageKey("pool_page"),
-		index.Fields("workspace_id", "meter_id", "date_expires").
+		index.Fields("workspace_id", "meter_id", "date_expired").
 			StorageKey("pool_workspace"),
 	}
 }

@@ -26,8 +26,8 @@ type Pool struct {
 	Quantity int64 `json:"quantity,omitempty"`
 	// DateEffective holds the value of the "date_effective" field.
 	DateEffective time.Time `json:"date_effective,omitempty"`
-	// DateExpires holds the value of the "date_expires" field.
-	DateExpires time.Time `json:"date_expires,omitempty"`
+	// DateExpired holds the value of the "date_expired" field.
+	DateExpired time.Time `json:"date_expired,omitempty"`
 	// Reason holds the value of the "reason" field.
 	Reason string `json:"reason,omitempty"`
 	// DateUpdated holds the value of the "date_updated" field.
@@ -135,7 +135,7 @@ func (*Pool) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case pool.FieldReason, pool.FieldEndReason:
 			values[i] = new(sql.NullString)
-		case pool.FieldDateEffective, pool.FieldDateExpires, pool.FieldDateUpdated, pool.FieldDateErased, pool.FieldDateCreated:
+		case pool.FieldDateEffective, pool.FieldDateExpired, pool.FieldDateUpdated, pool.FieldDateErased, pool.FieldDateCreated:
 			values[i] = new(sql.NullTime)
 		case pool.FieldGrantedById, pool.FieldEndedById:
 			values[i] = new(sql.Null[uuid.UUID])
@@ -174,11 +174,11 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DateEffective = value.Time
 			}
-		case pool.FieldDateExpires:
+		case pool.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_expires", values[i])
+				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
-				_m.DateExpires = value.Time
+				_m.DateExpired = value.Time
 			}
 		case pool.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -308,8 +308,8 @@ func (_m *Pool) String() string {
 	builder.WriteString("date_effective=")
 	builder.WriteString(_m.DateEffective.Format(time.ANSIC))
 	builder.WriteString(", ")
-	builder.WriteString("date_expires=")
-	builder.WriteString(_m.DateExpires.Format(time.ANSIC))
+	builder.WriteString("date_expired=")
+	builder.WriteString(_m.DateExpired.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("reason=")
 	builder.WriteString(_m.Reason)

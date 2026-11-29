@@ -487,7 +487,7 @@ decides (payday#185). levyan is the source; the contract is payday's
   greater `version`, which the layer (`grants.Layer`, on both stacks) says --
   1 on Add, the row's plus one on Patch -- and no request does. What changes
   is its end and whether it renews, nothing else: another value is another
-  grant. A grant is taken away by ending it (`date_expires` now), never by
+  grant. A grant is taken away by ending it (`date_expired` now), never by
   deleting it; one over for `grants.Listed` is soft-erased out of every list.
 - **Every write of a grant holds its row first** (`FOR UPDATE` on PostgreSQL),
   and a grant given holds its workspace's (`ledger.Lock`): the layer reads the
@@ -805,7 +805,7 @@ carried out: write it as Claude's, never as the owner's.
   reaching into no period whose close has begun; an operator's end moves the
   expiry to the start of the period now open.
 - **Credit an operator grants** is a lot of the credit ledger: a
-  `CREDIT_KIND_GRANTED` row whose `lot` is its own id, with `date_expires`,
+  `CREDIT_KIND_GRANTED` row whose `lot` is its own id, with `date_expired`,
   `reason` (`personal`) and `operator`, of a billing account or of one
   workspace (`workspace`; no billing account, so `Credit.billing_account` may
   be NULL since #43). What is spent of it (`APPLIED`), comes back to it

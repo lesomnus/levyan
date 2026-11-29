@@ -424,7 +424,7 @@ type Pool struct {
 	xxx_hidden_Granted       int64                  `protobuf:"varint,3,opt,name=granted"`
 	xxx_hidden_Left          string                 `protobuf:"bytes,4,opt,name=left"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_expired,json=dateExpired"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -489,9 +489,9 @@ func (x *Pool) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Pool) GetDateExpires() *timestamppb.Timestamp {
+func (x *Pool) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -516,8 +516,8 @@ func (x *Pool) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *Pool) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Pool) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Pool) HasDateEffective() bool {
@@ -527,19 +527,19 @@ func (x *Pool) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *Pool) HasDateExpires() bool {
+func (x *Pool) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Pool) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *Pool) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Pool) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 type Pool_builder struct {
@@ -554,9 +554,9 @@ type Pool_builder struct {
 	Granted int64
 	Left    string
 	// In force from `date_effective`; no period that begins from
-	// `date_expires` on takes from it.
+	// `date_expired` on takes from it.
 	DateEffective *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 }
 
 func (b0 Pool_builder) Build() *Pool {
@@ -568,7 +568,7 @@ func (b0 Pool_builder) Build() *Pool {
 	x.xxx_hidden_Granted = b.Granted
 	x.xxx_hidden_Left = b.Left
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	return m0
 }
 
@@ -585,7 +585,7 @@ type Allowance struct {
 	xxx_hidden_Meter         string                 `protobuf:"bytes,2,opt,name=meter"`
 	xxx_hidden_Quantity      int64                  `protobuf:"varint,3,opt,name=quantity"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_expired,json=dateExpired"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -643,9 +643,9 @@ func (x *Allowance) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Allowance) GetDateExpires() *timestamppb.Timestamp {
+func (x *Allowance) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -666,8 +666,8 @@ func (x *Allowance) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *Allowance) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Allowance) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Allowance) HasDateEffective() bool {
@@ -677,19 +677,19 @@ func (x *Allowance) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *Allowance) HasDateExpires() bool {
+func (x *Allowance) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Allowance) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *Allowance) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Allowance) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 type Allowance_builder struct {
@@ -701,10 +701,10 @@ type Allowance_builder struct {
 	Meter string
 	// How much more each period includes, in the meter's unit.
 	Quantity int64
-	// In force from `date_effective`, and until `date_expires` when it says
+	// In force from `date_effective`, and until `date_expired` when it says
 	// one: unset is until an operator ends it.
 	DateEffective *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 }
 
 func (b0 Allowance_builder) Build() *Allowance {
@@ -715,7 +715,7 @@ func (b0 Allowance_builder) Build() *Allowance {
 	x.xxx_hidden_Meter = b.Meter
 	x.xxx_hidden_Quantity = b.Quantity
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	return m0
 }
 
@@ -2135,13 +2135,13 @@ const file_levyan_v1_billing_proto_rawDesc = "" +
 	"\agranted\x18\x03 \x01(\x03R\agranted\x12\x12\n" +
 	"\x04left\x18\x04 \x01(\tR\x04left\x12A\n" +
 	"\x0edate_effective\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12=\n" +
-	"\fdate_expires\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\"\xcf\x01\n" +
+	"\fdate_expired\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\"\xcf\x01\n" +
 	"\tAllowance\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05meter\x18\x02 \x01(\tR\x05meter\x12\x1a\n" +
 	"\bquantity\x18\x03 \x01(\x03R\bquantity\x12A\n" +
 	"\x0edate_effective\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12=\n" +
-	"\fdate_expires\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\"\x8e\x01\n" +
+	"\fdate_expired\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\"\x8e\x01\n" +
 	"\x06Period\x129\n" +
 	"\n" +
 	"date_start\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
@@ -2256,9 +2256,9 @@ var file_levyan_v1_billing_proto_depIdxs = []int32{
 	5,  // 5: levyan.v1.Usage.allowances:type_name -> levyan.v1.Allowance
 	4,  // 6: levyan.v1.Usage.pools:type_name -> levyan.v1.Pool
 	17, // 7: levyan.v1.Pool.date_effective:type_name -> google.protobuf.Timestamp
-	17, // 8: levyan.v1.Pool.date_expires:type_name -> google.protobuf.Timestamp
+	17, // 8: levyan.v1.Pool.date_expired:type_name -> google.protobuf.Timestamp
 	17, // 9: levyan.v1.Allowance.date_effective:type_name -> google.protobuf.Timestamp
-	17, // 10: levyan.v1.Allowance.date_expires:type_name -> google.protobuf.Timestamp
+	17, // 10: levyan.v1.Allowance.date_expired:type_name -> google.protobuf.Timestamp
 	17, // 11: levyan.v1.Period.date_start:type_name -> google.protobuf.Timestamp
 	17, // 12: levyan.v1.Period.date_end:type_name -> google.protobuf.Timestamp
 	11, // 13: levyan.v1.GetStatementResponse.statement:type_name -> levyan.v1.Statement

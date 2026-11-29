@@ -293,7 +293,7 @@ type Key struct {
 	Id          string     `json:"id"`
 	Alias       string     `json:"alias"`
 	Desc        string     `json:"desc,omitempty"`
-	DateExpires *time.Time `json:"date_expires,omitempty"`
+	DateExpired *time.Time `json:"date_expired,omitempty"`
 	DateCreated time.Time  `json:"date_created"`
 	DateRevoked *time.Time `json:"date_revoked,omitempty"`
 }
@@ -357,7 +357,7 @@ func productOf(t *ent.Tenant) Product {
 func keyOf(v *ent.ServiceKey) Key {
 	return Key{
 		Id: pdid.Id(v.Id).String(), Alias: v.Alias, Desc: v.Desc,
-		DateExpires: v.DateExpires, DateCreated: v.DateCreated, DateRevoked: v.DateErased,
+		DateExpired: v.DateExpired, DateCreated: v.DateCreated, DateRevoked: v.DateErased,
 	}
 }
 
@@ -506,7 +506,7 @@ func (a *Routes) issue(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Alias       string     `json:"alias"`
 		Desc        string     `json:"desc"`
-		DateExpires *time.Time `json:"date_expires"`
+		DateExpired *time.Time `json:"date_expired"`
 	}
 	if !read(w, r, &in) {
 		return
@@ -516,7 +516,7 @@ func (a *Routes) issue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, v, err := keys.Issue(ctx, a.S.Ungated, levyan.TenantRef_builder{Id: t.Id[:]}.Build(), strings.TrimSpace(in.Alias), strings.TrimSpace(in.Desc), in.DateExpires)
+	token, v, err := keys.Issue(ctx, a.S.Ungated, levyan.TenantRef_builder{Id: t.Id[:]}.Build(), strings.TrimSpace(in.Alias), strings.TrimSpace(in.Desc), in.DateExpired)
 	if err != nil {
 		fail(w, r, err)
 		return

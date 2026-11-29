@@ -34,7 +34,7 @@ message CreditAddRequest {
   google.protobuf.Timestamp date_created = 15;
   WorkspaceRef workspace = 17;
   bytes lot = 18 [(orm.field) = {type: TYPE_UUID}];
-  google.protobuf.Timestamp date_expires = 19;
+  google.protobuf.Timestamp date_expired = 19;
   string reason = 20;
   OperatorRef operator = 21;
 }
@@ -63,7 +63,7 @@ message CreditSelect {
   bool date_created = 15;
   WorkspaceSelect workspace = 17;
   bool lot = 18;
-  bool date_expires = 19;
+  bool date_expired = 19;
   bool reason = 20;
   OperatorSelect operator = 21;
 }

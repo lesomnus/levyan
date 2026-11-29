@@ -50,7 +50,7 @@ func (r Rater) Taps(ctx context.Context, product, ws uuid.UUID) (*Taps, error) {
 
 	ps, err := r.Db.Pool.Query().
 		Where(entpool.TenantId(product), entpool.WorkspaceId(ws)).
-		Order(ent.Asc(entpool.FieldDateExpires), ent.Asc(entpool.FieldId)).
+		Order(ent.Asc(entpool.FieldDateExpired), ent.Asc(entpool.FieldId)).
 		All(ctx)
 	if err != nil || len(ps) == 0 {
 		return out, err
@@ -166,7 +166,7 @@ func (t *Taps) For(m uuid.UUID, p rating.Period) []rating.Pool {
 			Id:      pdid.Id(v.Id),
 			Left:    t.left(v, at(p.Start)),
 			From:    ledger.Moment(v.DateEffective),
-			Expires: ledger.Moment(v.DateExpires),
+			Expires: ledger.Moment(v.DateExpired),
 		})
 	}
 
@@ -255,13 +255,13 @@ func (t *Taps) InForce(p rating.Period) []PoolLeft {
 	out := []PoolLeft{}
 	for _, vs := range t.pools {
 		for _, v := range vs {
-			if ledger.Moment(v.DateEffective).Before(p.End) && ledger.Moment(v.DateExpires).After(p.Start) {
+			if ledger.Moment(v.DateEffective).Before(p.End) && ledger.Moment(v.DateExpired).After(p.Start) {
 				out = append(out, PoolLeft{Row: v, Left: t.Left(v.Id)})
 			}
 		}
 	}
 	slices.SortFunc(out, func(a, b PoolLeft) int {
-		if c := a.Row.DateExpires.Compare(b.Row.DateExpires); c != 0 {
+		if c := a.Row.DateExpired.Compare(b.Row.DateExpired); c != 0 {
 			return c
 		}
 		return slices.Compare(a.Row.Id[:], b.Row.Id[:])

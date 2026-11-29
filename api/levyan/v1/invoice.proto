@@ -167,7 +167,7 @@ message InvoiceCredit {
   // The workspace whose lines alone it paid, for a workspace's; and when it
   // expires.
   string workspace = 3;
-  google.protobuf.Timestamp date_expires = 4;
+  google.protobuf.Timestamp date_expired = 4;
 }
 
 // Credit is money an operator granted -- of a promotion, of a contract --
@@ -193,7 +193,7 @@ message Credit {
   string currency = 6;
 
   // When it expires, and when it was granted.
-  google.protobuf.Timestamp date_expires = 7;
+  google.protobuf.Timestamp date_expired = 7;
   google.protobuf.Timestamp date_created = 8;
 }
 

@@ -316,18 +316,18 @@ outbox 행은 파기되는 워크스페이스의 행이 아니라 배포의 것�
 ### 읽는 곳
 
 - **워크스페이스의 사용량**: 제품 키로 `BillingService.GetUsage(workspace)`.
-  - `usage.allowances`: 지금 기간에 효력이 있는 추가 무료량. 미터(`meter`), 기간마다 더 주는 양(`quantity`), 시작(`date_effective`)과 끝(`date_expires`, 없으면 끝날 때까지).
+  - `usage.allowances`: 지금 기간에 효력이 있는 추가 무료량. 미터(`meter`), 기간마다 더 주는 양(`quantity`), 시작(`date_effective`)과 끝(`date_expired`, 없으면 끝날 때까지).
   - 줄(`lines[]`)의 `allowance`: 이 기간에 추가 무료량이 준 것(효력이 있던 몫). `included`는 가격의 무료량과 추가 무료량을 합한 것이다. 그래서 `usage` − `included`가 `billable`이다(사용량이 무료량보다 작으면 0).
   - 줄의 `parts[]`: 가격 버전과 추가 무료량이 같던 구간마다 하나다. `included`는 가격의 무료량, `allowance`는 그 구간의 추가 무료량, `allowances`는 그 id다. `pooled`는 그 구간의 청구량에서 사용량 크레딧이 뺀 몫이다.
-  - `usage.pools`: 이 기간이 쓸 수 있는 사용량 크레딧이다. 미터, 준 양(`granted`), 닫힌 기간들이 쓰고 남은 양(`left`), 시작(`date_effective`)과 만료(`date_expires`)가 있다.
+  - `usage.pools`: 이 기간이 쓸 수 있는 사용량 크레딧이다. 미터, 준 양(`granted`), 닫힌 기간들이 쓰고 남은 양(`left`), 시작(`date_effective`)과 만료(`date_expired`)가 있다.
   - 줄의 `pooled`와 `pools[]`(`pool`, `taken`): 이 기간의 청구량에서 사용량 크레딧이 빼는 양이다. 단가를 곱하는 것은 `billable` − `pooled`다. 이번 기간이 끝나면 남을 양은 `left` − (이 기간의 `taken`)이다.
   - 닫은 기간의 내역(`ListStatements`, `GetStatement`)의 줄도 같다.
 - **지불자가 읽는 내역**: 대신 부르는 `PayerService.ListStatements`, `GetStatement`(4장의 "청구서의 줄"). 그 결제 계정이 낸 기간의 내역이고, 줄은 위와 같다.
-- **워크스페이스의 크레딧**: 제품 키로 `WorkspaceService.GetPayer(workspace)`의 `payer.credits`. 그 워크스페이스에 준 크레딧 중 남은 것이다. 남은 금액(`left`), 준 금액(`granted`), 통화, 만료(`date_expires`)가 있다.
+- **워크스페이스의 크레딧**: 제품 키로 `WorkspaceService.GetPayer(workspace)`의 `payer.credits`. 그 워크스페이스에 준 크레딧 중 남은 것이다. 남은 금액(`left`), 준 금액(`granted`), 통화, 만료(`date_expired`)가 있다.
 - **지불자의 결제 화면**: 대신 부르는 `PayerService.GetBillingAccount(id)`.
   - `credits`: 그 결제 계정의 다음 청구서가 쓸 수 있는 크레딧이다. 그 결제 계정의 것과, 그 결제 계정이 지금(또는 다음 기간부터) 내는 워크스페이스의 것이고, 만료가 빠른 것부터다. 만료일이 지났어도 아직 청구되지 않은 그 전 기간이 있으면 남아 있다("12월 청구서에 쓰입니다"). 워크스페이스의 것은 `workspace`가, 결제 계정의 것은 `billing_account`가 있다.
   - `balance`: 그 제품에서 그 결제 계정이 돌려받을 잔액이다(음수 청구서, 정정 청구, 더 낸 돈). 만료가 없고, 크레딧 뒤에 쓴다.
-- **청구서**: `PayerService.GetInvoice(id)`의 `invoice.credited`(크레딧이 낸 합계)와 `invoice.credits`(무엇이 얼마를 냈는지). 크레딧마다 하나이고(`credit`, `workspace`, `date_expires`), 잔액이 낸 것은 `credit`이 비어 있다. 채널에 청구한 것은 `due`다.
+- **청구서**: `PayerService.GetInvoice(id)`의 `invoice.credited`(크레딧이 낸 합계)와 `invoice.credits`(무엇이 얼마를 냈는지). 크레딧마다 하나이고(`credit`, `workspace`, `date_expired`), 잔액이 낸 것은 `credit`이 비어 있다. 채널에 청구한 것은 `due`다.
 - 금액은 모두 통화의 최소 단위 정수다(원, 센트). 사용량과 무료량은 소수점 아래 6자리까지의 10진수 문자열이다.
 
 ### 무엇을 언제 보여 주는가
@@ -337,7 +337,7 @@ outbox 행은 파기되는 워크스페이스의 행이 아니라 배포의 것�
 | 추가 무료량이 있을 때 | 사용량 화면 | 워크스페이스의 소유자, 지불자 | "프로모션 무료량 +500 (자산, 2027년 4월 30일까지)". 줄마다 "무료 100 + 프로모션 338.7". `allowance`가 0이 아닌 줄에 표시한다 |
 | 사용량 크레딧이 있을 때 | 사용량 화면 | 워크스페이스의 소유자, 지불자 | "사용량 크레딧 자산·월 10,000 중 9,300 남음 (2027년 11월 1일 만료)". 줄마다 "청구 대상 700 중 크레딧에서 700". 남은 양이 이번 기간에 다 쓰일 것 같으면 알린다 |
 | 금액 크레딧이 있을 때 | 결제 화면 | 지불자 | "크레딧 70,000원 남음 (2027년 11월 1일 만료)". 워크스페이스의 것은 그 워크스페이스의 라벨과 함께. 잔액은 "만료 없음" |
-| 만료가 가까울 때(앱이 정한다, 예: 30일 전) | 결제 화면, 배너 | 지불자 | "크레딧 30,000원이 곧 만료됩니다". levyan은 알리지 않는다. 앱이 `credits[].date_expires`로 판단한다 |
+| 만료가 가까울 때(앱이 정한다, 예: 30일 전) | 결제 화면, 배너 | 지불자 | "크레딧 30,000원이 곧 만료됩니다". levyan은 알리지 않는다. 앱이 `credits[].date_expired`로 판단한다 |
 | 청구서를 볼 때 | 청구서 | 지불자 | 합계, "크레딧 −50,000원"(`credits[]`마다, 잔액은 따로), 청구 금액(`due`) |
 | 청구서의 줄을 볼 때 | 청구서 | 지불자 | 그 줄의 내역(`PayerService.GetStatement(line.statement)`): 미터마다 사용량, 무료(가격의 무료량 + 프로모션), 사용량 크레딧이 뺀 것, 유료(`billable` − `pooled`), 금액 |
 | 워크스페이스 관리 화면 | 워크스페이스 | 소유자 | 그 워크스페이스에 준 크레딧(`GetPayer`의 `payer.credits`) |

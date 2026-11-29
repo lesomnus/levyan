@@ -50,7 +50,7 @@ func (r *Reconciler) grants(ctx context.Context, p *pass) ([]Found, error) {
 				entgrant.TenantId(t.Id),
 				entgrant.DateErasedIsNil(),
 				entgrant.DateEffectiveLTE(p.now),
-				entgrant.Or(entgrant.Renews(true), entgrant.DateExpiresGT(p.now)),
+				entgrant.Or(entgrant.Renews(true), entgrant.DateExpiredGT(p.now)),
 			).
 			Order(ent.Asc(entgrant.FieldDateCreated), ent.Asc(entgrant.FieldId)).
 			All(ctx)

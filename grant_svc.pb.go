@@ -32,7 +32,7 @@ type GrantAddRequest struct {
 	xxx_hidden_Value         GrantValue             `protobuf:"varint,9,opt,name=value,enum=levyan.GrantValue"`
 	xxx_hidden_Limit         int64                  `protobuf:"varint,10,opt,name=limit"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateCreated   *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	xxx_hidden_Version       uint64                 `protobuf:"varint,16,opt,name=version"`
 	xxx_hidden_Source        GrantSource            `protobuf:"varint,17,opt,name=source,enum=levyan.GrantSource"`
@@ -125,9 +125,9 @@ func (x *GrantAddRequest) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *GrantAddRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *GrantAddRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -203,8 +203,8 @@ func (x *GrantAddRequest) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *GrantAddRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *GrantAddRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *GrantAddRequest) SetDateCreated(v *timestamppb.Timestamp) {
@@ -255,11 +255,11 @@ func (x *GrantAddRequest) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *GrantAddRequest) HasDateExpires() bool {
+func (x *GrantAddRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *GrantAddRequest) HasDateCreated() bool {
@@ -286,8 +286,8 @@ func (x *GrantAddRequest) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *GrantAddRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *GrantAddRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *GrantAddRequest) ClearDateCreated() {
@@ -305,7 +305,7 @@ type GrantAddRequest_builder struct {
 	Value         GrantValue
 	Limit         int64
 	DateEffective *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 	DateCreated   *timestamppb.Timestamp
 	Version       uint64
 	Source        GrantSource
@@ -328,7 +328,7 @@ func (b0 GrantAddRequest_builder) Build() *GrantAddRequest {
 	x.xxx_hidden_Value = b.Value
 	x.xxx_hidden_Limit = b.Limit
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateCreated = b.DateCreated
 	x.xxx_hidden_Version = b.Version
 	x.xxx_hidden_Source = b.Source
@@ -566,7 +566,7 @@ type GrantSelect struct {
 	xxx_hidden_Value         bool                   `protobuf:"varint,9,opt,name=value"`
 	xxx_hidden_Limit         bool                   `protobuf:"varint,10,opt,name=limit"`
 	xxx_hidden_DateEffective bool                   `protobuf:"varint,11,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   bool                   `protobuf:"varint,12,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   bool                   `protobuf:"varint,12,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateUpdated   bool                   `protobuf:"varint,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased    bool                   `protobuf:"varint,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated   bool                   `protobuf:"varint,15,opt,name=date_created,json=dateCreated"`
@@ -661,9 +661,9 @@ func (x *GrantSelect) GetDateEffective() bool {
 	return false
 }
 
-func (x *GrantSelect) GetDateExpires() bool {
+func (x *GrantSelect) GetDateExpired() bool {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return false
 }
@@ -755,8 +755,8 @@ func (x *GrantSelect) SetDateEffective(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 16)
 }
 
-func (x *GrantSelect) SetDateExpires(v bool) {
-	x.xxx_hidden_DateExpires = v
+func (x *GrantSelect) SetDateExpired(v bool) {
+	x.xxx_hidden_DateExpired = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 16)
 }
 
@@ -851,7 +851,7 @@ func (x *GrantSelect) HasDateEffective() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
 }
 
-func (x *GrantSelect) HasDateExpires() bool {
+func (x *GrantSelect) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
@@ -945,9 +945,9 @@ func (x *GrantSelect) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = false
 }
 
-func (x *GrantSelect) ClearDateExpires() {
+func (x *GrantSelect) ClearDateExpired() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
-	x.xxx_hidden_DateExpires = false
+	x.xxx_hidden_DateExpired = false
 }
 
 func (x *GrantSelect) ClearDateUpdated() {
@@ -996,7 +996,7 @@ type GrantSelect_builder struct {
 	Value         *bool
 	Limit         *bool
 	DateEffective *bool
-	DateExpires   *bool
+	DateExpired   *bool
 	DateUpdated   *bool
 	DateErased    *bool
 	DateCreated   *bool
@@ -1036,9 +1036,9 @@ func (b0 GrantSelect_builder) Build() *GrantSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 16)
 		x.xxx_hidden_DateEffective = *b.DateEffective
 	}
-	if b.DateExpires != nil {
+	if b.DateExpired != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 16)
-		x.xxx_hidden_DateExpires = *b.DateExpires
+		x.xxx_hidden_DateExpired = *b.DateExpired
 	}
 	if b.DateUpdated != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 16)
@@ -1074,7 +1074,7 @@ func (b0 GrantSelect_builder) Build() *GrantSelect {
 type GrantPatchRequest struct {
 	state                       protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref              *GrantRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_DateExpires      *timestamppb.Timestamp `protobuf:"bytes,24,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired      *timestamppb.Timestamp `protobuf:"bytes,24,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateUpdated      *timestamppb.Timestamp `protobuf:"bytes,26,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateUpdatedForce bool                   `protobuf:"varint,27,opt,name=date_updated_force,json=dateUpdatedForce"`
 	xxx_hidden_Version          uint64                 `protobuf:"varint,32,opt,name=version"`
@@ -1117,9 +1117,9 @@ func (x *GrantPatchRequest) GetRef() *GrantRef {
 	return nil
 }
 
-func (x *GrantPatchRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *GrantPatchRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -1156,8 +1156,8 @@ func (x *GrantPatchRequest) SetRef(v *GrantRef) {
 	x.xxx_hidden_Ref = v
 }
 
-func (x *GrantPatchRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *GrantPatchRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *GrantPatchRequest) SetDateUpdated(v *timestamppb.Timestamp) {
@@ -1186,11 +1186,11 @@ func (x *GrantPatchRequest) HasRef() bool {
 	return x.xxx_hidden_Ref != nil
 }
 
-func (x *GrantPatchRequest) HasDateExpires() bool {
+func (x *GrantPatchRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *GrantPatchRequest) HasDateUpdated() bool {
@@ -1225,8 +1225,8 @@ func (x *GrantPatchRequest) ClearRef() {
 	x.xxx_hidden_Ref = nil
 }
 
-func (x *GrantPatchRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *GrantPatchRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *GrantPatchRequest) ClearDateUpdated() {
@@ -1252,7 +1252,7 @@ type GrantPatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Ref         *GrantRef
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// The version this update requires the stored date_updated to be.
 	// It is a precondition, not a write: the update applies only if the row
 	// still holds this value, and the server stamps the new version itself.
@@ -1276,7 +1276,7 @@ func (b0 GrantPatchRequest_builder) Build() *GrantPatchRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateUpdated = b.DateUpdated
 	if b.DateUpdatedForce != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
@@ -1708,7 +1708,7 @@ const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\x05limit\x18\n" +
 	" \x01(\x03B\x05\xaa\x01\x02\b\x02R\x05limit\x12A\n" +
 	"\x0edate_effective\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12=\n" +
-	"\fdate_expires\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12=\n" +
+	"\fdate_expired\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12\x1f\n" +
 	"\aversion\x18\x10 \x01(\x04B\x05\xaa\x01\x02\b\x02R\aversion\x122\n" +
 	"\x06source\x18\x11 \x01(\x0e2\x13.levyan.GrantSourceB\x05\xaa\x01\x02\b\x02R\x06source\x12\x19\n" +
@@ -1730,7 +1730,7 @@ const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\x05limit\x18\n" +
 	" \x01(\bR\x05limit\x12%\n" +
 	"\x0edate_effective\x18\v \x01(\bR\rdateEffective\x12!\n" +
-	"\fdate_expires\x18\f \x01(\bR\vdateExpires\x12!\n" +
+	"\fdate_expired\x18\f \x01(\bR\vdateExpired\x12!\n" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
@@ -1741,7 +1741,7 @@ const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\x06renews\x18\x13 \x01(\bR\x06renews\"\x95\x02\n" +
 	"\x11GrantPatchRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.GrantRefR\x03ref\x12=\n" +
-	"\fdate_expires\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12=\n" +
+	"\fdate_expired\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x18\n" +
 	"\aversion\x18  \x01(\x04R\aversion\x12\x16\n" +
@@ -1792,7 +1792,7 @@ var file_levyan_grant_svc_g_proto_depIdxs = []int32{
 	10, // 1: levyan.GrantAddRequest.workspace:type_name -> levyan.WorkspaceRef
 	11, // 2: levyan.GrantAddRequest.value:type_name -> levyan.GrantValue
 	12, // 3: levyan.GrantAddRequest.date_effective:type_name -> google.protobuf.Timestamp
-	12, // 4: levyan.GrantAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	12, // 4: levyan.GrantAddRequest.date_expired:type_name -> google.protobuf.Timestamp
 	12, // 5: levyan.GrantAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	13, // 6: levyan.GrantAddRequest.source:type_name -> levyan.GrantSource
 	2,  // 7: levyan.GrantGetRequest.ref:type_name -> levyan.GrantRef
@@ -1800,7 +1800,7 @@ var file_levyan_grant_svc_g_proto_depIdxs = []int32{
 	14, // 9: levyan.GrantSelect.tenant:type_name -> levyan.TenantSelect
 	15, // 10: levyan.GrantSelect.workspace:type_name -> levyan.WorkspaceSelect
 	2,  // 11: levyan.GrantPatchRequest.ref:type_name -> levyan.GrantRef
-	12, // 12: levyan.GrantPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	12, // 12: levyan.GrantPatchRequest.date_expired:type_name -> google.protobuf.Timestamp
 	12, // 13: levyan.GrantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
 	8,  // 14: levyan.GrantListRequest.filters:type_name -> levyan.GrantFilter
 	3,  // 15: levyan.GrantListRequest.select:type_name -> levyan.GrantSelect

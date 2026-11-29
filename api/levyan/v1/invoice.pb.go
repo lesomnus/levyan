@@ -1395,7 +1395,7 @@ type InvoiceCredit struct {
 	xxx_hidden_Credit      string                 `protobuf:"bytes,1,opt,name=credit"`
 	xxx_hidden_Amount      int64                  `protobuf:"varint,2,opt,name=amount"`
 	xxx_hidden_Workspace   string                 `protobuf:"bytes,3,opt,name=workspace"`
-	xxx_hidden_DateExpires *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_expired,json=dateExpired"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -1446,9 +1446,9 @@ func (x *InvoiceCredit) GetWorkspace() string {
 	return ""
 }
 
-func (x *InvoiceCredit) GetDateExpires() *timestamppb.Timestamp {
+func (x *InvoiceCredit) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -1465,19 +1465,19 @@ func (x *InvoiceCredit) SetWorkspace(v string) {
 	x.xxx_hidden_Workspace = v
 }
 
-func (x *InvoiceCredit) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *InvoiceCredit) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
-func (x *InvoiceCredit) HasDateExpires() bool {
+func (x *InvoiceCredit) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
-func (x *InvoiceCredit) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *InvoiceCredit) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 type InvoiceCredit_builder struct {
@@ -1490,7 +1490,7 @@ type InvoiceCredit_builder struct {
 	// The workspace whose lines alone it paid, for a workspace's; and when it
 	// expires.
 	Workspace   string
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 }
 
 func (b0 InvoiceCredit_builder) Build() *InvoiceCredit {
@@ -1500,7 +1500,7 @@ func (b0 InvoiceCredit_builder) Build() *InvoiceCredit {
 	x.xxx_hidden_Credit = b.Credit
 	x.xxx_hidden_Amount = b.Amount
 	x.xxx_hidden_Workspace = b.Workspace
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	return m0
 }
 
@@ -1519,7 +1519,7 @@ type Credit struct {
 	xxx_hidden_Granted        int64                  `protobuf:"varint,4,opt,name=granted"`
 	xxx_hidden_Left           int64                  `protobuf:"varint,5,opt,name=left"`
 	xxx_hidden_Currency       string                 `protobuf:"bytes,6,opt,name=currency"`
-	xxx_hidden_DateExpires    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateCreated    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_created,json=dateCreated"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
@@ -1592,9 +1592,9 @@ func (x *Credit) GetCurrency() string {
 	return ""
 }
 
-func (x *Credit) GetDateExpires() *timestamppb.Timestamp {
+func (x *Credit) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -1630,19 +1630,19 @@ func (x *Credit) SetCurrency(v string) {
 	x.xxx_hidden_Currency = v
 }
 
-func (x *Credit) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Credit) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Credit) SetDateCreated(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateCreated = v
 }
 
-func (x *Credit) HasDateExpires() bool {
+func (x *Credit) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Credit) HasDateCreated() bool {
@@ -1652,8 +1652,8 @@ func (x *Credit) HasDateCreated() bool {
 	return x.xxx_hidden_DateCreated != nil
 }
 
-func (x *Credit) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Credit) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *Credit) ClearDateCreated() {
@@ -1675,7 +1675,7 @@ type Credit_builder struct {
 	Left     int64
 	Currency string
 	// When it expires, and when it was granted.
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	DateCreated *timestamppb.Timestamp
 }
 
@@ -1689,7 +1689,7 @@ func (b0 Credit_builder) Build() *Credit {
 	x.xxx_hidden_Granted = b.Granted
 	x.xxx_hidden_Left = b.Left
 	x.xxx_hidden_Currency = b.Currency
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
 }
@@ -2349,7 +2349,7 @@ const file_levyan_v1_invoice_proto_rawDesc = "" +
 	"\x06credit\x18\x01 \x01(\tR\x06credit\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\x03R\x06amount\x12\x1c\n" +
 	"\tworkspace\x18\x03 \x01(\tR\tworkspace\x12=\n" +
-	"\fdate_expires\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\"\xa7\x02\n" +
+	"\fdate_expired\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\"\xa7\x02\n" +
 	"\x06Credit\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n" +
 	"\tworkspace\x18\x02 \x01(\tR\tworkspace\x12'\n" +
@@ -2357,7 +2357,7 @@ const file_levyan_v1_invoice_proto_rawDesc = "" +
 	"\agranted\x18\x04 \x01(\x03R\agranted\x12\x12\n" +
 	"\x04left\x18\x05 \x01(\x03R\x04left\x12\x1a\n" +
 	"\bcurrency\x18\x06 \x01(\tR\bcurrency\x12=\n" +
-	"\fdate_expires\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12=\n" +
+	"\fdate_expired\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
 	"\fdate_created\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"\xc3\x03\n" +
 	"\aDunning\x12\x18\n" +
 	"\ainvoice\x18\x01 \x01(\tR\ainvoice\x12'\n" +
@@ -2453,8 +2453,8 @@ var file_levyan_v1_invoice_proto_depIdxs = []int32{
 	20, // 13: levyan.v1.Invoice.date_settled:type_name -> google.protobuf.Timestamp
 	17, // 14: levyan.v1.Invoice.lines:type_name -> levyan.v1.InvoiceLine
 	14, // 15: levyan.v1.Invoice.credits:type_name -> levyan.v1.InvoiceCredit
-	20, // 16: levyan.v1.InvoiceCredit.date_expires:type_name -> google.protobuf.Timestamp
-	20, // 17: levyan.v1.Credit.date_expires:type_name -> google.protobuf.Timestamp
+	20, // 16: levyan.v1.InvoiceCredit.date_expired:type_name -> google.protobuf.Timestamp
+	20, // 17: levyan.v1.Credit.date_expired:type_name -> google.protobuf.Timestamp
 	20, // 18: levyan.v1.Credit.date_created:type_name -> google.protobuf.Timestamp
 	1,  // 19: levyan.v1.Dunning.kind:type_name -> levyan.v1.DeclineKind
 	20, // 20: levyan.v1.Dunning.date_failed:type_name -> google.protobuf.Timestamp

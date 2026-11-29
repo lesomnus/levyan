@@ -27,7 +27,7 @@ message ServiceKeyAddRequest {
   string alias = 4 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
   bytes secret = 8 [features.field_presence = IMPLICIT];
-  google.protobuf.Timestamp date_expires = 9;
+  google.protobuf.Timestamp date_expired = 9;
   google.protobuf.Timestamp date_created = 15;
 }
 
@@ -55,7 +55,7 @@ message ServiceKeySelect {
   bool alias = 4;
   bool desc = 6;
   bool secret = 8;
-  bool date_expires = 9;
+  bool date_expired = 9;
   bool date_erased = 14;
   bool date_created = 15;
 }

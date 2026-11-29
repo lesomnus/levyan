@@ -31,23 +31,23 @@ func (_u *AllowanceUpdate) Where(ps ...predicate.Allowance) *AllowanceUpdate {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *AllowanceUpdate) SetDateExpires(v time.Time) *AllowanceUpdate {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *AllowanceUpdate) SetDateExpired(v time.Time) *AllowanceUpdate {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *AllowanceUpdate) SetNillableDateExpires(v *time.Time) *AllowanceUpdate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *AllowanceUpdate) SetNillableDateExpired(v *time.Time) *AllowanceUpdate {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *AllowanceUpdate) ClearDateExpires() *AllowanceUpdate {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *AllowanceUpdate) ClearDateExpired() *AllowanceUpdate {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -197,14 +197,14 @@ func (_u *AllowanceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DateEffectiveCleared() {
 		_spec.ClearField(allowance.FieldDateEffective, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(allowance.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(allowance.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allowance.FieldDateExpires); ok {
-		_spec.SetField(allowance.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(allowance.FieldDateExpired); ok {
+		_spec.SetField(allowance.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(allowance.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(allowance.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(allowance.FieldDateUpdated, field.TypeTime, value)
@@ -281,23 +281,23 @@ type AllowanceUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *AllowanceUpdateOne) SetDateExpires(v time.Time) *AllowanceUpdateOne {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *AllowanceUpdateOne) SetDateExpired(v time.Time) *AllowanceUpdateOne {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *AllowanceUpdateOne) SetNillableDateExpires(v *time.Time) *AllowanceUpdateOne {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *AllowanceUpdateOne) SetNillableDateExpired(v *time.Time) *AllowanceUpdateOne {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *AllowanceUpdateOne) ClearDateExpires() *AllowanceUpdateOne {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *AllowanceUpdateOne) ClearDateExpired() *AllowanceUpdateOne {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -477,14 +477,14 @@ func (_u *AllowanceUpdateOne) sqlSave(ctx context.Context) (_node *Allowance, er
 	if _u.mutation.DateEffectiveCleared() {
 		_spec.ClearField(allowance.FieldDateEffective, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(allowance.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(allowance.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allowance.FieldDateExpires); ok {
-		_spec.SetField(allowance.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(allowance.FieldDateExpired); ok {
+		_spec.SetField(allowance.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(allowance.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(allowance.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(allowance.FieldDateUpdated, field.TypeTime, value)

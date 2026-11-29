@@ -112,7 +112,7 @@ message Credit {
   // When a lot expires, which every grant says: nothing of it is spent from
   // then on, and what is left of it is taken (`CREDIT_KIND_EXPIRED`). Unset
   // on every other movement.
-  google.protobuf.Timestamp date_expires = 19 [(orm.field) = {
+  google.protobuf.Timestamp date_expired = 19 [(orm.field) = {
     nullable: true
     immutable: true
   }];

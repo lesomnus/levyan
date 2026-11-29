@@ -363,8 +363,8 @@ func admitCredit(ctx context.Context, req *levyan.CreditAddRequest) (*levyan.Cre
 			return nil, pderr.Invalidf("lot", "a grant is a lot of its own, by its own identifier")
 		case (req.GetBillingAccount() == nil) == (req.GetWorkspace() == nil):
 			return nil, pderr.Invalidf("billing_account", "a grant is a billing account's or a workspace's: one of the two")
-		case !req.HasDateExpires():
-			return nil, pderr.Invalidf("date_expires", "every grant expires")
+		case !req.HasDateExpired():
+			return nil, pderr.Invalidf("date_expired", "every grant expires")
 		case strings.TrimSpace(req.GetReason()) == "" || req.GetOperator() == nil:
 			return nil, pderr.Invalidf("reason", "a grant is an operator's, with why")
 		}
@@ -376,7 +376,7 @@ func admitCredit(ctx context.Context, req *levyan.CreditAddRequest) (*levyan.Cre
 		return nil, pderr.Invalidf("kind", "a movement of credit says where it comes from or goes")
 	}
 	switch {
-	case !granted && (req.GetWorkspace() != nil || req.HasDateExpires()):
+	case !granted && (req.GetWorkspace() != nil || req.HasDateExpired()):
 		return nil, pderr.Invalidf("workspace", "only a grant says whose it is and when it expires")
 	case !granted && kind != levyan.CreditKind_CREDIT_KIND_EXPIRED && req.GetBillingAccount() == nil:
 		return nil, pderr.Invalidf("billing_account", "a movement of the balance, or of what an invoice was paid with, is a billing account's")

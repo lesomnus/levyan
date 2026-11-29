@@ -24,8 +24,8 @@ const (
 	FieldDateCreated = "date_created"
 	// FieldLot holds the string denoting the lot field in the database.
 	FieldLot = "lot"
-	// FieldDateExpires holds the string denoting the date_expires field in the database.
-	FieldDateExpires = "date_expires"
+	// FieldDateExpired holds the string denoting the date_expired field in the database.
+	FieldDateExpired = "date_expired"
 	// FieldReason holds the string denoting the reason field in the database.
 	FieldReason = "reason"
 	// FieldTenantId holds the string denoting the tenant_id field in the database.
@@ -107,7 +107,7 @@ var Columns = []string{
 	FieldDateErased,
 	FieldDateCreated,
 	FieldLot,
-	FieldDateExpires,
+	FieldDateExpired,
 	FieldReason,
 	FieldTenantId,
 	FieldBillingAccountId,
@@ -170,9 +170,9 @@ func ByLot(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLot, opts...).ToFunc()
 }
 
-// ByDateExpires orders the results by the date_expires field.
-func ByDateExpires(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateExpires, opts...).ToFunc()
+// ByDateExpired orders the results by the date_expired field.
+func ByDateExpired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateExpired, opts...).ToFunc()
 }
 
 // ByReason orders the results by the reason field.

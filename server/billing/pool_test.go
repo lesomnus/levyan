@@ -232,7 +232,7 @@ func TestAPoolEndedIsTakenFromNoLonger(t *testing.T) {
 	w.At(on(2, 15))
 	got, err := w.S.Pools.Expire(w.Operator(context.Background(), "bob"), v, "프로모션 종료")
 	x.NoError(err)
-	x.True(got.DateExpires.Equal(on(2, 1)), "from the period now open")
+	x.True(got.DateExpired.Equal(on(2, 1)), "from the period now open")
 	x.Equal("프로모션 종료", got.EndReason)
 	x.Empty(w.usage(ws).GetPools(), "nothing February takes from")
 	_, err = w.S.Pools.Expire(w.Operator(context.Background(), "bob"), v, "again")
@@ -280,5 +280,5 @@ func TestWhatAPoolIsRefused(t *testing.T) {
 	vs, err := benefits.PoolsOf(context.Background(), w.S.Ent, w.id(w.loft))
 	x.NoError(err)
 	x.Len(vs, 1)
-	x.WithinDuration(on(2, 10).AddDate(1, 0, 0), vs[0].DateExpires, time.Second, "a year, unless said")
+	x.WithinDuration(on(2, 10).AddDate(1, 0, 0), vs[0].DateExpired, time.Second, "a year, unless said")
 }

@@ -134,7 +134,7 @@ type Credit struct {
 	xxx_hidden_DateCreated    *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	xxx_hidden_Workspace      *Workspace             `protobuf:"bytes,17,opt,name=workspace"`
 	xxx_hidden_Lot            []byte                 `protobuf:"bytes,18,opt,name=lot"`
-	xxx_hidden_DateExpires    *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired    *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Reason         string                 `protobuf:"bytes,20,opt,name=reason"`
 	xxx_hidden_Operator       *Operator              `protobuf:"bytes,21,opt,name=operator"`
 	unknownFields             protoimpl.UnknownFields
@@ -250,9 +250,9 @@ func (x *Credit) GetLot() []byte {
 	return nil
 }
 
-func (x *Credit) GetDateExpires() *timestamppb.Timestamp {
+func (x *Credit) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -325,8 +325,8 @@ func (x *Credit) SetLot(v []byte) {
 	x.xxx_hidden_Lot = v
 }
 
-func (x *Credit) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Credit) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Credit) SetReason(v string) {
@@ -386,11 +386,11 @@ func (x *Credit) HasWorkspace() bool {
 	return x.xxx_hidden_Workspace != nil
 }
 
-func (x *Credit) HasDateExpires() bool {
+func (x *Credit) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Credit) HasOperator() bool {
@@ -428,8 +428,8 @@ func (x *Credit) ClearWorkspace() {
 	x.xxx_hidden_Workspace = nil
 }
 
-func (x *Credit) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Credit) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *Credit) ClearOperator() {
@@ -469,7 +469,7 @@ type Credit_builder struct {
 	// When a lot expires, which every grant says: nothing of it is spent from
 	// then on, and what is left of it is taken (`CREDIT_KIND_EXPIRED`). Unset
 	// on every other movement.
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// Why an operator granted it, or ended it before it expired, in their
 	// words; empty on what nobody wrote by hand.
 	Reason string
@@ -494,7 +494,7 @@ func (b0 Credit_builder) Build() *Credit {
 	x.xxx_hidden_DateCreated = b.DateCreated
 	x.xxx_hidden_Workspace = b.Workspace
 	x.xxx_hidden_Lot = b.Lot
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_Reason = b.Reason
 	x.xxx_hidden_Operator = b.Operator
 	return m0
@@ -521,7 +521,7 @@ const file_levyan_credit_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated\x129\n" +
 	"\tworkspace\x18\x11 \x01(\v2\x11.levyan.WorkspaceB\b\xf2\x82\x16\x048\x01@\x01R\tworkspace\x12\"\n" +
 	"\x03lot\x18\x12 \x01(\fB\x10\xea\x82\x16\x06\x10@8\x01@\x01\xaa\xc1\x16\x02\x18\x00R\x03lot\x12G\n" +
-	"\fdate_expires\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampB\b\xea\x82\x16\x048\x01@\x01R\vdateExpires\x12'\n" +
+	"\fdate_expired\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampB\b\xea\x82\x16\x048\x01@\x01R\vdateExpired\x12'\n" +
 	"\x06reason\x18\x14 \x01(\tB\x0f\xea\x82\x16\x05@\x01\x82\x01\x00\xaa\xc1\x16\x02\x18\x01R\x06reason\x126\n" +
 	"\boperator\x18\x15 \x01(\v2\x10.levyan.OperatorB\b\xf2\x82\x16\x048\x01@\x01R\boperator:\xdc\x01\xca\xfc\x15\x96\x01\x12\x06\x82\x01\x00\x8a\x01\x00\x1a,\x12\x04page\x1a\n" +
 	"\n" +
@@ -575,7 +575,7 @@ var file_levyan_credit_proto_depIdxs = []int32{
 	6,  // 5: levyan.Credit.date_erased:type_name -> google.protobuf.Timestamp
 	6,  // 6: levyan.Credit.date_created:type_name -> google.protobuf.Timestamp
 	7,  // 7: levyan.Credit.workspace:type_name -> levyan.Workspace
-	6,  // 8: levyan.Credit.date_expires:type_name -> google.protobuf.Timestamp
+	6,  // 8: levyan.Credit.date_expired:type_name -> google.protobuf.Timestamp
 	8,  // 9: levyan.Credit.operator:type_name -> levyan.Operator
 	10, // [10:10] is the sub-list for method output_type
 	10, // [10:10] is the sub-list for method input_type

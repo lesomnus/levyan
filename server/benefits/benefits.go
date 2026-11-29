@@ -160,7 +160,7 @@ func (a Allowances) Give(ctx context.Context, v Give) (*ent.Allowance, error) {
 			req.SetDateEffective(timestamppb.New(ledger.Moment(v.From)))
 		}
 		if !v.Until.IsZero() {
-			req.SetDateExpires(timestamppb.New(ledger.Moment(v.Until)))
+			req.SetDateExpired(timestamppb.New(ledger.Moment(v.Until)))
 		}
 		_, err := s.Allowance().Add(ctx, req)
 		return err
@@ -198,12 +198,12 @@ func (a Allowances) End(ctx context.Context, id pdid.Id, reason string) (*ent.Al
 			return err
 		}
 		until := latest(a.now(), ledger.Moment(v.DateEffective))
-		if v.DateExpires != nil && !ledger.Moment(*v.DateExpires).After(until) {
-			return status.Errorf(codes.FailedPrecondition, "allowance %s is over already: it ended at %s", id, v.DateExpires.UTC().Format(time.RFC3339))
+		if v.DateExpired != nil && !ledger.Moment(*v.DateExpired).After(until) {
+			return status.Errorf(codes.FailedPrecondition, "allowance %s is over already: it ended at %s", id, v.DateExpired.UTC().Format(time.RFC3339))
 		}
 		_, err = s.Allowance().Patch(ctx, levyan.AllowancePatchRequest_builder{
 			Ref:              levyan.AllowanceRef_builder{Id: id.Bytes()}.Build(),
-			DateExpires:      timestamppb.New(until),
+			DateExpired:      timestamppb.New(until),
 			EndedBy:          levyan.OperatorRef_builder{Id: who.Bytes()}.Build(),
 			EndReason:        proto.String(reason),
 			DateUpdatedForce: proto.Bool(true),
@@ -263,7 +263,7 @@ func InForce(ctx context.Context, db *ent.Client, product, ws uuid.UUID, from, t
 			entallowance.TenantId(product),
 			entallowance.WorkspaceId(ws),
 			entallowance.DateEffectiveLT(to),
-			entallowance.Or(entallowance.DateExpiresIsNil(), entallowance.DateExpiresGT(from)),
+			entallowance.Or(entallowance.DateExpiredIsNil(), entallowance.DateExpiredGT(from)),
 		).
 		WithMeter().
 		Order(ent.Asc(entallowance.FieldDateEffective), ent.Asc(entallowance.FieldId)).

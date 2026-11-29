@@ -31,7 +31,7 @@ func (e *Grant) Proto() *levyan.Grant {
 	x.SetValue(levyan.GrantValue(e.Value))
 	x.SetLimit(e.Limit)
 	x.SetDateEffective(timestamppb.New(e.DateEffective))
-	x.SetDateExpires(timestamppb.New(e.DateExpires))
+	x.SetDateExpired(timestamppb.New(e.DateExpired))
 	x.SetDateUpdated(timestamppb.New(e.DateUpdated))
 	if e.DateErased != nil {
 		x.SetDateErased(timestamppb.New(*e.DateErased))

@@ -162,7 +162,7 @@ func (r *Reconciler) ledgerRows(ctx context.Context, p *pass) (*ledgerRows, erro
 	}
 	cs, err := p.db.Credit.Query().
 		Select(entcredit.FieldId, entcredit.FieldTenantId, entcredit.FieldBillingAccountId, entcredit.FieldInvoiceId, entcredit.FieldCreditNoteId,
-			entcredit.FieldKind, entcredit.FieldAmount, entcredit.FieldCurrency, entcredit.FieldLot, entcredit.FieldDateExpires, entcredit.FieldDateCreated).
+			entcredit.FieldKind, entcredit.FieldAmount, entcredit.FieldCurrency, entcredit.FieldLot, entcredit.FieldDateExpired, entcredit.FieldDateCreated).
 		All(ctx)
 	if err != nil {
 		return nil, err
@@ -447,8 +447,8 @@ func (r *Reconciler) credit(ctx context.Context, p *pass) ([]Found, error) {
 		// stamped by the operator's entry point, another process, whose
 		// clock is not the one that decides invoices.
 		expires := time.Time{}
-		if grant.DateExpires != nil {
-			expires = *grant.DateExpires
+		if grant.DateExpired != nil {
+			expires = *grant.DateExpired
 		}
 		sum, wrong := int64(0), []string{}
 		for _, c := range cs {

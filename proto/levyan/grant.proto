@@ -17,7 +17,7 @@ option go_package = "github.com/lesomnus/levyan";
 // transaction of the write it decides (payday#185, #7).
 //
 // It is **state**: every change to a grant is the whole of it again at a
-// greater `version`, and a grant is taken away by ending it -- `date_expires`
+// greater `version`, and a grant is taken away by ending it -- `date_expired`
 // moved to now -- never by deleting it. So the product applies what it hears
 // once, in any order, and a copy that missed something is put right by the
 // next thing it hears of the grant. Its identifier is never another grant's:
@@ -88,7 +88,7 @@ message Grant {
   // time, which is renewed when it can be. An Add says it: the server
   // refuses one that does not, rather than letting the default end a grant
   // as it is given (`server/grants`).
-  google.protobuf.Timestamp date_expires = 12 [(orm.field) = {default: ""}];
+  google.protobuf.Timestamp date_expired = 12 [(orm.field) = {default: ""}];
 
   // Stamped with every change, as `version` is moved on.
   google.protobuf.Timestamp date_updated = 13 [(orm.field) = {version: {}}];
@@ -169,7 +169,7 @@ message Grant {
             number: 19
           },
           {
-            name: "date_expires"
+            name: "date_expired"
             number: 12
           }
         ]

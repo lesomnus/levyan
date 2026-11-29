@@ -310,7 +310,7 @@ func (r Rater) Allowances(ctx context.Context, product, ws uuid.UUID, p rating.P
 			entallowance.TenantId(product),
 			entallowance.WorkspaceId(ws),
 			entallowance.DateEffectiveLT(p.End),
-			entallowance.Or(entallowance.DateExpiresIsNil(), entallowance.DateExpiresGT(p.Start)),
+			entallowance.Or(entallowance.DateExpiredIsNil(), entallowance.DateExpiredGT(p.Start)),
 		).
 		Order(ent.Asc(entallowance.FieldDateEffective), ent.Asc(entallowance.FieldId)).
 		All(ctx)
@@ -321,8 +321,8 @@ func (r Rater) Allowances(ctx context.Context, product, ws uuid.UUID, p rating.P
 	out := map[uuid.UUID][]rating.Allowance{}
 	for _, v := range vs {
 		a := rating.Allowance{Id: pdid.Id(v.Id), Quantity: v.Quantity, From: ledger.Moment(v.DateEffective)}
-		if v.DateExpires != nil {
-			a.Until = ledger.Moment(*v.DateExpires)
+		if v.DateExpired != nil {
+			a.Until = ledger.Moment(*v.DateExpired)
 		}
 		out[v.MeterId] = append(out[v.MeterId], a)
 	}

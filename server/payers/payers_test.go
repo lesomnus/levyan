@@ -291,7 +291,7 @@ func TestAWorkspaceWithNoPayerIsRestrictedAfterItsGrace(t *testing.T) {
 	vs = restricted()
 	x.Len(vs, 1)
 	x.False(vs[0].Renews, "ended: somebody will pay")
-	x.False(vs[0].DateExpires.After(w.S.Clock()))
+	x.False(vs[0].DateExpired.After(w.S.Clock()))
 
 	// A workspace levyan never heard of a payer of is not restricted.
 	key, err := grants.Restricted("loft")
@@ -367,7 +367,7 @@ func TestAWorkspaceWithNoPayerIsReadonlySixtyDaysAfterItsLastPayer(t *testing.T)
 		vs := of(k)
 		x.Len(vs, 1, k)
 		x.False(vs[0].Renews, "%s ended: somebody will pay", k)
-		x.False(vs[0].DateExpires.After(w.S.Clock()), k)
+		x.False(vs[0].DateExpired.After(w.S.Clock()), k)
 	}
 	x.False(w.state(ws).Payerless())
 

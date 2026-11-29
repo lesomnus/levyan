@@ -94,7 +94,7 @@ func (w world) granted(ws pdid.Id, key string) (bool, []string) {
 	var rows []entitle.Row
 	var by []string
 	for _, v := range vs {
-		r := entitle.Row{Key: v.Key, Value: grants.Value(v.Proto()), DateEffective: v.DateEffective, DateExpired: v.DateExpires, Grant: v.Id[:]}
+		r := entitle.Row{Key: v.Key, Value: grants.Value(v.Proto()), DateEffective: v.DateEffective, DateExpired: v.DateExpired, Grant: v.Id[:]}
 		rows = append(rows, r)
 		if r.In(now) {
 			by = append(by, v.Rule)

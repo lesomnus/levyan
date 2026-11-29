@@ -299,7 +299,7 @@ func TestAStreamOpenedAgainAndAListConverge(t *testing.T) {
 		x.NoError(err)
 		m := held[pdid.Id(v.GetId()).String()]
 		x.Equal(r.Version, m.GetVersion(), "%s as levyan holds it", r.Key)
-		x.Equal(r.DateExpires.UTC(), m.GetDateExpired().AsTime())
+		x.Equal(r.DateExpired.UTC(), m.GetDateExpired().AsTime())
 	}
 
 	// And the stream opened again carries what changes from then on -- after
@@ -415,7 +415,7 @@ func TestAFollowerKeepsACopyOfWhatLevyanGrants(t *testing.T) {
 				return false
 			}
 			c, ok := cp.of(ws)[string(v.GetId())]
-			return ok && c.Version == r.Version && c.DateExpired.Equal(r.DateExpires.UTC()) && c.Key == r.Key
+			return ok && c.Version == r.Version && c.DateExpired.Equal(r.DateExpired.UTC()) && c.Key == r.Key
 		}
 	}
 	x.Eventually(holds(before), 5*time.Second, 10*time.Millisecond, "what was given before it followed")

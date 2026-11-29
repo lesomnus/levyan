@@ -137,7 +137,7 @@ func (x GrantSource) Number() protoreflect.EnumNumber {
 // transaction of the write it decides (payday#185, #7).
 //
 // It is **state**: every change to a grant is the whole of it again at a
-// greater `version`, and a grant is taken away by ending it -- `date_expires`
+// greater `version`, and a grant is taken away by ending it -- `date_expired`
 // moved to now -- never by deleting it. So the product applies what it hears
 // once, in any order, and a copy that missed something is put right by the
 // next thing it hears of the grant. Its identifier is never another grant's:
@@ -169,7 +169,7 @@ type Grant struct {
 	xxx_hidden_Value         GrantValue             `protobuf:"varint,9,opt,name=value,enum=levyan.GrantValue"`
 	xxx_hidden_Limit         int64                  `protobuf:"varint,10,opt,name=limit"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateUpdated   *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated   *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
@@ -262,9 +262,9 @@ func (x *Grant) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Grant) GetDateExpires() *timestamppb.Timestamp {
+func (x *Grant) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -353,8 +353,8 @@ func (x *Grant) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *Grant) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Grant) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Grant) SetDateUpdated(v *timestamppb.Timestamp) {
@@ -406,11 +406,11 @@ func (x *Grant) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *Grant) HasDateExpires() bool {
+func (x *Grant) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Grant) HasDateUpdated() bool {
@@ -446,8 +446,8 @@ func (x *Grant) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *Grant) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Grant) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *Grant) ClearDateUpdated() {
@@ -492,7 +492,7 @@ type Grant_builder struct {
 	// time, which is renewed when it can be. An Add says it: the server
 	// refuses one that does not, rather than letting the default end a grant
 	// as it is given (`server/grants`).
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// Stamped with every change, as `version` is moved on.
 	DateUpdated *timestamppb.Timestamp
 	// Stamped once the grant has been over for long enough that the product
@@ -526,7 +526,7 @@ func (b0 Grant_builder) Build() *Grant {
 	x.xxx_hidden_Value = b.Value
 	x.xxx_hidden_Limit = b.Limit
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateUpdated = b.DateUpdated
 	x.xxx_hidden_DateErased = b.DateErased
 	x.xxx_hidden_DateCreated = b.DateCreated
@@ -552,7 +552,7 @@ const file_levyan_grant_proto_rawDesc = "" +
 	"\x05limit\x18\n" +
 	" \x01(\x03B\x06\xea\x82\x16\x02@\x01R\x05limit\x12L\n" +
 	"\x0edate_effective\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\rdateEffective\x12F\n" +
-	"\fdate_expires\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x82\x01\x00R\vdateExpires\x12F\n" +
+	"\fdate_expired\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x82\x01\x00R\vdateExpired\x12F\n" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
@@ -570,7 +570,7 @@ const file_levyan_grant_proto_rawDesc = "" +
 	"\x02id\x10\x01\x1a'\x12\arenewal\x1a\n" +
 	"\n" +
 	"\x06renews\x10\x13\x1a\x10\n" +
-	"\fdate_expires\x10\f\x1a%\x12\x04rule\x1a\n" +
+	"\fdate_expired\x10\f\x1a%\x12\x04rule\x1a\n" +
 	"\n" +
 	"\x06tenant\x10\x02\x1a\b\n" +
 	"\x04rule\x10\x12\x1a\a\n" +
@@ -613,7 +613,7 @@ var file_levyan_grant_proto_depIdxs = []int32{
 	4, // 1: levyan.Grant.workspace:type_name -> levyan.Workspace
 	0, // 2: levyan.Grant.value:type_name -> levyan.GrantValue
 	5, // 3: levyan.Grant.date_effective:type_name -> google.protobuf.Timestamp
-	5, // 4: levyan.Grant.date_expires:type_name -> google.protobuf.Timestamp
+	5, // 4: levyan.Grant.date_expired:type_name -> google.protobuf.Timestamp
 	5, // 5: levyan.Grant.date_updated:type_name -> google.protobuf.Timestamp
 	5, // 6: levyan.Grant.date_erased:type_name -> google.protobuf.Timestamp
 	5, // 7: levyan.Grant.date_created:type_name -> google.protobuf.Timestamp

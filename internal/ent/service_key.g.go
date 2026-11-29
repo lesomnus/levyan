@@ -22,8 +22,8 @@ func (e *ServiceKey) Proto() *levyan.ServiceKey {
 	x.SetAlias(e.Alias)
 	x.SetDesc(e.Desc)
 	x.SetSecret(e.Secret)
-	if e.DateExpires != nil {
-		x.SetDateExpires(timestamppb.New(*e.DateExpires))
+	if e.DateExpired != nil {
+		x.SetDateExpired(timestamppb.New(*e.DateExpired))
 	}
 	if e.DateErased != nil {
 		x.SetDateErased(timestamppb.New(*e.DateErased))

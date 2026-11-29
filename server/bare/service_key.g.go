@@ -148,8 +148,8 @@ func (st ServiceKeyServiceServer) create(ctx context.Context, req *levyan.Servic
 	q.SetAlias(req.GetAlias())
 	q.SetDesc(req.GetDesc())
 	q.SetSecret(req.GetSecret())
-	if req.HasDateExpires() {
-		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
+	if req.HasDateExpired() {
+		q.SetDateExpired(written(req.GetDateExpired().AsTime()))
 	}
 	if req.HasDateCreated() {
 		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
@@ -298,8 +298,8 @@ func ServiceKeySelectedFields(m *levyan.ServiceKeySelect) []string {
 	if m.GetSecret() {
 		vs = append(vs, servicekey.FieldSecret)
 	}
-	if m.GetDateExpires() {
-		vs = append(vs, servicekey.FieldDateExpires)
+	if m.GetDateExpired() {
+		vs = append(vs, servicekey.FieldDateExpired)
 	}
 	if m.GetDateErased() {
 		vs = append(vs, servicekey.FieldDateErased)
@@ -397,7 +397,7 @@ func ServiceKeyGetKey(ctx context.Context, db *ent.Client, ref *levyan.ServiceKe
 var serviceKeyOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_service_key_proto, "ServiceKey")
 
 var serviceKeyPatchColumns = entpatch.Columns{
-	1: servicekey.FieldId, 2: servicekey.TenantColumn, 4: servicekey.FieldAlias, 6: servicekey.FieldDesc, 8: servicekey.FieldSecret, 9: servicekey.FieldDateExpires, 14: servicekey.FieldDateErased, 15: servicekey.FieldDateCreated}
+	1: servicekey.FieldId, 2: servicekey.TenantColumn, 4: servicekey.FieldAlias, 6: servicekey.FieldDesc, 8: servicekey.FieldSecret, 9: servicekey.FieldDateExpired, 14: servicekey.FieldDateErased, 15: servicekey.FieldDateCreated}
 
 func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceKeyRef, doc *patchpb.Patch, by string) (*levyan.ServiceKey, error) {
 	plan := &ormpatch.Plan{Entity: serviceKeyOrmEntity}

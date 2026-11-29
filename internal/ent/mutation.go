@@ -590,21 +590,21 @@ func (m *AllowanceMutation) OldDateEffective(ctx context.Context) (v time.Time, 
 	return oldValue.DateEffective, nil
 }
 
-// OldDateExpires returns the old "date_expires" field's value of the Allowance entity.
+// OldDateExpired returns the old "date_expired" field's value of the Allowance entity.
 // If the Allowance object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AllowanceMutation) OldDateExpires(ctx context.Context) (v *time.Time, err error) {
+func (m *AllowanceMutation) OldDateExpired(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateExpires is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateExpired is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateExpires requires an Id field in the mutation")
+		return v, errors.New("OldDateExpired requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateExpires: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateExpired: %w", err)
 	}
-	return oldValue.DateExpires, nil
+	return oldValue.DateExpired, nil
 }
 
 // OldReason returns the old "reason" field's value of the Allowance entity.
@@ -786,8 +786,8 @@ func (m *AllowanceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldQuantity(ctx)
 	case allowance.FieldDateEffective:
 		return m.OldDateEffective(ctx)
-	case allowance.FieldDateExpires:
-		return m.OldDateExpires(ctx)
+	case allowance.FieldDateExpired:
+		return m.OldDateExpired(ctx)
 	case allowance.FieldReason:
 		return m.OldReason(ctx)
 	case allowance.FieldDateUpdated:
@@ -2512,21 +2512,21 @@ func (m *CreditMutation) OldLot(ctx context.Context) (v *uuid.UUID, err error) {
 	return oldValue.Lot, nil
 }
 
-// OldDateExpires returns the old "date_expires" field's value of the Credit entity.
+// OldDateExpired returns the old "date_expired" field's value of the Credit entity.
 // If the Credit object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CreditMutation) OldDateExpires(ctx context.Context) (v *time.Time, err error) {
+func (m *CreditMutation) OldDateExpired(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateExpires is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateExpired is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateExpires requires an Id field in the mutation")
+		return v, errors.New("OldDateExpired requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateExpires: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateExpired: %w", err)
 	}
-	return oldValue.DateExpires, nil
+	return oldValue.DateExpired, nil
 }
 
 // OldReason returns the old "reason" field's value of the Credit entity.
@@ -2665,8 +2665,8 @@ func (m *CreditMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldDateCreated(ctx)
 	case credit.FieldLot:
 		return m.OldLot(ctx)
-	case credit.FieldDateExpires:
-		return m.OldDateExpires(ctx)
+	case credit.FieldDateExpired:
+		return m.OldDateExpired(ctx)
 	case credit.FieldReason:
 		return m.OldReason(ctx)
 	case credit.FieldTenantId:
@@ -4115,21 +4115,21 @@ func (m *GrantMutation) OldDateEffective(ctx context.Context) (v time.Time, err 
 	return oldValue.DateEffective, nil
 }
 
-// OldDateExpires returns the old "date_expires" field's value of the Grant entity.
+// OldDateExpired returns the old "date_expired" field's value of the Grant entity.
 // If the Grant object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GrantMutation) OldDateExpires(ctx context.Context) (v time.Time, err error) {
+func (m *GrantMutation) OldDateExpired(ctx context.Context) (v time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateExpires is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateExpired is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateExpires requires an Id field in the mutation")
+		return v, errors.New("OldDateExpired requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateExpires: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateExpired: %w", err)
 	}
-	return oldValue.DateExpires, nil
+	return oldValue.DateExpired, nil
 }
 
 // OldDateUpdated returns the old "date_updated" field's value of the Grant entity.
@@ -4300,8 +4300,8 @@ func (m *GrantMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldLimit(ctx)
 	case grant.FieldDateEffective:
 		return m.OldDateEffective(ctx)
-	case grant.FieldDateExpires:
-		return m.OldDateExpires(ctx)
+	case grant.FieldDateExpired:
+		return m.OldDateExpired(ctx)
 	case grant.FieldDateUpdated:
 		return m.OldDateUpdated(ctx)
 	case grant.FieldDateErased:
@@ -9208,21 +9208,21 @@ func (m *PoolMutation) OldDateEffective(ctx context.Context) (v time.Time, err e
 	return oldValue.DateEffective, nil
 }
 
-// OldDateExpires returns the old "date_expires" field's value of the Pool entity.
+// OldDateExpired returns the old "date_expired" field's value of the Pool entity.
 // If the Pool object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PoolMutation) OldDateExpires(ctx context.Context) (v time.Time, err error) {
+func (m *PoolMutation) OldDateExpired(ctx context.Context) (v time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateExpires is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateExpired is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateExpires requires an Id field in the mutation")
+		return v, errors.New("OldDateExpired requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateExpires: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateExpired: %w", err)
 	}
-	return oldValue.DateExpires, nil
+	return oldValue.DateExpired, nil
 }
 
 // OldReason returns the old "reason" field's value of the Pool entity.
@@ -9404,8 +9404,8 @@ func (m *PoolMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldQuantity(ctx)
 	case pool.FieldDateEffective:
 		return m.OldDateEffective(ctx)
-	case pool.FieldDateExpires:
-		return m.OldDateExpires(ctx)
+	case pool.FieldDateExpired:
+		return m.OldDateExpired(ctx)
 	case pool.FieldReason:
 		return m.OldReason(ctx)
 	case pool.FieldDateUpdated:
@@ -10661,21 +10661,21 @@ func (m *ServiceKeyMutation) OldSecret(ctx context.Context) (v []byte, err error
 	return oldValue.Secret, nil
 }
 
-// OldDateExpires returns the old "date_expires" field's value of the ServiceKey entity.
+// OldDateExpired returns the old "date_expired" field's value of the ServiceKey entity.
 // If the ServiceKey object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ServiceKeyMutation) OldDateExpires(ctx context.Context) (v *time.Time, err error) {
+func (m *ServiceKeyMutation) OldDateExpired(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateExpires is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateExpired is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateExpires requires an Id field in the mutation")
+		return v, errors.New("OldDateExpired requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateExpires: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateExpired: %w", err)
 	}
-	return oldValue.DateExpires, nil
+	return oldValue.DateExpired, nil
 }
 
 // OldDateErased returns the old "date_erased" field's value of the ServiceKey entity.
@@ -10740,8 +10740,8 @@ func (m *ServiceKeyMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldDesc(ctx)
 	case servicekey.FieldSecret:
 		return m.OldSecret(ctx)
-	case servicekey.FieldDateExpires:
-		return m.OldDateExpires(ctx)
+	case servicekey.FieldDateExpired:
+		return m.OldDateExpired(ctx)
 	case servicekey.FieldDateErased:
 		return m.OldDateErased(ctx)
 	case servicekey.FieldDateCreated:

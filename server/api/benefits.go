@@ -35,8 +35,8 @@ func allowanceOf(v *ent.Allowance) *levyanv1.Allowance {
 	if m := v.Edges.Meter; m != nil {
 		out.SetMeter(m.Key)
 	}
-	if v.DateExpires != nil {
-		out.SetDateExpires(timestamppb.New(*v.DateExpires))
+	if v.DateExpired != nil {
+		out.SetDateExpired(timestamppb.New(*v.DateExpired))
 	}
 
 	return out
@@ -50,7 +50,7 @@ func poolOf(v billing.PoolLeft, meter string) *levyanv1.Pool {
 		Granted:       v.Row.Quantity,
 		Left:          decimal(v.Left.RatString()),
 		DateEffective: timestamppb.New(v.Row.DateEffective),
-		DateExpires:   timestamppb.New(v.Row.DateExpires),
+		DateExpired:   timestamppb.New(v.Row.DateExpired),
 	}.Build()
 }
 
@@ -62,7 +62,7 @@ func creditOf(l invoices.Lot, keys map[uuid.UUID]string) *levyanv1.Credit {
 		Granted:     l.Row.Amount,
 		Left:        max(l.Left, 0),
 		Currency:    l.Row.Currency,
-		DateExpires: timestamppb.New(l.Expires()),
+		DateExpired: timestamppb.New(l.Expires()),
 		DateCreated: timestamppb.New(l.Row.DateCreated),
 	}.Build()
 	if ws := l.Workspace(); ws != (uuid.UUID{}) {
@@ -136,7 +136,7 @@ func paidWith(ctx context.Context, db *ent.Client, product uuid.UUID, inv uuid.U
 		c := levyanv1.InvoiceCredit_builder{
 			Credit:      pdid.Id(l.Row.Id).String(),
 			Amount:      paid[l.Row.Id],
-			DateExpires: timestamppb.New(l.Expires()),
+			DateExpired: timestamppb.New(l.Expires()),
 		}.Build()
 		if ws := l.Workspace(); ws != (uuid.UUID{}) {
 			c.SetWorkspace(keys[ws])

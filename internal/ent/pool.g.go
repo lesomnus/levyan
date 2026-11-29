@@ -35,7 +35,7 @@ func (e *Pool) Proto() *levyan.Pool {
 	}
 	x.SetQuantity(e.Quantity)
 	x.SetDateEffective(timestamppb.New(e.DateEffective))
-	x.SetDateExpires(timestamppb.New(e.DateExpires))
+	x.SetDateExpired(timestamppb.New(e.DateExpired))
 	x.SetReason(e.Reason)
 	x.SetDateUpdated(timestamppb.New(e.DateUpdated))
 	if e.DateErased != nil {

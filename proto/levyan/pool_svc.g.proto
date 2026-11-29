@@ -29,7 +29,7 @@ message PoolAddRequest {
   MeterRef meter = 8;
   int64 quantity = 9 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_effective = 10;
-  google.protobuf.Timestamp date_expires = 11;
+  google.protobuf.Timestamp date_expired = 11;
   string reason = 12 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_created = 15;
   OperatorRef granted_by = 16;
@@ -55,7 +55,7 @@ message PoolSelect {
   MeterSelect meter = 8;
   bool quantity = 9;
   bool date_effective = 10;
-  bool date_expires = 11;
+  bool date_expired = 11;
   bool reason = 12;
   bool date_updated = 13;
   bool date_erased = 14;
@@ -67,7 +67,7 @@ message PoolSelect {
 
 message PoolPatchRequest {
   PoolRef ref = 1;
-  google.protobuf.Timestamp date_expires = 22;
+  google.protobuf.Timestamp date_expired = 22;
   // The version this update requires the stored date_updated to be.
   // It is a precondition, not a write: the update applies only if the row
   // still holds this value, and the server stamps the new version itself.

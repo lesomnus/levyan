@@ -122,8 +122,8 @@ func (_u *CreditUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.LotCleared() {
 		_spec.ClearField(credit.FieldLot, field.TypeUuid)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(credit.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(credit.FieldDateExpired, field.TypeTime)
 	}
 	if _u.mutation.ReasonCleared() {
 		_spec.ClearField(credit.FieldReason, field.TypeString)
@@ -273,8 +273,8 @@ func (_u *CreditUpdateOne) sqlSave(ctx context.Context) (_node *Credit, err erro
 	if _u.mutation.LotCleared() {
 		_spec.ClearField(credit.FieldLot, field.TypeUuid)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(credit.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(credit.FieldDateExpired, field.TypeTime)
 	}
 	if _u.mutation.ReasonCleared() {
 		_spec.ClearField(credit.FieldReason, field.TypeString)

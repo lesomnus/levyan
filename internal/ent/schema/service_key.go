@@ -25,7 +25,7 @@ func (ServiceKey) Fields() []ent.Field {
 		field.String("desc"),
 		field.Bytes("secret").
 			Immutable(),
-		field.Time("date_expires").
+		field.Time("date_expired").
 			Nillable().
 			Immutable().
 			Optional(),

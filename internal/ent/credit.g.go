@@ -57,8 +57,8 @@ func (e *Credit) Proto() *levyan.Credit {
 	if e.Lot != nil {
 		x.SetLot(e.Lot[:])
 	}
-	if e.DateExpires != nil {
-		x.SetDateExpires(timestamppb.New(*e.DateExpires))
+	if e.DateExpired != nil {
+		x.SetDateExpired(timestamppb.New(*e.DateExpired))
 	}
 	x.SetReason(e.Reason)
 	if v := e.Edges.Operator; v != nil {

@@ -80,7 +80,7 @@ func Issue(ctx context.Context, s levyan.Server, product *levyan.TenantRef, alia
 		Secret: sum,
 	}.Build()
 	if expires != nil {
-		req.SetDateExpires(timestamppb.New(*expires))
+		req.SetDateExpired(timestamppb.New(*expires))
 	}
 
 	v, err := s.ServiceKey().Add(ctx, req)
@@ -112,7 +112,7 @@ func Store(s levyan.Server, now func() time.Time) auth.TokenStore {
 			Ref: levyan.ServiceKeyRef_builder{Secret: Sum(token)}.Build(),
 			Select: levyan.ServiceKeySelect_builder{
 				Tenant:      levyan.TenantSelect_builder{}.Build(),
-				DateExpires: proto.Bool(true),
+				DateExpired: proto.Bool(true),
 			}.Build(),
 		}.Build())
 		if err != nil {
@@ -145,7 +145,7 @@ func Store(s levyan.Server, now func() time.Time) auth.TokenStore {
 			// narrows nothing of it.
 			Grant: frame.Whole(),
 		}
-		if u := v.GetDateExpires(); u != nil {
+		if u := v.GetDateExpired(); u != nil {
 			// So that a stream is cut when the key runs out.
 			out.DateExpired = u.AsTime()
 		}
@@ -202,6 +202,6 @@ func Resolver(s levyan.Server, now func() time.Time) auth.Resolver {
 }
 
 func expired(v *levyan.ServiceKey, now time.Time) bool {
-	u := v.GetDateExpires()
+	u := v.GetDateExpired()
 	return u != nil && !now.Before(u.AsTime())
 }

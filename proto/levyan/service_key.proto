@@ -64,7 +64,7 @@ message ServiceKey {
   // When it stops working, and unset for one that does not -- which a
   // service running unattended needs, and which makes rotating it somebody's
   // job rather than an outage.
-  google.protobuf.Timestamp date_expires = 9 [(orm.field) = {
+  google.protobuf.Timestamp date_expired = 9 [(orm.field) = {
     nullable: true
     immutable: true
   }];

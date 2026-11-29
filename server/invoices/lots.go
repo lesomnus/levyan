@@ -92,11 +92,11 @@ func (l Lot) Workspace() uuid.UUID { return l.Row.WorkspaceId }
 
 // Expires is when it expires.
 func (l Lot) Expires() time.Time {
-	if l.Row.DateExpires == nil {
+	if l.Row.DateExpired == nil {
 		return time.Time{}
 	}
 
-	return ledger.Moment(*l.Row.DateExpires)
+	return ledger.Moment(*l.Row.DateExpired)
 }
 
 // held is what is left of a lot, and when it was taken off before it
@@ -141,7 +141,7 @@ func Lots(ctx context.Context, db *ent.Client, product uuid.UUID, where ...predi
 	for _, w := range where {
 		q.Where(w)
 	}
-	vs, err := q.Order(ent.Asc(entcredit.FieldDateExpires), ent.Asc(entcredit.FieldDateCreated), ent.Asc(entcredit.FieldId)).All(ctx)
+	vs, err := q.Order(ent.Asc(entcredit.FieldDateExpired), ent.Asc(entcredit.FieldDateCreated), ent.Asc(entcredit.FieldId)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +166,7 @@ func Lots(ctx context.Context, db *ent.Client, product uuid.UUID, where ...predi
 // lotOf is lot `c` with what `h` says is left of it.
 func lotOf(c *ent.Credit, h held) Lot {
 	l := Lot{Row: c, Left: h.left}
-	if !h.ended.IsZero() && (c.DateExpires == nil || h.ended.Before(ledger.Moment(*c.DateExpires))) {
+	if !h.ended.IsZero() && (c.DateExpired == nil || h.ended.Before(ledger.Moment(*c.DateExpired))) {
 		l.Ended = h.ended
 	}
 
@@ -207,10 +207,10 @@ func Live(ctx context.Context, db *ent.Client, ls []Lot, now time.Time) ([]Lot, 
 // account's statements and invoices in the product; of a workspace's, that
 // workspace's statements and the invoices that bill it, whoever's.
 func pending(ctx context.Context, db *ent.Client, c *ent.Credit, open bool) (bool, error) {
-	if c.DateExpires == nil {
+	if c.DateExpired == nil {
 		return false, nil
 	}
-	expires := ledger.Moment(*c.DateExpires)
+	expires := ledger.Moment(*c.DateExpired)
 
 	// A period that began before it expired, not closed yet: its statements
 	// are still to come.
@@ -384,7 +384,7 @@ func (v Invoices) spend(ctx context.Context, db *ent.Client, inv *ent.Invoice, t
 			entcredit.TenantId(inv.TenantId),
 			entcredit.Kind(int32(levyan.CreditKind_CREDIT_KIND_GRANTED)),
 			entcredit.Currency(inv.Currency),
-			entcredit.DateExpiresGT(inv.DateStart),
+			entcredit.DateExpiredGT(inv.DateStart),
 			entcredit.Or(
 				entcredit.And(entcredit.BillingAccountId(inv.BillingAccountId), entcredit.WorkspaceIdIsNil()),
 				entcredit.WorkspaceIdIn(wss...),
@@ -415,7 +415,7 @@ func (v Invoices) spend(ctx context.Context, db *ent.Client, inv *ent.Invoice, t
 		return nil, 0, err
 	}
 	slices.SortFunc(cands, func(a, b *ent.Credit) int {
-		return cmp.Or(a.DateExpires.Compare(*b.DateExpires), a.DateCreated.Compare(b.DateCreated), slices.Compare(a.Id[:], b.Id[:]))
+		return cmp.Or(a.DateExpired.Compare(*b.DateExpired), a.DateCreated.Compare(b.DateCreated), slices.Compare(a.Id[:], b.Id[:]))
 	})
 
 	out := []take{}
@@ -498,7 +498,7 @@ func returns(ctx context.Context, db *ent.Client, inv uuid.UUID, credited int64)
 		return nil, err
 	}
 	slices.SortFunc(lots, func(a, b *ent.Credit) int {
-		return cmp.Or(b.DateExpires.Compare(*a.DateExpires), b.DateCreated.Compare(a.DateCreated), slices.Compare(b.Id[:], a.Id[:]))
+		return cmp.Or(b.DateExpired.Compare(*a.DateExpired), b.DateCreated.Compare(a.DateCreated), slices.Compare(b.Id[:], a.Id[:]))
 	})
 
 	out := []take{}
@@ -560,7 +560,7 @@ func (v Invoices) Grant(ctx context.Context, g Grant) (Lot, error) {
 	case g.BillingAccount.IsZero() == g.Workspace.IsZero():
 		return Lot{}, status.Error(codes.InvalidArgument, "a credit is granted to a workspace, or to a billing account: one of the two")
 	case !expires.After(now):
-		return Lot{}, status.Errorf(codes.InvalidArgument, "date_expires: %s is not after now", expires.Format(time.RFC3339))
+		return Lot{}, status.Errorf(codes.InvalidArgument, "date_expired: %s is not after now", expires.Format(time.RFC3339))
 	}
 	product, err := v.db().Tenant.Get(ctx, g.Product.Uuid())
 	if ent.IsNotFound(err) {
@@ -577,7 +577,7 @@ func (v Invoices) Grant(ctx context.Context, g Grant) (Lot, error) {
 		Amount:      g.Amount,
 		Kind:        levyan.CreditKind_CREDIT_KIND_GRANTED,
 		Lot:         id.Bytes(),
-		DateExpires: timestamppb.New(expires),
+		DateExpired: timestamppb.New(expires),
 		Reason:      proto.String(reason),
 		Operator:    levyan.OperatorRef_builder{Id: who.Bytes()}.Build(),
 	}.Build()
@@ -785,9 +785,9 @@ func (v Invoices) Expired(ctx context.Context) error {
 	vs, err := v.db().Credit.Query().
 		Where(
 			entcredit.Kind(int32(levyan.CreditKind_CREDIT_KIND_GRANTED)),
-			entcredit.Or(entcredit.DateExpiresLTE(now), entcredit.IdIn(of...)),
+			entcredit.Or(entcredit.DateExpiredLTE(now), entcredit.IdIn(of...)),
 		).
-		Order(ent.Asc(entcredit.FieldDateExpires), ent.Asc(entcredit.FieldId)).
+		Order(ent.Asc(entcredit.FieldDateExpired), ent.Asc(entcredit.FieldId)).
 		All(ctx)
 	if err != nil {
 		return err

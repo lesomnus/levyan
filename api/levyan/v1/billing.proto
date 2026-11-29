@@ -101,9 +101,9 @@ message Pool {
   string left = 4;
 
   // In force from `date_effective`; no period that begins from
-  // `date_expires` on takes from it.
+  // `date_expired` on takes from it.
   google.protobuf.Timestamp date_effective = 5;
-  google.protobuf.Timestamp date_expires = 6;
+  google.protobuf.Timestamp date_expired = 6;
 }
 
 // Allowance is more of a meter a workspace is given for nothing each period,
@@ -123,10 +123,10 @@ message Allowance {
   // How much more each period includes, in the meter's unit.
   int64 quantity = 3;
 
-  // In force from `date_effective`, and until `date_expires` when it says
+  // In force from `date_effective`, and until `date_expired` when it says
   // one: unset is until an operator ends it.
   google.protobuf.Timestamp date_effective = 4;
-  google.protobuf.Timestamp date_expires = 5;
+  google.protobuf.Timestamp date_expired = 5;
 }
 
 // Period is one period of a product's billing: a calendar month in its zone.

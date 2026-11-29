@@ -57,7 +57,7 @@ type Pool struct {
 	xxx_hidden_Meter         *Meter                 `protobuf:"bytes,8,opt,name=meter"`
 	xxx_hidden_Quantity      int64                  `protobuf:"varint,9,opt,name=quantity"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Reason        string                 `protobuf:"bytes,12,opt,name=reason"`
 	xxx_hidden_DateUpdated   *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
@@ -136,9 +136,9 @@ func (x *Pool) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Pool) GetDateExpires() *timestamppb.Timestamp {
+func (x *Pool) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -219,8 +219,8 @@ func (x *Pool) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *Pool) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Pool) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Pool) SetReason(v string) {
@@ -279,11 +279,11 @@ func (x *Pool) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *Pool) HasDateExpires() bool {
+func (x *Pool) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Pool) HasDateUpdated() bool {
@@ -337,8 +337,8 @@ func (x *Pool) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *Pool) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Pool) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *Pool) ClearDateUpdated() {
@@ -381,7 +381,7 @@ type Pool_builder struct {
 	// on takes from it. An operator ending it moves it to the start of the
 	// period now open, and never later, nor into a period whose close has
 	// begun.
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// Why it was given, in the operator's words.
 	Reason string
 	// Stamped with every change.
@@ -408,7 +408,7 @@ func (b0 Pool_builder) Build() *Pool {
 	x.xxx_hidden_Meter = b.Meter
 	x.xxx_hidden_Quantity = b.Quantity
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_Reason = b.Reason
 	x.xxx_hidden_DateUpdated = b.DateUpdated
 	x.xxx_hidden_DateErased = b.DateErased
@@ -432,7 +432,7 @@ const file_levyan_pool_proto_rawDesc = "" +
 	"\bquantity\x18\t \x01(\x03B\x06\xea\x82\x16\x02@\x01R\bquantity\x12L\n" +
 	"\x0edate_effective\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\rdateEffective\x12F\n" +
-	"\fdate_expires\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x82\x01\x00R\vdateExpires\x12$\n" +
+	"\fdate_expired\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x82\x01\x00R\vdateExpired\x12$\n" +
 	"\x06reason\x18\f \x01(\tB\f\xea\x82\x16\x02@\x01\xaa\xc1\x16\x02\x18\x01R\x06reason\x12F\n" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
@@ -449,7 +449,7 @@ const file_levyan_pool_proto_rawDesc = "" +
 	"\x02id\x10\x01\x1a7\x12\tworkspace\x1a\r\n" +
 	"\tworkspace\x10\x03\x1a\t\n" +
 	"\x05meter\x10\b\x1a\x10\n" +
-	"\fdate_expires\x10\v\x8a\xbb\x16a\b/23\n" +
+	"\fdate_expired\x10\v\x8a\xbb\x16a\b/23\n" +
 	"\x10\n" +
 	"\x0e\n" +
 	"\fdate_created\n" +
@@ -474,7 +474,7 @@ var file_levyan_pool_proto_depIdxs = []int32{
 	2,  // 1: levyan.Pool.workspace:type_name -> levyan.Workspace
 	3,  // 2: levyan.Pool.meter:type_name -> levyan.Meter
 	4,  // 3: levyan.Pool.date_effective:type_name -> google.protobuf.Timestamp
-	4,  // 4: levyan.Pool.date_expires:type_name -> google.protobuf.Timestamp
+	4,  // 4: levyan.Pool.date_expired:type_name -> google.protobuf.Timestamp
 	4,  // 5: levyan.Pool.date_updated:type_name -> google.protobuf.Timestamp
 	4,  // 6: levyan.Pool.date_erased:type_name -> google.protobuf.Timestamp
 	4,  // 7: levyan.Pool.date_created:type_name -> google.protobuf.Timestamp

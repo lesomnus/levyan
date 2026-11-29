@@ -266,8 +266,8 @@ func (st CreditServiceServer) create(ctx context.Context, req *levyan.CreditAddR
 			q.SetLot(v)
 		}
 	}
-	if req.HasDateExpires() {
-		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
+	if req.HasDateExpired() {
+		q.SetDateExpired(written(req.GetDateExpired().AsTime()))
 	}
 	if req.HasReason() {
 		q.SetReason(req.GetReason())
@@ -435,8 +435,8 @@ func CreditSelectedFields(m *levyan.CreditSelect) []string {
 	if m.GetLot() {
 		vs = append(vs, credit.FieldLot)
 	}
-	if m.GetDateExpires() {
-		vs = append(vs, credit.FieldDateExpires)
+	if m.GetDateExpired() {
+		vs = append(vs, credit.FieldDateExpired)
 	}
 	if m.GetReason() {
 		vs = append(vs, credit.FieldReason)

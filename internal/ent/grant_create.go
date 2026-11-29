@@ -63,16 +63,16 @@ func (_c *GrantCreate) SetNillableDateEffective(v *time.Time) *GrantCreate {
 	return _c
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_c *GrantCreate) SetDateExpires(v time.Time) *GrantCreate {
-	_c.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_c *GrantCreate) SetDateExpired(v time.Time) *GrantCreate {
+	_c.mutation.SetDateExpired(v)
 	return _c
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_c *GrantCreate) SetNillableDateExpires(v *time.Time) *GrantCreate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_c *GrantCreate) SetNillableDateExpired(v *time.Time) *GrantCreate {
 	if v != nil {
-		_c.SetDateExpires(*v)
+		_c.SetDateExpired(*v)
 	}
 	return _c
 }
@@ -310,9 +310,9 @@ func (_c *GrantCreate) createSpec() (*Grant, *sqlgraph.CreateSpec) {
 		_spec.SetField(grant.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
-	if value, ok := _c.mutation.DateExpires(); ok {
-		_spec.SetField(grant.FieldDateExpires, field.TypeTime, value)
-		_node.DateExpires = value
+	if value, ok := _c.mutation.DateExpired(); ok {
+		_spec.SetField(grant.FieldDateExpired, field.TypeTime, value)
+		_node.DateExpired = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
 		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, value)

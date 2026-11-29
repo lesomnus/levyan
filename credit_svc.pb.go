@@ -35,7 +35,7 @@ type CreditAddRequest struct {
 	xxx_hidden_DateCreated    *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	xxx_hidden_Workspace      *WorkspaceRef          `protobuf:"bytes,17,opt,name=workspace"`
 	xxx_hidden_Lot            []byte                 `protobuf:"bytes,18,opt,name=lot"`
-	xxx_hidden_DateExpires    *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired    *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Reason         *string                `protobuf:"bytes,20,opt,name=reason"`
 	xxx_hidden_Operator       *OperatorRef           `protobuf:"bytes,21,opt,name=operator"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
@@ -146,9 +146,9 @@ func (x *CreditAddRequest) GetLot() []byte {
 	return nil
 }
 
-func (x *CreditAddRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *CreditAddRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -222,8 +222,8 @@ func (x *CreditAddRequest) SetLot(v []byte) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
 }
 
-func (x *CreditAddRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *CreditAddRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *CreditAddRequest) SetReason(v string) {
@@ -291,11 +291,11 @@ func (x *CreditAddRequest) HasLot() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
-func (x *CreditAddRequest) HasDateExpires() bool {
+func (x *CreditAddRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *CreditAddRequest) HasReason() bool {
@@ -346,8 +346,8 @@ func (x *CreditAddRequest) ClearLot() {
 	x.xxx_hidden_Lot = nil
 }
 
-func (x *CreditAddRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *CreditAddRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *CreditAddRequest) ClearReason() {
@@ -373,7 +373,7 @@ type CreditAddRequest_builder struct {
 	DateCreated    *timestamppb.Timestamp
 	Workspace      *WorkspaceRef
 	Lot            []byte
-	DateExpires    *timestamppb.Timestamp
+	DateExpired    *timestamppb.Timestamp
 	Reason         *string
 	Operator       *OperatorRef
 }
@@ -399,7 +399,7 @@ func (b0 CreditAddRequest_builder) Build() *CreditAddRequest {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
 		x.xxx_hidden_Lot = b.Lot
 	}
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	if b.Reason != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 14)
 		x.xxx_hidden_Reason = b.Reason
@@ -641,7 +641,7 @@ type CreditSelect struct {
 	xxx_hidden_DateCreated    bool                   `protobuf:"varint,15,opt,name=date_created,json=dateCreated"`
 	xxx_hidden_Workspace      *WorkspaceSelect       `protobuf:"bytes,17,opt,name=workspace"`
 	xxx_hidden_Lot            bool                   `protobuf:"varint,18,opt,name=lot"`
-	xxx_hidden_DateExpires    bool                   `protobuf:"varint,19,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired    bool                   `protobuf:"varint,19,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Reason         bool                   `protobuf:"varint,20,opt,name=reason"`
 	xxx_hidden_Operator       *OperatorSelect        `protobuf:"bytes,21,opt,name=operator"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
@@ -759,9 +759,9 @@ func (x *CreditSelect) GetLot() bool {
 	return false
 }
 
-func (x *CreditSelect) GetDateExpires() bool {
+func (x *CreditSelect) GetDateExpired() bool {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return false
 }
@@ -835,8 +835,8 @@ func (x *CreditSelect) SetLot(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 15)
 }
 
-func (x *CreditSelect) SetDateExpires(v bool) {
-	x.xxx_hidden_DateExpires = v
+func (x *CreditSelect) SetDateExpired(v bool) {
+	x.xxx_hidden_DateExpired = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 15)
 }
 
@@ -933,7 +933,7 @@ func (x *CreditSelect) HasLot() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
 }
 
-func (x *CreditSelect) HasDateExpires() bool {
+func (x *CreditSelect) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
@@ -1009,9 +1009,9 @@ func (x *CreditSelect) ClearLot() {
 	x.xxx_hidden_Lot = false
 }
 
-func (x *CreditSelect) ClearDateExpires() {
+func (x *CreditSelect) ClearDateExpired() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
-	x.xxx_hidden_DateExpires = false
+	x.xxx_hidden_DateExpired = false
 }
 
 func (x *CreditSelect) ClearReason() {
@@ -1038,7 +1038,7 @@ type CreditSelect_builder struct {
 	DateCreated    *bool
 	Workspace      *WorkspaceSelect
 	Lot            *bool
-	DateExpires    *bool
+	DateExpired    *bool
 	Reason         *bool
 	Operator       *OperatorSelect
 }
@@ -1080,9 +1080,9 @@ func (b0 CreditSelect_builder) Build() *CreditSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 15)
 		x.xxx_hidden_Lot = *b.Lot
 	}
-	if b.DateExpires != nil {
+	if b.DateExpired != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 15)
-		x.xxx_hidden_DateExpires = *b.DateExpires
+		x.xxx_hidden_DateExpired = *b.DateExpired
 	}
 	if b.Reason != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 15)
@@ -1431,7 +1431,7 @@ const file_levyan_credit_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x122\n" +
 	"\tworkspace\x18\x11 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12\x18\n" +
 	"\x03lot\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x03lot\x12=\n" +
-	"\fdate_expires\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12\x16\n" +
+	"\fdate_expired\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12\x16\n" +
 	"\x06reason\x18\x14 \x01(\tR\x06reason\x12/\n" +
 	"\boperator\x18\x15 \x01(\v2\x13.levyan.OperatorRefR\boperator\"e\n" +
 	"\x10CreditGetRequest\x12#\n" +
@@ -1456,7 +1456,7 @@ const file_levyan_credit_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x125\n" +
 	"\tworkspace\x18\x11 \x01(\v2\x17.levyan.WorkspaceSelectR\tworkspace\x12\x10\n" +
 	"\x03lot\x18\x12 \x01(\bR\x03lot\x12!\n" +
-	"\fdate_expires\x18\x13 \x01(\bR\vdateExpires\x12\x16\n" +
+	"\fdate_expired\x18\x13 \x01(\bR\vdateExpired\x12\x16\n" +
 	"\x06reason\x18\x14 \x01(\bR\x06reason\x122\n" +
 	"\boperator\x18\x15 \x01(\v2\x16.levyan.OperatorSelectR\boperator\"\xca\x01\n" +
 	"\x11CreditListRequest\x12.\n" +
@@ -1509,7 +1509,7 @@ var file_levyan_credit_svc_g_proto_depIdxs = []int32{
 	11, // 4: levyan.CreditAddRequest.credit_note:type_name -> levyan.CreditNoteRef
 	12, // 5: levyan.CreditAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	13, // 6: levyan.CreditAddRequest.workspace:type_name -> levyan.WorkspaceRef
-	12, // 7: levyan.CreditAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	12, // 7: levyan.CreditAddRequest.date_expired:type_name -> google.protobuf.Timestamp
 	14, // 8: levyan.CreditAddRequest.operator:type_name -> levyan.OperatorRef
 	2,  // 9: levyan.CreditGetRequest.ref:type_name -> levyan.CreditRef
 	3,  // 10: levyan.CreditGetRequest.select:type_name -> levyan.CreditSelect

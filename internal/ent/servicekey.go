@@ -25,8 +25,8 @@ type ServiceKey struct {
 	Desc string `json:"desc,omitempty"`
 	// Secret holds the value of the "secret" field.
 	Secret []byte `json:"secret,omitempty"`
-	// DateExpires holds the value of the "date_expires" field.
-	DateExpires *time.Time `json:"date_expires,omitempty"`
+	// DateExpired holds the value of the "date_expired" field.
+	DateExpired *time.Time `json:"date_expired,omitempty"`
 	// DateErased holds the value of the "date_erased" field.
 	DateErased *time.Time `json:"date_erased,omitempty"`
 	// DateCreated holds the value of the "date_created" field.
@@ -68,7 +68,7 @@ func (*ServiceKey) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case servicekey.FieldAlias, servicekey.FieldDesc:
 			values[i] = new(sql.NullString)
-		case servicekey.FieldDateExpires, servicekey.FieldDateErased, servicekey.FieldDateCreated:
+		case servicekey.FieldDateExpired, servicekey.FieldDateErased, servicekey.FieldDateCreated:
 			values[i] = new(sql.NullTime)
 		case servicekey.FieldId, servicekey.FieldTenantId:
 			values[i] = new(uuid.UUID)
@@ -114,12 +114,12 @@ func (_m *ServiceKey) assignValues(columns []string, values []any) error {
 					_m.Secret = []byte{}
 				}
 			}
-		case servicekey.FieldDateExpires:
+		case servicekey.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_expires", values[i])
+				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
-				_m.DateExpires = new(time.Time)
-				*_m.DateExpires = value.Time
+				_m.DateExpired = new(time.Time)
+				*_m.DateExpired = value.Time
 			}
 		case servicekey.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -190,8 +190,8 @@ func (_m *ServiceKey) String() string {
 	builder.WriteString("secret=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Secret))
 	builder.WriteString(", ")
-	if v := _m.DateExpires; v != nil {
-		builder.WriteString("date_expires=")
+	if v := _m.DateExpired; v != nil {
+		builder.WriteString("date_expired=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

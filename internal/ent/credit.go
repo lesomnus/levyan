@@ -36,8 +36,8 @@ type Credit struct {
 	DateCreated time.Time `json:"date_created,omitempty"`
 	// Lot holds the value of the "lot" field.
 	Lot *uuid.UUID `json:"lot,omitempty"`
-	// DateExpires holds the value of the "date_expires" field.
-	DateExpires *time.Time `json:"date_expires,omitempty"`
+	// DateExpired holds the value of the "date_expired" field.
+	DateExpired *time.Time `json:"date_expired,omitempty"`
 	// Reason holds the value of the "reason" field.
 	Reason string `json:"reason,omitempty"`
 	// TenantId holds the value of the "tenant_id" field.
@@ -152,7 +152,7 @@ func (*Credit) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case credit.FieldCurrency, credit.FieldReason:
 			values[i] = new(sql.NullString)
-		case credit.FieldDateErased, credit.FieldDateCreated, credit.FieldDateExpires:
+		case credit.FieldDateErased, credit.FieldDateCreated, credit.FieldDateExpired:
 			values[i] = new(sql.NullTime)
 		case credit.FieldLot, credit.FieldBillingAccountId, credit.FieldInvoiceId, credit.FieldCreditNoteId, credit.FieldWorkspaceId, credit.FieldOperatorId:
 			values[i] = new(sql.Null[uuid.UUID])
@@ -217,12 +217,12 @@ func (_m *Credit) assignValues(columns []string, values []any) error {
 				_m.Lot = new(uuid.UUID)
 				*_m.Lot = value.V
 			}
-		case credit.FieldDateExpires:
+		case credit.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_expires", values[i])
+				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
-				_m.DateExpires = new(time.Time)
-				*_m.DateExpires = value.Time
+				_m.DateExpired = new(time.Time)
+				*_m.DateExpired = value.Time
 			}
 		case credit.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -354,8 +354,8 @@ func (_m *Credit) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	if v := _m.DateExpires; v != nil {
-		builder.WriteString("date_expires=")
+	if v := _m.DateExpired; v != nil {
+		builder.WriteString("date_expired=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

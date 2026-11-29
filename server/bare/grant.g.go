@@ -176,10 +176,10 @@ func (st GrantServiceServer) create(ctx context.Context, req *levyan.GrantAddReq
 	} else {
 		q.SetDateEffective(st.now())
 	}
-	if req.HasDateExpires() {
-		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
+	if req.HasDateExpired() {
+		q.SetDateExpired(written(req.GetDateExpired().AsTime()))
 	} else {
-		q.SetDateExpires(st.now())
+		q.SetDateExpired(st.now())
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
@@ -339,8 +339,8 @@ func GrantSelectedFields(m *levyan.GrantSelect) []string {
 	if m.GetDateEffective() {
 		vs = append(vs, grant.FieldDateEffective)
 	}
-	if m.GetDateExpires() {
-		vs = append(vs, grant.FieldDateExpires)
+	if m.GetDateExpired() {
+		vs = append(vs, grant.FieldDateExpired)
 	}
 	if m.GetDateUpdated() {
 		vs = append(vs, grant.FieldDateUpdated)
@@ -468,7 +468,7 @@ func GrantGetKey(ctx context.Context, db *ent.Client, ref *levyan.GrantRef) (uui
 var grantOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_grant_proto, "Grant")
 
 var grantPatchColumns = entpatch.Columns{
-	1: grant.FieldId, 2: grant.TenantColumn, 3: grant.WorkspaceColumn, 6: grant.FieldDesc, 8: grant.FieldKey, 9: grant.FieldValue, 10: grant.FieldLimit, 11: grant.FieldDateEffective, 12: grant.FieldDateExpires, 13: grant.FieldDateUpdated, 14: grant.FieldDateErased, 15: grant.FieldDateCreated, 16: grant.FieldVersion, 17: grant.FieldSource, 18: grant.FieldRule, 19: grant.FieldRenews}
+	1: grant.FieldId, 2: grant.TenantColumn, 3: grant.WorkspaceColumn, 6: grant.FieldDesc, 8: grant.FieldKey, 9: grant.FieldValue, 10: grant.FieldLimit, 11: grant.FieldDateEffective, 12: grant.FieldDateExpired, 13: grant.FieldDateUpdated, 14: grant.FieldDateErased, 15: grant.FieldDateCreated, 16: grant.FieldVersion, 17: grant.FieldSource, 18: grant.FieldRule, 19: grant.FieldRenews}
 
 func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc *patchpb.Patch, by string) (*levyan.Grant, error) {
 	plan := &ormpatch.Plan{Entity: grantOrmEntity}

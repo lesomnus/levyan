@@ -147,8 +147,8 @@ func (_u *ServiceKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if e, ok := _u.mutation.FieldExpr(servicekey.FieldDesc); ok {
 		_spec.SetField(servicekey.FieldDesc, field.TypeString, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(servicekey.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(servicekey.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
 		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, value)
@@ -332,8 +332,8 @@ func (_u *ServiceKeyUpdateOne) sqlSave(ctx context.Context) (_node *ServiceKey, 
 	if e, ok := _u.mutation.FieldExpr(servicekey.FieldDesc); ok {
 		_spec.SetField(servicekey.FieldDesc, field.TypeString, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(servicekey.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(servicekey.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
 		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, value)

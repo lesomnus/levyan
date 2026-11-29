@@ -115,7 +115,7 @@ func (a Pools) Grant(ctx context.Context, v Fill) (*ent.Pool, error) {
 			Workspace:   levyan.WorkspaceRef_builder{Id: ws[:]}.Build(),
 			Meter:       levyan.MeterRef_builder{Id: m.Id[:]}.Build(),
 			Quantity:    v.Quantity,
-			DateExpires: timestamppb.New(expires),
+			DateExpired: timestamppb.New(expires),
 			Reason:      reason,
 			GrantedBy:   levyan.OperatorRef_builder{Id: who.Bytes()}.Build(),
 		}.Build()
@@ -167,12 +167,12 @@ func (a Pools) Expire(ctx context.Context, id pdid.Id, reason string) (*ent.Pool
 			return err
 		}
 		at := latest(open.Start, ledger.Moment(v.DateEffective))
-		if !ledger.Moment(v.DateExpires).After(at) {
-			return status.Errorf(codes.FailedPrecondition, "pool %s is over already: it expired at %s", id, v.DateExpires.UTC().Format(time.RFC3339))
+		if !ledger.Moment(v.DateExpired).After(at) {
+			return status.Errorf(codes.FailedPrecondition, "pool %s is over already: it expired at %s", id, v.DateExpired.UTC().Format(time.RFC3339))
 		}
 		_, err = s.Pool().Patch(ctx, levyan.PoolPatchRequest_builder{
 			Ref:              levyan.PoolRef_builder{Id: id.Bytes()}.Build(),
-			DateExpires:      timestamppb.New(at),
+			DateExpired:      timestamppb.New(at),
 			EndedBy:          levyan.OperatorRef_builder{Id: who.Bytes()}.Build(),
 			EndReason:        proto.String(reason),
 			DateUpdatedForce: proto.Bool(true),
@@ -194,5 +194,5 @@ func PoolsOf(ctx context.Context, db *ent.Client, product uuid.UUID, ws ...uuid.
 		q = q.Where(entpool.WorkspaceIdIn(ws...))
 	}
 
-	return q.WithMeter().WithWorkspace().Order(ent.Asc(entpool.FieldDateExpires), ent.Asc(entpool.FieldId)).All(ctx)
+	return q.WithMeter().WithWorkspace().Order(ent.Asc(entpool.FieldDateExpired), ent.Asc(entpool.FieldId)).All(ctx)
 }

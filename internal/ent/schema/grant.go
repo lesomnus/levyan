@@ -32,7 +32,7 @@ func (Grant) Fields() []ent.Field {
 		field.Time("date_effective").
 			Immutable().
 			Optional(),
-		field.Time("date_expires").
+		field.Time("date_expired").
 			Optional(),
 		field.Time("date_updated"),
 		field.Time("date_erased").
@@ -75,7 +75,7 @@ func (Grant) Indexes() []ent.Index {
 			StorageKey("grant_page"),
 		index.Fields("workspace_id", "date_created", "id").
 			StorageKey("grant_workspace"),
-		index.Fields("renews", "date_expires").
+		index.Fields("renews", "date_expired").
 			StorageKey("grant_renewal"),
 		index.Fields("tenant_id", "rule", "key").
 			StorageKey("grant_rule"),

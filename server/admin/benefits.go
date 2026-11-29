@@ -35,7 +35,7 @@ type Allowance struct {
 	Meter         string     `json:"meter"`
 	Quantity      int64      `json:"quantity"`
 	DateEffective time.Time  `json:"date_effective"`
-	DateExpires   *time.Time `json:"date_expires,omitempty"`
+	DateExpired   *time.Time `json:"date_expired,omitempty"`
 	Reason        string     `json:"reason"`
 	GrantedBy     string     `json:"granted_by,omitempty"`
 	DateGiven     time.Time  `json:"date_given"`
@@ -51,7 +51,7 @@ type Credit struct {
 	Granted        int64     `json:"granted"`
 	Left           int64     `json:"left"`
 	Currency       string    `json:"currency"`
-	DateExpires    time.Time `json:"date_expires"`
+	DateExpired    time.Time `json:"date_expired"`
 	Reason         string    `json:"reason"`
 	GrantedBy      string    `json:"granted_by,omitempty"`
 	DateCreated    time.Time `json:"date_created"`
@@ -76,9 +76,9 @@ func allowanceOf(v *ent.Allowance, who map[uuid.UUID]string) Allowance {
 		Id: pdid.Id(v.Id).String(), Quantity: v.Quantity, DateEffective: v.DateEffective.UTC(), Reason: v.Reason,
 		GrantedBy: who[v.GrantedById], DateGiven: v.DateCreated.UTC(), EndedBy: who[v.EndedById], EndReason: v.EndReason,
 	}
-	if v.DateExpires != nil {
-		at := v.DateExpires.UTC()
-		out.DateExpires = &at
+	if v.DateExpired != nil {
+		at := v.DateExpired.UTC()
+		out.DateExpired = &at
 	}
 	if w := v.Edges.Workspace; w != nil {
 		out.Workspace = text(w.Key)
@@ -93,7 +93,7 @@ func allowanceOf(v *ent.Allowance, who map[uuid.UUID]string) Allowance {
 func (a *Routes) creditOf(r *http.Request, l invoices.Lot, who map[uuid.UUID]string) (Credit, error) {
 	out := Credit{
 		Id: pdid.Id(l.Row.Id).String(), Granted: l.Row.Amount, Left: l.Left, Currency: l.Row.Currency,
-		DateExpires: l.Expires().UTC(), Reason: l.Row.Reason, GrantedBy: who[l.Row.OperatorId], DateCreated: l.Row.DateCreated.UTC(),
+		DateExpired: l.Expires().UTC(), Reason: l.Row.Reason, GrantedBy: who[l.Row.OperatorId], DateCreated: l.Row.DateCreated.UTC(),
 	}
 	if ba := l.Row.BillingAccountId; ba != (uuid.UUID{}) {
 		out.BillingAccount = pdid.Id(ba).String()
@@ -137,7 +137,7 @@ func (a *Routes) giveAllowance(w http.ResponseWriter, r *http.Request) {
 		Meter         string     `json:"meter"`
 		Quantity      int64      `json:"quantity"`
 		DateEffective *time.Time `json:"date_effective"`
-		DateExpires   *time.Time `json:"date_expires"`
+		DateExpired   *time.Time `json:"date_expired"`
 		Reason        string     `json:"reason"`
 	}
 	if !read(w, r, &in) {
@@ -153,8 +153,8 @@ func (a *Routes) giveAllowance(w http.ResponseWriter, r *http.Request) {
 	if in.DateEffective != nil {
 		give.From = *in.DateEffective
 	}
-	if in.DateExpires != nil {
-		give.Until = *in.DateExpires
+	if in.DateExpired != nil {
+		give.Until = *in.DateExpired
 	}
 	v, err := a.S.Allowances.Give(r.Context(), give)
 	if err != nil {
@@ -210,7 +210,7 @@ func (a *Routes) allowances(w http.ResponseWriter, r *http.Request) {
 	}
 	q := a.S.Ent.Allowance.Query().Where(entallowance.TenantId(t.Id))
 	if r.URL.Query().Get("all") != "true" {
-		q = q.Where(entallowance.Or(entallowance.DateExpiresIsNil(), entallowance.DateExpiresGT(a.S.Clock())))
+		q = q.Where(entallowance.Or(entallowance.DateExpiredIsNil(), entallowance.DateExpiredGT(a.S.Clock())))
 	}
 	key, named, ok := workspaceOf(w, r)
 	if !ok {
@@ -249,7 +249,7 @@ func (a *Routes) grantCredit(w http.ResponseWriter, r *http.Request) {
 		BillingAccount string     `json:"billing_account"`
 		Amount         int64      `json:"amount"`
 		Currency       string     `json:"currency"`
-		DateExpires    *time.Time `json:"date_expires"`
+		DateExpired    *time.Time `json:"date_expired"`
 		Reason         string     `json:"reason"`
 	}
 	if !read(w, r, &in) {
@@ -273,8 +273,8 @@ func (a *Routes) grantCredit(w http.ResponseWriter, r *http.Request) {
 		}
 		g.BillingAccount = ba
 	}
-	if in.DateExpires != nil {
-		g.Expires = *in.DateExpires
+	if in.DateExpired != nil {
+		g.Expires = *in.DateExpired
 	}
 
 	l, err := a.S.Invoices.Grant(r.Context(), g)
@@ -383,7 +383,7 @@ type Pool struct {
 	Granted       int64     `json:"granted"`
 	Left          string    `json:"left"` // exactly, as a fraction: 1001/3
 	DateEffective time.Time `json:"date_effective"`
-	DateExpires   time.Time `json:"date_expires"`
+	DateExpired   time.Time `json:"date_expired"`
 	Reason        string    `json:"reason"`
 	GrantedBy     string    `json:"granted_by,omitempty"`
 	DateGiven     time.Time `json:"date_given"`
@@ -400,7 +400,7 @@ func (a *Routes) poolOf(r *http.Request, v *ent.Pool, who map[uuid.UUID]string) 
 	}
 	out := Pool{
 		Id: pdid.Id(v.Id).String(), Granted: v.Quantity, Left: taps.Left(v.Id).RatString(),
-		DateEffective: v.DateEffective.UTC(), DateExpires: v.DateExpires.UTC(), Reason: v.Reason,
+		DateEffective: v.DateEffective.UTC(), DateExpired: v.DateExpired.UTC(), Reason: v.Reason,
 		GrantedBy: who[v.GrantedById], DateGiven: v.DateCreated.UTC(), EndedBy: who[v.EndedById], EndReason: v.EndReason,
 	}
 	if w := v.Edges.Workspace; w != nil {
@@ -425,7 +425,7 @@ func (a *Routes) grantPool(w http.ResponseWriter, r *http.Request) {
 		Meter         string     `json:"meter"`
 		Quantity      int64      `json:"quantity"`
 		DateEffective *time.Time `json:"date_effective"`
-		DateExpires   *time.Time `json:"date_expires"`
+		DateExpired   *time.Time `json:"date_expired"`
 		Reason        string     `json:"reason"`
 	}
 	if !read(w, r, &in) {
@@ -441,8 +441,8 @@ func (a *Routes) grantPool(w http.ResponseWriter, r *http.Request) {
 	if in.DateEffective != nil {
 		fill.From = *in.DateEffective
 	}
-	if in.DateExpires != nil {
-		fill.Expires = *in.DateExpires
+	if in.DateExpired != nil {
+		fill.Expires = *in.DateExpired
 	}
 	v, err := a.S.Pools.Grant(r.Context(), fill)
 	if err != nil {
@@ -532,7 +532,7 @@ func (a *Routes) pools(w http.ResponseWriter, r *http.Request) {
 	now := a.S.Clock()
 	out := []Pool{}
 	for _, v := range vs {
-		if !all && !v.DateExpires.After(now) {
+		if !all && !v.DateExpired.After(now) {
 			continue
 		}
 		p, err := a.poolOf(r, v, who)

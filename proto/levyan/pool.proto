@@ -70,7 +70,7 @@ message Pool {
   // on takes from it. An operator ending it moves it to the start of the
   // period now open, and never later, nor into a period whose close has
   // begun.
-  google.protobuf.Timestamp date_expires = 11 [(orm.field) = {default: ""}];
+  google.protobuf.Timestamp date_expired = 11 [(orm.field) = {default: ""}];
 
   // Why it was given, in the operator's words.
   string reason = 12 [
@@ -140,7 +140,7 @@ message Pool {
             number: 8
           },
           {
-            name: "date_expires"
+            name: "date_expired"
             number: 11
           }
         ]

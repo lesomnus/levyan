@@ -434,7 +434,7 @@ func TestAWorkspacesCreditFollowsItToAnotherPayer(t *testing.T) {
 	x.Equal(more.String(), c.GetId())
 	x.Equal(a.String(), c.GetWorkspace())
 	x.Equal(int64(3000), c.GetLeft())
-	x.True(c.GetDateExpires().AsTime().Equal(on(9, 1)))
+	x.True(c.GetDateExpired().AsTime().Equal(on(9, 1)))
 
 	w.clean()
 }

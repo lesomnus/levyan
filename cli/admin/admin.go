@@ -294,8 +294,8 @@ func printKey(self *xli.Command, v admin.Key) {
 	state := "live"
 	if v.DateRevoked != nil {
 		state = "revoked " + when(*v.DateRevoked)
-	} else if v.DateExpires != nil {
-		state = "until " + when(*v.DateExpires)
+	} else if v.DateExpired != nil {
+		state = "until " + when(*v.DateExpired)
 	}
 	self.Printf("  key\t%s\t%s\t%s\n", v.Id, v.Alias, state)
 }
@@ -469,7 +469,7 @@ func newCmdKey() *xli.Command {
 						if err != nil {
 							return fmt.Errorf("--expires: %w", err)
 						}
-						body["date_expires"] = t
+						body["date_expired"] = t
 					}
 					var v admin.Issued
 					if err := c.do(ctx, http.MethodPost, "/admin/products/"+url.PathEscape(argOf(self, "PRODUCT"))+"/keys", body, &v); err != nil {
@@ -922,7 +922,7 @@ func printGrant(self *xli.Command, v admin.Grant) {
 	if v.Limit != nil {
 		value = "limit " + strconv.FormatInt(*v.Limit, 10)
 	}
-	until := "until " + when(v.DateExpires)
+	until := "until " + when(v.DateExpired)
 	if v.Renews {
 		until += ", renewed"
 	}
@@ -995,7 +995,7 @@ func newCmdGrant() *xli.Command {
 					}
 					// The flag is the word on the command line, and the key the
 					// field the server reads it into, a `date_*` as every time is.
-					for _, k := range [][2]string{{"from", "date_effective"}, {"until", "date_expires"}} {
+					for _, k := range [][2]string{{"from", "date_effective"}, {"until", "date_expired"}} {
 						if v := str(self, k[0]); v != "" {
 							t, err := instant(v)
 							if err != nil {

@@ -28,7 +28,7 @@ type Grant struct {
 	Limit *int64 `json:"limit,omitempty"`
 
 	DateEffective time.Time `json:"date_effective"`
-	DateExpires   time.Time `json:"date_expires"`
+	DateExpired   time.Time `json:"date_expired"`
 
 	// Renews is a grant whose end is moved on while it lasts.
 	Renews bool `json:"renews,omitempty"`
@@ -46,7 +46,7 @@ func grantOf(v *ent.Grant) (Grant, error) {
 		Id:            pdid.Id(v.Id).String(),
 		Key:           v.Key,
 		Value:         named(levyan.GrantValue(v.Value).String(), "GRANT_VALUE_"),
-		DateEffective: v.DateEffective.UTC(), DateExpires: v.DateExpires.UTC(), Renews: v.Renews,
+		DateEffective: v.DateEffective.UTC(), DateExpired: v.DateExpired.UTC(), Renews: v.Renews,
 		Version: v.Version,
 		Source:  named(levyan.GrantSource(v.Source).String(), "GRANT_SOURCE_"),
 		Rule:    v.Rule, Desc: v.Desc, DateGiven: v.DateCreated.UTC(), DateErased: v.DateErased,
@@ -95,7 +95,7 @@ func (a *Routes) give(w http.ResponseWriter, r *http.Request) {
 		Value         string     `json:"value"`
 		Limit         *int64     `json:"limit"`
 		DateEffective *time.Time `json:"date_effective"`
-		DateExpires   *time.Time `json:"date_expires"`
+		DateExpired   *time.Time `json:"date_expired"`
 		Source        string     `json:"source"`
 		Desc          string     `json:"desc"`
 		Replace       bool       `json:"replace"`
@@ -157,8 +157,8 @@ func (a *Routes) give(w http.ResponseWriter, r *http.Request) {
 	if in.DateEffective != nil {
 		give.From = *in.DateEffective
 	}
-	if in.DateExpires != nil {
-		give.Until = *in.DateExpires
+	if in.DateExpired != nil {
+		give.Until = *in.DateExpired
 	}
 
 	v, err := a.S.Grants.Give(r.Context(), give)

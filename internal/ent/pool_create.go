@@ -47,16 +47,16 @@ func (_c *PoolCreate) SetNillableDateEffective(v *time.Time) *PoolCreate {
 	return _c
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_c *PoolCreate) SetDateExpires(v time.Time) *PoolCreate {
-	_c.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_c *PoolCreate) SetDateExpired(v time.Time) *PoolCreate {
+	_c.mutation.SetDateExpired(v)
 	return _c
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_c *PoolCreate) SetNillableDateExpires(v *time.Time) *PoolCreate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_c *PoolCreate) SetNillableDateExpired(v *time.Time) *PoolCreate {
 	if v != nil {
-		_c.SetDateExpires(*v)
+		_c.SetDateExpired(*v)
 	}
 	return _c
 }
@@ -310,9 +310,9 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		_spec.SetField(pool.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
-	if value, ok := _c.mutation.DateExpires(); ok {
-		_spec.SetField(pool.FieldDateExpires, field.TypeTime, value)
-		_node.DateExpires = value
+	if value, ok := _c.mutation.DateExpired(); ok {
+		_spec.SetField(pool.FieldDateExpired, field.TypeTime, value)
+		_node.DateExpired = value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
 		_spec.SetField(pool.FieldReason, field.TypeString, value)

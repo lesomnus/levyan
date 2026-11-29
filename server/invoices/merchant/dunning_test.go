@@ -40,7 +40,7 @@ func (w *world) restricted(ws pdid.Id) bool {
 	w.X.NoError(err)
 	var rows []entitle.Row
 	for _, v := range vs {
-		rows = append(rows, entitle.Row{Key: v.Key, Value: grants.Value(v.Proto()), DateEffective: v.DateEffective, DateExpired: v.DateExpires, Grant: v.Id[:]})
+		rows = append(rows, entitle.Row{Key: v.Key, Value: grants.Value(v.Proto()), DateEffective: v.DateEffective, DateExpired: v.DateExpired, Grant: v.Id[:]})
 	}
 
 	return entitle.Decide("loft.restricted", rows, w.S.Clock()).Value.Has()
@@ -175,7 +175,7 @@ func TestScenario4AFailedPaymentIsRetriedRestrictedAndRecovered(t *testing.T) {
 	x.NoError(err)
 	x.Len(vs, 1, "the restriction was one grant, given once")
 	x.False(vs[0].Renews)
-	x.False(vs[0].DateExpires.After(w.S.Clock()), "and ended")
+	x.False(vs[0].DateExpired.After(w.S.Clock()), "and ended")
 }
 
 // A billing account that cannot be collected from -- here its payer never

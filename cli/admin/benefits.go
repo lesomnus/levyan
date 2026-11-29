@@ -23,8 +23,8 @@ import (
 
 func printAllowance(self *xli.Command, v admin.Allowance) {
 	until := "until ended"
-	if v.DateExpires != nil {
-		until = "until " + when(*v.DateExpires)
+	if v.DateExpired != nil {
+		until = "until " + when(*v.DateExpired)
 	}
 	extra := ""
 	if v.EndedBy != "" {
@@ -68,7 +68,7 @@ func newCmdAllowance() *xli.Command {
 					}
 					// The flag is the word on the command line, and the key the
 					// field the server reads it into, a `date_*` as every time is.
-					for _, k := range [][2]string{{"from", "date_effective"}, {"until", "date_expires"}} {
+					for _, k := range [][2]string{{"from", "date_effective"}, {"until", "date_expired"}} {
 						if v := str(self, k[0]); v != "" {
 							t, err := instant(v)
 							if err != nil {
@@ -151,7 +151,7 @@ func printCredit(self *xli.Command, v admin.Credit) {
 		to = "billing account " + v.BillingAccount
 	}
 	self.Printf("%s\t%s\t%s of %s left\texpires %s\tby %s: %s\n",
-		v.Id, to, money.String(v.Left, v.Currency), money.String(v.Granted, v.Currency), when(v.DateExpires), v.GrantedBy, v.Reason)
+		v.Id, to, money.String(v.Left, v.Currency), money.String(v.Granted, v.Currency), when(v.DateExpired), v.GrantedBy, v.Reason)
 }
 
 func newCmdCredit() *xli.Command {
@@ -193,7 +193,7 @@ func newCmdCredit() *xli.Command {
 						if err != nil {
 							return fmt.Errorf("--expires: %w", err)
 						}
-						body["date_expires"] = t
+						body["date_expired"] = t
 					}
 
 					var v admin.Credit
@@ -273,7 +273,7 @@ func printPool(self *xli.Command, v admin.Pool) {
 		extra = "\tended by " + v.EndedBy + ": " + v.EndReason
 	}
 	self.Printf("%s\t%s\t%s\t%s of %d left\tfrom %s, expires %s\tby %s: %s%s\n",
-		v.Id, v.Workspace, v.Meter, v.Left, v.Granted, when(v.DateEffective), when(v.DateExpires), v.GrantedBy, v.Reason, extra)
+		v.Id, v.Workspace, v.Meter, v.Left, v.Granted, when(v.DateEffective), when(v.DateExpired), v.GrantedBy, v.Reason, extra)
 }
 
 func newCmdPool() *xli.Command {
@@ -311,7 +311,7 @@ func newCmdPool() *xli.Command {
 					}
 					// The flag is the word on the command line, and the key the
 					// field the server reads it into, a `date_*` as every time is.
-					for _, k := range [][2]string{{"from", "date_effective"}, {"expires", "date_expires"}} {
+					for _, k := range [][2]string{{"from", "date_effective"}, {"expires", "date_expired"}} {
 						if v := str(self, k[0]); v != "" {
 							t, err := instant(v)
 							if err != nil {

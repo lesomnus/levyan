@@ -31,23 +31,23 @@ func (_u *PoolUpdate) Where(ps ...predicate.Pool) *PoolUpdate {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *PoolUpdate) SetDateExpires(v time.Time) *PoolUpdate {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *PoolUpdate) SetDateExpired(v time.Time) *PoolUpdate {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *PoolUpdate) SetNillableDateExpires(v *time.Time) *PoolUpdate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *PoolUpdate) SetNillableDateExpired(v *time.Time) *PoolUpdate {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *PoolUpdate) ClearDateExpires() *PoolUpdate {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *PoolUpdate) ClearDateExpired() *PoolUpdate {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -197,14 +197,14 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DateEffectiveCleared() {
 		_spec.ClearField(pool.FieldDateEffective, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(pool.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(pool.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateExpires); ok {
-		_spec.SetField(pool.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(pool.FieldDateExpired); ok {
+		_spec.SetField(pool.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(pool.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(pool.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, value)
@@ -281,23 +281,23 @@ type PoolUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *PoolUpdateOne) SetDateExpires(v time.Time) *PoolUpdateOne {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *PoolUpdateOne) SetDateExpired(v time.Time) *PoolUpdateOne {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *PoolUpdateOne) SetNillableDateExpires(v *time.Time) *PoolUpdateOne {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *PoolUpdateOne) SetNillableDateExpired(v *time.Time) *PoolUpdateOne {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *PoolUpdateOne) ClearDateExpires() *PoolUpdateOne {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *PoolUpdateOne) ClearDateExpired() *PoolUpdateOne {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -477,14 +477,14 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 	if _u.mutation.DateEffectiveCleared() {
 		_spec.ClearField(pool.FieldDateEffective, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(pool.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(pool.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateExpires); ok {
-		_spec.SetField(pool.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(pool.FieldDateExpired); ok {
+		_spec.SetField(pool.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(pool.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(pool.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, value)

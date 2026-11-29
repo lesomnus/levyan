@@ -402,17 +402,17 @@ seed() {
 	out="$(admin "${b}" allowance add --workspace "${ws1}" --quantity 50 --until "$(after "$(month 0)" 31536000)" --reason pilot --yes loft loft.assets.active)"
 	expect "$(cut -f1 <<<"${out}")" allowance ls loft
 	ask "allowances-${ws1}" levyan.v1.BillingService/GetUsage "{\"workspace\":\"${ws1}\"}" \
-		'[.usage.allowances[] | {id, meter, quantity, dateEffective, dateExpires}]'
+		'[.usage.allowances[] | {id, meter, quantity, dateEffective, dateExpired}]'
 	out="$(admin "${b}" pool grant --workspace "${ws1}" --quantity 1000 --reason pilot --yes loft loft.assets.active)"
 	expect "$(cut -f1 <<<"${out}")" pool ls loft
 	ask "pools-${ws1}" levyan.v1.BillingService/GetUsage "{\"workspace\":\"${ws1}\"}" \
-		'[.usage.pools[] | {id, meter, granted, left, dateEffective, dateExpires}]'
+		'[.usage.pools[] | {id, meter, granted, left, dateEffective, dateExpired}]'
 	out="$(admin "${b}" credit grant --workspace "${ws1}" --amount 1000 --currency KRW --reason pilot --yes loft)"
 	expect "$(cut -f1 <<<"${out}")" credit ls loft
 	out="$(admin "${b}" credit grant --billing-account "${billing}" --amount 2000 --reason contract --yes loft)"
 	expect "$(cut -f1 <<<"${out}")" credit ls loft
 	ask "credits-${ws1}" levyan.v1.WorkspaceService/GetPayer "{\"workspace\":\"${ws1}\"}" \
-		'[.payer.credits[] | {id, workspace, granted, left, currency, dateExpires}]'
+		'[.payer.credits[] | {id, workspace, granted, left, currency, dateExpired}]'
 
 	# What its reconciliation found of all that -- the draft nothing decides,
 	# at least -- kept, and listed again by this one.

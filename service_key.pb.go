@@ -45,7 +45,7 @@ type ServiceKey struct {
 	xxx_hidden_Alias       string                 `protobuf:"bytes,4,opt,name=alias"`
 	xxx_hidden_Desc        string                 `protobuf:"bytes,6,opt,name=desc"`
 	xxx_hidden_Secret      []byte                 `protobuf:"bytes,8,opt,name=secret"`
-	xxx_hidden_DateExpires *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateErased  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	unknownFields          protoimpl.UnknownFields
@@ -112,9 +112,9 @@ func (x *ServiceKey) GetSecret() []byte {
 	return nil
 }
 
-func (x *ServiceKey) GetDateExpires() *timestamppb.Timestamp {
+func (x *ServiceKey) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -159,8 +159,8 @@ func (x *ServiceKey) SetSecret(v []byte) {
 	x.xxx_hidden_Secret = v
 }
 
-func (x *ServiceKey) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *ServiceKey) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *ServiceKey) SetDateErased(v *timestamppb.Timestamp) {
@@ -178,11 +178,11 @@ func (x *ServiceKey) HasTenant() bool {
 	return x.xxx_hidden_Tenant != nil
 }
 
-func (x *ServiceKey) HasDateExpires() bool {
+func (x *ServiceKey) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *ServiceKey) HasDateErased() bool {
@@ -203,8 +203,8 @@ func (x *ServiceKey) ClearTenant() {
 	x.xxx_hidden_Tenant = nil
 }
 
-func (x *ServiceKey) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *ServiceKey) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *ServiceKey) ClearDateErased() {
@@ -241,7 +241,7 @@ type ServiceKey_builder struct {
 	// When it stops working, and unset for one that does not -- which a
 	// service running unattended needs, and which makes rotating it somebody's
 	// job rather than an outage.
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// Stamped when it is revoked: the key opens nothing from then on, and the
 	// rows the trail names it on still name something.
 	DateErased  *timestamppb.Timestamp
@@ -257,7 +257,7 @@ func (b0 ServiceKey_builder) Build() *ServiceKey {
 	x.xxx_hidden_Alias = b.Alias
 	x.xxx_hidden_Desc = b.Desc
 	x.xxx_hidden_Secret = b.Secret
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateErased = b.DateErased
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
@@ -275,7 +275,7 @@ const file_levyan_service_key_proto_rawDesc = "" +
 	"\x05alias\x18\x04 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\x05alias\x12\x1a\n" +
 	"\x04desc\x18\x06 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\x04desc\x12&\n" +
 	"\x06secret\x18\b \x01(\fB\x0e\xea\x82\x16\x040\x01@\x01\xaa\xc1\x16\x02\b\x01R\x06secret\x12G\n" +
-	"\fdate_expires\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xea\x82\x16\x048\x01@\x01R\vdateExpires\x12D\n" +
+	"\fdate_expired\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\b\xea\x82\x16\x048\x01@\x01R\vdateExpired\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\x8e\x01\xca\xfc\x15]\x12\f\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x9a\x01\x00\x1a,\x12\x04page\x1a\n" +
@@ -302,7 +302,7 @@ var file_levyan_service_key_proto_goTypes = []any{
 }
 var file_levyan_service_key_proto_depIdxs = []int32{
 	1, // 0: levyan.ServiceKey.tenant:type_name -> levyan.Tenant
-	2, // 1: levyan.ServiceKey.date_expires:type_name -> google.protobuf.Timestamp
+	2, // 1: levyan.ServiceKey.date_expired:type_name -> google.protobuf.Timestamp
 	2, // 2: levyan.ServiceKey.date_erased:type_name -> google.protobuf.Timestamp
 	2, // 3: levyan.ServiceKey.date_created:type_name -> google.protobuf.Timestamp
 	4, // [4:4] is the sub-list for method output_type

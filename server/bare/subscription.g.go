@@ -156,12 +156,12 @@ func (st SubscriptionServiceServer) create(ctx context.Context, req *levyan.Subs
 	if req.HasDatePeriodEnd() {
 		q.SetDatePeriodEnd(written(req.GetDatePeriodEnd().AsTime()))
 	}
-	if req.HasDateNext() {
-		q.SetDateNext(written(req.GetDateNext().AsTime()))
+	if req.HasDateNextBilled() {
+		q.SetDateNextBilled(written(req.GetDateNextBilled().AsTime()))
 	}
 	q.SetChange(int32(req.GetChange()))
-	if req.HasDateChange() {
-		q.SetDateChange(written(req.GetDateChange().AsTime()))
+	if req.HasDateChanged() {
+		q.SetDateChanged(written(req.GetDateChanged().AsTime()))
 	}
 	if req.HasDateCanceled() {
 		q.SetDateCanceled(written(req.GetDateCanceled().AsTime()))
@@ -342,14 +342,14 @@ func SubscriptionSelectedFields(m *levyan.SubscriptionSelect) []string {
 	if m.GetDatePeriodEnd() {
 		vs = append(vs, subscription.FieldDatePeriodEnd)
 	}
-	if m.GetDateNext() {
-		vs = append(vs, subscription.FieldDateNext)
+	if m.GetDateNextBilled() {
+		vs = append(vs, subscription.FieldDateNextBilled)
 	}
 	if m.GetChange() {
 		vs = append(vs, subscription.FieldChange)
 	}
-	if m.GetDateChange() {
-		vs = append(vs, subscription.FieldDateChange)
+	if m.GetDateChanged() {
+		vs = append(vs, subscription.FieldDateChanged)
 	}
 	if m.GetDateCanceled() {
 		vs = append(vs, subscription.FieldDateCanceled)
@@ -477,7 +477,7 @@ func SubscriptionGetKey(ctx context.Context, db *ent.Client, ref *levyan.Subscri
 var subscriptionOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_subscription_proto, "Subscription")
 
 var subscriptionPatchColumns = entpatch.Columns{
-	1: subscription.FieldId, 8: subscription.BillingAccountColumn, 9: subscription.FieldMor, 10: subscription.FieldMorSubscription, 11: subscription.FieldMorCustomer, 12: subscription.FieldStatus, 16: subscription.FieldCurrency, 17: subscription.FieldDatePeriodStart, 18: subscription.FieldDatePeriodEnd, 19: subscription.FieldDateNext, 20: subscription.FieldChange, 21: subscription.FieldDateChange, 22: subscription.FieldDateCanceled, 23: subscription.FieldMethodType, 24: subscription.FieldMethodBrand, 25: subscription.FieldMethodLast4, 26: subscription.FieldLastTransaction, 27: subscription.FieldLastProgress, 28: subscription.FieldAwaitingPayer, 29: subscription.FieldDateMorUpdated, 30: subscription.FieldDateChecked, 13: subscription.FieldDateUpdated, 14: subscription.FieldDateErased, 15: subscription.FieldDateCreated}
+	1: subscription.FieldId, 8: subscription.BillingAccountColumn, 9: subscription.FieldMor, 10: subscription.FieldMorSubscription, 11: subscription.FieldMorCustomer, 12: subscription.FieldStatus, 16: subscription.FieldCurrency, 17: subscription.FieldDatePeriodStart, 18: subscription.FieldDatePeriodEnd, 19: subscription.FieldDateNextBilled, 20: subscription.FieldChange, 21: subscription.FieldDateChanged, 22: subscription.FieldDateCanceled, 23: subscription.FieldMethodType, 24: subscription.FieldMethodBrand, 25: subscription.FieldMethodLast4, 26: subscription.FieldLastTransaction, 27: subscription.FieldLastProgress, 28: subscription.FieldAwaitingPayer, 29: subscription.FieldDateMorUpdated, 30: subscription.FieldDateChecked, 13: subscription.FieldDateUpdated, 14: subscription.FieldDateErased, 15: subscription.FieldDateCreated}
 
 func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.SubscriptionRef, doc *patchpb.Patch, by string) (*levyan.Subscription, error) {
 	plan := &ormpatch.Plan{Entity: subscriptionOrmEntity}

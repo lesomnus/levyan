@@ -48,7 +48,7 @@ func (Notice) Fields() []ent.Field {
 		field.Int32("outcome"),
 		field.Int32("tries"),
 		field.String("error"),
-		field.Time("date_retry").
+		field.Time("date_retried").
 			Nillable().
 			Optional(),
 		field.Time("date_done").

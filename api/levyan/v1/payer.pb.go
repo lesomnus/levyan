@@ -2488,7 +2488,7 @@ type Collection struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_State     CollectionState        `protobuf:"varint,1,opt,name=state,enum=levyan.v1.CollectionState"`
 	xxx_hidden_DateSince *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_since,json=dateSince"`
-	xxx_hidden_DateEnds  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date_ends,json=dateEnds"`
+	xxx_hidden_DateEnded *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date_ended,json=dateEnded"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -2532,9 +2532,9 @@ func (x *Collection) GetDateSince() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Collection) GetDateEnds() *timestamppb.Timestamp {
+func (x *Collection) GetDateEnded() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateEnds
+		return x.xxx_hidden_DateEnded
 	}
 	return nil
 }
@@ -2547,8 +2547,8 @@ func (x *Collection) SetDateSince(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateSince = v
 }
 
-func (x *Collection) SetDateEnds(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateEnds = v
+func (x *Collection) SetDateEnded(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateEnded = v
 }
 
 func (x *Collection) HasDateSince() bool {
@@ -2558,19 +2558,19 @@ func (x *Collection) HasDateSince() bool {
 	return x.xxx_hidden_DateSince != nil
 }
 
-func (x *Collection) HasDateEnds() bool {
+func (x *Collection) HasDateEnded() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateEnds != nil
+	return x.xxx_hidden_DateEnded != nil
 }
 
 func (x *Collection) ClearDateSince() {
 	x.xxx_hidden_DateSince = nil
 }
 
-func (x *Collection) ClearDateEnds() {
-	x.xxx_hidden_DateEnds = nil
+func (x *Collection) ClearDateEnded() {
+	x.xxx_hidden_DateEnded = nil
 }
 
 type Collection_builder struct {
@@ -2583,7 +2583,7 @@ type Collection_builder struct {
 	// collected through, as somebody scheduled it there -- the payer, in the
 	// merchant's own pages, among them -- from when it is not collectable;
 	// unset for nothing scheduled.
-	DateEnds *timestamppb.Timestamp
+	DateEnded *timestamppb.Timestamp
 }
 
 func (b0 Collection_builder) Build() *Collection {
@@ -2592,7 +2592,7 @@ func (b0 Collection_builder) Build() *Collection {
 	_, _ = b, x
 	x.xxx_hidden_State = b.State
 	x.xxx_hidden_DateSince = b.DateSince
-	x.xxx_hidden_DateEnds = b.DateEnds
+	x.xxx_hidden_DateEnded = b.DateEnded
 	return m0
 }
 
@@ -2608,7 +2608,7 @@ type Subscription struct {
 	xxx_hidden_DatePeriodEnd   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_period_end,json=datePeriodEnd"`
 	xxx_hidden_DateNextBilled  *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_next_billed,json=dateNextBilled"`
 	xxx_hidden_Change          SubscriptionChange     `protobuf:"varint,8,opt,name=change,enum=levyan.v1.SubscriptionChange"`
-	xxx_hidden_DateChange      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_change,json=dateChange"`
+	xxx_hidden_DateChanged     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_changed,json=dateChanged"`
 	xxx_hidden_DateCanceled    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_canceled,json=dateCanceled"`
 	xxx_hidden_Method          *PaymentMethod         `protobuf:"bytes,11,opt,name=method"`
 	xxx_hidden_DateUpdated     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=date_updated,json=dateUpdated"`
@@ -2698,9 +2698,9 @@ func (x *Subscription) GetChange() SubscriptionChange {
 	return SubscriptionChange_SUBSCRIPTION_CHANGE_UNSPECIFIED
 }
 
-func (x *Subscription) GetDateChange() *timestamppb.Timestamp {
+func (x *Subscription) GetDateChanged() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateChange
+		return x.xxx_hidden_DateChanged
 	}
 	return nil
 }
@@ -2765,8 +2765,8 @@ func (x *Subscription) SetChange(v SubscriptionChange) {
 	x.xxx_hidden_Change = v
 }
 
-func (x *Subscription) SetDateChange(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateChange = v
+func (x *Subscription) SetDateChanged(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateChanged = v
 }
 
 func (x *Subscription) SetDateCanceled(v *timestamppb.Timestamp) {
@@ -2806,11 +2806,11 @@ func (x *Subscription) HasDateNextBilled() bool {
 	return x.xxx_hidden_DateNextBilled != nil
 }
 
-func (x *Subscription) HasDateChange() bool {
+func (x *Subscription) HasDateChanged() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateChange != nil
+	return x.xxx_hidden_DateChanged != nil
 }
 
 func (x *Subscription) HasDateCanceled() bool {
@@ -2853,8 +2853,8 @@ func (x *Subscription) ClearDateNextBilled() {
 	x.xxx_hidden_DateNextBilled = nil
 }
 
-func (x *Subscription) ClearDateChange() {
-	x.xxx_hidden_DateChange = nil
+func (x *Subscription) ClearDateChanged() {
+	x.xxx_hidden_DateChanged = nil
 }
 
 func (x *Subscription) ClearDateCanceled() {
@@ -2889,7 +2889,7 @@ type Subscription_builder struct {
 	DateNextBilled  *timestamppb.Timestamp
 	// What the merchant will do to it, and when; unspecified for nothing.
 	Change       SubscriptionChange
-	DateChange   *timestamppb.Timestamp
+	DateChanged  *timestamppb.Timestamp
 	DateCanceled *timestamppb.Timestamp
 	// How the payer pays, as the newest payment levyan was told of says;
 	// unset until one says.
@@ -2912,7 +2912,7 @@ func (b0 Subscription_builder) Build() *Subscription {
 	x.xxx_hidden_DatePeriodEnd = b.DatePeriodEnd
 	x.xxx_hidden_DateNextBilled = b.DateNextBilled
 	x.xxx_hidden_Change = b.Change
-	x.xxx_hidden_DateChange = b.DateChange
+	x.xxx_hidden_DateChanged = b.DateChanged
 	x.xxx_hidden_DateCanceled = b.DateCanceled
 	x.xxx_hidden_Method = b.Method
 	x.xxx_hidden_DateUpdated = b.DateUpdated
@@ -3813,13 +3813,14 @@ const file_levyan_v1_payer_proto_rawDesc = "" +
 	"\fclient_token\x18\x04 \x01(\tR\vclientToken\x12\x16\n" +
 	"\x06script\x18\x05 \x01(\tR\x06script\x12\x10\n" +
 	"\x03url\x18\x06 \x01(\tR\x03url\x12\x18\n" +
-	"\acountry\x18\a \x01(\tR\acountry\"\xb2\x01\n" +
+	"\acountry\x18\a \x01(\tR\acountry\"\xb4\x01\n" +
 	"\n" +
 	"Collection\x120\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1a.levyan.v1.CollectionStateR\x05state\x129\n" +
 	"\n" +
-	"date_since\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tdateSince\x127\n" +
-	"\tdate_ends\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\bdateEnds\"\xc4\x05\n" +
+	"date_since\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tdateSince\x129\n" +
+	"\n" +
+	"date_ended\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tdateEnded\"\xc6\x05\n" +
 	"\fSubscription\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bmerchant\x18\x02 \x01(\tR\bmerchant\x125\n" +
@@ -3828,9 +3829,8 @@ const file_levyan_v1_payer_proto_rawDesc = "" +
 	"\x11date_period_start\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0fdatePeriodStart\x12B\n" +
 	"\x0fdate_period_end\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\rdatePeriodEnd\x12D\n" +
 	"\x10date_next_billed\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x0edateNextBilled\x125\n" +
-	"\x06change\x18\b \x01(\x0e2\x1d.levyan.v1.SubscriptionChangeR\x06change\x12;\n" +
-	"\vdate_change\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"dateChange\x12?\n" +
+	"\x06change\x18\b \x01(\x0e2\x1d.levyan.v1.SubscriptionChangeR\x06change\x12=\n" +
+	"\fdate_changed\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\vdateChanged\x12?\n" +
 	"\rdate_canceled\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\fdateCanceled\x120\n" +
 	"\x06method\x18\v \x01(\v2\x18.levyan.v1.PaymentMethodR\x06method\x12=\n" +
@@ -4022,13 +4022,13 @@ var file_levyan_v1_payer_proto_depIdxs = []int32{
 	31, // 24: levyan.v1.Checkout.window:type_name -> levyan.v1.CheckoutWindow
 	1,  // 25: levyan.v1.Collection.state:type_name -> levyan.v1.CollectionState
 	42, // 26: levyan.v1.Collection.date_since:type_name -> google.protobuf.Timestamp
-	42, // 27: levyan.v1.Collection.date_ends:type_name -> google.protobuf.Timestamp
+	42, // 27: levyan.v1.Collection.date_ended:type_name -> google.protobuf.Timestamp
 	2,  // 28: levyan.v1.Subscription.status:type_name -> levyan.v1.SubscriptionStatus
 	42, // 29: levyan.v1.Subscription.date_period_start:type_name -> google.protobuf.Timestamp
 	42, // 30: levyan.v1.Subscription.date_period_end:type_name -> google.protobuf.Timestamp
 	42, // 31: levyan.v1.Subscription.date_next_billed:type_name -> google.protobuf.Timestamp
 	3,  // 32: levyan.v1.Subscription.change:type_name -> levyan.v1.SubscriptionChange
-	42, // 33: levyan.v1.Subscription.date_change:type_name -> google.protobuf.Timestamp
+	42, // 33: levyan.v1.Subscription.date_changed:type_name -> google.protobuf.Timestamp
 	42, // 34: levyan.v1.Subscription.date_canceled:type_name -> google.protobuf.Timestamp
 	34, // 35: levyan.v1.Subscription.method:type_name -> levyan.v1.PaymentMethod
 	42, // 36: levyan.v1.Subscription.date_updated:type_name -> google.protobuf.Timestamp

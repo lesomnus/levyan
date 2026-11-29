@@ -33,12 +33,12 @@ type Subscription struct {
 	DatePeriodStart *time.Time `json:"date_period_start,omitempty"`
 	// DatePeriodEnd holds the value of the "date_period_end" field.
 	DatePeriodEnd *time.Time `json:"date_period_end,omitempty"`
-	// DateNext holds the value of the "date_next" field.
-	DateNext *time.Time `json:"date_next,omitempty"`
+	// DateNextBilled holds the value of the "date_next_billed" field.
+	DateNextBilled *time.Time `json:"date_next_billed,omitempty"`
 	// Change holds the value of the "change" field.
 	Change int32 `json:"change,omitempty"`
-	// DateChange holds the value of the "date_change" field.
-	DateChange *time.Time `json:"date_change,omitempty"`
+	// DateChanged holds the value of the "date_changed" field.
+	DateChanged *time.Time `json:"date_changed,omitempty"`
 	// DateCanceled holds the value of the "date_canceled" field.
 	DateCanceled *time.Time `json:"date_canceled,omitempty"`
 	// MethodType holds the value of the "method_type" field.
@@ -102,7 +102,7 @@ func (*Subscription) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case subscription.FieldMor, subscription.FieldMorSubscription, subscription.FieldMorCustomer, subscription.FieldCurrency, subscription.FieldMethodType, subscription.FieldMethodBrand, subscription.FieldMethodLast4, subscription.FieldLastTransaction:
 			values[i] = new(sql.NullString)
-		case subscription.FieldDatePeriodStart, subscription.FieldDatePeriodEnd, subscription.FieldDateNext, subscription.FieldDateChange, subscription.FieldDateCanceled, subscription.FieldDateMorUpdated, subscription.FieldDateChecked, subscription.FieldDateUpdated, subscription.FieldDateErased, subscription.FieldDateCreated:
+		case subscription.FieldDatePeriodStart, subscription.FieldDatePeriodEnd, subscription.FieldDateNextBilled, subscription.FieldDateChanged, subscription.FieldDateCanceled, subscription.FieldDateMorUpdated, subscription.FieldDateChecked, subscription.FieldDateUpdated, subscription.FieldDateErased, subscription.FieldDateCreated:
 			values[i] = new(sql.NullTime)
 		case subscription.FieldId, subscription.FieldBillingAccountId:
 			values[i] = new(uuid.UUID)
@@ -171,12 +171,12 @@ func (_m *Subscription) assignValues(columns []string, values []any) error {
 				_m.DatePeriodEnd = new(time.Time)
 				*_m.DatePeriodEnd = value.Time
 			}
-		case subscription.FieldDateNext:
+		case subscription.FieldDateNextBilled:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_next", values[i])
+				return fmt.Errorf("unexpected type %T for field date_next_billed", values[i])
 			} else if value.Valid {
-				_m.DateNext = new(time.Time)
-				*_m.DateNext = value.Time
+				_m.DateNextBilled = new(time.Time)
+				*_m.DateNextBilled = value.Time
 			}
 		case subscription.FieldChange:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -184,12 +184,12 @@ func (_m *Subscription) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Change = int32(value.Int64)
 			}
-		case subscription.FieldDateChange:
+		case subscription.FieldDateChanged:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_change", values[i])
+				return fmt.Errorf("unexpected type %T for field date_changed", values[i])
 			} else if value.Valid {
-				_m.DateChange = new(time.Time)
-				*_m.DateChange = value.Time
+				_m.DateChanged = new(time.Time)
+				*_m.DateChanged = value.Time
 			}
 		case subscription.FieldDateCanceled:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -337,16 +337,16 @@ func (_m *Subscription) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
-	if v := _m.DateNext; v != nil {
-		builder.WriteString("date_next=")
+	if v := _m.DateNextBilled; v != nil {
+		builder.WriteString("date_next_billed=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	builder.WriteString("change=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Change))
 	builder.WriteString(", ")
-	if v := _m.DateChange; v != nil {
-		builder.WriteString("date_change=")
+	if v := _m.DateChanged; v != nil {
+		builder.WriteString("date_changed=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

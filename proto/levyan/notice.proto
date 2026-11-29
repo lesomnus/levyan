@@ -98,7 +98,7 @@ message Notice {
   // try failed, and not before when the next is made.
   int32 tries = 25;
   string error = 26 [(payday.field) = {personal: false}];
-  google.protobuf.Timestamp date_retry = 27 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_retried = 27 [(orm.field) = {nullable: true}];
 
   // When it was taken, for good; unset while it waits.
   google.protobuf.Timestamp date_done = 28 [(orm.field) = {nullable: true}];

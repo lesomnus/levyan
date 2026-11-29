@@ -50,8 +50,8 @@ func (e *Notice) Proto() *levyan.Notice {
 	}
 	x.SetTries(e.Tries)
 	x.SetError(e.Error)
-	if e.DateRetry != nil {
-		x.SetDateRetry(timestamppb.New(*e.DateRetry))
+	if e.DateRetried != nil {
+		x.SetDateRetried(timestamppb.New(*e.DateRetried))
 	}
 	if e.DateDone != nil {
 		x.SetDateDone(timestamppb.New(*e.DateDone))

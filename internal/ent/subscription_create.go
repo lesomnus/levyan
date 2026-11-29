@@ -82,16 +82,16 @@ func (_c *SubscriptionCreate) SetNillableDatePeriodEnd(v *time.Time) *Subscripti
 	return _c
 }
 
-// SetDateNext sets the "date_next" field.
-func (_c *SubscriptionCreate) SetDateNext(v time.Time) *SubscriptionCreate {
-	_c.mutation.SetDateNext(v)
+// SetDateNextBilled sets the "date_next_billed" field.
+func (_c *SubscriptionCreate) SetDateNextBilled(v time.Time) *SubscriptionCreate {
+	_c.mutation.SetDateNextBilled(v)
 	return _c
 }
 
-// SetNillableDateNext sets the "date_next" field if the given value is not nil.
-func (_c *SubscriptionCreate) SetNillableDateNext(v *time.Time) *SubscriptionCreate {
+// SetNillableDateNextBilled sets the "date_next_billed" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableDateNextBilled(v *time.Time) *SubscriptionCreate {
 	if v != nil {
-		_c.SetDateNext(*v)
+		_c.SetDateNextBilled(*v)
 	}
 	return _c
 }
@@ -102,16 +102,16 @@ func (_c *SubscriptionCreate) SetChange(v int32) *SubscriptionCreate {
 	return _c
 }
 
-// SetDateChange sets the "date_change" field.
-func (_c *SubscriptionCreate) SetDateChange(v time.Time) *SubscriptionCreate {
-	_c.mutation.SetDateChange(v)
+// SetDateChanged sets the "date_changed" field.
+func (_c *SubscriptionCreate) SetDateChanged(v time.Time) *SubscriptionCreate {
+	_c.mutation.SetDateChanged(v)
 	return _c
 }
 
-// SetNillableDateChange sets the "date_change" field if the given value is not nil.
-func (_c *SubscriptionCreate) SetNillableDateChange(v *time.Time) *SubscriptionCreate {
+// SetNillableDateChanged sets the "date_changed" field if the given value is not nil.
+func (_c *SubscriptionCreate) SetNillableDateChanged(v *time.Time) *SubscriptionCreate {
 	if v != nil {
-		_c.SetDateChange(*v)
+		_c.SetDateChanged(*v)
 	}
 	return _c
 }
@@ -406,17 +406,17 @@ func (_c *SubscriptionCreate) createSpec() (*Subscription, *sqlgraph.CreateSpec)
 		_spec.SetField(subscription.FieldDatePeriodEnd, field.TypeTime, value)
 		_node.DatePeriodEnd = &value
 	}
-	if value, ok := _c.mutation.DateNext(); ok {
-		_spec.SetField(subscription.FieldDateNext, field.TypeTime, value)
-		_node.DateNext = &value
+	if value, ok := _c.mutation.DateNextBilled(); ok {
+		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, value)
+		_node.DateNextBilled = &value
 	}
 	if value, ok := _c.mutation.Change(); ok {
 		_spec.SetField(subscription.FieldChange, field.TypeInt32, value)
 		_node.Change = value
 	}
-	if value, ok := _c.mutation.DateChange(); ok {
-		_spec.SetField(subscription.FieldDateChange, field.TypeTime, value)
-		_node.DateChange = &value
+	if value, ok := _c.mutation.DateChanged(); ok {
+		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, value)
+		_node.DateChanged = &value
 	}
 	if value, ok := _c.mutation.DateCanceled(); ok {
 		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, value)

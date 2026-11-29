@@ -30,12 +30,12 @@ func (e *Subscription) Proto() *levyan.Subscription {
 	if e.DatePeriodEnd != nil {
 		x.SetDatePeriodEnd(timestamppb.New(*e.DatePeriodEnd))
 	}
-	if e.DateNext != nil {
-		x.SetDateNext(timestamppb.New(*e.DateNext))
+	if e.DateNextBilled != nil {
+		x.SetDateNextBilled(timestamppb.New(*e.DateNextBilled))
 	}
 	x.SetChange(levyan.SubscriptionChange(e.Change))
-	if e.DateChange != nil {
-		x.SetDateChange(timestamppb.New(*e.DateChange))
+	if e.DateChanged != nil {
+		x.SetDateChanged(timestamppb.New(*e.DateChanged))
 	}
 	if e.DateCanceled != nil {
 		x.SetDateCanceled(timestamppb.New(*e.DateCanceled))

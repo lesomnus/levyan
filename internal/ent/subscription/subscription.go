@@ -26,12 +26,12 @@ const (
 	FieldDatePeriodStart = "date_period_start"
 	// FieldDatePeriodEnd holds the string denoting the date_period_end field in the database.
 	FieldDatePeriodEnd = "date_period_end"
-	// FieldDateNext holds the string denoting the date_next field in the database.
-	FieldDateNext = "date_next"
+	// FieldDateNextBilled holds the string denoting the date_next_billed field in the database.
+	FieldDateNextBilled = "date_next_billed"
 	// FieldChange holds the string denoting the change field in the database.
 	FieldChange = "change"
-	// FieldDateChange holds the string denoting the date_change field in the database.
-	FieldDateChange = "date_change"
+	// FieldDateChanged holds the string denoting the date_changed field in the database.
+	FieldDateChanged = "date_changed"
 	// FieldDateCanceled holds the string denoting the date_canceled field in the database.
 	FieldDateCanceled = "date_canceled"
 	// FieldMethodType holds the string denoting the method_type field in the database.
@@ -81,9 +81,9 @@ var Columns = []string{
 	FieldCurrency,
 	FieldDatePeriodStart,
 	FieldDatePeriodEnd,
-	FieldDateNext,
+	FieldDateNextBilled,
 	FieldChange,
-	FieldDateChange,
+	FieldDateChanged,
 	FieldDateCanceled,
 	FieldMethodType,
 	FieldMethodBrand,
@@ -152,9 +152,9 @@ func ByDatePeriodEnd(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDatePeriodEnd, opts...).ToFunc()
 }
 
-// ByDateNext orders the results by the date_next field.
-func ByDateNext(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateNext, opts...).ToFunc()
+// ByDateNextBilled orders the results by the date_next_billed field.
+func ByDateNextBilled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateNextBilled, opts...).ToFunc()
 }
 
 // ByChange orders the results by the change field.
@@ -162,9 +162,9 @@ func ByChange(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChange, opts...).ToFunc()
 }
 
-// ByDateChange orders the results by the date_change field.
-func ByDateChange(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateChange, opts...).ToFunc()
+// ByDateChanged orders the results by the date_changed field.
+func ByDateChanged(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateChanged, opts...).ToFunc()
 }
 
 // ByDateCanceled orders the results by the date_canceled field.

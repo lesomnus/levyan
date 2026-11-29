@@ -245,13 +245,13 @@ message Dunning {
   // when no retry is to come: then it is charged as soon as its billing
   // account is collectable again, and never else -- a method to replace is
   // never tried again as it is.
-  google.protobuf.Timestamp date_next_retry = 5;
+  google.protobuf.Timestamp date_next_retried = 5;
 
   // When its grace ends, and from when what it bills -- every workspace of
   // its lines -- is restricted (`<product>.restricted`): as its grace ends,
   // or at once, from its first failure. It is restricted from then until it
   // is paid.
-  google.protobuf.Timestamp date_grace_ends = 6;
+  google.protobuf.Timestamp date_grace_ended = 6;
   google.protobuf.Timestamp date_restricted = 7;
 
   // From when what it bills is read-only (`<product>.readonly`), the second

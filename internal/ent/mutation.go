@@ -6643,21 +6643,21 @@ func (m *NoticeMutation) OldError(ctx context.Context) (v string, err error) {
 	return oldValue.Error, nil
 }
 
-// OldDateRetry returns the old "date_retry" field's value of the Notice entity.
+// OldDateRetried returns the old "date_retried" field's value of the Notice entity.
 // If the Notice object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *NoticeMutation) OldDateRetry(ctx context.Context) (v *time.Time, err error) {
+func (m *NoticeMutation) OldDateRetried(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateRetry is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateRetried is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateRetry requires an Id field in the mutation")
+		return v, errors.New("OldDateRetried requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateRetry: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateRetried: %w", err)
 	}
-	return oldValue.DateRetry, nil
+	return oldValue.DateRetried, nil
 }
 
 // OldDateDone returns the old "date_done" field's value of the Notice entity.
@@ -6776,8 +6776,8 @@ func (m *NoticeMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldTries(ctx)
 	case notice.FieldError:
 		return m.OldError(ctx)
-	case notice.FieldDateRetry:
-		return m.OldDateRetry(ctx)
+	case notice.FieldDateRetried:
+		return m.OldDateRetried(ctx)
 	case notice.FieldDateDone:
 		return m.OldDateDone(ctx)
 	case notice.FieldDateCreated:
@@ -11406,21 +11406,21 @@ func (m *SubscriptionMutation) OldDatePeriodEnd(ctx context.Context) (v *time.Ti
 	return oldValue.DatePeriodEnd, nil
 }
 
-// OldDateNext returns the old "date_next" field's value of the Subscription entity.
+// OldDateNextBilled returns the old "date_next_billed" field's value of the Subscription entity.
 // If the Subscription object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SubscriptionMutation) OldDateNext(ctx context.Context) (v *time.Time, err error) {
+func (m *SubscriptionMutation) OldDateNextBilled(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateNext is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateNextBilled is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateNext requires an Id field in the mutation")
+		return v, errors.New("OldDateNextBilled requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateNext: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateNextBilled: %w", err)
 	}
-	return oldValue.DateNext, nil
+	return oldValue.DateNextBilled, nil
 }
 
 // OldChange returns the old "change" field's value of the Subscription entity.
@@ -11440,21 +11440,21 @@ func (m *SubscriptionMutation) OldChange(ctx context.Context) (v int32, err erro
 	return oldValue.Change, nil
 }
 
-// OldDateChange returns the old "date_change" field's value of the Subscription entity.
+// OldDateChanged returns the old "date_changed" field's value of the Subscription entity.
 // If the Subscription object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SubscriptionMutation) OldDateChange(ctx context.Context) (v *time.Time, err error) {
+func (m *SubscriptionMutation) OldDateChanged(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateChange is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateChanged is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateChange requires an Id field in the mutation")
+		return v, errors.New("OldDateChanged requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateChange: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateChanged: %w", err)
 	}
-	return oldValue.DateChange, nil
+	return oldValue.DateChanged, nil
 }
 
 // OldDateCanceled returns the old "date_canceled" field's value of the Subscription entity.
@@ -11697,12 +11697,12 @@ func (m *SubscriptionMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldDatePeriodStart(ctx)
 	case subscription.FieldDatePeriodEnd:
 		return m.OldDatePeriodEnd(ctx)
-	case subscription.FieldDateNext:
-		return m.OldDateNext(ctx)
+	case subscription.FieldDateNextBilled:
+		return m.OldDateNextBilled(ctx)
 	case subscription.FieldChange:
 		return m.OldChange(ctx)
-	case subscription.FieldDateChange:
-		return m.OldDateChange(ctx)
+	case subscription.FieldDateChanged:
+		return m.OldDateChanged(ctx)
 	case subscription.FieldDateCanceled:
 		return m.OldDateCanceled(ctx)
 	case subscription.FieldMethodType:

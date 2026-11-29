@@ -224,7 +224,7 @@ func (t Taker) Take(ctx context.Context) (int, error) {
 		Where(
 			entnotice.Mor(t.In.Channel.Name()),
 			entnotice.DateDoneIsNil(),
-			entnotice.Or(entnotice.DateRetryIsNil(), entnotice.DateRetryLTE(now)),
+			entnotice.Or(entnotice.DateRetriedIsNil(), entnotice.DateRetriedLTE(now)),
 		).
 		Order(ent.Asc(entnotice.FieldDateCreated), ent.Asc(entnotice.FieldId)).
 		Limit(batch).
@@ -242,7 +242,7 @@ func (t Taker) Take(ctx context.Context) (int, error) {
 			if err := t.In.Db.Notice.UpdateOneId(n.Id).
 				SetTries(tries).
 				SetError(err.Error()).
-				SetDateRetry(now.Add(backoff(tries))).
+				SetDateRetried(now.Add(backoff(tries))).
 				Exec(ctx); err != nil {
 				return done, err
 			}
@@ -272,7 +272,7 @@ func backoff(tries int32) time.Duration {
 // and the notice with what came of it. An error is a try that failed, to be
 // tried again.
 func (t Taker) take(ctx context.Context, n *ent.Notice) error {
-	rec := t.In.Db.Notice.UpdateOneId(n.Id).SetDateDone(t.In.now()).ClearDateRetry()
+	rec := t.In.Db.Notice.UpdateOneId(n.Id).SetDateDone(t.In.now()).ClearDateRetried()
 
 	switch levyan.NoticeKind(n.Kind) {
 	case levyan.NoticeKind_NOTICE_KIND_SUBSCRIPTION, levyan.NoticeKind_NOTICE_KIND_TRANSACTION:

@@ -34,11 +34,11 @@ func (Subscription) Fields() []ent.Field {
 		field.Time("date_period_end").
 			Nillable().
 			Optional(),
-		field.Time("date_next").
+		field.Time("date_next_billed").
 			Nillable().
 			Optional(),
 		field.Int32("change"),
-		field.Time("date_change").
+		field.Time("date_changed").
 			Nillable().
 			Optional(),
 		field.Time("date_canceled").

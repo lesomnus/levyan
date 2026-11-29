@@ -169,9 +169,9 @@ type Subscription struct {
 	xxx_hidden_Currency        string                 `protobuf:"bytes,16,opt,name=currency"`
 	xxx_hidden_DatePeriodStart *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=date_period_start,json=datePeriodStart"`
 	xxx_hidden_DatePeriodEnd   *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=date_period_end,json=datePeriodEnd"`
-	xxx_hidden_DateNext        *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_next,json=dateNext"`
+	xxx_hidden_DateNextBilled  *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_next_billed,json=dateNextBilled"`
 	xxx_hidden_Change          SubscriptionChange     `protobuf:"varint,20,opt,name=change,enum=levyan.SubscriptionChange"`
-	xxx_hidden_DateChange      *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=date_change,json=dateChange"`
+	xxx_hidden_DateChanged     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=date_changed,json=dateChanged"`
 	xxx_hidden_DateCanceled    *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=date_canceled,json=dateCanceled"`
 	xxx_hidden_MethodType      string                 `protobuf:"bytes,23,opt,name=method_type,json=methodType"`
 	xxx_hidden_MethodBrand     string                 `protobuf:"bytes,24,opt,name=method_brand,json=methodBrand"`
@@ -276,9 +276,9 @@ func (x *Subscription) GetDatePeriodEnd() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Subscription) GetDateNext() *timestamppb.Timestamp {
+func (x *Subscription) GetDateNextBilled() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateNext
+		return x.xxx_hidden_DateNextBilled
 	}
 	return nil
 }
@@ -290,9 +290,9 @@ func (x *Subscription) GetChange() SubscriptionChange {
 	return SubscriptionChange_SUBSCRIPTION_CHANGE_UNSPECIFIED
 }
 
-func (x *Subscription) GetDateChange() *timestamppb.Timestamp {
+func (x *Subscription) GetDateChanged() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateChange
+		return x.xxx_hidden_DateChanged
 	}
 	return nil
 }
@@ -420,16 +420,16 @@ func (x *Subscription) SetDatePeriodEnd(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DatePeriodEnd = v
 }
 
-func (x *Subscription) SetDateNext(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateNext = v
+func (x *Subscription) SetDateNextBilled(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateNextBilled = v
 }
 
 func (x *Subscription) SetChange(v SubscriptionChange) {
 	x.xxx_hidden_Change = v
 }
 
-func (x *Subscription) SetDateChange(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateChange = v
+func (x *Subscription) SetDateChanged(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateChanged = v
 }
 
 func (x *Subscription) SetDateCanceled(v *timestamppb.Timestamp) {
@@ -501,18 +501,18 @@ func (x *Subscription) HasDatePeriodEnd() bool {
 	return x.xxx_hidden_DatePeriodEnd != nil
 }
 
-func (x *Subscription) HasDateNext() bool {
+func (x *Subscription) HasDateNextBilled() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateNext != nil
+	return x.xxx_hidden_DateNextBilled != nil
 }
 
-func (x *Subscription) HasDateChange() bool {
+func (x *Subscription) HasDateChanged() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateChange != nil
+	return x.xxx_hidden_DateChanged != nil
 }
 
 func (x *Subscription) HasDateCanceled() bool {
@@ -569,12 +569,12 @@ func (x *Subscription) ClearDatePeriodEnd() {
 	x.xxx_hidden_DatePeriodEnd = nil
 }
 
-func (x *Subscription) ClearDateNext() {
-	x.xxx_hidden_DateNext = nil
+func (x *Subscription) ClearDateNextBilled() {
+	x.xxx_hidden_DateNextBilled = nil
 }
 
-func (x *Subscription) ClearDateChange() {
-	x.xxx_hidden_DateChange = nil
+func (x *Subscription) ClearDateChanged() {
+	x.xxx_hidden_DateChanged = nil
 }
 
 func (x *Subscription) ClearDateCanceled() {
@@ -621,11 +621,11 @@ type Subscription_builder struct {
 	DatePeriodStart *timestamppb.Timestamp
 	DatePeriodEnd   *timestamppb.Timestamp
 	// When the MoR bills it next: unset when it will not.
-	DateNext *timestamppb.Timestamp
+	DateNextBilled *timestamppb.Timestamp
 	// What the MoR will do to it at a time of its own -- cancel it, pause it,
 	// resume it -- and when; unspecified for nothing.
-	Change     SubscriptionChange
-	DateChange *timestamppb.Timestamp
+	Change      SubscriptionChange
+	DateChanged *timestamppb.Timestamp
 	// When it was canceled: unset for one that is not.
 	DateCanceled *timestamppb.Timestamp
 	// How the payer pays, as the newest payment levyan was told of says, and
@@ -669,9 +669,9 @@ func (b0 Subscription_builder) Build() *Subscription {
 	x.xxx_hidden_Currency = b.Currency
 	x.xxx_hidden_DatePeriodStart = b.DatePeriodStart
 	x.xxx_hidden_DatePeriodEnd = b.DatePeriodEnd
-	x.xxx_hidden_DateNext = b.DateNext
+	x.xxx_hidden_DateNextBilled = b.DateNextBilled
 	x.xxx_hidden_Change = b.Change
-	x.xxx_hidden_DateChange = b.DateChange
+	x.xxx_hidden_DateChanged = b.DateChanged
 	x.xxx_hidden_DateCanceled = b.DateCanceled
 	x.xxx_hidden_MethodType = b.MethodType
 	x.xxx_hidden_MethodBrand = b.MethodBrand
@@ -691,7 +691,7 @@ var File_levyan_subscription_proto protoreflect.FileDescriptor
 
 const file_levyan_subscription_proto_rawDesc = "" +
 	"\n" +
-	"\x19levyan/subscription.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xcb\f\n" +
+	"\x19levyan/subscription.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xda\f\n" +
 	"\fSubscription\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12G\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x16.levyan.BillingAccountB\x06\xf2\x82\x16\x02@\x01R\x0ebillingAccount\x12\x1e\n" +
@@ -702,11 +702,10 @@ const file_levyan_subscription_proto_rawDesc = "" +
 	"\x06status\x18\f \x01(\x0e2\x1a.levyan.SubscriptionStatusR\x06status\x12\"\n" +
 	"\bcurrency\x18\x10 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\bcurrency\x12N\n" +
 	"\x11date_period_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\x0fdatePeriodStart\x12J\n" +
-	"\x0fdate_period_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\rdatePeriodEnd\x12?\n" +
-	"\tdate_next\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\bdateNext\x122\n" +
-	"\x06change\x18\x14 \x01(\x0e2\x1a.levyan.SubscriptionChangeR\x06change\x12C\n" +
-	"\vdate_change\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\n" +
-	"dateChange\x12G\n" +
+	"\x0fdate_period_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\rdatePeriodEnd\x12L\n" +
+	"\x10date_next_billed\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\x0edateNextBilled\x122\n" +
+	"\x06change\x18\x14 \x01(\x0e2\x1a.levyan.SubscriptionChangeR\x06change\x12E\n" +
+	"\fdate_changed\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\vdateChanged\x12G\n" +
 	"\rdate_canceled\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\fdateCanceled\x12'\n" +
 	"\vmethod_type\x18\x17 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\n" +
 	"methodType\x12)\n" +
@@ -764,9 +763,9 @@ var file_levyan_subscription_proto_depIdxs = []int32{
 	0,  // 1: levyan.Subscription.status:type_name -> levyan.SubscriptionStatus
 	4,  // 2: levyan.Subscription.date_period_start:type_name -> google.protobuf.Timestamp
 	4,  // 3: levyan.Subscription.date_period_end:type_name -> google.protobuf.Timestamp
-	4,  // 4: levyan.Subscription.date_next:type_name -> google.protobuf.Timestamp
+	4,  // 4: levyan.Subscription.date_next_billed:type_name -> google.protobuf.Timestamp
 	1,  // 5: levyan.Subscription.change:type_name -> levyan.SubscriptionChange
-	4,  // 6: levyan.Subscription.date_change:type_name -> google.protobuf.Timestamp
+	4,  // 6: levyan.Subscription.date_changed:type_name -> google.protobuf.Timestamp
 	4,  // 7: levyan.Subscription.date_canceled:type_name -> google.protobuf.Timestamp
 	4,  // 8: levyan.Subscription.date_mor_updated:type_name -> google.protobuf.Timestamp
 	4,  // 9: levyan.Subscription.date_checked:type_name -> google.protobuf.Timestamp

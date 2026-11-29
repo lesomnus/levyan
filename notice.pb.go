@@ -222,7 +222,7 @@ type Notice struct {
 	xxx_hidden_Checkout        *Checkout              `protobuf:"bytes,24,opt,name=checkout"`
 	xxx_hidden_Tries           int32                  `protobuf:"varint,25,opt,name=tries"`
 	xxx_hidden_Error           string                 `protobuf:"bytes,26,opt,name=error"`
-	xxx_hidden_DateRetry       *timestamppb.Timestamp `protobuf:"bytes,27,opt,name=date_retry,json=dateRetry"`
+	xxx_hidden_DateRetried     *timestamppb.Timestamp `protobuf:"bytes,27,opt,name=date_retried,json=dateRetried"`
 	xxx_hidden_DateDone        *timestamppb.Timestamp `protobuf:"bytes,28,opt,name=date_done,json=dateDone"`
 	xxx_hidden_DateCreated     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	unknownFields              protoimpl.UnknownFields
@@ -373,9 +373,9 @@ func (x *Notice) GetError() string {
 	return ""
 }
 
-func (x *Notice) GetDateRetry() *timestamppb.Timestamp {
+func (x *Notice) GetDateRetried() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateRetry
+		return x.xxx_hidden_DateRetried
 	}
 	return nil
 }
@@ -465,8 +465,8 @@ func (x *Notice) SetError(v string) {
 	x.xxx_hidden_Error = v
 }
 
-func (x *Notice) SetDateRetry(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateRetry = v
+func (x *Notice) SetDateRetried(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateRetried = v
 }
 
 func (x *Notice) SetDateDone(v *timestamppb.Timestamp) {
@@ -512,11 +512,11 @@ func (x *Notice) HasCheckout() bool {
 	return x.xxx_hidden_Checkout != nil
 }
 
-func (x *Notice) HasDateRetry() bool {
+func (x *Notice) HasDateRetried() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateRetry != nil
+	return x.xxx_hidden_DateRetried != nil
 }
 
 func (x *Notice) HasDateDone() bool {
@@ -553,8 +553,8 @@ func (x *Notice) ClearCheckout() {
 	x.xxx_hidden_Checkout = nil
 }
 
-func (x *Notice) ClearDateRetry() {
-	x.xxx_hidden_DateRetry = nil
+func (x *Notice) ClearDateRetried() {
+	x.xxx_hidden_DateRetried = nil
 }
 
 func (x *Notice) ClearDateDone() {
@@ -598,9 +598,9 @@ type Notice_builder struct {
 	Checkout       *Checkout
 	// How many times it was taken and the MoR could not be asked, why the last
 	// try failed, and not before when the next is made.
-	Tries     int32
-	Error     string
-	DateRetry *timestamppb.Timestamp
+	Tries       int32
+	Error       string
+	DateRetried *timestamppb.Timestamp
 	// When it was taken, for good; unset while it waits.
 	DateDone *timestamppb.Timestamp
 	// When it came.
@@ -628,7 +628,7 @@ func (b0 Notice_builder) Build() *Notice {
 	x.xxx_hidden_Checkout = b.Checkout
 	x.xxx_hidden_Tries = b.Tries
 	x.xxx_hidden_Error = b.Error
-	x.xxx_hidden_DateRetry = b.DateRetry
+	x.xxx_hidden_DateRetried = b.DateRetried
 	x.xxx_hidden_DateDone = b.DateDone
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
@@ -1153,7 +1153,7 @@ var File_levyan_notice_proto protoreflect.FileDescriptor
 
 const file_levyan_notice_proto_rawDesc = "" +
 	"\n" +
-	"\x13levyan/notice.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x15levyan/checkout.proto\x1a\x19levyan/subscription.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\x8b\v\n" +
+	"\x13levyan/notice.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x15levyan/checkout.proto\x1a\x19levyan/subscription.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\x8f\v\n" +
 	"\x06Notice\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\x1e\n" +
 	"\x03mor\x18\b \x01(\tB\f\xea\x82\x16\x02@\x01\xaa\xc1\x16\x02\x18\x00R\x03mor\x12)\n" +
@@ -1172,9 +1172,8 @@ const file_levyan_notice_proto_rawDesc = "" +
 	"\fsubscription\x18\x17 \x01(\v2\x14.levyan.SubscriptionB\x06\xf2\x82\x16\x028\x01R\fsubscription\x124\n" +
 	"\bcheckout\x18\x18 \x01(\v2\x10.levyan.CheckoutB\x06\xf2\x82\x16\x028\x01R\bcheckout\x12\x14\n" +
 	"\x05tries\x18\x19 \x01(\x05R\x05tries\x12\x1c\n" +
-	"\x05error\x18\x1a \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\x05error\x12A\n" +
-	"\n" +
-	"date_retry\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\tdateRetry\x12?\n" +
+	"\x05error\x18\x1a \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\x05error\x12E\n" +
+	"\fdate_retried\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\vdateRetried\x12?\n" +
 	"\tdate_done\x18\x1c \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\bdateDone\x12H\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\xf0\x02\xca\xfc\x15\x84\x01\x1a%\x12\tmor_event\x1a\a\n" +
 	"\x03mor\x10\b\x1a\r\n" +
@@ -1257,7 +1256,7 @@ var file_levyan_notice_proto_depIdxs = []int32{
 	8,  // 5: levyan.Notice.billing_account:type_name -> levyan.BillingAccount
 	9,  // 6: levyan.Notice.subscription:type_name -> levyan.Subscription
 	10, // 7: levyan.Notice.checkout:type_name -> levyan.Checkout
-	7,  // 8: levyan.Notice.date_retry:type_name -> google.protobuf.Timestamp
+	7,  // 8: levyan.Notice.date_retried:type_name -> google.protobuf.Timestamp
 	7,  // 9: levyan.Notice.date_done:type_name -> google.protobuf.Timestamp
 	7,  // 10: levyan.Notice.date_created:type_name -> google.protobuf.Timestamp
 	7,  // 11: levyan.NoticeTransaction.date_paid:type_name -> google.protobuf.Timestamp

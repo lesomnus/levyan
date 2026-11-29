@@ -361,7 +361,7 @@ message Collection {
   // collected through, as somebody scheduled it there -- the payer, in the
   // merchant's own pages, among them -- from when it is not collectable;
   // unset for nothing scheduled.
-  google.protobuf.Timestamp date_ends = 3;
+  google.protobuf.Timestamp date_ended = 3;
 }
 
 // CollectionState is whether what a billing account is billed can be
@@ -413,7 +413,7 @@ message Subscription {
 
   // What the merchant will do to it, and when; unspecified for nothing.
   SubscriptionChange change = 8;
-  google.protobuf.Timestamp date_change = 9;
+  google.protobuf.Timestamp date_changed = 9;
 
   google.protobuf.Timestamp date_canceled = 10;
 

@@ -25,10 +25,10 @@ type Mutation struct {
 	currency               *string
 	date_period_start      *time.Time
 	date_period_end        *time.Time
-	date_next              *time.Time
+	date_next_billed       *time.Time
 	change                 *int32
 	addchange              *int32
-	date_change            *time.Time
+	date_changed           *time.Time
 	date_canceled          *time.Time
 	method_type            *string
 	method_brand           *string
@@ -256,40 +256,40 @@ func (m *Mutation) ResetDatePeriodEnd() {
 	delete(m.exprs, FieldDatePeriodEnd)
 }
 
-// SetDateNext sets the "date_next" field.
-func (m *Mutation) SetDateNext(t time.Time) {
-	m.date_next = &t
-	delete(m.clearedFields, FieldDateNext)
-	delete(m.exprs, FieldDateNext)
+// SetDateNextBilled sets the "date_next_billed" field.
+func (m *Mutation) SetDateNextBilled(t time.Time) {
+	m.date_next_billed = &t
+	delete(m.clearedFields, FieldDateNextBilled)
+	delete(m.exprs, FieldDateNextBilled)
 }
 
-// DateNext returns the value of the "date_next" field in the mutation.
-func (m *Mutation) DateNext() (r time.Time, exists bool) {
-	v := m.date_next
+// DateNextBilled returns the value of the "date_next_billed" field in the mutation.
+func (m *Mutation) DateNextBilled() (r time.Time, exists bool) {
+	v := m.date_next_billed
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearDateNext clears the value of the "date_next" field.
-func (m *Mutation) ClearDateNext() {
-	m.date_next = nil
-	delete(m.exprs, FieldDateNext)
-	m.clearedFields[FieldDateNext] = struct{}{}
+// ClearDateNextBilled clears the value of the "date_next_billed" field.
+func (m *Mutation) ClearDateNextBilled() {
+	m.date_next_billed = nil
+	delete(m.exprs, FieldDateNextBilled)
+	m.clearedFields[FieldDateNextBilled] = struct{}{}
 }
 
-// DateNextCleared returns if the "date_next" field was cleared in this mutation.
-func (m *Mutation) DateNextCleared() bool {
-	_, ok := m.clearedFields[FieldDateNext]
+// DateNextBilledCleared returns if the "date_next_billed" field was cleared in this mutation.
+func (m *Mutation) DateNextBilledCleared() bool {
+	_, ok := m.clearedFields[FieldDateNextBilled]
 	return ok
 }
 
-// ResetDateNext resets all changes to the "date_next" field.
-func (m *Mutation) ResetDateNext() {
-	m.date_next = nil
-	delete(m.clearedFields, FieldDateNext)
-	delete(m.exprs, FieldDateNext)
+// ResetDateNextBilled resets all changes to the "date_next_billed" field.
+func (m *Mutation) ResetDateNextBilled() {
+	m.date_next_billed = nil
+	delete(m.clearedFields, FieldDateNextBilled)
+	delete(m.exprs, FieldDateNextBilled)
 }
 
 // SetChange sets the "change" field.
@@ -333,40 +333,40 @@ func (m *Mutation) ResetChange() {
 	delete(m.exprs, FieldChange)
 }
 
-// SetDateChange sets the "date_change" field.
-func (m *Mutation) SetDateChange(t time.Time) {
-	m.date_change = &t
-	delete(m.clearedFields, FieldDateChange)
-	delete(m.exprs, FieldDateChange)
+// SetDateChanged sets the "date_changed" field.
+func (m *Mutation) SetDateChanged(t time.Time) {
+	m.date_changed = &t
+	delete(m.clearedFields, FieldDateChanged)
+	delete(m.exprs, FieldDateChanged)
 }
 
-// DateChange returns the value of the "date_change" field in the mutation.
-func (m *Mutation) DateChange() (r time.Time, exists bool) {
-	v := m.date_change
+// DateChanged returns the value of the "date_changed" field in the mutation.
+func (m *Mutation) DateChanged() (r time.Time, exists bool) {
+	v := m.date_changed
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearDateChange clears the value of the "date_change" field.
-func (m *Mutation) ClearDateChange() {
-	m.date_change = nil
-	delete(m.exprs, FieldDateChange)
-	m.clearedFields[FieldDateChange] = struct{}{}
+// ClearDateChanged clears the value of the "date_changed" field.
+func (m *Mutation) ClearDateChanged() {
+	m.date_changed = nil
+	delete(m.exprs, FieldDateChanged)
+	m.clearedFields[FieldDateChanged] = struct{}{}
 }
 
-// DateChangeCleared returns if the "date_change" field was cleared in this mutation.
-func (m *Mutation) DateChangeCleared() bool {
-	_, ok := m.clearedFields[FieldDateChange]
+// DateChangedCleared returns if the "date_changed" field was cleared in this mutation.
+func (m *Mutation) DateChangedCleared() bool {
+	_, ok := m.clearedFields[FieldDateChanged]
 	return ok
 }
 
-// ResetDateChange resets all changes to the "date_change" field.
-func (m *Mutation) ResetDateChange() {
-	m.date_change = nil
-	delete(m.clearedFields, FieldDateChange)
-	delete(m.exprs, FieldDateChange)
+// ResetDateChanged resets all changes to the "date_changed" field.
+func (m *Mutation) ResetDateChanged() {
+	m.date_changed = nil
+	delete(m.clearedFields, FieldDateChanged)
+	delete(m.exprs, FieldDateChanged)
 }
 
 // SetDateCanceled sets the "date_canceled" field.
@@ -815,14 +815,14 @@ func (m *Mutation) Fields() []string {
 	if m.date_period_end != nil || m.exprs[FieldDatePeriodEnd] != nil {
 		fields = append(fields, FieldDatePeriodEnd)
 	}
-	if m.date_next != nil || m.exprs[FieldDateNext] != nil {
-		fields = append(fields, FieldDateNext)
+	if m.date_next_billed != nil || m.exprs[FieldDateNextBilled] != nil {
+		fields = append(fields, FieldDateNextBilled)
 	}
 	if m.change != nil || m.exprs[FieldChange] != nil {
 		fields = append(fields, FieldChange)
 	}
-	if m.date_change != nil || m.exprs[FieldDateChange] != nil {
-		fields = append(fields, FieldDateChange)
+	if m.date_changed != nil || m.exprs[FieldDateChanged] != nil {
+		fields = append(fields, FieldDateChanged)
 	}
 	if m.date_canceled != nil || m.exprs[FieldDateCanceled] != nil {
 		fields = append(fields, FieldDateCanceled)
@@ -891,12 +891,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DatePeriodStart()
 	case FieldDatePeriodEnd:
 		return m.DatePeriodEnd()
-	case FieldDateNext:
-		return m.DateNext()
+	case FieldDateNextBilled:
+		return m.DateNextBilled()
 	case FieldChange:
 		return m.Change()
-	case FieldDateChange:
-		return m.DateChange()
+	case FieldDateChanged:
+		return m.DateChanged()
 	case FieldDateCanceled:
 		return m.DateCanceled()
 	case FieldMethodType:
@@ -1012,7 +1012,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDatePeriodEnd(v)
 		return nil
-	case FieldDateNext:
+	case FieldDateNextBilled:
 		v, ok := value.(time.Time)
 		if !ok {
 			if e, ok := value.(sql.Querier); ok {
@@ -1020,7 +1020,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			}
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDateNext(v)
+		m.SetDateNextBilled(v)
 		return nil
 	case FieldChange:
 		v, ok := value.(int32)
@@ -1032,7 +1032,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetChange(v)
 		return nil
-	case FieldDateChange:
+	case FieldDateChanged:
 		v, ok := value.(time.Time)
 		if !ok {
 			if e, ok := value.(sql.Querier); ok {
@@ -1040,7 +1040,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			}
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDateChange(v)
+		m.SetDateChanged(v)
 		return nil
 	case FieldDateCanceled:
 		v, ok := value.(time.Time)
@@ -1208,12 +1208,12 @@ func (m *Mutation) SetFieldExpr(name string, expr sql.Querier) error {
 		m.ResetDatePeriodStart()
 	case FieldDatePeriodEnd:
 		m.ResetDatePeriodEnd()
-	case FieldDateNext:
-		m.ResetDateNext()
+	case FieldDateNextBilled:
+		m.ResetDateNextBilled()
 	case FieldChange:
 		m.ResetChange()
-	case FieldDateChange:
-		m.ResetDateChange()
+	case FieldDateChanged:
+		m.ResetDateChanged()
 	case FieldDateCanceled:
 		m.ResetDateCanceled()
 	case FieldMethodType:
@@ -1276,14 +1276,14 @@ func (m *Mutation) ExprFields() []string {
 	if _, ok := m.exprs[FieldDatePeriodEnd]; ok {
 		fields = append(fields, FieldDatePeriodEnd)
 	}
-	if _, ok := m.exprs[FieldDateNext]; ok {
-		fields = append(fields, FieldDateNext)
+	if _, ok := m.exprs[FieldDateNextBilled]; ok {
+		fields = append(fields, FieldDateNextBilled)
 	}
 	if _, ok := m.exprs[FieldChange]; ok {
 		fields = append(fields, FieldChange)
 	}
-	if _, ok := m.exprs[FieldDateChange]; ok {
-		fields = append(fields, FieldDateChange)
+	if _, ok := m.exprs[FieldDateChanged]; ok {
+		fields = append(fields, FieldDateChanged)
 	}
 	if _, ok := m.exprs[FieldDateCanceled]; ok {
 		fields = append(fields, FieldDateCanceled)
@@ -1392,11 +1392,11 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDatePeriodEnd) {
 		fields = append(fields, FieldDatePeriodEnd)
 	}
-	if m.FieldCleared(FieldDateNext) {
-		fields = append(fields, FieldDateNext)
+	if m.FieldCleared(FieldDateNextBilled) {
+		fields = append(fields, FieldDateNextBilled)
 	}
-	if m.FieldCleared(FieldDateChange) {
-		fields = append(fields, FieldDateChange)
+	if m.FieldCleared(FieldDateChanged) {
+		fields = append(fields, FieldDateChanged)
 	}
 	if m.FieldCleared(FieldDateCanceled) {
 		fields = append(fields, FieldDateCanceled)
@@ -1433,11 +1433,11 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldDatePeriodEnd:
 		m.ClearDatePeriodEnd()
 		return nil
-	case FieldDateNext:
-		m.ClearDateNext()
+	case FieldDateNextBilled:
+		m.ClearDateNextBilled()
 		return nil
-	case FieldDateChange:
-		m.ClearDateChange()
+	case FieldDateChanged:
+		m.ClearDateChanged()
 		return nil
 	case FieldDateCanceled:
 		m.ClearDateCanceled()
@@ -1483,14 +1483,14 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDatePeriodEnd:
 		m.ResetDatePeriodEnd()
 		return nil
-	case FieldDateNext:
-		m.ResetDateNext()
+	case FieldDateNextBilled:
+		m.ResetDateNextBilled()
 		return nil
 	case FieldChange:
 		m.ResetChange()
 		return nil
-	case FieldDateChange:
-		m.ResetDateChange()
+	case FieldDateChanged:
+		m.ResetDateChanged()
 		return nil
 	case FieldDateCanceled:
 		m.ResetDateCanceled()

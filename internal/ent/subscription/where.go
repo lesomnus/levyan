@@ -91,9 +91,9 @@ func DatePeriodEnd(v time.Time) predicate.Subscription {
 	return predicate.Subscription(sql.FieldEQ(FieldDatePeriodEnd, v))
 }
 
-// DateNext applies equality check predicate on the "date_next" field. It's identical to DateNextEQ.
-func DateNext(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldEQ(FieldDateNext, v))
+// DateNextBilled applies equality check predicate on the "date_next_billed" field. It's identical to DateNextBilledEQ.
+func DateNextBilled(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldDateNextBilled, v))
 }
 
 // Change applies equality check predicate on the "change" field. It's identical to ChangeEQ.
@@ -101,9 +101,9 @@ func Change(v int32) predicate.Subscription {
 	return predicate.Subscription(sql.FieldEQ(FieldChange, v))
 }
 
-// DateChange applies equality check predicate on the "date_change" field. It's identical to DateChangeEQ.
-func DateChange(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldEQ(FieldDateChange, v))
+// DateChanged applies equality check predicate on the "date_changed" field. It's identical to DateChangedEQ.
+func DateChanged(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldDateChanged, v))
 }
 
 // DateCanceled applies equality check predicate on the "date_canceled" field. It's identical to DateCanceledEQ.
@@ -571,54 +571,54 @@ func DatePeriodEndNotNil() predicate.Subscription {
 	return predicate.Subscription(sql.FieldNotNull(FieldDatePeriodEnd))
 }
 
-// DateNextEQ applies the EQ predicate on the "date_next" field.
-func DateNextEQ(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldEQ(FieldDateNext, v))
+// DateNextBilledEQ applies the EQ predicate on the "date_next_billed" field.
+func DateNextBilledEQ(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldDateNextBilled, v))
 }
 
-// DateNextNEQ applies the NEQ predicate on the "date_next" field.
-func DateNextNEQ(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldNEQ(FieldDateNext, v))
+// DateNextBilledNEQ applies the NEQ predicate on the "date_next_billed" field.
+func DateNextBilledNEQ(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldDateNextBilled, v))
 }
 
-// DateNextIn applies the In predicate on the "date_next" field.
-func DateNextIn(vs ...time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldIn(FieldDateNext, vs...))
+// DateNextBilledIn applies the In predicate on the "date_next_billed" field.
+func DateNextBilledIn(vs ...time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldDateNextBilled, vs...))
 }
 
-// DateNextNotIn applies the NotIn predicate on the "date_next" field.
-func DateNextNotIn(vs ...time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldNotIn(FieldDateNext, vs...))
+// DateNextBilledNotIn applies the NotIn predicate on the "date_next_billed" field.
+func DateNextBilledNotIn(vs ...time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldDateNextBilled, vs...))
 }
 
-// DateNextGT applies the GT predicate on the "date_next" field.
-func DateNextGT(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldGT(FieldDateNext, v))
+// DateNextBilledGT applies the GT predicate on the "date_next_billed" field.
+func DateNextBilledGT(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldDateNextBilled, v))
 }
 
-// DateNextGTE applies the GTE predicate on the "date_next" field.
-func DateNextGTE(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldGTE(FieldDateNext, v))
+// DateNextBilledGTE applies the GTE predicate on the "date_next_billed" field.
+func DateNextBilledGTE(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldDateNextBilled, v))
 }
 
-// DateNextLT applies the LT predicate on the "date_next" field.
-func DateNextLT(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldLT(FieldDateNext, v))
+// DateNextBilledLT applies the LT predicate on the "date_next_billed" field.
+func DateNextBilledLT(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldDateNextBilled, v))
 }
 
-// DateNextLTE applies the LTE predicate on the "date_next" field.
-func DateNextLTE(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldLTE(FieldDateNext, v))
+// DateNextBilledLTE applies the LTE predicate on the "date_next_billed" field.
+func DateNextBilledLTE(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldDateNextBilled, v))
 }
 
-// DateNextIsNil applies the IsNil predicate on the "date_next" field.
-func DateNextIsNil() predicate.Subscription {
-	return predicate.Subscription(sql.FieldIsNull(FieldDateNext))
+// DateNextBilledIsNil applies the IsNil predicate on the "date_next_billed" field.
+func DateNextBilledIsNil() predicate.Subscription {
+	return predicate.Subscription(sql.FieldIsNull(FieldDateNextBilled))
 }
 
-// DateNextNotNil applies the NotNil predicate on the "date_next" field.
-func DateNextNotNil() predicate.Subscription {
-	return predicate.Subscription(sql.FieldNotNull(FieldDateNext))
+// DateNextBilledNotNil applies the NotNil predicate on the "date_next_billed" field.
+func DateNextBilledNotNil() predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotNull(FieldDateNextBilled))
 }
 
 // ChangeEQ applies the EQ predicate on the "change" field.
@@ -661,54 +661,54 @@ func ChangeLTE(v int32) predicate.Subscription {
 	return predicate.Subscription(sql.FieldLTE(FieldChange, v))
 }
 
-// DateChangeEQ applies the EQ predicate on the "date_change" field.
-func DateChangeEQ(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldEQ(FieldDateChange, v))
+// DateChangedEQ applies the EQ predicate on the "date_changed" field.
+func DateChangedEQ(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldEQ(FieldDateChanged, v))
 }
 
-// DateChangeNEQ applies the NEQ predicate on the "date_change" field.
-func DateChangeNEQ(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldNEQ(FieldDateChange, v))
+// DateChangedNEQ applies the NEQ predicate on the "date_changed" field.
+func DateChangedNEQ(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNEQ(FieldDateChanged, v))
 }
 
-// DateChangeIn applies the In predicate on the "date_change" field.
-func DateChangeIn(vs ...time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldIn(FieldDateChange, vs...))
+// DateChangedIn applies the In predicate on the "date_changed" field.
+func DateChangedIn(vs ...time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldIn(FieldDateChanged, vs...))
 }
 
-// DateChangeNotIn applies the NotIn predicate on the "date_change" field.
-func DateChangeNotIn(vs ...time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldNotIn(FieldDateChange, vs...))
+// DateChangedNotIn applies the NotIn predicate on the "date_changed" field.
+func DateChangedNotIn(vs ...time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotIn(FieldDateChanged, vs...))
 }
 
-// DateChangeGT applies the GT predicate on the "date_change" field.
-func DateChangeGT(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldGT(FieldDateChange, v))
+// DateChangedGT applies the GT predicate on the "date_changed" field.
+func DateChangedGT(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGT(FieldDateChanged, v))
 }
 
-// DateChangeGTE applies the GTE predicate on the "date_change" field.
-func DateChangeGTE(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldGTE(FieldDateChange, v))
+// DateChangedGTE applies the GTE predicate on the "date_changed" field.
+func DateChangedGTE(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldGTE(FieldDateChanged, v))
 }
 
-// DateChangeLT applies the LT predicate on the "date_change" field.
-func DateChangeLT(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldLT(FieldDateChange, v))
+// DateChangedLT applies the LT predicate on the "date_changed" field.
+func DateChangedLT(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLT(FieldDateChanged, v))
 }
 
-// DateChangeLTE applies the LTE predicate on the "date_change" field.
-func DateChangeLTE(v time.Time) predicate.Subscription {
-	return predicate.Subscription(sql.FieldLTE(FieldDateChange, v))
+// DateChangedLTE applies the LTE predicate on the "date_changed" field.
+func DateChangedLTE(v time.Time) predicate.Subscription {
+	return predicate.Subscription(sql.FieldLTE(FieldDateChanged, v))
 }
 
-// DateChangeIsNil applies the IsNil predicate on the "date_change" field.
-func DateChangeIsNil() predicate.Subscription {
-	return predicate.Subscription(sql.FieldIsNull(FieldDateChange))
+// DateChangedIsNil applies the IsNil predicate on the "date_changed" field.
+func DateChangedIsNil() predicate.Subscription {
+	return predicate.Subscription(sql.FieldIsNull(FieldDateChanged))
 }
 
-// DateChangeNotNil applies the NotNil predicate on the "date_change" field.
-func DateChangeNotNil() predicate.Subscription {
-	return predicate.Subscription(sql.FieldNotNull(FieldDateChange))
+// DateChangedNotNil applies the NotNil predicate on the "date_changed" field.
+func DateChangedNotNil() predicate.Subscription {
+	return predicate.Subscription(sql.FieldNotNull(FieldDateChanged))
 }
 
 // DateCanceledEQ applies the EQ predicate on the "date_canceled" field.

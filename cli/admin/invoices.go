@@ -285,10 +285,10 @@ func printShown(self *xli.Command, v admin.Invoice) {
 	}
 	if d := v.Dunning; d != nil {
 		next := "none"
-		if d.DateNextRetry != nil {
-			next = d.DateNextRetry.UTC().Format(time.RFC3339)
+		if d.DateNextRetried != nil {
+			next = d.DateNextRetried.UTC().Format(time.RFC3339)
 		}
 		self.Printf("  dunning\t%s since %s\tnext retry %s\tgrace ends %s\trestricted from %s\tread-only from %s\n",
-			d.Kind, d.DateFailed.UTC().Format(time.RFC3339), next, d.DateGraceEnds.UTC().Format(time.RFC3339), d.DateRestricted.UTC().Format(time.RFC3339), d.DateReadonly.UTC().Format(time.RFC3339))
+			d.Kind, d.DateFailed.UTC().Format(time.RFC3339), next, d.DateGraceEnded.UTC().Format(time.RFC3339), d.DateRestricted.UTC().Format(time.RFC3339), d.DateReadonly.UTC().Format(time.RFC3339))
 	}
 }

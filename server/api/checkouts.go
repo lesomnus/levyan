@@ -234,9 +234,9 @@ func subscriptionOf(v *levyan.Subscription) *levyanv1.Subscription {
 		Currency:        v.GetCurrency(),
 		DatePeriodStart: stamp(v.GetDatePeriodStart()),
 		DatePeriodEnd:   stamp(v.GetDatePeriodEnd()),
-		DateNextBilled:  stamp(v.GetDateNext()),
+		DateNextBilled:  stamp(v.GetDateNextBilled()),
 		Change:          levyanv1.SubscriptionChange(v.GetChange()),
-		DateChange:      stamp(v.GetDateChange()),
+		DateChanged:     stamp(v.GetDateChanged()),
 		DateCanceled:    stamp(v.GetDateCanceled()),
 		DateUpdated:     stamp(v.GetDateMorUpdated()),
 		DateChecked:     stamp(v.GetDateChecked()),
@@ -258,7 +258,7 @@ func collectionOf(c subscriptions.Collection) *levyanv1.Collection {
 		out.SetDateSince(timestamppb.New(c.Since))
 	}
 	if !c.Ends.IsZero() {
-		out.SetDateEnds(timestamppb.New(c.Ends))
+		out.SetDateEnded(timestamppb.New(c.Ends))
 	}
 
 	return out

@@ -102,23 +102,23 @@ func (_u *NoticeUpdate) SetNillableError(v *string) *NoticeUpdate {
 	return _u
 }
 
-// SetDateRetry sets the "date_retry" field.
-func (_u *NoticeUpdate) SetDateRetry(v time.Time) *NoticeUpdate {
-	_u.mutation.SetDateRetry(v)
+// SetDateRetried sets the "date_retried" field.
+func (_u *NoticeUpdate) SetDateRetried(v time.Time) *NoticeUpdate {
+	_u.mutation.SetDateRetried(v)
 	return _u
 }
 
-// SetNillableDateRetry sets the "date_retry" field if the given value is not nil.
-func (_u *NoticeUpdate) SetNillableDateRetry(v *time.Time) *NoticeUpdate {
+// SetNillableDateRetried sets the "date_retried" field if the given value is not nil.
+func (_u *NoticeUpdate) SetNillableDateRetried(v *time.Time) *NoticeUpdate {
 	if v != nil {
-		_u.SetDateRetry(*v)
+		_u.SetDateRetried(*v)
 	}
 	return _u
 }
 
-// ClearDateRetry clears the value of the "date_retry" field.
-func (_u *NoticeUpdate) ClearDateRetry() *NoticeUpdate {
-	_u.mutation.ClearDateRetry()
+// ClearDateRetried clears the value of the "date_retried" field.
+func (_u *NoticeUpdate) ClearDateRetried() *NoticeUpdate {
+	_u.mutation.ClearDateRetried()
 	return _u
 }
 
@@ -325,14 +325,14 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if e, ok := _u.mutation.FieldExpr(notice.FieldError); ok {
 		_spec.SetField(notice.FieldError, field.TypeString, e)
 	}
-	if value, ok := _u.mutation.DateRetry(); ok {
-		_spec.SetField(notice.FieldDateRetry, field.TypeTime, value)
+	if value, ok := _u.mutation.DateRetried(); ok {
+		_spec.SetField(notice.FieldDateRetried, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldDateRetry); ok {
-		_spec.SetField(notice.FieldDateRetry, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(notice.FieldDateRetried); ok {
+		_spec.SetField(notice.FieldDateRetried, field.TypeTime, e)
 	}
-	if _u.mutation.DateRetryCleared() {
-		_spec.ClearField(notice.FieldDateRetry, field.TypeTime)
+	if _u.mutation.DateRetriedCleared() {
+		_spec.ClearField(notice.FieldDateRetried, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDone(); ok {
 		_spec.SetField(notice.FieldDateDone, field.TypeTime, value)
@@ -523,23 +523,23 @@ func (_u *NoticeUpdateOne) SetNillableError(v *string) *NoticeUpdateOne {
 	return _u
 }
 
-// SetDateRetry sets the "date_retry" field.
-func (_u *NoticeUpdateOne) SetDateRetry(v time.Time) *NoticeUpdateOne {
-	_u.mutation.SetDateRetry(v)
+// SetDateRetried sets the "date_retried" field.
+func (_u *NoticeUpdateOne) SetDateRetried(v time.Time) *NoticeUpdateOne {
+	_u.mutation.SetDateRetried(v)
 	return _u
 }
 
-// SetNillableDateRetry sets the "date_retry" field if the given value is not nil.
-func (_u *NoticeUpdateOne) SetNillableDateRetry(v *time.Time) *NoticeUpdateOne {
+// SetNillableDateRetried sets the "date_retried" field if the given value is not nil.
+func (_u *NoticeUpdateOne) SetNillableDateRetried(v *time.Time) *NoticeUpdateOne {
 	if v != nil {
-		_u.SetDateRetry(*v)
+		_u.SetDateRetried(*v)
 	}
 	return _u
 }
 
-// ClearDateRetry clears the value of the "date_retry" field.
-func (_u *NoticeUpdateOne) ClearDateRetry() *NoticeUpdateOne {
-	_u.mutation.ClearDateRetry()
+// ClearDateRetried clears the value of the "date_retried" field.
+func (_u *NoticeUpdateOne) ClearDateRetried() *NoticeUpdateOne {
+	_u.mutation.ClearDateRetried()
 	return _u
 }
 
@@ -776,14 +776,14 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 	if e, ok := _u.mutation.FieldExpr(notice.FieldError); ok {
 		_spec.SetField(notice.FieldError, field.TypeString, e)
 	}
-	if value, ok := _u.mutation.DateRetry(); ok {
-		_spec.SetField(notice.FieldDateRetry, field.TypeTime, value)
+	if value, ok := _u.mutation.DateRetried(); ok {
+		_spec.SetField(notice.FieldDateRetried, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldDateRetry); ok {
-		_spec.SetField(notice.FieldDateRetry, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(notice.FieldDateRetried); ok {
+		_spec.SetField(notice.FieldDateRetried, field.TypeTime, e)
 	}
-	if _u.mutation.DateRetryCleared() {
-		_spec.ClearField(notice.FieldDateRetry, field.TypeTime)
+	if _u.mutation.DateRetriedCleared() {
+		_spec.ClearField(notice.FieldDateRetried, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDone(); ok {
 		_spec.SetField(notice.FieldDateDone, field.TypeTime, value)

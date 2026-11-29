@@ -33,9 +33,9 @@ type SubscriptionAddRequest struct {
 	xxx_hidden_Currency        string                 `protobuf:"bytes,16,opt,name=currency"`
 	xxx_hidden_DatePeriodStart *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=date_period_start,json=datePeriodStart"`
 	xxx_hidden_DatePeriodEnd   *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=date_period_end,json=datePeriodEnd"`
-	xxx_hidden_DateNext        *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_next,json=dateNext"`
+	xxx_hidden_DateNextBilled  *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=date_next_billed,json=dateNextBilled"`
 	xxx_hidden_Change          SubscriptionChange     `protobuf:"varint,20,opt,name=change,enum=levyan.SubscriptionChange"`
-	xxx_hidden_DateChange      *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=date_change,json=dateChange"`
+	xxx_hidden_DateChanged     *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=date_changed,json=dateChanged"`
 	xxx_hidden_DateCanceled    *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=date_canceled,json=dateCanceled"`
 	xxx_hidden_MethodType      string                 `protobuf:"bytes,23,opt,name=method_type,json=methodType"`
 	xxx_hidden_MethodBrand     string                 `protobuf:"bytes,24,opt,name=method_brand,json=methodBrand"`
@@ -140,9 +140,9 @@ func (x *SubscriptionAddRequest) GetDatePeriodEnd() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *SubscriptionAddRequest) GetDateNext() *timestamppb.Timestamp {
+func (x *SubscriptionAddRequest) GetDateNextBilled() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateNext
+		return x.xxx_hidden_DateNextBilled
 	}
 	return nil
 }
@@ -154,9 +154,9 @@ func (x *SubscriptionAddRequest) GetChange() SubscriptionChange {
 	return SubscriptionChange_SUBSCRIPTION_CHANGE_UNSPECIFIED
 }
 
-func (x *SubscriptionAddRequest) GetDateChange() *timestamppb.Timestamp {
+func (x *SubscriptionAddRequest) GetDateChanged() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateChange
+		return x.xxx_hidden_DateChanged
 	}
 	return nil
 }
@@ -271,16 +271,16 @@ func (x *SubscriptionAddRequest) SetDatePeriodEnd(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DatePeriodEnd = v
 }
 
-func (x *SubscriptionAddRequest) SetDateNext(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateNext = v
+func (x *SubscriptionAddRequest) SetDateNextBilled(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateNextBilled = v
 }
 
 func (x *SubscriptionAddRequest) SetChange(v SubscriptionChange) {
 	x.xxx_hidden_Change = v
 }
 
-func (x *SubscriptionAddRequest) SetDateChange(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateChange = v
+func (x *SubscriptionAddRequest) SetDateChanged(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateChanged = v
 }
 
 func (x *SubscriptionAddRequest) SetDateCanceled(v *timestamppb.Timestamp) {
@@ -351,18 +351,18 @@ func (x *SubscriptionAddRequest) HasDatePeriodEnd() bool {
 	return x.xxx_hidden_DatePeriodEnd != nil
 }
 
-func (x *SubscriptionAddRequest) HasDateNext() bool {
+func (x *SubscriptionAddRequest) HasDateNextBilled() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateNext != nil
+	return x.xxx_hidden_DateNextBilled != nil
 }
 
-func (x *SubscriptionAddRequest) HasDateChange() bool {
+func (x *SubscriptionAddRequest) HasDateChanged() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateChange != nil
+	return x.xxx_hidden_DateChanged != nil
 }
 
 func (x *SubscriptionAddRequest) HasDateCanceled() bool {
@@ -410,12 +410,12 @@ func (x *SubscriptionAddRequest) ClearDatePeriodEnd() {
 	x.xxx_hidden_DatePeriodEnd = nil
 }
 
-func (x *SubscriptionAddRequest) ClearDateNext() {
-	x.xxx_hidden_DateNext = nil
+func (x *SubscriptionAddRequest) ClearDateNextBilled() {
+	x.xxx_hidden_DateNextBilled = nil
 }
 
-func (x *SubscriptionAddRequest) ClearDateChange() {
-	x.xxx_hidden_DateChange = nil
+func (x *SubscriptionAddRequest) ClearDateChanged() {
+	x.xxx_hidden_DateChanged = nil
 }
 
 func (x *SubscriptionAddRequest) ClearDateCanceled() {
@@ -446,9 +446,9 @@ type SubscriptionAddRequest_builder struct {
 	Currency        string
 	DatePeriodStart *timestamppb.Timestamp
 	DatePeriodEnd   *timestamppb.Timestamp
-	DateNext        *timestamppb.Timestamp
+	DateNextBilled  *timestamppb.Timestamp
 	Change          SubscriptionChange
-	DateChange      *timestamppb.Timestamp
+	DateChanged     *timestamppb.Timestamp
 	DateCanceled    *timestamppb.Timestamp
 	MethodType      string
 	MethodBrand     string
@@ -477,9 +477,9 @@ func (b0 SubscriptionAddRequest_builder) Build() *SubscriptionAddRequest {
 	x.xxx_hidden_Currency = b.Currency
 	x.xxx_hidden_DatePeriodStart = b.DatePeriodStart
 	x.xxx_hidden_DatePeriodEnd = b.DatePeriodEnd
-	x.xxx_hidden_DateNext = b.DateNext
+	x.xxx_hidden_DateNextBilled = b.DateNextBilled
 	x.xxx_hidden_Change = b.Change
-	x.xxx_hidden_DateChange = b.DateChange
+	x.xxx_hidden_DateChanged = b.DateChanged
 	x.xxx_hidden_DateCanceled = b.DateCanceled
 	x.xxx_hidden_MethodType = b.MethodType
 	x.xxx_hidden_MethodBrand = b.MethodBrand
@@ -878,9 +878,9 @@ type SubscriptionSelect struct {
 	xxx_hidden_Currency        bool                   `protobuf:"varint,16,opt,name=currency"`
 	xxx_hidden_DatePeriodStart bool                   `protobuf:"varint,17,opt,name=date_period_start,json=datePeriodStart"`
 	xxx_hidden_DatePeriodEnd   bool                   `protobuf:"varint,18,opt,name=date_period_end,json=datePeriodEnd"`
-	xxx_hidden_DateNext        bool                   `protobuf:"varint,19,opt,name=date_next,json=dateNext"`
+	xxx_hidden_DateNextBilled  bool                   `protobuf:"varint,19,opt,name=date_next_billed,json=dateNextBilled"`
 	xxx_hidden_Change          bool                   `protobuf:"varint,20,opt,name=change"`
-	xxx_hidden_DateChange      bool                   `protobuf:"varint,21,opt,name=date_change,json=dateChange"`
+	xxx_hidden_DateChanged     bool                   `protobuf:"varint,21,opt,name=date_changed,json=dateChanged"`
 	xxx_hidden_DateCanceled    bool                   `protobuf:"varint,22,opt,name=date_canceled,json=dateCanceled"`
 	xxx_hidden_MethodType      bool                   `protobuf:"varint,23,opt,name=method_type,json=methodType"`
 	xxx_hidden_MethodBrand     bool                   `protobuf:"varint,24,opt,name=method_brand,json=methodBrand"`
@@ -987,9 +987,9 @@ func (x *SubscriptionSelect) GetDatePeriodEnd() bool {
 	return false
 }
 
-func (x *SubscriptionSelect) GetDateNext() bool {
+func (x *SubscriptionSelect) GetDateNextBilled() bool {
 	if x != nil {
-		return x.xxx_hidden_DateNext
+		return x.xxx_hidden_DateNextBilled
 	}
 	return false
 }
@@ -1001,9 +1001,9 @@ func (x *SubscriptionSelect) GetChange() bool {
 	return false
 }
 
-func (x *SubscriptionSelect) GetDateChange() bool {
+func (x *SubscriptionSelect) GetDateChanged() bool {
 	if x != nil {
-		return x.xxx_hidden_DateChange
+		return x.xxx_hidden_DateChanged
 	}
 	return false
 }
@@ -1136,8 +1136,8 @@ func (x *SubscriptionSelect) SetDatePeriodEnd(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 24)
 }
 
-func (x *SubscriptionSelect) SetDateNext(v bool) {
-	x.xxx_hidden_DateNext = v
+func (x *SubscriptionSelect) SetDateNextBilled(v bool) {
+	x.xxx_hidden_DateNextBilled = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 24)
 }
 
@@ -1146,8 +1146,8 @@ func (x *SubscriptionSelect) SetChange(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 24)
 }
 
-func (x *SubscriptionSelect) SetDateChange(v bool) {
-	x.xxx_hidden_DateChange = v
+func (x *SubscriptionSelect) SetDateChanged(v bool) {
+	x.xxx_hidden_DateChanged = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 24)
 }
 
@@ -1274,7 +1274,7 @@ func (x *SubscriptionSelect) HasDatePeriodEnd() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
 }
 
-func (x *SubscriptionSelect) HasDateNext() bool {
+func (x *SubscriptionSelect) HasDateNextBilled() bool {
 	if x == nil {
 		return false
 	}
@@ -1288,7 +1288,7 @@ func (x *SubscriptionSelect) HasChange() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
-func (x *SubscriptionSelect) HasDateChange() bool {
+func (x *SubscriptionSelect) HasDateChanged() bool {
 	if x == nil {
 		return false
 	}
@@ -1423,9 +1423,9 @@ func (x *SubscriptionSelect) ClearDatePeriodEnd() {
 	x.xxx_hidden_DatePeriodEnd = false
 }
 
-func (x *SubscriptionSelect) ClearDateNext() {
+func (x *SubscriptionSelect) ClearDateNextBilled() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
-	x.xxx_hidden_DateNext = false
+	x.xxx_hidden_DateNextBilled = false
 }
 
 func (x *SubscriptionSelect) ClearChange() {
@@ -1433,9 +1433,9 @@ func (x *SubscriptionSelect) ClearChange() {
 	x.xxx_hidden_Change = false
 }
 
-func (x *SubscriptionSelect) ClearDateChange() {
+func (x *SubscriptionSelect) ClearDateChanged() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
-	x.xxx_hidden_DateChange = false
+	x.xxx_hidden_DateChanged = false
 }
 
 func (x *SubscriptionSelect) ClearDateCanceled() {
@@ -1510,9 +1510,9 @@ type SubscriptionSelect_builder struct {
 	Currency        *bool
 	DatePeriodStart *bool
 	DatePeriodEnd   *bool
-	DateNext        *bool
+	DateNextBilled  *bool
 	Change          *bool
-	DateChange      *bool
+	DateChanged     *bool
 	DateCanceled    *bool
 	MethodType      *bool
 	MethodBrand     *bool
@@ -1564,17 +1564,17 @@ func (b0 SubscriptionSelect_builder) Build() *SubscriptionSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 24)
 		x.xxx_hidden_DatePeriodEnd = *b.DatePeriodEnd
 	}
-	if b.DateNext != nil {
+	if b.DateNextBilled != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 24)
-		x.xxx_hidden_DateNext = *b.DateNext
+		x.xxx_hidden_DateNextBilled = *b.DateNextBilled
 	}
 	if b.Change != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 24)
 		x.xxx_hidden_Change = *b.Change
 	}
-	if b.DateChange != nil {
+	if b.DateChanged != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 24)
-		x.xxx_hidden_DateChange = *b.DateChange
+		x.xxx_hidden_DateChanged = *b.DateChanged
 	}
 	if b.DateCanceled != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 24)
@@ -1637,11 +1637,11 @@ type SubscriptionPatchRequest struct {
 	xxx_hidden_DatePeriodStartNull bool                   `protobuf:"varint,35,opt,name=date_period_start_null,json=datePeriodStartNull"`
 	xxx_hidden_DatePeriodEnd       *timestamppb.Timestamp `protobuf:"bytes,36,opt,name=date_period_end,json=datePeriodEnd"`
 	xxx_hidden_DatePeriodEndNull   bool                   `protobuf:"varint,37,opt,name=date_period_end_null,json=datePeriodEndNull"`
-	xxx_hidden_DateNext            *timestamppb.Timestamp `protobuf:"bytes,38,opt,name=date_next,json=dateNext"`
-	xxx_hidden_DateNextNull        bool                   `protobuf:"varint,39,opt,name=date_next_null,json=dateNextNull"`
+	xxx_hidden_DateNextBilled      *timestamppb.Timestamp `protobuf:"bytes,38,opt,name=date_next_billed,json=dateNextBilled"`
+	xxx_hidden_DateNextBilledNull  bool                   `protobuf:"varint,39,opt,name=date_next_billed_null,json=dateNextBilledNull"`
 	xxx_hidden_Change              SubscriptionChange     `protobuf:"varint,40,opt,name=change,enum=levyan.SubscriptionChange"`
-	xxx_hidden_DateChange          *timestamppb.Timestamp `protobuf:"bytes,42,opt,name=date_change,json=dateChange"`
-	xxx_hidden_DateChangeNull      bool                   `protobuf:"varint,43,opt,name=date_change_null,json=dateChangeNull"`
+	xxx_hidden_DateChanged         *timestamppb.Timestamp `protobuf:"bytes,42,opt,name=date_changed,json=dateChanged"`
+	xxx_hidden_DateChangedNull     bool                   `protobuf:"varint,43,opt,name=date_changed_null,json=dateChangedNull"`
 	xxx_hidden_DateCanceled        *timestamppb.Timestamp `protobuf:"bytes,44,opt,name=date_canceled,json=dateCanceled"`
 	xxx_hidden_DateCanceledNull    bool                   `protobuf:"varint,45,opt,name=date_canceled_null,json=dateCanceledNull"`
 	xxx_hidden_MethodType          *string                `protobuf:"bytes,46,opt,name=method_type,json=methodType"`
@@ -1749,16 +1749,16 @@ func (x *SubscriptionPatchRequest) GetDatePeriodEndNull() bool {
 	return false
 }
 
-func (x *SubscriptionPatchRequest) GetDateNext() *timestamppb.Timestamp {
+func (x *SubscriptionPatchRequest) GetDateNextBilled() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateNext
+		return x.xxx_hidden_DateNextBilled
 	}
 	return nil
 }
 
-func (x *SubscriptionPatchRequest) GetDateNextNull() bool {
+func (x *SubscriptionPatchRequest) GetDateNextBilledNull() bool {
 	if x != nil {
-		return x.xxx_hidden_DateNextNull
+		return x.xxx_hidden_DateNextBilledNull
 	}
 	return false
 }
@@ -1772,16 +1772,16 @@ func (x *SubscriptionPatchRequest) GetChange() SubscriptionChange {
 	return SubscriptionChange_SUBSCRIPTION_CHANGE_UNSPECIFIED
 }
 
-func (x *SubscriptionPatchRequest) GetDateChange() *timestamppb.Timestamp {
+func (x *SubscriptionPatchRequest) GetDateChanged() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateChange
+		return x.xxx_hidden_DateChanged
 	}
 	return nil
 }
 
-func (x *SubscriptionPatchRequest) GetDateChangeNull() bool {
+func (x *SubscriptionPatchRequest) GetDateChangedNull() bool {
 	if x != nil {
-		return x.xxx_hidden_DateChangeNull
+		return x.xxx_hidden_DateChangedNull
 	}
 	return false
 }
@@ -1919,12 +1919,12 @@ func (x *SubscriptionPatchRequest) SetDatePeriodEndNull(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 25)
 }
 
-func (x *SubscriptionPatchRequest) SetDateNext(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateNext = v
+func (x *SubscriptionPatchRequest) SetDateNextBilled(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateNextBilled = v
 }
 
-func (x *SubscriptionPatchRequest) SetDateNextNull(v bool) {
-	x.xxx_hidden_DateNextNull = v
+func (x *SubscriptionPatchRequest) SetDateNextBilledNull(v bool) {
+	x.xxx_hidden_DateNextBilledNull = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 25)
 }
 
@@ -1933,12 +1933,12 @@ func (x *SubscriptionPatchRequest) SetChange(v SubscriptionChange) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 25)
 }
 
-func (x *SubscriptionPatchRequest) SetDateChange(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateChange = v
+func (x *SubscriptionPatchRequest) SetDateChanged(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateChanged = v
 }
 
-func (x *SubscriptionPatchRequest) SetDateChangeNull(v bool) {
-	x.xxx_hidden_DateChangeNull = v
+func (x *SubscriptionPatchRequest) SetDateChangedNull(v bool) {
+	x.xxx_hidden_DateChangedNull = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 25)
 }
 
@@ -2054,14 +2054,14 @@ func (x *SubscriptionPatchRequest) HasDatePeriodEndNull() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
 }
 
-func (x *SubscriptionPatchRequest) HasDateNext() bool {
+func (x *SubscriptionPatchRequest) HasDateNextBilled() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateNext != nil
+	return x.xxx_hidden_DateNextBilled != nil
 }
 
-func (x *SubscriptionPatchRequest) HasDateNextNull() bool {
+func (x *SubscriptionPatchRequest) HasDateNextBilledNull() bool {
 	if x == nil {
 		return false
 	}
@@ -2075,14 +2075,14 @@ func (x *SubscriptionPatchRequest) HasChange() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
-func (x *SubscriptionPatchRequest) HasDateChange() bool {
+func (x *SubscriptionPatchRequest) HasDateChanged() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateChange != nil
+	return x.xxx_hidden_DateChanged != nil
 }
 
-func (x *SubscriptionPatchRequest) HasDateChangeNull() bool {
+func (x *SubscriptionPatchRequest) HasDateChangedNull() bool {
 	if x == nil {
 		return false
 	}
@@ -2210,13 +2210,13 @@ func (x *SubscriptionPatchRequest) ClearDatePeriodEndNull() {
 	x.xxx_hidden_DatePeriodEndNull = false
 }
 
-func (x *SubscriptionPatchRequest) ClearDateNext() {
-	x.xxx_hidden_DateNext = nil
+func (x *SubscriptionPatchRequest) ClearDateNextBilled() {
+	x.xxx_hidden_DateNextBilled = nil
 }
 
-func (x *SubscriptionPatchRequest) ClearDateNextNull() {
+func (x *SubscriptionPatchRequest) ClearDateNextBilledNull() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
-	x.xxx_hidden_DateNextNull = false
+	x.xxx_hidden_DateNextBilledNull = false
 }
 
 func (x *SubscriptionPatchRequest) ClearChange() {
@@ -2224,13 +2224,13 @@ func (x *SubscriptionPatchRequest) ClearChange() {
 	x.xxx_hidden_Change = SubscriptionChange_SUBSCRIPTION_CHANGE_UNSPECIFIED
 }
 
-func (x *SubscriptionPatchRequest) ClearDateChange() {
-	x.xxx_hidden_DateChange = nil
+func (x *SubscriptionPatchRequest) ClearDateChanged() {
+	x.xxx_hidden_DateChanged = nil
 }
 
-func (x *SubscriptionPatchRequest) ClearDateChangeNull() {
+func (x *SubscriptionPatchRequest) ClearDateChangedNull() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
-	x.xxx_hidden_DateChangeNull = false
+	x.xxx_hidden_DateChangedNull = false
 }
 
 func (x *SubscriptionPatchRequest) ClearDateCanceled() {
@@ -2308,20 +2308,20 @@ type SubscriptionPatchRequest_builder struct {
 	// "leave it alone", so no value could have meant NULL. It wins
 	// outright: setting both this and date_period_end clears.
 	DatePeriodEndNull *bool
-	DateNext          *timestamppb.Timestamp
-	// Clear date_next instead of writing it.
+	DateNextBilled    *timestamppb.Timestamp
+	// Clear date_next_billed instead of writing it.
 	// It takes a field of its own because an unset value already means
 	// "leave it alone", so no value could have meant NULL. It wins
-	// outright: setting both this and date_next clears.
-	DateNextNull *bool
-	Change       *SubscriptionChange
-	DateChange   *timestamppb.Timestamp
-	// Clear date_change instead of writing it.
+	// outright: setting both this and date_next_billed clears.
+	DateNextBilledNull *bool
+	Change             *SubscriptionChange
+	DateChanged        *timestamppb.Timestamp
+	// Clear date_changed instead of writing it.
 	// It takes a field of its own because an unset value already means
 	// "leave it alone", so no value could have meant NULL. It wins
-	// outright: setting both this and date_change clears.
-	DateChangeNull *bool
-	DateCanceled   *timestamppb.Timestamp
+	// outright: setting both this and date_changed clears.
+	DateChangedNull *bool
+	DateCanceled    *timestamppb.Timestamp
 	// Clear date_canceled instead of writing it.
 	// It takes a field of its own because an unset value already means
 	// "leave it alone", so no value could have meant NULL. It wins
@@ -2378,19 +2378,19 @@ func (b0 SubscriptionPatchRequest_builder) Build() *SubscriptionPatchRequest {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 25)
 		x.xxx_hidden_DatePeriodEndNull = *b.DatePeriodEndNull
 	}
-	x.xxx_hidden_DateNext = b.DateNext
-	if b.DateNextNull != nil {
+	x.xxx_hidden_DateNextBilled = b.DateNextBilled
+	if b.DateNextBilledNull != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 25)
-		x.xxx_hidden_DateNextNull = *b.DateNextNull
+		x.xxx_hidden_DateNextBilledNull = *b.DateNextBilledNull
 	}
 	if b.Change != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 25)
 		x.xxx_hidden_Change = *b.Change
 	}
-	x.xxx_hidden_DateChange = b.DateChange
-	if b.DateChangeNull != nil {
+	x.xxx_hidden_DateChanged = b.DateChanged
+	if b.DateChangedNull != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 25)
-		x.xxx_hidden_DateChangeNull = *b.DateChangeNull
+		x.xxx_hidden_DateChangedNull = *b.DateChangedNull
 	}
 	x.xxx_hidden_DateCanceled = b.DateCanceled
 	if b.DateCanceledNull != nil {
@@ -2755,7 +2755,7 @@ var File_levyan_subscription_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1flevyan/subscription_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x19levyan/subscription.proto\x1a\torm.proto\"\x91\t\n" +
+	"\x1flevyan/subscription_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"levyan/billing_account_svc.g.proto\x1a\x19levyan/subscription.proto\x1a\torm.proto\"\xa0\t\n" +
 	"\x16SubscriptionAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12B\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount\x12\x17\n" +
@@ -2766,11 +2766,10 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\x06status\x18\f \x01(\x0e2\x1a.levyan.SubscriptionStatusB\x05\xaa\x01\x02\b\x02R\x06status\x12!\n" +
 	"\bcurrency\x18\x10 \x01(\tB\x05\xaa\x01\x02\b\x02R\bcurrency\x12F\n" +
 	"\x11date_period_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\x0fdatePeriodStart\x12B\n" +
-	"\x0fdate_period_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\rdatePeriodEnd\x127\n" +
-	"\tdate_next\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\bdateNext\x129\n" +
-	"\x06change\x18\x14 \x01(\x0e2\x1a.levyan.SubscriptionChangeB\x05\xaa\x01\x02\b\x02R\x06change\x12;\n" +
-	"\vdate_change\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"dateChange\x12?\n" +
+	"\x0fdate_period_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\rdatePeriodEnd\x12D\n" +
+	"\x10date_next_billed\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateNextBilled\x129\n" +
+	"\x06change\x18\x14 \x01(\x0e2\x1a.levyan.SubscriptionChangeB\x05\xaa\x01\x02\b\x02R\x06change\x12=\n" +
+	"\fdate_changed\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\vdateChanged\x12?\n" +
 	"\rdate_canceled\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\fdateCanceled\x12&\n" +
 	"\vmethod_type\x18\x17 \x01(\tB\x05\xaa\x01\x02\b\x02R\n" +
 	"methodType\x12(\n" +
@@ -2792,7 +2791,7 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	" SubscriptionRefByMorSubscription\x12\x10\n" +
 	"\x03mor\x18\t \x01(\tR\x03mor\x12)\n" +
 	"\x10mor_subscription\x18\n" +
-	" \x01(\tR\x0fmorSubscription\"\xe2\x06\n" +
+	" \x01(\tR\x0fmorSubscription\"\xf1\x06\n" +
 	"\x12SubscriptionSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12E\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x1c.levyan.BillingAccountSelectR\x0ebillingAccount\x12\x10\n" +
@@ -2803,11 +2802,10 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\x06status\x18\f \x01(\bR\x06status\x12\x1a\n" +
 	"\bcurrency\x18\x10 \x01(\bR\bcurrency\x12*\n" +
 	"\x11date_period_start\x18\x11 \x01(\bR\x0fdatePeriodStart\x12&\n" +
-	"\x0fdate_period_end\x18\x12 \x01(\bR\rdatePeriodEnd\x12\x1b\n" +
-	"\tdate_next\x18\x13 \x01(\bR\bdateNext\x12\x16\n" +
-	"\x06change\x18\x14 \x01(\bR\x06change\x12\x1f\n" +
-	"\vdate_change\x18\x15 \x01(\bR\n" +
-	"dateChange\x12#\n" +
+	"\x0fdate_period_end\x18\x12 \x01(\bR\rdatePeriodEnd\x12(\n" +
+	"\x10date_next_billed\x18\x13 \x01(\bR\x0edateNextBilled\x12\x16\n" +
+	"\x06change\x18\x14 \x01(\bR\x06change\x12!\n" +
+	"\fdate_changed\x18\x15 \x01(\bR\vdateChanged\x12#\n" +
 	"\rdate_canceled\x18\x16 \x01(\bR\fdateCanceled\x12\x1f\n" +
 	"\vmethod_type\x18\x17 \x01(\bR\n" +
 	"methodType\x12!\n" +
@@ -2821,7 +2819,8 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
-	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\xe3\t\n" +
+	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\x81\n" +
+	"\n" +
 	"\x18SubscriptionPatchRequest\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.levyan.SubscriptionRefR\x03ref\x12!\n" +
 	"\fmor_customer\x18\x16 \x01(\tR\vmorCustomer\x122\n" +
@@ -2830,13 +2829,12 @@ const file_levyan_subscription_svc_g_proto_rawDesc = "" +
 	"\x11date_period_start\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\x0fdatePeriodStart\x123\n" +
 	"\x16date_period_start_null\x18# \x01(\bR\x13datePeriodStartNull\x12B\n" +
 	"\x0fdate_period_end\x18$ \x01(\v2\x1a.google.protobuf.TimestampR\rdatePeriodEnd\x12/\n" +
-	"\x14date_period_end_null\x18% \x01(\bR\x11datePeriodEndNull\x127\n" +
-	"\tdate_next\x18& \x01(\v2\x1a.google.protobuf.TimestampR\bdateNext\x12$\n" +
-	"\x0edate_next_null\x18' \x01(\bR\fdateNextNull\x122\n" +
-	"\x06change\x18( \x01(\x0e2\x1a.levyan.SubscriptionChangeR\x06change\x12;\n" +
-	"\vdate_change\x18* \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"dateChange\x12(\n" +
-	"\x10date_change_null\x18+ \x01(\bR\x0edateChangeNull\x12?\n" +
+	"\x14date_period_end_null\x18% \x01(\bR\x11datePeriodEndNull\x12D\n" +
+	"\x10date_next_billed\x18& \x01(\v2\x1a.google.protobuf.TimestampR\x0edateNextBilled\x121\n" +
+	"\x15date_next_billed_null\x18' \x01(\bR\x12dateNextBilledNull\x122\n" +
+	"\x06change\x18( \x01(\x0e2\x1a.levyan.SubscriptionChangeR\x06change\x12=\n" +
+	"\fdate_changed\x18* \x01(\v2\x1a.google.protobuf.TimestampR\vdateChanged\x12*\n" +
+	"\x11date_changed_null\x18+ \x01(\bR\x0fdateChangedNull\x12?\n" +
 	"\rdate_canceled\x18, \x01(\v2\x1a.google.protobuf.TimestampR\fdateCanceled\x12,\n" +
 	"\x12date_canceled_null\x18- \x01(\bR\x10dateCanceledNull\x12\x1f\n" +
 	"\vmethod_type\x18. \x01(\tR\n" +
@@ -2891,9 +2889,9 @@ var file_levyan_subscription_svc_g_proto_depIdxs = []int32{
 	10, // 1: levyan.SubscriptionAddRequest.status:type_name -> levyan.SubscriptionStatus
 	11, // 2: levyan.SubscriptionAddRequest.date_period_start:type_name -> google.protobuf.Timestamp
 	11, // 3: levyan.SubscriptionAddRequest.date_period_end:type_name -> google.protobuf.Timestamp
-	11, // 4: levyan.SubscriptionAddRequest.date_next:type_name -> google.protobuf.Timestamp
+	11, // 4: levyan.SubscriptionAddRequest.date_next_billed:type_name -> google.protobuf.Timestamp
 	12, // 5: levyan.SubscriptionAddRequest.change:type_name -> levyan.SubscriptionChange
-	11, // 6: levyan.SubscriptionAddRequest.date_change:type_name -> google.protobuf.Timestamp
+	11, // 6: levyan.SubscriptionAddRequest.date_changed:type_name -> google.protobuf.Timestamp
 	11, // 7: levyan.SubscriptionAddRequest.date_canceled:type_name -> google.protobuf.Timestamp
 	11, // 8: levyan.SubscriptionAddRequest.date_mor_updated:type_name -> google.protobuf.Timestamp
 	11, // 9: levyan.SubscriptionAddRequest.date_checked:type_name -> google.protobuf.Timestamp
@@ -2906,9 +2904,9 @@ var file_levyan_subscription_svc_g_proto_depIdxs = []int32{
 	10, // 16: levyan.SubscriptionPatchRequest.status:type_name -> levyan.SubscriptionStatus
 	11, // 17: levyan.SubscriptionPatchRequest.date_period_start:type_name -> google.protobuf.Timestamp
 	11, // 18: levyan.SubscriptionPatchRequest.date_period_end:type_name -> google.protobuf.Timestamp
-	11, // 19: levyan.SubscriptionPatchRequest.date_next:type_name -> google.protobuf.Timestamp
+	11, // 19: levyan.SubscriptionPatchRequest.date_next_billed:type_name -> google.protobuf.Timestamp
 	12, // 20: levyan.SubscriptionPatchRequest.change:type_name -> levyan.SubscriptionChange
-	11, // 21: levyan.SubscriptionPatchRequest.date_change:type_name -> google.protobuf.Timestamp
+	11, // 21: levyan.SubscriptionPatchRequest.date_changed:type_name -> google.protobuf.Timestamp
 	11, // 22: levyan.SubscriptionPatchRequest.date_canceled:type_name -> google.protobuf.Timestamp
 	11, // 23: levyan.SubscriptionPatchRequest.date_mor_updated:type_name -> google.protobuf.Timestamp
 	11, // 24: levyan.SubscriptionPatchRequest.date_checked:type_name -> google.protobuf.Timestamp

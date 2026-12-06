@@ -28,7 +28,7 @@ tool (
 
 require (
 	github.com/lesomnus/levyan/api v0.0.0-00010101000000-000000000000
-	github.com/lesomnus/mkot/otlp v0.0.0-20261123040533-bc00e93169b7
+	github.com/lesomnus/mkot/otlp v0.0.0-20261130071542-6644580dec1f
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155
 	github.com/lesomnus/payday v0.0.0-20261128194708-25cd6b1096f9
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da
@@ -85,7 +85,7 @@ require (
 	github.com/jackc/pgx/v5 v5.10.0 // indirect
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
 	github.com/lesomnus/flob v0.0.0-20261010120939-21f89e60609e // indirect
-	github.com/lesomnus/mkot v0.0.0-20261116004612-c43b84a5367d // indirect
+	github.com/lesomnus/mkot v0.0.0-20261123040533-bc00e93169b7 // indirect
 	github.com/lesomnus/mkot/mkotx v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/mkot/pretty v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/otx/otxgrpc v0.0.0-20261017184159-4cba7a26b155 // indirect

@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	grant "github.com/lesomnus/levyan/internal/ent/grant"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entGrant "github.com/lesomnus/levyan/internal/ent/grant"
 )
 
 type GrantServiceServer struct {
@@ -57,7 +60,7 @@ func GrantNarrow(ctx context.Context, scope Scope, p predicate.Grant) (predicate
 	ps := make([]predicate.Grant, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, grant.DateErasedIsNil())
+	ps = append(ps, entGrant.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func GrantNarrow(ctx context.Context, scope Scope, p predicate.Grant) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return grant.And(ps...), nil
+		return entGrant.And(ps...), nil
 	}
 }
 
@@ -312,56 +315,56 @@ func (s GrantServiceServer) Get(ctx context.Context, req *levyan.GrantGetRequest
 }
 
 func selectGrantKey(q *ent.GrantQuery) {
-	q.Select(grant.FieldId)
+	q.Select(entGrant.FieldId)
 }
 
 func GrantSelectedFields(m *levyan.GrantSelect) []string {
 	if m.GetAll() {
-		return grant.Columns
+		return entGrant.Columns
 	}
 
-	vs := make([]string, 0, len(grant.Columns))
+	vs := make([]string, 0, len(entGrant.Columns))
 	{
-		vs = append(vs, grant.FieldId)
+		vs = append(vs, entGrant.FieldId)
 	}
 	if m.GetDesc() {
-		vs = append(vs, grant.FieldDesc)
+		vs = append(vs, entGrant.FieldDesc)
 	}
 	if m.GetKey() {
-		vs = append(vs, grant.FieldKey)
+		vs = append(vs, entGrant.FieldKey)
 	}
 	if m.GetValue() {
-		vs = append(vs, grant.FieldValue)
+		vs = append(vs, entGrant.FieldValue)
 	}
 	if m.GetLimit() {
-		vs = append(vs, grant.FieldLimit)
+		vs = append(vs, entGrant.FieldLimit)
 	}
 	if m.GetDateEffective() {
-		vs = append(vs, grant.FieldDateEffective)
+		vs = append(vs, entGrant.FieldDateEffective)
 	}
 	if m.GetDateExpired() {
-		vs = append(vs, grant.FieldDateExpired)
+		vs = append(vs, entGrant.FieldDateExpired)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, grant.FieldDateUpdated)
+		vs = append(vs, entGrant.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, grant.FieldDateErased)
+		vs = append(vs, entGrant.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, grant.FieldDateCreated)
+		vs = append(vs, entGrant.FieldDateCreated)
 	}
 	if m.GetVersion() {
-		vs = append(vs, grant.FieldVersion)
+		vs = append(vs, entGrant.FieldVersion)
 	}
 	if m.GetSource() {
-		vs = append(vs, grant.FieldSource)
+		vs = append(vs, entGrant.FieldSource)
 	}
 	if m.GetRule() {
-		vs = append(vs, grant.FieldRule)
+		vs = append(vs, entGrant.FieldRule)
 	}
 	if m.GetRenews() {
-		vs = append(vs, grant.FieldRenews)
+		vs = append(vs, entGrant.FieldRenews)
 	}
 
 	return vs
@@ -468,7 +471,7 @@ func GrantGetKey(ctx context.Context, db *ent.Client, ref *levyan.GrantRef) (uui
 var grantOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_grant_proto, "Grant")
 
 var grantPatchColumns = entpatch.Columns{
-	1: grant.FieldId, 2: grant.TenantColumn, 3: grant.WorkspaceColumn, 6: grant.FieldDesc, 8: grant.FieldKey, 9: grant.FieldValue, 10: grant.FieldLimit, 11: grant.FieldDateEffective, 12: grant.FieldDateExpired, 13: grant.FieldDateUpdated, 14: grant.FieldDateErased, 15: grant.FieldDateCreated, 16: grant.FieldVersion, 17: grant.FieldSource, 18: grant.FieldRule, 19: grant.FieldRenews}
+	1: entGrant.FieldId, 2: entGrant.TenantColumn, 3: entGrant.WorkspaceColumn, 6: entGrant.FieldDesc, 8: entGrant.FieldKey, 9: entGrant.FieldValue, 10: entGrant.FieldLimit, 11: entGrant.FieldDateEffective, 12: entGrant.FieldDateExpired, 13: entGrant.FieldDateUpdated, 14: entGrant.FieldDateErased, 15: entGrant.FieldDateCreated, 16: entGrant.FieldVersion, 17: entGrant.FieldSource, 18: entGrant.FieldRule, 19: entGrant.FieldRenews}
 
 func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc *patchpb.Patch, by string) (*levyan.Grant, error) {
 	plan := &ormpatch.Plan{Entity: grantOrmEntity}
@@ -514,7 +517,7 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 	}
 	at := &levyan.GrantRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, grant.IdEQ(k))
+	p, err := s.narrow(ctx, entGrant.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -637,7 +640,7 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Grant.Query().Where(p).Select(grant.FieldId).Only(ctx)
+			v, err = st.Db.Grant.Query().Where(p).Select(entGrant.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -650,7 +653,7 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = grant.And(p, grant.IdEQ(v.Id))
+		p = entGrant.And(p, entGrant.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -695,7 +698,7 @@ func GrantPick(req *levyan.GrantRef) (predicate.Grant, error) {
 		return nil, err
 	}
 
-	return grant.And(grant.DateErasedIsNil(), p), nil
+	return entGrant.And(entGrant.DateErasedIsNil(), p), nil
 }
 
 func pickGrant(req *levyan.GrantRef) (predicate.Grant, error) {
@@ -704,7 +707,7 @@ func pickGrant(req *levyan.GrantRef) (predicate.Grant, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return grant.IdEQ(v), nil
+			return entGrant.IdEQ(v), nil
 		}
 	case levyan.GrantRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Grant")

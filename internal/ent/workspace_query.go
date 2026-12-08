@@ -9,8 +9,8 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type WorkspaceQuery struct {
 	config
 	ctx        *QueryContext
-	order      []workspace.OrderOption
+	order      []entworkspace.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Workspace
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *WorkspaceQuery) Unique(unique bool) *WorkspaceQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *WorkspaceQuery) Order(o ...workspace.OrderOption) *WorkspaceQuery {
+func (_q *WorkspaceQuery) Order(o ...entworkspace.OrderOption) *WorkspaceQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *WorkspaceQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, workspace.TenantTable, workspace.TenantColumn),
+			sqlgraph.From(entworkspace.Table, entworkspace.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkspace.TenantTable, entworkspace.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *WorkspaceQuery) First(ctx context.Context) (*Workspace, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{workspace.Label}
+		return nil, &NotFoundError{entworkspace.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *WorkspaceQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{workspace.Label}
+		err = &NotFoundError{entworkspace.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *WorkspaceQuery) Only(ctx context.Context) (*Workspace, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{workspace.Label}
+		return nil, &NotFoundError{entworkspace.Label}
 	default:
-		return nil, &NotSingularError{workspace.Label}
+		return nil, &NotSingularError{entworkspace.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *WorkspaceQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{workspace.Label}
+		err = &NotFoundError{entworkspace.Label}
 	default:
-		err = &NotSingularError{workspace.Label}
+		err = &NotSingularError{entworkspace.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *WorkspaceQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(workspace.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entworkspace.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 	return &WorkspaceQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]workspace.OrderOption{}, _q.order...),
+		order:      append([]entworkspace.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Workspace{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *WorkspaceQuery) WithTenant(opts ...func(*TenantQuery)) *WorkspaceQuery
 //	}
 //
 //	client.Workspace.Query().
-//		GroupBy(workspace.FieldKey).
+//		GroupBy(entworkspace.FieldKey).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *WorkspaceQuery) GroupBy(field string, fields ...string) *WorkspaceGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &WorkspaceGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = workspace.Label
+	grbuild.label = entworkspace.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *WorkspaceQuery) GroupBy(field string, fields ...string) *WorkspaceGrou
 //	}
 //
 //	client.Workspace.Query().
-//		Select(workspace.FieldKey).
+//		Select(entworkspace.FieldKey).
 //		Scan(ctx, &v)
 func (_q *WorkspaceQuery) Select(fields ...string) *WorkspaceSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &WorkspaceSelect{WorkspaceQuery: _q}
-	sbuild.label = workspace.Label
+	sbuild.label = entworkspace.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *WorkspaceQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !workspace.ValidColumn(f) {
+		if !entworkspace.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *WorkspaceQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *WorkspaceQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(workspace.Table, workspace.Columns, sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entworkspace.Table, entworkspace.Columns, sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, workspace.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entworkspace.FieldId)
 		for i := range fields {
-			if fields[i] != workspace.FieldId {
+			if fields[i] != entworkspace.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(workspace.FieldTenantId)
+			_spec.Node.AddColumnOnce(entworkspace.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *WorkspaceQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(workspace.Table)
+	t1 := builder.Table(entworkspace.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = workspace.Columns
+		columns = entworkspace.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

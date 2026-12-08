@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	invoice "github.com/lesomnus/levyan/internal/ent/invoice"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entInvoice "github.com/lesomnus/levyan/internal/ent/invoice"
 )
 
 type InvoiceServiceServer struct {
@@ -57,7 +60,7 @@ func InvoiceNarrow(ctx context.Context, scope Scope, p predicate.Invoice) (predi
 	ps := make([]predicate.Invoice, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, invoice.DateErasedIsNil())
+	ps = append(ps, entInvoice.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func InvoiceNarrow(ctx context.Context, scope Scope, p predicate.Invoice) (predi
 	case 1:
 		return ps[0], nil
 	default:
-		return invoice.And(ps...), nil
+		return entInvoice.And(ps...), nil
 	}
 }
 
@@ -363,101 +366,101 @@ func (s InvoiceServiceServer) Get(ctx context.Context, req *levyan.InvoiceGetReq
 }
 
 func selectInvoiceKey(q *ent.InvoiceQuery) {
-	q.Select(invoice.FieldId)
+	q.Select(entInvoice.FieldId)
 }
 
 func InvoiceSelectedFields(m *levyan.InvoiceSelect) []string {
 	if m.GetAll() {
-		return invoice.Columns
+		return entInvoice.Columns
 	}
 
-	vs := make([]string, 0, len(invoice.Columns))
+	vs := make([]string, 0, len(entInvoice.Columns))
 	{
-		vs = append(vs, invoice.FieldId)
+		vs = append(vs, entInvoice.FieldId)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, invoice.FieldDateStart)
+		vs = append(vs, entInvoice.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, invoice.FieldDateEnd)
+		vs = append(vs, entInvoice.FieldDateEnd)
 	}
 	if m.GetChannel() {
-		vs = append(vs, invoice.FieldChannel)
+		vs = append(vs, entInvoice.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, invoice.FieldCurrency)
+		vs = append(vs, entInvoice.FieldCurrency)
 	}
 	if m.GetState() {
-		vs = append(vs, invoice.FieldState)
+		vs = append(vs, entInvoice.FieldState)
 	}
 	if m.GetSubtotal() {
-		vs = append(vs, invoice.FieldSubtotal)
+		vs = append(vs, entInvoice.FieldSubtotal)
 	}
 	if m.GetTax() {
-		vs = append(vs, invoice.FieldTax)
+		vs = append(vs, entInvoice.FieldTax)
 	}
 	if m.GetTaxRate() {
-		vs = append(vs, invoice.FieldTaxRate)
+		vs = append(vs, entInvoice.FieldTaxRate)
 	}
 	if m.GetTotal() {
-		vs = append(vs, invoice.FieldTotal)
+		vs = append(vs, entInvoice.FieldTotal)
 	}
 	if m.GetCredited() {
-		vs = append(vs, invoice.FieldCredited)
+		vs = append(vs, entInvoice.FieldCredited)
 	}
 	if m.GetDue() {
-		vs = append(vs, invoice.FieldDue)
+		vs = append(vs, entInvoice.FieldDue)
 	}
 	if m.GetPaid() {
-		vs = append(vs, invoice.FieldPaid)
+		vs = append(vs, entInvoice.FieldPaid)
 	}
 	if m.GetReduced() {
-		vs = append(vs, invoice.FieldReduced)
+		vs = append(vs, entInvoice.FieldReduced)
 	}
 	if m.GetNumber() {
-		vs = append(vs, invoice.FieldNumber)
+		vs = append(vs, entInvoice.FieldNumber)
 	}
 	if m.GetDateFinalized() {
-		vs = append(vs, invoice.FieldDateFinalized)
+		vs = append(vs, entInvoice.FieldDateFinalized)
 	}
 	if m.GetDateIssued() {
-		vs = append(vs, invoice.FieldDateIssued)
+		vs = append(vs, entInvoice.FieldDateIssued)
 	}
 	if m.GetDocument() {
-		vs = append(vs, invoice.FieldDocument)
+		vs = append(vs, entInvoice.FieldDocument)
 	}
 	if m.GetDateDue() {
-		vs = append(vs, invoice.FieldDateDue)
+		vs = append(vs, entInvoice.FieldDateDue)
 	}
 	if m.GetDateSettled() {
-		vs = append(vs, invoice.FieldDateSettled)
+		vs = append(vs, entInvoice.FieldDateSettled)
 	}
 	if m.GetBillTo() {
-		vs = append(vs, invoice.FieldBillTo)
+		vs = append(vs, entInvoice.FieldBillTo)
 	}
 	if m.GetChannelRef() {
-		vs = append(vs, invoice.FieldChannelRef)
+		vs = append(vs, entInvoice.FieldChannelRef)
 	}
 	if m.GetChannelNumber() {
-		vs = append(vs, invoice.FieldChannelNumber)
+		vs = append(vs, entInvoice.FieldChannelNumber)
 	}
 	if m.GetCarried() {
-		vs = append(vs, invoice.FieldCarried)
+		vs = append(vs, entInvoice.FieldCarried)
 	}
 	if m.GetReason() {
-		vs = append(vs, invoice.FieldReason)
+		vs = append(vs, entInvoice.FieldReason)
 	}
 	if m.GetDateCarried() {
-		vs = append(vs, invoice.FieldDateCarried)
+		vs = append(vs, entInvoice.FieldDateCarried)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, invoice.FieldDateUpdated)
+		vs = append(vs, entInvoice.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, invoice.FieldDateErased)
+		vs = append(vs, entInvoice.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, invoice.FieldDateCreated)
+		vs = append(vs, entInvoice.FieldDateCreated)
 	}
 
 	return vs
@@ -579,7 +582,7 @@ func InvoiceGetKey(ctx context.Context, db *ent.Client, ref *levyan.InvoiceRef) 
 var invoiceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_invoice_proto, "Invoice")
 
 var invoicePatchColumns = entpatch.Columns{
-	1: invoice.FieldId, 2: invoice.TenantColumn, 8: invoice.BillingAccountColumn, 9: invoice.PeriodColumn, 10: invoice.FieldDateStart, 11: invoice.FieldDateEnd, 12: invoice.FieldChannel, 16: invoice.FieldCurrency, 17: invoice.FieldState, 18: invoice.FieldSubtotal, 19: invoice.FieldTax, 20: invoice.FieldTaxRate, 21: invoice.FieldTotal, 22: invoice.FieldCredited, 23: invoice.FieldDue, 24: invoice.FieldPaid, 25: invoice.FieldReduced, 26: invoice.FieldNumber, 27: invoice.FieldDateFinalized, 28: invoice.FieldDateIssued, 29: invoice.FieldDocument, 30: invoice.FieldDateDue, 31: invoice.FieldDateSettled, 32: invoice.FieldBillTo, 33: invoice.FieldChannelRef, 34: invoice.FieldChannelNumber, 35: invoice.FieldCarried, 36: invoice.FieldReason, 37: invoice.FieldDateCarried, 13: invoice.FieldDateUpdated, 14: invoice.FieldDateErased, 15: invoice.FieldDateCreated}
+	1: entInvoice.FieldId, 2: entInvoice.TenantColumn, 8: entInvoice.BillingAccountColumn, 9: entInvoice.PeriodColumn, 10: entInvoice.FieldDateStart, 11: entInvoice.FieldDateEnd, 12: entInvoice.FieldChannel, 16: entInvoice.FieldCurrency, 17: entInvoice.FieldState, 18: entInvoice.FieldSubtotal, 19: entInvoice.FieldTax, 20: entInvoice.FieldTaxRate, 21: entInvoice.FieldTotal, 22: entInvoice.FieldCredited, 23: entInvoice.FieldDue, 24: entInvoice.FieldPaid, 25: entInvoice.FieldReduced, 26: entInvoice.FieldNumber, 27: entInvoice.FieldDateFinalized, 28: entInvoice.FieldDateIssued, 29: entInvoice.FieldDocument, 30: entInvoice.FieldDateDue, 31: entInvoice.FieldDateSettled, 32: entInvoice.FieldBillTo, 33: entInvoice.FieldChannelRef, 34: entInvoice.FieldChannelNumber, 35: entInvoice.FieldCarried, 36: entInvoice.FieldReason, 37: entInvoice.FieldDateCarried, 13: entInvoice.FieldDateUpdated, 14: entInvoice.FieldDateErased, 15: entInvoice.FieldDateCreated}
 
 func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef, doc *patchpb.Patch, by string) (*levyan.Invoice, error) {
 	plan := &ormpatch.Plan{Entity: invoiceOrmEntity}
@@ -625,7 +628,7 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 	}
 	at := &levyan.InvoiceRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, invoice.IdEQ(k))
+	p, err := s.narrow(ctx, entInvoice.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -732,7 +735,7 @@ func InvoicePick(req *levyan.InvoiceRef) (predicate.Invoice, error) {
 		return nil, err
 	}
 
-	return invoice.And(invoice.DateErasedIsNil(), p), nil
+	return entInvoice.And(entInvoice.DateErasedIsNil(), p), nil
 }
 
 func pickInvoice(req *levyan.InvoiceRef) (predicate.Invoice, error) {
@@ -741,13 +744,13 @@ func pickInvoice(req *levyan.InvoiceRef) (predicate.Invoice, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return invoice.IdEQ(v), nil
+			return entInvoice.IdEQ(v), nil
 		}
 	case levyan.InvoiceRef_Number_case:
 		k := req.GetNumber()
 		ps := make([]predicate.Invoice, 0, 1)
-		ps = append(ps, invoice.NumberEQ(k.GetNumber()))
-		return invoice.And(ps...), nil
+		ps = append(ps, entInvoice.NumberEQ(k.GetNumber()))
+		return entInvoice.And(ps...), nil
 	case levyan.InvoiceRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Invoice")
 	default:

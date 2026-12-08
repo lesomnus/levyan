@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 )
 
 // SubscriptionDelete is the builder for deleting a Subscription entity.
@@ -40,7 +41,7 @@ func (_d *SubscriptionDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *SubscriptionDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(subscription.Table, sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entsubscription.Table, sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *SubscriptionDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{subscription.Label}
+		return &NotFoundError{entsubscription.Label}
 	default:
 		return nil
 	}

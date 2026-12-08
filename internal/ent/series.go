@@ -8,10 +8,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/series"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entseries "github.com/lesomnus/levyan/internal/ent/series"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -60,7 +60,7 @@ func (e SeriesEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -71,7 +71,7 @@ func (e SeriesEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -82,7 +82,7 @@ func (e SeriesEdges) MeterOrErr() (*Meter, error) {
 	if e.Meter != nil {
 		return e.Meter, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: meter.Label}
+		return nil, &NotFoundError{label: entmeter.Label}
 	}
 	return nil, &NotLoadedError{edge: "meter"}
 }
@@ -92,13 +92,13 @@ func (*Series) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case series.FieldDigest:
+		case entseries.FieldDigest:
 			values[i] = new([]byte)
-		case series.FieldSource:
+		case entseries.FieldSource:
 			values[i] = new(sql.NullString)
-		case series.FieldDateErased, series.FieldDateCreated:
+		case entseries.FieldDateErased, entseries.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case series.FieldId, series.FieldTenantId, series.FieldWorkspaceId, series.FieldMeterId:
+		case entseries.FieldId, entseries.FieldTenantId, entseries.FieldWorkspaceId, entseries.FieldMeterId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -115,13 +115,13 @@ func (_m *Series) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case series.FieldId:
+		case entseries.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case series.FieldDigest:
+		case entseries.FieldDigest:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field digest", values[i])
 			} else if value != nil {
@@ -130,38 +130,38 @@ func (_m *Series) assignValues(columns []string, values []any) error {
 					_m.Digest = []byte{}
 				}
 			}
-		case series.FieldSource:
+		case entseries.FieldSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = value.String
 			}
-		case series.FieldDateErased:
+		case entseries.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case series.FieldDateCreated:
+		case entseries.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case series.FieldTenantId:
+		case entseries.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case series.FieldWorkspaceId:
+		case entseries.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {
 				_m.WorkspaceId = *value
 			}
-		case series.FieldMeterId:
+		case entseries.FieldMeterId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field meter_id", values[i])
 			} else if value != nil {

@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	offer "github.com/lesomnus/levyan/internal/ent/offer"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entOffer "github.com/lesomnus/levyan/internal/ent/offer"
 )
 
 type OfferServiceServer struct {
@@ -57,7 +60,7 @@ func OfferNarrow(ctx context.Context, scope Scope, p predicate.Offer) (predicate
 	ps := make([]predicate.Offer, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, offer.DateErasedIsNil())
+	ps = append(ps, entOffer.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func OfferNarrow(ctx context.Context, scope Scope, p predicate.Offer) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return offer.And(ps...), nil
+		return entOffer.And(ps...), nil
 	}
 }
 
@@ -303,35 +306,35 @@ func (s OfferServiceServer) Get(ctx context.Context, req *levyan.OfferGetRequest
 }
 
 func selectOfferKey(q *ent.OfferQuery) {
-	q.Select(offer.FieldId)
+	q.Select(entOffer.FieldId)
 }
 
 func OfferSelectedFields(m *levyan.OfferSelect) []string {
 	if m.GetAll() {
-		return offer.Columns
+		return entOffer.Columns
 	}
 
-	vs := make([]string, 0, len(offer.Columns))
+	vs := make([]string, 0, len(entOffer.Columns))
 	{
-		vs = append(vs, offer.FieldId)
+		vs = append(vs, entOffer.FieldId)
 	}
 	if m.GetAccount() {
-		vs = append(vs, offer.FieldAccount)
+		vs = append(vs, entOffer.FieldAccount)
 	}
 	if m.GetAnswer() {
-		vs = append(vs, offer.FieldAnswer)
+		vs = append(vs, entOffer.FieldAnswer)
 	}
 	if m.GetDateAnswered() {
-		vs = append(vs, offer.FieldDateAnswered)
+		vs = append(vs, entOffer.FieldDateAnswered)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, offer.FieldDateUpdated)
+		vs = append(vs, entOffer.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, offer.FieldDateErased)
+		vs = append(vs, entOffer.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, offer.FieldDateCreated)
+		vs = append(vs, entOffer.FieldDateCreated)
 	}
 
 	return vs
@@ -438,7 +441,7 @@ func OfferGetKey(ctx context.Context, db *ent.Client, ref *levyan.OfferRef) (uui
 var offerOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_offer_proto, "Offer")
 
 var offerPatchColumns = entpatch.Columns{
-	1: offer.FieldId, 2: offer.TenantColumn, 3: offer.WorkspaceColumn, 8: offer.FieldAccount, 9: offer.FieldAnswer, 10: offer.FieldDateAnswered, 13: offer.FieldDateUpdated, 14: offer.FieldDateErased, 15: offer.FieldDateCreated}
+	1: entOffer.FieldId, 2: entOffer.TenantColumn, 3: entOffer.WorkspaceColumn, 8: entOffer.FieldAccount, 9: entOffer.FieldAnswer, 10: entOffer.FieldDateAnswered, 13: entOffer.FieldDateUpdated, 14: entOffer.FieldDateErased, 15: entOffer.FieldDateCreated}
 
 func (s OfferServiceServer) apply(ctx context.Context, ref *levyan.OfferRef, doc *patchpb.Patch, by string) (*levyan.Offer, error) {
 	plan := &ormpatch.Plan{Entity: offerOrmEntity}
@@ -484,7 +487,7 @@ func (s OfferServiceServer) apply(ctx context.Context, ref *levyan.OfferRef, doc
 	}
 	at := &levyan.OfferRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, offer.IdEQ(k))
+	p, err := s.narrow(ctx, entOffer.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -591,7 +594,7 @@ func OfferPick(req *levyan.OfferRef) (predicate.Offer, error) {
 		return nil, err
 	}
 
-	return offer.And(offer.DateErasedIsNil(), p), nil
+	return entOffer.And(entOffer.DateErasedIsNil(), p), nil
 }
 
 func pickOffer(req *levyan.OfferRef) (predicate.Offer, error) {
@@ -600,7 +603,7 @@ func pickOffer(req *levyan.OfferRef) (predicate.Offer, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return offer.IdEQ(v), nil
+			return entOffer.IdEQ(v), nil
 		}
 	case levyan.OfferRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Offer")

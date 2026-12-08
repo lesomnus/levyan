@@ -10,11 +10,11 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/notice"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -274,7 +274,7 @@ func (_u *NoticeUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *NoticeU
 }
 
 func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(notice.Table, notice.Columns, sqlgraph.NewFieldSpec(notice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entnotice.Table, entnotice.Columns, sqlgraph.NewFieldSpec(entnotice.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -283,78 +283,78 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(notice.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateOccurred, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Transaction(); ok {
-		vv, err := notice.ValueScanner.Transaction.Value(value)
+		vv, err := entnotice.ValueScanner.Transaction.Value(value)
 		if err != nil {
 			return 0, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return 0, err
 		}
-		_spec.SetField(notice.FieldTransaction, field.TypeJson, vv)
+		_spec.SetField(entnotice.FieldTransaction, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldTransaction); ok {
-		_spec.SetField(notice.FieldTransaction, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldTransaction); ok {
+		_spec.SetField(entnotice.FieldTransaction, field.TypeJson, e)
 	}
 	if _u.mutation.TransactionCleared() {
-		_spec.ClearField(notice.FieldTransaction, field.TypeJson)
+		_spec.ClearField(entnotice.FieldTransaction, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Outcome(); ok {
-		_spec.SetField(notice.FieldOutcome, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldOutcome, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldOutcome); ok {
-		_spec.SetField(notice.FieldOutcome, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldOutcome); ok {
+		_spec.SetField(entnotice.FieldOutcome, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedOutcome(); ok {
-		_spec.AddField(notice.FieldOutcome, field.TypeInt32, value)
+		_spec.AddField(entnotice.FieldOutcome, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Tries(); ok {
-		_spec.SetField(notice.FieldTries, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldTries, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldTries); ok {
-		_spec.SetField(notice.FieldTries, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldTries); ok {
+		_spec.SetField(entnotice.FieldTries, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedTries(); ok {
-		_spec.AddField(notice.FieldTries, field.TypeInt32, value)
+		_spec.AddField(entnotice.FieldTries, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Error(); ok {
-		_spec.SetField(notice.FieldError, field.TypeString, value)
+		_spec.SetField(entnotice.FieldError, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldError); ok {
-		_spec.SetField(notice.FieldError, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldError); ok {
+		_spec.SetField(entnotice.FieldError, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateRetried(); ok {
-		_spec.SetField(notice.FieldDateRetried, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateRetried, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldDateRetried); ok {
-		_spec.SetField(notice.FieldDateRetried, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldDateRetried); ok {
+		_spec.SetField(entnotice.FieldDateRetried, field.TypeTime, e)
 	}
 	if _u.mutation.DateRetriedCleared() {
-		_spec.ClearField(notice.FieldDateRetried, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateRetried, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDone(); ok {
-		_spec.SetField(notice.FieldDateDone, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateDone, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldDateDone); ok {
-		_spec.SetField(notice.FieldDateDone, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldDateDone); ok {
+		_spec.SetField(entnotice.FieldDateDone, field.TypeTime, e)
 	}
 	if _u.mutation.DateDoneCleared() {
-		_spec.ClearField(notice.FieldDateDone, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateDone, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(notice.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.BillingAccountCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.BillingAccountTable,
-			Columns: []string{notice.BillingAccountColumn},
+			Table:   entnotice.BillingAccountTable,
+			Columns: []string{entnotice.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -363,11 +363,11 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.BillingAccountTable,
-			Columns: []string{notice.BillingAccountColumn},
+			Table:   entnotice.BillingAccountTable,
+			Columns: []string{entnotice.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -379,11 +379,11 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.SubscriptionTable,
-			Columns: []string{notice.SubscriptionColumn},
+			Table:   entnotice.SubscriptionTable,
+			Columns: []string{entnotice.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -392,11 +392,11 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.SubscriptionTable,
-			Columns: []string{notice.SubscriptionColumn},
+			Table:   entnotice.SubscriptionTable,
+			Columns: []string{entnotice.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -408,11 +408,11 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.CheckoutTable,
-			Columns: []string{notice.CheckoutColumn},
+			Table:   entnotice.CheckoutTable,
+			Columns: []string{entnotice.CheckoutColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -421,11 +421,11 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.CheckoutTable,
-			Columns: []string{notice.CheckoutColumn},
+			Table:   entnotice.CheckoutTable,
+			Columns: []string{entnotice.CheckoutColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -436,7 +436,7 @@ func (_u *NoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{notice.Label}
+			err = &NotFoundError{entnotice.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -708,7 +708,7 @@ func (_u *NoticeUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Noti
 }
 
 func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err error) {
-	_spec := sqlgraph.NewUpdateSpec(notice.Table, notice.Columns, sqlgraph.NewFieldSpec(notice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entnotice.Table, entnotice.Columns, sqlgraph.NewFieldSpec(entnotice.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Notice.id" for update`)}
@@ -716,12 +716,12 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, notice.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entnotice.FieldId)
 		for _, f := range fields {
-			if !notice.ValidColumn(f) {
+			if !entnotice.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != notice.FieldId {
+			if f != entnotice.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -734,78 +734,78 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 		}
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(notice.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateOccurred, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Transaction(); ok {
-		vv, err := notice.ValueScanner.Transaction.Value(value)
+		vv, err := entnotice.ValueScanner.Transaction.Value(value)
 		if err != nil {
 			return nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, err
 		}
-		_spec.SetField(notice.FieldTransaction, field.TypeJson, vv)
+		_spec.SetField(entnotice.FieldTransaction, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldTransaction); ok {
-		_spec.SetField(notice.FieldTransaction, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldTransaction); ok {
+		_spec.SetField(entnotice.FieldTransaction, field.TypeJson, e)
 	}
 	if _u.mutation.TransactionCleared() {
-		_spec.ClearField(notice.FieldTransaction, field.TypeJson)
+		_spec.ClearField(entnotice.FieldTransaction, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Outcome(); ok {
-		_spec.SetField(notice.FieldOutcome, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldOutcome, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldOutcome); ok {
-		_spec.SetField(notice.FieldOutcome, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldOutcome); ok {
+		_spec.SetField(entnotice.FieldOutcome, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedOutcome(); ok {
-		_spec.AddField(notice.FieldOutcome, field.TypeInt32, value)
+		_spec.AddField(entnotice.FieldOutcome, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Tries(); ok {
-		_spec.SetField(notice.FieldTries, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldTries, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldTries); ok {
-		_spec.SetField(notice.FieldTries, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldTries); ok {
+		_spec.SetField(entnotice.FieldTries, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedTries(); ok {
-		_spec.AddField(notice.FieldTries, field.TypeInt32, value)
+		_spec.AddField(entnotice.FieldTries, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Error(); ok {
-		_spec.SetField(notice.FieldError, field.TypeString, value)
+		_spec.SetField(entnotice.FieldError, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldError); ok {
-		_spec.SetField(notice.FieldError, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldError); ok {
+		_spec.SetField(entnotice.FieldError, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateRetried(); ok {
-		_spec.SetField(notice.FieldDateRetried, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateRetried, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldDateRetried); ok {
-		_spec.SetField(notice.FieldDateRetried, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldDateRetried); ok {
+		_spec.SetField(entnotice.FieldDateRetried, field.TypeTime, e)
 	}
 	if _u.mutation.DateRetriedCleared() {
-		_spec.ClearField(notice.FieldDateRetried, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateRetried, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDone(); ok {
-		_spec.SetField(notice.FieldDateDone, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateDone, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notice.FieldDateDone); ok {
-		_spec.SetField(notice.FieldDateDone, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotice.FieldDateDone); ok {
+		_spec.SetField(entnotice.FieldDateDone, field.TypeTime, e)
 	}
 	if _u.mutation.DateDoneCleared() {
-		_spec.ClearField(notice.FieldDateDone, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateDone, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(notice.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entnotice.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.BillingAccountCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.BillingAccountTable,
-			Columns: []string{notice.BillingAccountColumn},
+			Table:   entnotice.BillingAccountTable,
+			Columns: []string{entnotice.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -814,11 +814,11 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.BillingAccountTable,
-			Columns: []string{notice.BillingAccountColumn},
+			Table:   entnotice.BillingAccountTable,
+			Columns: []string{entnotice.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -830,11 +830,11 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.SubscriptionTable,
-			Columns: []string{notice.SubscriptionColumn},
+			Table:   entnotice.SubscriptionTable,
+			Columns: []string{entnotice.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -843,11 +843,11 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.SubscriptionTable,
-			Columns: []string{notice.SubscriptionColumn},
+			Table:   entnotice.SubscriptionTable,
+			Columns: []string{entnotice.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -859,11 +859,11 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.CheckoutTable,
-			Columns: []string{notice.CheckoutColumn},
+			Table:   entnotice.CheckoutTable,
+			Columns: []string{entnotice.CheckoutColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -872,11 +872,11 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.CheckoutTable,
-			Columns: []string{notice.CheckoutColumn},
+			Table:   entnotice.CheckoutTable,
+			Columns: []string{entnotice.CheckoutColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -890,7 +890,7 @@ func (_u *NoticeUpdateOne) sqlSave(ctx context.Context) (_node *Notice, err erro
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{notice.Label}
+			err = &NotFoundError{entnotice.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

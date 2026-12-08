@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -217,11 +217,11 @@ func (_c *MeterCreate) sqlSave(ctx context.Context) (*Meter, error) {
 func (_c *MeterCreate) createSpec() (*Meter, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Meter{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(meter.Table, sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entmeter.Table, sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Meter{config: _c.config}
-		_spec.Returning = meter.Columns
+		_spec.Returning = entmeter.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -236,54 +236,54 @@ func (_c *MeterCreate) createSpec() (*Meter, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(meter.FieldName, field.TypeString, value)
+		_spec.SetField(entmeter.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(meter.FieldDesc, field.TypeString, value)
+		_spec.SetField(entmeter.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Key(); ok {
-		_spec.SetField(meter.FieldKey, field.TypeString, value)
+		_spec.SetField(entmeter.FieldKey, field.TypeString, value)
 		_node.Key = value
 	}
 	if value, ok := _c.mutation.Unit(); ok {
-		_spec.SetField(meter.FieldUnit, field.TypeString, value)
+		_spec.SetField(entmeter.FieldUnit, field.TypeString, value)
 		_node.Unit = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(meter.FieldKind, field.TypeInt32, value)
+		_spec.SetField(entmeter.FieldKind, field.TypeInt32, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Aggregation(); ok {
-		_spec.SetField(meter.FieldAggregation, field.TypeInt32, value)
+		_spec.SetField(entmeter.FieldAggregation, field.TypeInt32, value)
 		_node.Aggregation = value
 	}
 	if value, ok := _c.mutation.UnboundedZero(); ok {
-		_spec.SetField(meter.FieldUnboundedZero, field.TypeBool, value)
+		_spec.SetField(entmeter.FieldUnboundedZero, field.TypeBool, value)
 		_node.UnboundedZero = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(meter.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entmeter.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(meter.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entmeter.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(meter.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entmeter.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   meter.TenantTable,
-			Columns: []string{meter.TenantColumn},
+			Table:   entmeter.TenantTable,
+			Columns: []string{entmeter.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

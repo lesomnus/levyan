@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/period"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -133,7 +133,7 @@ func (_u *PeriodUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(period.Table, period.Columns, sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entperiod.Table, entperiod.Columns, sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -142,42 +142,42 @@ func (_u *PeriodUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(period.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(period.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateClosed(); ok {
-		_spec.SetField(period.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateClosed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(period.FieldDateClosed); ok {
-		_spec.SetField(period.FieldDateClosed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entperiod.FieldDateClosed); ok {
+		_spec.SetField(entperiod.FieldDateClosed, field.TypeTime, e)
 	}
 	if _u.mutation.DateClosedCleared() {
-		_spec.ClearField(period.FieldDateClosed, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateClosed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(period.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(period.FieldDateUpdated); ok {
-		_spec.SetField(period.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entperiod.FieldDateUpdated); ok {
+		_spec.SetField(entperiod.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(period.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(period.FieldDateErased); ok {
-		_spec.SetField(period.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entperiod.FieldDateErased); ok {
+		_spec.SetField(entperiod.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(period.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(period.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{period.Label}
+			err = &NotFoundError{entperiod.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -313,7 +313,7 @@ func (_u *PeriodUpdateOne) sqlSave(ctx context.Context) (_node *Period, err erro
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(period.Table, period.Columns, sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entperiod.Table, entperiod.Columns, sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Period.id" for update`)}
@@ -321,12 +321,12 @@ func (_u *PeriodUpdateOne) sqlSave(ctx context.Context) (_node *Period, err erro
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, period.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entperiod.FieldId)
 		for _, f := range fields {
-			if !period.ValidColumn(f) {
+			if !entperiod.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != period.FieldId {
+			if f != entperiod.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -339,37 +339,37 @@ func (_u *PeriodUpdateOne) sqlSave(ctx context.Context) (_node *Period, err erro
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(period.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(period.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateClosed(); ok {
-		_spec.SetField(period.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateClosed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(period.FieldDateClosed); ok {
-		_spec.SetField(period.FieldDateClosed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entperiod.FieldDateClosed); ok {
+		_spec.SetField(entperiod.FieldDateClosed, field.TypeTime, e)
 	}
 	if _u.mutation.DateClosedCleared() {
-		_spec.ClearField(period.FieldDateClosed, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateClosed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(period.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(period.FieldDateUpdated); ok {
-		_spec.SetField(period.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entperiod.FieldDateUpdated); ok {
+		_spec.SetField(entperiod.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(period.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(period.FieldDateErased); ok {
-		_spec.SetField(period.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entperiod.FieldDateErased); ok {
+		_spec.SetField(entperiod.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(period.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(period.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entperiod.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Period{config: _u.config}
@@ -377,7 +377,7 @@ func (_u *PeriodUpdateOne) sqlSave(ctx context.Context) (_node *Period, err erro
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{period.Label}
+			err = &NotFoundError{entperiod.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

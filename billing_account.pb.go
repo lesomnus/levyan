@@ -426,8 +426,8 @@ type BillingAccount_builder struct {
 	// currency a statement on it is priced in: what the deployment said of its
 	// country when it was made (`payers.channels`; by default the merchant of
 	// record, in won for KR and in US dollars for every other). Both are the
-	// server's to say. A name and not the enum, for the reason `Tenant.channel`
-	// is one.
+	// server's to say. A name, as `Tenant.channel` is; this file could hold
+	// the enum, and moving to it is a change of the schema of its own.
 	Channel  string
 	Currency string
 	// Who receives what it is billed: a person's name, where it goes, and the

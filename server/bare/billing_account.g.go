@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	billingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -21,6 +20,10 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	uuid "uuid"
+)
+
+import (
+	entBillingAccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 )
 
 type BillingAccountServiceServer struct {
@@ -56,7 +59,7 @@ func BillingAccountNarrow(ctx context.Context, scope Scope, p predicate.BillingA
 	ps := make([]predicate.BillingAccount, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, billingaccount.DateErasedIsNil())
+	ps = append(ps, entBillingAccount.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -76,7 +79,7 @@ func BillingAccountNarrow(ctx context.Context, scope Scope, p predicate.BillingA
 	case 1:
 		return ps[0], nil
 	default:
-		return billingaccount.And(ps...), nil
+		return entBillingAccount.And(ps...), nil
 	}
 }
 
@@ -274,62 +277,62 @@ func (s BillingAccountServiceServer) Get(ctx context.Context, req *levyan.Billin
 }
 
 func selectBillingAccountKey(q *ent.BillingAccountQuery) {
-	q.Select(billingaccount.FieldId)
+	q.Select(entBillingAccount.FieldId)
 }
 
 func BillingAccountSelectedFields(m *levyan.BillingAccountSelect) []string {
 	if m.GetAll() {
-		return billingaccount.Columns
+		return entBillingAccount.Columns
 	}
 
-	vs := make([]string, 0, len(billingaccount.Columns))
+	vs := make([]string, 0, len(entBillingAccount.Columns))
 	{
-		vs = append(vs, billingaccount.FieldId)
+		vs = append(vs, entBillingAccount.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, billingaccount.FieldName)
+		vs = append(vs, entBillingAccount.FieldName)
 	}
 	if m.GetOwner() {
-		vs = append(vs, billingaccount.FieldOwner)
+		vs = append(vs, entBillingAccount.FieldOwner)
 	}
 	if m.GetCountry() {
-		vs = append(vs, billingaccount.FieldCountry)
+		vs = append(vs, entBillingAccount.FieldCountry)
 	}
 	if m.GetChannel() {
-		vs = append(vs, billingaccount.FieldChannel)
+		vs = append(vs, entBillingAccount.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, billingaccount.FieldCurrency)
+		vs = append(vs, entBillingAccount.FieldCurrency)
 	}
 	if m.GetRecipient() {
-		vs = append(vs, billingaccount.FieldRecipient)
+		vs = append(vs, entBillingAccount.FieldRecipient)
 	}
 	if m.GetEmail() {
-		vs = append(vs, billingaccount.FieldEmail)
+		vs = append(vs, entBillingAccount.FieldEmail)
 	}
 	if m.GetAddress() {
-		vs = append(vs, billingaccount.FieldAddress)
+		vs = append(vs, entBillingAccount.FieldAddress)
 	}
 	if m.GetBusiness() {
-		vs = append(vs, billingaccount.FieldBusiness)
+		vs = append(vs, entBillingAccount.FieldBusiness)
 	}
 	if m.GetDateForgotten() {
-		vs = append(vs, billingaccount.FieldDateForgotten)
+		vs = append(vs, entBillingAccount.FieldDateForgotten)
 	}
 	if m.GetCollection() {
-		vs = append(vs, billingaccount.FieldCollection)
+		vs = append(vs, entBillingAccount.FieldCollection)
 	}
 	if m.GetDateCollection() {
-		vs = append(vs, billingaccount.FieldDateCollection)
+		vs = append(vs, entBillingAccount.FieldDateCollection)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, billingaccount.FieldDateUpdated)
+		vs = append(vs, entBillingAccount.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, billingaccount.FieldDateErased)
+		vs = append(vs, entBillingAccount.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, billingaccount.FieldDateCreated)
+		vs = append(vs, entBillingAccount.FieldDateCreated)
 	}
 
 	return vs
@@ -406,7 +409,7 @@ func BillingAccountGetKey(ctx context.Context, db *ent.Client, ref *levyan.Billi
 var billingAccountOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_billing_account_proto, "BillingAccount")
 
 var billingAccountPatchColumns = entpatch.Columns{
-	1: billingaccount.FieldId, 5: billingaccount.FieldName, 8: billingaccount.FieldOwner, 9: billingaccount.FieldCountry, 10: billingaccount.FieldChannel, 11: billingaccount.FieldCurrency, 12: billingaccount.FieldRecipient, 16: billingaccount.FieldEmail, 17: billingaccount.FieldAddress, 18: billingaccount.FieldBusiness, 19: billingaccount.FieldDateForgotten, 20: billingaccount.FieldCollection, 21: billingaccount.FieldDateCollection, 13: billingaccount.FieldDateUpdated, 14: billingaccount.FieldDateErased, 15: billingaccount.FieldDateCreated}
+	1: entBillingAccount.FieldId, 5: entBillingAccount.FieldName, 8: entBillingAccount.FieldOwner, 9: entBillingAccount.FieldCountry, 10: entBillingAccount.FieldChannel, 11: entBillingAccount.FieldCurrency, 12: entBillingAccount.FieldRecipient, 16: entBillingAccount.FieldEmail, 17: entBillingAccount.FieldAddress, 18: entBillingAccount.FieldBusiness, 19: entBillingAccount.FieldDateForgotten, 20: entBillingAccount.FieldCollection, 21: entBillingAccount.FieldDateCollection, 13: entBillingAccount.FieldDateUpdated, 14: entBillingAccount.FieldDateErased, 15: entBillingAccount.FieldDateCreated}
 
 func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.BillingAccountRef, doc *patchpb.Patch, by string) (*levyan.BillingAccount, error) {
 	plan := &ormpatch.Plan{Entity: billingAccountOrmEntity}
@@ -452,7 +455,7 @@ func (s BillingAccountServiceServer) apply(ctx context.Context, ref *levyan.Bill
 	}
 	at := &levyan.BillingAccountRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, billingaccount.IdEQ(k))
+	p, err := s.narrow(ctx, entBillingAccount.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -559,7 +562,7 @@ func BillingAccountPick(req *levyan.BillingAccountRef) (predicate.BillingAccount
 		return nil, err
 	}
 
-	return billingaccount.And(billingaccount.DateErasedIsNil(), p), nil
+	return entBillingAccount.And(entBillingAccount.DateErasedIsNil(), p), nil
 }
 
 func pickBillingAccount(req *levyan.BillingAccountRef) (predicate.BillingAccount, error) {
@@ -568,7 +571,7 @@ func pickBillingAccount(req *levyan.BillingAccountRef) (predicate.BillingAccount
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return billingaccount.IdEQ(v), nil
+			return entBillingAccount.IdEQ(v), nil
 		}
 	case levyan.BillingAccountRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: BillingAccount")

@@ -9,8 +9,8 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/servicekey"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entservicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type ServiceKeyQuery struct {
 	config
 	ctx        *QueryContext
-	order      []servicekey.OrderOption
+	order      []entservicekey.OrderOption
 	inters     []Interceptor
 	predicates []predicate.ServiceKey
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *ServiceKeyQuery) Unique(unique bool) *ServiceKeyQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *ServiceKeyQuery) Order(o ...servicekey.OrderOption) *ServiceKeyQuery {
+func (_q *ServiceKeyQuery) Order(o ...entservicekey.OrderOption) *ServiceKeyQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *ServiceKeyQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(servicekey.Table, servicekey.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, servicekey.TenantTable, servicekey.TenantColumn),
+			sqlgraph.From(entservicekey.Table, entservicekey.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entservicekey.TenantTable, entservicekey.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *ServiceKeyQuery) First(ctx context.Context) (*ServiceKey, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{servicekey.Label}
+		return nil, &NotFoundError{entservicekey.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *ServiceKeyQuery) FirstId(ctx context.Context) (id uuid.UUID, err error
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{servicekey.Label}
+		err = &NotFoundError{entservicekey.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *ServiceKeyQuery) Only(ctx context.Context) (*ServiceKey, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{servicekey.Label}
+		return nil, &NotFoundError{entservicekey.Label}
 	default:
-		return nil, &NotSingularError{servicekey.Label}
+		return nil, &NotSingularError{entservicekey.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *ServiceKeyQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error)
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{servicekey.Label}
+		err = &NotFoundError{entservicekey.Label}
 	default:
-		err = &NotSingularError{servicekey.Label}
+		err = &NotSingularError{entservicekey.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *ServiceKeyQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error)
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(servicekey.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entservicekey.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *ServiceKeyQuery) Clone() *ServiceKeyQuery {
 	return &ServiceKeyQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]servicekey.OrderOption{}, _q.order...),
+		order:      append([]entservicekey.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.ServiceKey{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *ServiceKeyQuery) WithTenant(opts ...func(*TenantQuery)) *ServiceKeyQue
 //	}
 //
 //	client.ServiceKey.Query().
-//		GroupBy(servicekey.FieldAlias).
+//		GroupBy(entservicekey.FieldAlias).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ServiceKeyQuery) GroupBy(field string, fields ...string) *ServiceKeyGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ServiceKeyGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = servicekey.Label
+	grbuild.label = entservicekey.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *ServiceKeyQuery) GroupBy(field string, fields ...string) *ServiceKeyGr
 //	}
 //
 //	client.ServiceKey.Query().
-//		Select(servicekey.FieldAlias).
+//		Select(entservicekey.FieldAlias).
 //		Scan(ctx, &v)
 func (_q *ServiceKeyQuery) Select(fields ...string) *ServiceKeySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &ServiceKeySelect{ServiceKeyQuery: _q}
-	sbuild.label = servicekey.Label
+	sbuild.label = entservicekey.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *ServiceKeyQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !servicekey.ValidColumn(f) {
+		if !entservicekey.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *ServiceKeyQuery) loadTenant(ctx context.Context, query *TenantQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *ServiceKeyQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ServiceKeyQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(servicekey.Table, servicekey.Columns, sqlgraph.NewFieldSpec(servicekey.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entservicekey.Table, entservicekey.Columns, sqlgraph.NewFieldSpec(entservicekey.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *ServiceKeyQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, servicekey.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entservicekey.FieldId)
 		for i := range fields {
-			if fields[i] != servicekey.FieldId {
+			if fields[i] != entservicekey.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(servicekey.FieldTenantId)
+			_spec.Node.AddColumnOnce(entservicekey.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *ServiceKeyQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *ServiceKeyQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(servicekey.Table)
+	t1 := builder.Table(entservicekey.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = servicekey.Columns
+		columns = entservicekey.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

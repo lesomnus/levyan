@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/workspaceevent"
+	entworkspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -102,7 +102,7 @@ func (_u *WorkspaceEventUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(workspaceevent.Table, workspaceevent.Columns, sqlgraph.NewFieldSpec(workspaceevent.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entworkspaceevent.Table, entworkspaceevent.Columns, sqlgraph.NewFieldSpec(entworkspaceevent.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -111,27 +111,27 @@ func (_u *WorkspaceEventUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(workspaceevent.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateOccurred, field.TypeTime)
 	}
 	if _u.mutation.DateLateThroughCleared() {
-		_spec.ClearField(workspaceevent.FieldDateLateThrough, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateLateThrough, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(workspaceevent.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkspaceevent.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workspaceevent.FieldDateErased); ok {
-		_spec.SetField(workspaceevent.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkspaceevent.FieldDateErased); ok {
+		_spec.SetField(entworkspaceevent.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(workspaceevent.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(workspaceevent.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{workspaceevent.Label}
+			err = &NotFoundError{entworkspaceevent.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -236,7 +236,7 @@ func (_u *WorkspaceEventUpdateOne) sqlSave(ctx context.Context) (_node *Workspac
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(workspaceevent.Table, workspaceevent.Columns, sqlgraph.NewFieldSpec(workspaceevent.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entworkspaceevent.Table, entworkspaceevent.Columns, sqlgraph.NewFieldSpec(entworkspaceevent.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "WorkspaceEvent.id" for update`)}
@@ -244,12 +244,12 @@ func (_u *WorkspaceEventUpdateOne) sqlSave(ctx context.Context) (_node *Workspac
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, workspaceevent.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entworkspaceevent.FieldId)
 		for _, f := range fields {
-			if !workspaceevent.ValidColumn(f) {
+			if !entworkspaceevent.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != workspaceevent.FieldId {
+			if f != entworkspaceevent.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -262,22 +262,22 @@ func (_u *WorkspaceEventUpdateOne) sqlSave(ctx context.Context) (_node *Workspac
 		}
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(workspaceevent.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateOccurred, field.TypeTime)
 	}
 	if _u.mutation.DateLateThroughCleared() {
-		_spec.ClearField(workspaceevent.FieldDateLateThrough, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateLateThrough, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(workspaceevent.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkspaceevent.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workspaceevent.FieldDateErased); ok {
-		_spec.SetField(workspaceevent.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkspaceevent.FieldDateErased); ok {
+		_spec.SetField(entworkspaceevent.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(workspaceevent.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(workspaceevent.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entworkspaceevent.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WorkspaceEvent{config: _u.config}
@@ -285,7 +285,7 @@ func (_u *WorkspaceEventUpdateOne) sqlSave(ctx context.Context) (_node *Workspac
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{workspaceevent.Label}
+			err = &NotFoundError{entworkspaceevent.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

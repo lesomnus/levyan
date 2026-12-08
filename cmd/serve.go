@@ -98,6 +98,16 @@ type Server struct {
 	Auth   auth.Handler
 	Policy gate.Policy
 
+	// Public is which methods are served to a caller with no credential: the
+	// one value the authentication interceptor ([Server.Grpc]) and the
+	// resource stream's guard ([Server.Resources]) are both given, since a
+	// method is dispatched under one name and each row a
+	// `ResourceService/Watch` sends is read under its type's Get, which no
+	// interceptor sees. Handed to each as a value of its own, the two would
+	// come to disagree. [Build] sets it to [auth.PublicDefault] -- health and
+	// reflection, which say nothing of what is in here.
+	Public auth.Public
+
 	// Resolver is the frame a credential [Server.Auth] read is served in:
 	// the door's too, and a product's key's (`keys.Resolver`) when it says
 	// nothing.
@@ -346,7 +356,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		pd.AccessRecorder(),
 	}
 
-	s := &Server{Clock: time.Now, BillingKeys: bk}
+	s := &Server{Clock: time.Now, BillingKeys: bk, Public: auth.PublicDefault}
 	clock := func() time.Time { return s.Clock() }
 	opts := []bare.Option{bare.WithMinter(pd.Minter()), bare.WithRecorder(rec), bare.WithClock(clock)}
 
@@ -607,8 +617,8 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 	}
 
 	chain := grpcx.Serving(ctx, grpcx.WithDeadline(c.Server.CallTimeout())).
-		WithUnary(auth.InterceptorUnary(s.Auth, resolver, auth.PublicDefault)).
-		WithStream(auth.InterceptorStream(s.Auth, resolver, auth.PublicDefault)).
+		WithUnary(auth.InterceptorUnary(s.Auth, resolver, s.Public)).
+		WithStream(auth.InterceptorStream(s.Auth, resolver, s.Public)).
 		WithUnary(grpcx.LimitUnary(c.Server.Limiter(), gate.ByTenant(), pd.Cost)).
 		With(s.accessed().Interceptor()).
 		With(gate.Interceptor(s.Policy)).
@@ -629,17 +639,53 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 		r(g)
 	}
 
-	// What changed, as a stream, and each row of it held to what a call to
-	// read it would be: the guard is read off the configuration the chain
-	// above is built from rather than written out again, which is the only way
-	// the two stay in step.
-	resources, err := pd.Resources(s.Watch, pd.ResourceProjector(s.Ent, pd.Wall(), c.Server.Guard(s.Policy)))
+	resources, err := s.Resources(ctx, c)
 	if err != nil {
 		return nil, err
 	}
 	pdpb.RegisterResourceServiceServer(g, resources)
 
 	return g, nil
+}
+
+// Resources is payday's ResourceService as levyan serves it: what changed, as
+// a stream. levyan declares no search, so its `Search` is `Unimplemented`.
+//
+// No caller of levyan's is given the stream (`server/policy` names neither
+// of its methods): a product watches what it is granted by
+// `payday.GrantService/Watch`. It is served all the same, held as a read of
+// each row would be, so that a row is never streamed held to less than its
+// Get.
+//
+// `ctx` is the server's, as [Server.Grpc] is handed it; nothing here reads it
+// while there is no search.
+func (s *Server) Resources(ctx context.Context, c Config) (*resource.Server, error) {
+	// Each row of the stream held to what a call to read it would be: the
+	// guard is read off the configuration the chain of [Server.Grpc] is built
+	// from, and told the public set its authentication is, rather than either
+	// written out again, which is the only way the two stay in step. The
+	// scope is the walled sink's own, for the same reason: the projector is
+	// made from the sink Walled is stacked on, found through the stack itself
+	// rather than kept beside it.
+	walled, ok := levyan.Find[pd.Sink](s.Walled)
+	if !ok {
+		// Its rows would be streamed held to nothing this can find, so nothing
+		// is served. Either a layer hides what is behind it -- it is not an
+		// `levyan.Middleware` -- or what the stack stands on is not a
+		// `pd.Sink` value: a pointer to one is another type, and is not found.
+		return nil, errors.New("the resource stream needs the walled sink Walled is stacked on, and found none: every layer must have a Next (embed levyan.Overlay), and the stack must stand on a pd.Sink value, not a pointer to one")
+	}
+	if walled.Store.Scope == nil {
+		// The stream is narrowed by the sink's scope, and one with none would
+		// send every tenant's rows to anybody the method guard lets in.
+		return nil, errors.New("the resource stream needs the walled sink, and Walled stands on a sink with no scope at all: build it with bare.WithScope(pd.Wall())")
+	}
+
+	// Handed to the server as well as the projector, so that a stream it
+	// could send nothing is refused as it opens.
+	guard := c.Server.Guard(s.Policy)
+	guard.Public = s.Public
+	return pd.Resources(s.Watch, walled.ResourceProjector(guard), resource.WithGuard(guard))
 }
 
 // accessed is what the access record's interceptor is told of this app: whose

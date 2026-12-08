@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -86,7 +86,7 @@ func (e SubscriptionEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -96,15 +96,15 @@ func (*Subscription) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case subscription.FieldAwaitingPayer:
+		case entsubscription.FieldAwaitingPayer:
 			values[i] = new(sql.NullBool)
-		case subscription.FieldStatus, subscription.FieldChange, subscription.FieldLastProgress:
+		case entsubscription.FieldStatus, entsubscription.FieldChange, entsubscription.FieldLastProgress:
 			values[i] = new(sql.NullInt64)
-		case subscription.FieldMor, subscription.FieldMorSubscription, subscription.FieldMorCustomer, subscription.FieldCurrency, subscription.FieldMethodType, subscription.FieldMethodBrand, subscription.FieldMethodLast4, subscription.FieldLastTransaction:
+		case entsubscription.FieldMor, entsubscription.FieldMorSubscription, entsubscription.FieldMorCustomer, entsubscription.FieldCurrency, entsubscription.FieldMethodType, entsubscription.FieldMethodBrand, entsubscription.FieldMethodLast4, entsubscription.FieldLastTransaction:
 			values[i] = new(sql.NullString)
-		case subscription.FieldDatePeriodStart, subscription.FieldDatePeriodEnd, subscription.FieldDateNextBilled, subscription.FieldDateChanged, subscription.FieldDateCanceled, subscription.FieldDateMorUpdated, subscription.FieldDateChecked, subscription.FieldDateUpdated, subscription.FieldDateErased, subscription.FieldDateCreated:
+		case entsubscription.FieldDatePeriodStart, entsubscription.FieldDatePeriodEnd, entsubscription.FieldDateNextBilled, entsubscription.FieldDateChanged, entsubscription.FieldDateCanceled, entsubscription.FieldDateMorUpdated, entsubscription.FieldDateChecked, entsubscription.FieldDateUpdated, entsubscription.FieldDateErased, entsubscription.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case subscription.FieldId, subscription.FieldBillingAccountId:
+		case entsubscription.FieldId, entsubscription.FieldBillingAccountId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -121,151 +121,151 @@ func (_m *Subscription) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case subscription.FieldId:
+		case entsubscription.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case subscription.FieldMor:
+		case entsubscription.FieldMor:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor", values[i])
 			} else if value.Valid {
 				_m.Mor = value.String
 			}
-		case subscription.FieldMorSubscription:
+		case entsubscription.FieldMorSubscription:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_subscription", values[i])
 			} else if value.Valid {
 				_m.MorSubscription = value.String
 			}
-		case subscription.FieldMorCustomer:
+		case entsubscription.FieldMorCustomer:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_customer", values[i])
 			} else if value.Valid {
 				_m.MorCustomer = value.String
 			}
-		case subscription.FieldStatus:
+		case entsubscription.FieldStatus:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = int32(value.Int64)
 			}
-		case subscription.FieldCurrency:
+		case entsubscription.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case subscription.FieldDatePeriodStart:
+		case entsubscription.FieldDatePeriodStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_period_start", values[i])
 			} else if value.Valid {
 				_m.DatePeriodStart = new(time.Time)
 				*_m.DatePeriodStart = value.Time
 			}
-		case subscription.FieldDatePeriodEnd:
+		case entsubscription.FieldDatePeriodEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_period_end", values[i])
 			} else if value.Valid {
 				_m.DatePeriodEnd = new(time.Time)
 				*_m.DatePeriodEnd = value.Time
 			}
-		case subscription.FieldDateNextBilled:
+		case entsubscription.FieldDateNextBilled:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_next_billed", values[i])
 			} else if value.Valid {
 				_m.DateNextBilled = new(time.Time)
 				*_m.DateNextBilled = value.Time
 			}
-		case subscription.FieldChange:
+		case entsubscription.FieldChange:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field change", values[i])
 			} else if value.Valid {
 				_m.Change = int32(value.Int64)
 			}
-		case subscription.FieldDateChanged:
+		case entsubscription.FieldDateChanged:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_changed", values[i])
 			} else if value.Valid {
 				_m.DateChanged = new(time.Time)
 				*_m.DateChanged = value.Time
 			}
-		case subscription.FieldDateCanceled:
+		case entsubscription.FieldDateCanceled:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_canceled", values[i])
 			} else if value.Valid {
 				_m.DateCanceled = new(time.Time)
 				*_m.DateCanceled = value.Time
 			}
-		case subscription.FieldMethodType:
+		case entsubscription.FieldMethodType:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field method_type", values[i])
 			} else if value.Valid {
 				_m.MethodType = value.String
 			}
-		case subscription.FieldMethodBrand:
+		case entsubscription.FieldMethodBrand:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field method_brand", values[i])
 			} else if value.Valid {
 				_m.MethodBrand = value.String
 			}
-		case subscription.FieldMethodLast4:
+		case entsubscription.FieldMethodLast4:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field method_last4", values[i])
 			} else if value.Valid {
 				_m.MethodLast4 = value.String
 			}
-		case subscription.FieldLastTransaction:
+		case entsubscription.FieldLastTransaction:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field last_transaction", values[i])
 			} else if value.Valid {
 				_m.LastTransaction = value.String
 			}
-		case subscription.FieldLastProgress:
+		case entsubscription.FieldLastProgress:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field last_progress", values[i])
 			} else if value.Valid {
 				_m.LastProgress = int32(value.Int64)
 			}
-		case subscription.FieldAwaitingPayer:
+		case entsubscription.FieldAwaitingPayer:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field awaiting_payer", values[i])
 			} else if value.Valid {
 				_m.AwaitingPayer = value.Bool
 			}
-		case subscription.FieldDateMorUpdated:
+		case entsubscription.FieldDateMorUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_mor_updated", values[i])
 			} else if value.Valid {
 				_m.DateMorUpdated = value.Time
 			}
-		case subscription.FieldDateChecked:
+		case entsubscription.FieldDateChecked:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_checked", values[i])
 			} else if value.Valid {
 				_m.DateChecked = value.Time
 			}
-		case subscription.FieldDateUpdated:
+		case entsubscription.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case subscription.FieldDateErased:
+		case entsubscription.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case subscription.FieldDateCreated:
+		case entsubscription.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case subscription.FieldBillingAccountId:
+		case entsubscription.FieldBillingAccountId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value != nil {

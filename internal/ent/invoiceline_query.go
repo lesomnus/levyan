@@ -8,12 +8,12 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/invoiceline"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entinvoiceline "github.com/lesomnus/levyan/internal/ent/invoiceline"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -24,7 +24,7 @@ import (
 type InvoiceLineQuery struct {
 	config
 	ctx           *QueryContext
-	order         []invoiceline.OrderOption
+	order         []entinvoiceline.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.InvoiceLine
 	withTenant    *TenantQuery
@@ -63,7 +63,7 @@ func (_q *InvoiceLineQuery) Unique(unique bool) *InvoiceLineQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *InvoiceLineQuery) Order(o ...invoiceline.OrderOption) *InvoiceLineQuery {
+func (_q *InvoiceLineQuery) Order(o ...entinvoiceline.OrderOption) *InvoiceLineQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -80,9 +80,9 @@ func (_q *InvoiceLineQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(invoiceline.Table, invoiceline.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, invoiceline.TenantTable, invoiceline.TenantColumn),
+			sqlgraph.From(entinvoiceline.Table, entinvoiceline.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entinvoiceline.TenantTable, entinvoiceline.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -102,9 +102,9 @@ func (_q *InvoiceLineQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(invoiceline.Table, invoiceline.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, invoiceline.WorkspaceTable, invoiceline.WorkspaceColumn),
+			sqlgraph.From(entinvoiceline.Table, entinvoiceline.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entinvoiceline.WorkspaceTable, entinvoiceline.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -124,9 +124,9 @@ func (_q *InvoiceLineQuery) QueryInvoice() *InvoiceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(invoiceline.Table, invoiceline.FieldId, selector),
-			sqlgraph.To(invoice.Table, invoice.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, invoiceline.InvoiceTable, invoiceline.InvoiceColumn),
+			sqlgraph.From(entinvoiceline.Table, entinvoiceline.FieldId, selector),
+			sqlgraph.To(entinvoice.Table, entinvoice.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entinvoiceline.InvoiceTable, entinvoiceline.InvoiceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -146,9 +146,9 @@ func (_q *InvoiceLineQuery) QueryStatement() *StatementQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(invoiceline.Table, invoiceline.FieldId, selector),
-			sqlgraph.To(statement.Table, statement.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, invoiceline.StatementTable, invoiceline.StatementColumn),
+			sqlgraph.From(entinvoiceline.Table, entinvoiceline.FieldId, selector),
+			sqlgraph.To(entstatement.Table, entstatement.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entinvoiceline.StatementTable, entinvoiceline.StatementColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -164,7 +164,7 @@ func (_q *InvoiceLineQuery) First(ctx context.Context) (*InvoiceLine, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{invoiceline.Label}
+		return nil, &NotFoundError{entinvoiceline.Label}
 	}
 	return nodes[0], nil
 }
@@ -186,7 +186,7 @@ func (_q *InvoiceLineQuery) FirstId(ctx context.Context) (id uuid.UUID, err erro
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{invoiceline.Label}
+		err = &NotFoundError{entinvoiceline.Label}
 		return
 	}
 	return ids[0], nil
@@ -213,9 +213,9 @@ func (_q *InvoiceLineQuery) Only(ctx context.Context) (*InvoiceLine, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{invoiceline.Label}
+		return nil, &NotFoundError{entinvoiceline.Label}
 	default:
-		return nil, &NotSingularError{invoiceline.Label}
+		return nil, &NotSingularError{entinvoiceline.Label}
 	}
 }
 
@@ -240,9 +240,9 @@ func (_q *InvoiceLineQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{invoiceline.Label}
+		err = &NotFoundError{entinvoiceline.Label}
 	default:
-		err = &NotSingularError{invoiceline.Label}
+		err = &NotSingularError{entinvoiceline.Label}
 	}
 	return
 }
@@ -281,7 +281,7 @@ func (_q *InvoiceLineQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(invoiceline.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entinvoiceline.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -345,7 +345,7 @@ func (_q *InvoiceLineQuery) Clone() *InvoiceLineQuery {
 	return &InvoiceLineQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]invoiceline.OrderOption{}, _q.order...),
+		order:         append([]entinvoiceline.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.InvoiceLine{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -414,14 +414,14 @@ func (_q *InvoiceLineQuery) WithStatement(opts ...func(*StatementQuery)) *Invoic
 //	}
 //
 //	client.InvoiceLine.Query().
-//		GroupBy(invoiceline.FieldLabel).
+//		GroupBy(entinvoiceline.FieldLabel).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *InvoiceLineQuery) GroupBy(field string, fields ...string) *InvoiceLineGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &InvoiceLineGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = invoiceline.Label
+	grbuild.label = entinvoiceline.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -436,12 +436,12 @@ func (_q *InvoiceLineQuery) GroupBy(field string, fields ...string) *InvoiceLine
 //	}
 //
 //	client.InvoiceLine.Query().
-//		Select(invoiceline.FieldLabel).
+//		Select(entinvoiceline.FieldLabel).
 //		Scan(ctx, &v)
 func (_q *InvoiceLineQuery) Select(fields ...string) *InvoiceLineSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &InvoiceLineSelect{InvoiceLineQuery: _q}
-	sbuild.label = invoiceline.Label
+	sbuild.label = entinvoiceline.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -463,7 +463,7 @@ func (_q *InvoiceLineQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !invoiceline.ValidColumn(f) {
+		if !entinvoiceline.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -549,7 +549,7 @@ func (_q *InvoiceLineQuery) loadTenant(ctx context.Context, query *TenantQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -578,7 +578,7 @@ func (_q *InvoiceLineQuery) loadWorkspace(ctx context.Context, query *WorkspaceQ
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -607,7 +607,7 @@ func (_q *InvoiceLineQuery) loadInvoice(ctx context.Context, query *InvoiceQuery
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(invoice.IdIn(ids...))
+	query.Where(entinvoice.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -636,7 +636,7 @@ func (_q *InvoiceLineQuery) loadStatement(ctx context.Context, query *StatementQ
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(statement.IdIn(ids...))
+	query.Where(entstatement.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -666,7 +666,7 @@ func (_q *InvoiceLineQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *InvoiceLineQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(invoiceline.Table, invoiceline.Columns, sqlgraph.NewFieldSpec(invoiceline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entinvoiceline.Table, entinvoiceline.Columns, sqlgraph.NewFieldSpec(entinvoiceline.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -675,23 +675,23 @@ func (_q *InvoiceLineQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, invoiceline.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entinvoiceline.FieldId)
 		for i := range fields {
-			if fields[i] != invoiceline.FieldId {
+			if fields[i] != entinvoiceline.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(invoiceline.FieldTenantId)
+			_spec.Node.AddColumnOnce(entinvoiceline.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(invoiceline.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entinvoiceline.FieldWorkspaceId)
 		}
 		if _q.withInvoice != nil {
-			_spec.Node.AddColumnOnce(invoiceline.FieldInvoiceId)
+			_spec.Node.AddColumnOnce(entinvoiceline.FieldInvoiceId)
 		}
 		if _q.withStatement != nil {
-			_spec.Node.AddColumnOnce(invoiceline.FieldStatementId)
+			_spec.Node.AddColumnOnce(entinvoiceline.FieldStatementId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -719,10 +719,10 @@ func (_q *InvoiceLineQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *InvoiceLineQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(invoiceline.Table)
+	t1 := builder.Table(entinvoiceline.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = invoiceline.Columns
+		columns = entinvoiceline.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

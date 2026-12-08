@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -414,7 +414,7 @@ func (_u *SubscriptionUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(subscription.Table, subscription.Columns, sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entsubscription.Table, entsubscription.Columns, sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -423,159 +423,159 @@ func (_u *SubscriptionUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.MorCustomer(); ok {
-		_spec.SetField(subscription.FieldMorCustomer, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMorCustomer, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMorCustomer); ok {
-		_spec.SetField(subscription.FieldMorCustomer, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMorCustomer); ok {
+		_spec.SetField(entsubscription.FieldMorCustomer, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(subscription.FieldStatus, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldStatus, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldStatus); ok {
-		_spec.SetField(subscription.FieldStatus, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldStatus); ok {
+		_spec.SetField(entsubscription.FieldStatus, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
-		_spec.AddField(subscription.FieldStatus, field.TypeInt32, value)
+		_spec.AddField(entsubscription.FieldStatus, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(subscription.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldCurrency); ok {
-		_spec.SetField(subscription.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldCurrency); ok {
+		_spec.SetField(entsubscription.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DatePeriodStart(); ok {
-		_spec.SetField(subscription.FieldDatePeriodStart, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDatePeriodStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDatePeriodStart); ok {
-		_spec.SetField(subscription.FieldDatePeriodStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDatePeriodStart); ok {
+		_spec.SetField(entsubscription.FieldDatePeriodStart, field.TypeTime, e)
 	}
 	if _u.mutation.DatePeriodStartCleared() {
-		_spec.ClearField(subscription.FieldDatePeriodStart, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDatePeriodStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DatePeriodEnd(); ok {
-		_spec.SetField(subscription.FieldDatePeriodEnd, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDatePeriodEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDatePeriodEnd); ok {
-		_spec.SetField(subscription.FieldDatePeriodEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDatePeriodEnd); ok {
+		_spec.SetField(entsubscription.FieldDatePeriodEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DatePeriodEndCleared() {
-		_spec.ClearField(subscription.FieldDatePeriodEnd, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDatePeriodEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateNextBilled(); ok {
-		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateNextBilled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateNextBilled); ok {
-		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateNextBilled); ok {
+		_spec.SetField(entsubscription.FieldDateNextBilled, field.TypeTime, e)
 	}
 	if _u.mutation.DateNextBilledCleared() {
-		_spec.ClearField(subscription.FieldDateNextBilled, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateNextBilled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Change(); ok {
-		_spec.SetField(subscription.FieldChange, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldChange, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldChange); ok {
-		_spec.SetField(subscription.FieldChange, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldChange); ok {
+		_spec.SetField(entsubscription.FieldChange, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedChange(); ok {
-		_spec.AddField(subscription.FieldChange, field.TypeInt32, value)
+		_spec.AddField(entsubscription.FieldChange, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateChanged(); ok {
-		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateChanged, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChanged); ok {
-		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateChanged); ok {
+		_spec.SetField(entsubscription.FieldDateChanged, field.TypeTime, e)
 	}
 	if _u.mutation.DateChangedCleared() {
-		_spec.ClearField(subscription.FieldDateChanged, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateChanged, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateCanceled(); ok {
-		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateCanceled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateCanceled); ok {
-		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateCanceled); ok {
+		_spec.SetField(entsubscription.FieldDateCanceled, field.TypeTime, e)
 	}
 	if _u.mutation.DateCanceledCleared() {
-		_spec.ClearField(subscription.FieldDateCanceled, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateCanceled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.MethodType(); ok {
-		_spec.SetField(subscription.FieldMethodType, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodType, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMethodType); ok {
-		_spec.SetField(subscription.FieldMethodType, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMethodType); ok {
+		_spec.SetField(entsubscription.FieldMethodType, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.MethodBrand(); ok {
-		_spec.SetField(subscription.FieldMethodBrand, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodBrand, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMethodBrand); ok {
-		_spec.SetField(subscription.FieldMethodBrand, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMethodBrand); ok {
+		_spec.SetField(entsubscription.FieldMethodBrand, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.MethodLast4(); ok {
-		_spec.SetField(subscription.FieldMethodLast4, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodLast4, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMethodLast4); ok {
-		_spec.SetField(subscription.FieldMethodLast4, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMethodLast4); ok {
+		_spec.SetField(entsubscription.FieldMethodLast4, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.LastTransaction(); ok {
-		_spec.SetField(subscription.FieldLastTransaction, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldLastTransaction, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldLastTransaction); ok {
-		_spec.SetField(subscription.FieldLastTransaction, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldLastTransaction); ok {
+		_spec.SetField(entsubscription.FieldLastTransaction, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.LastProgress(); ok {
-		_spec.SetField(subscription.FieldLastProgress, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldLastProgress, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldLastProgress); ok {
-		_spec.SetField(subscription.FieldLastProgress, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldLastProgress); ok {
+		_spec.SetField(entsubscription.FieldLastProgress, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedLastProgress(); ok {
-		_spec.AddField(subscription.FieldLastProgress, field.TypeInt32, value)
+		_spec.AddField(entsubscription.FieldLastProgress, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.AwaitingPayer(); ok {
-		_spec.SetField(subscription.FieldAwaitingPayer, field.TypeBool, value)
+		_spec.SetField(entsubscription.FieldAwaitingPayer, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldAwaitingPayer); ok {
-		_spec.SetField(subscription.FieldAwaitingPayer, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldAwaitingPayer); ok {
+		_spec.SetField(entsubscription.FieldAwaitingPayer, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.DateMorUpdated(); ok {
-		_spec.SetField(subscription.FieldDateMorUpdated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateMorUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateMorUpdated); ok {
-		_spec.SetField(subscription.FieldDateMorUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateMorUpdated); ok {
+		_spec.SetField(entsubscription.FieldDateMorUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateMorUpdatedCleared() {
-		_spec.ClearField(subscription.FieldDateMorUpdated, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateMorUpdated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateChecked(); ok {
-		_spec.SetField(subscription.FieldDateChecked, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateChecked, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChecked); ok {
-		_spec.SetField(subscription.FieldDateChecked, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateChecked); ok {
+		_spec.SetField(entsubscription.FieldDateChecked, field.TypeTime, e)
 	}
 	if _u.mutation.DateCheckedCleared() {
-		_spec.ClearField(subscription.FieldDateChecked, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateChecked, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(subscription.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateUpdated); ok {
-		_spec.SetField(subscription.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateUpdated); ok {
+		_spec.SetField(entsubscription.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(subscription.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateErased); ok {
-		_spec.SetField(subscription.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateErased); ok {
+		_spec.SetField(entsubscription.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(subscription.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(subscription.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{subscription.Label}
+			err = &NotFoundError{entsubscription.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -992,7 +992,7 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(subscription.Table, subscription.Columns, sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entsubscription.Table, entsubscription.Columns, sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Subscription.id" for update`)}
@@ -1000,12 +1000,12 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, subscription.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entsubscription.FieldId)
 		for _, f := range fields {
-			if !subscription.ValidColumn(f) {
+			if !entsubscription.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != subscription.FieldId {
+			if f != entsubscription.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -1018,154 +1018,154 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 		}
 	}
 	if value, ok := _u.mutation.MorCustomer(); ok {
-		_spec.SetField(subscription.FieldMorCustomer, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMorCustomer, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMorCustomer); ok {
-		_spec.SetField(subscription.FieldMorCustomer, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMorCustomer); ok {
+		_spec.SetField(entsubscription.FieldMorCustomer, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(subscription.FieldStatus, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldStatus, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldStatus); ok {
-		_spec.SetField(subscription.FieldStatus, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldStatus); ok {
+		_spec.SetField(entsubscription.FieldStatus, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedStatus(); ok {
-		_spec.AddField(subscription.FieldStatus, field.TypeInt32, value)
+		_spec.AddField(entsubscription.FieldStatus, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(subscription.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldCurrency); ok {
-		_spec.SetField(subscription.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldCurrency); ok {
+		_spec.SetField(entsubscription.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DatePeriodStart(); ok {
-		_spec.SetField(subscription.FieldDatePeriodStart, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDatePeriodStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDatePeriodStart); ok {
-		_spec.SetField(subscription.FieldDatePeriodStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDatePeriodStart); ok {
+		_spec.SetField(entsubscription.FieldDatePeriodStart, field.TypeTime, e)
 	}
 	if _u.mutation.DatePeriodStartCleared() {
-		_spec.ClearField(subscription.FieldDatePeriodStart, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDatePeriodStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DatePeriodEnd(); ok {
-		_spec.SetField(subscription.FieldDatePeriodEnd, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDatePeriodEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDatePeriodEnd); ok {
-		_spec.SetField(subscription.FieldDatePeriodEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDatePeriodEnd); ok {
+		_spec.SetField(entsubscription.FieldDatePeriodEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DatePeriodEndCleared() {
-		_spec.ClearField(subscription.FieldDatePeriodEnd, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDatePeriodEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateNextBilled(); ok {
-		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateNextBilled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateNextBilled); ok {
-		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateNextBilled); ok {
+		_spec.SetField(entsubscription.FieldDateNextBilled, field.TypeTime, e)
 	}
 	if _u.mutation.DateNextBilledCleared() {
-		_spec.ClearField(subscription.FieldDateNextBilled, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateNextBilled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Change(); ok {
-		_spec.SetField(subscription.FieldChange, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldChange, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldChange); ok {
-		_spec.SetField(subscription.FieldChange, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldChange); ok {
+		_spec.SetField(entsubscription.FieldChange, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedChange(); ok {
-		_spec.AddField(subscription.FieldChange, field.TypeInt32, value)
+		_spec.AddField(entsubscription.FieldChange, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateChanged(); ok {
-		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateChanged, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChanged); ok {
-		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateChanged); ok {
+		_spec.SetField(entsubscription.FieldDateChanged, field.TypeTime, e)
 	}
 	if _u.mutation.DateChangedCleared() {
-		_spec.ClearField(subscription.FieldDateChanged, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateChanged, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateCanceled(); ok {
-		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateCanceled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateCanceled); ok {
-		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateCanceled); ok {
+		_spec.SetField(entsubscription.FieldDateCanceled, field.TypeTime, e)
 	}
 	if _u.mutation.DateCanceledCleared() {
-		_spec.ClearField(subscription.FieldDateCanceled, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateCanceled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.MethodType(); ok {
-		_spec.SetField(subscription.FieldMethodType, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodType, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMethodType); ok {
-		_spec.SetField(subscription.FieldMethodType, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMethodType); ok {
+		_spec.SetField(entsubscription.FieldMethodType, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.MethodBrand(); ok {
-		_spec.SetField(subscription.FieldMethodBrand, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodBrand, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMethodBrand); ok {
-		_spec.SetField(subscription.FieldMethodBrand, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMethodBrand); ok {
+		_spec.SetField(entsubscription.FieldMethodBrand, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.MethodLast4(); ok {
-		_spec.SetField(subscription.FieldMethodLast4, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodLast4, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldMethodLast4); ok {
-		_spec.SetField(subscription.FieldMethodLast4, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldMethodLast4); ok {
+		_spec.SetField(entsubscription.FieldMethodLast4, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.LastTransaction(); ok {
-		_spec.SetField(subscription.FieldLastTransaction, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldLastTransaction, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldLastTransaction); ok {
-		_spec.SetField(subscription.FieldLastTransaction, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldLastTransaction); ok {
+		_spec.SetField(entsubscription.FieldLastTransaction, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.LastProgress(); ok {
-		_spec.SetField(subscription.FieldLastProgress, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldLastProgress, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldLastProgress); ok {
-		_spec.SetField(subscription.FieldLastProgress, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldLastProgress); ok {
+		_spec.SetField(entsubscription.FieldLastProgress, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedLastProgress(); ok {
-		_spec.AddField(subscription.FieldLastProgress, field.TypeInt32, value)
+		_spec.AddField(entsubscription.FieldLastProgress, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.AwaitingPayer(); ok {
-		_spec.SetField(subscription.FieldAwaitingPayer, field.TypeBool, value)
+		_spec.SetField(entsubscription.FieldAwaitingPayer, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldAwaitingPayer); ok {
-		_spec.SetField(subscription.FieldAwaitingPayer, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldAwaitingPayer); ok {
+		_spec.SetField(entsubscription.FieldAwaitingPayer, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.DateMorUpdated(); ok {
-		_spec.SetField(subscription.FieldDateMorUpdated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateMorUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateMorUpdated); ok {
-		_spec.SetField(subscription.FieldDateMorUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateMorUpdated); ok {
+		_spec.SetField(entsubscription.FieldDateMorUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateMorUpdatedCleared() {
-		_spec.ClearField(subscription.FieldDateMorUpdated, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateMorUpdated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateChecked(); ok {
-		_spec.SetField(subscription.FieldDateChecked, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateChecked, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateChecked); ok {
-		_spec.SetField(subscription.FieldDateChecked, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateChecked); ok {
+		_spec.SetField(entsubscription.FieldDateChecked, field.TypeTime, e)
 	}
 	if _u.mutation.DateCheckedCleared() {
-		_spec.ClearField(subscription.FieldDateChecked, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateChecked, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(subscription.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateUpdated); ok {
-		_spec.SetField(subscription.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateUpdated); ok {
+		_spec.SetField(entsubscription.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(subscription.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(subscription.FieldDateErased); ok {
-		_spec.SetField(subscription.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entsubscription.FieldDateErased); ok {
+		_spec.SetField(entsubscription.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(subscription.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(subscription.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entsubscription.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Subscription{config: _u.config}
@@ -1173,7 +1173,7 @@ func (_u *SubscriptionUpdateOne) sqlSave(ctx context.Context) (_node *Subscripti
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{subscription.Label}
+			err = &NotFoundError{entsubscription.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

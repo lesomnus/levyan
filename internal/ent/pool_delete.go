@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/pool"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entpool "github.com/lesomnus/levyan/internal/ent/pool"
 )
 
 // PoolDelete is the builder for deleting a Pool entity.
@@ -40,7 +41,7 @@ func (_d *PoolDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *PoolDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(pool.Table, sqlgraph.NewFieldSpec(pool.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entpool.Table, sqlgraph.NewFieldSpec(entpool.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *PoolDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{pool.Label}
+		return &NotFoundError{entpool.Label}
 	default:
 		return nil
 	}

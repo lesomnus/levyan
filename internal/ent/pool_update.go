@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/pool"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	entpool "github.com/lesomnus/levyan/internal/ent/pool"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -186,7 +186,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(pool.Table, pool.Columns, sqlgraph.NewFieldSpec(pool.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpool.Table, entpool.Columns, sqlgraph.NewFieldSpec(entpool.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -195,50 +195,50 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateEffectiveCleared() {
-		_spec.ClearField(pool.FieldDateEffective, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateEffective, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(pool.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateExpired); ok {
-		_spec.SetField(pool.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldDateExpired); ok {
+		_spec.SetField(entpool.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(pool.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateUpdated); ok {
-		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldDateUpdated); ok {
+		_spec.SetField(entpool.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(pool.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateErased); ok {
-		_spec.SetField(pool.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldDateErased); ok {
+		_spec.SetField(entpool.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(pool.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(pool.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EndReason(); ok {
-		_spec.SetField(pool.FieldEndReason, field.TypeString, value)
+		_spec.SetField(entpool.FieldEndReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldEndReason); ok {
-		_spec.SetField(pool.FieldEndReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldEndReason); ok {
+		_spec.SetField(entpool.FieldEndReason, field.TypeString, e)
 	}
 	if _u.mutation.EndedByCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.EndedByTable,
-			Columns: []string{pool.EndedByColumn},
+			Table:   entpool.EndedByTable,
+			Columns: []string{entpool.EndedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -247,11 +247,11 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.EndedByTable,
-			Columns: []string{pool.EndedByColumn},
+			Table:   entpool.EndedByTable,
+			Columns: []string{entpool.EndedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -262,7 +262,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{pool.Label}
+			err = &NotFoundError{entpool.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -449,7 +449,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(pool.Table, pool.Columns, sqlgraph.NewFieldSpec(pool.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpool.Table, entpool.Columns, sqlgraph.NewFieldSpec(entpool.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Pool.id" for update`)}
@@ -457,12 +457,12 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, pool.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpool.FieldId)
 		for _, f := range fields {
-			if !pool.ValidColumn(f) {
+			if !entpool.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != pool.FieldId {
+			if f != entpool.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -475,50 +475,50 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 		}
 	}
 	if _u.mutation.DateEffectiveCleared() {
-		_spec.ClearField(pool.FieldDateEffective, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateEffective, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(pool.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateExpired); ok {
-		_spec.SetField(pool.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldDateExpired); ok {
+		_spec.SetField(entpool.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(pool.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateUpdated); ok {
-		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldDateUpdated); ok {
+		_spec.SetField(entpool.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(pool.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldDateErased); ok {
-		_spec.SetField(pool.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldDateErased); ok {
+		_spec.SetField(entpool.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(pool.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(pool.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpool.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EndReason(); ok {
-		_spec.SetField(pool.FieldEndReason, field.TypeString, value)
+		_spec.SetField(entpool.FieldEndReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(pool.FieldEndReason); ok {
-		_spec.SetField(pool.FieldEndReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpool.FieldEndReason); ok {
+		_spec.SetField(entpool.FieldEndReason, field.TypeString, e)
 	}
 	if _u.mutation.EndedByCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.EndedByTable,
-			Columns: []string{pool.EndedByColumn},
+			Table:   entpool.EndedByTable,
+			Columns: []string{entpool.EndedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -527,11 +527,11 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.EndedByTable,
-			Columns: []string{pool.EndedByColumn},
+			Table:   entpool.EndedByTable,
+			Columns: []string{entpool.EndedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -545,7 +545,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{pool.Label}
+			err = &NotFoundError{entpool.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

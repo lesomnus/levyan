@@ -8,9 +8,9 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type SubscriptionQuery struct {
 	config
 	ctx                *QueryContext
-	order              []subscription.OrderOption
+	order              []entsubscription.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Subscription
 	withBillingAccount *BillingAccountQuery
@@ -57,7 +57,7 @@ func (_q *SubscriptionQuery) Unique(unique bool) *SubscriptionQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *SubscriptionQuery) Order(o ...subscription.OrderOption) *SubscriptionQuery {
+func (_q *SubscriptionQuery) Order(o ...entsubscription.OrderOption) *SubscriptionQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *SubscriptionQuery) QueryBillingAccount() *BillingAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(subscription.Table, subscription.FieldId, selector),
-			sqlgraph.To(billingaccount.Table, billingaccount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, subscription.BillingAccountTable, subscription.BillingAccountColumn),
+			sqlgraph.From(entsubscription.Table, entsubscription.FieldId, selector),
+			sqlgraph.To(entbillingaccount.Table, entbillingaccount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entsubscription.BillingAccountTable, entsubscription.BillingAccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *SubscriptionQuery) First(ctx context.Context) (*Subscription, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{subscription.Label}
+		return nil, &NotFoundError{entsubscription.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *SubscriptionQuery) FirstId(ctx context.Context) (id uuid.UUID, err err
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{subscription.Label}
+		err = &NotFoundError{entsubscription.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *SubscriptionQuery) Only(ctx context.Context) (*Subscription, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{subscription.Label}
+		return nil, &NotFoundError{entsubscription.Label}
 	default:
-		return nil, &NotSingularError{subscription.Label}
+		return nil, &NotSingularError{entsubscription.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *SubscriptionQuery) OnlyId(ctx context.Context) (id uuid.UUID, err erro
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{subscription.Label}
+		err = &NotFoundError{entsubscription.Label}
 	default:
-		err = &NotSingularError{subscription.Label}
+		err = &NotSingularError{entsubscription.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *SubscriptionQuery) Ids(ctx context.Context) (ids []uuid.UUID, err erro
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(subscription.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entsubscription.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *SubscriptionQuery) Clone() *SubscriptionQuery {
 	return &SubscriptionQuery{
 		config:             _q.config,
 		ctx:                _q.ctx.Clone(),
-		order:              append([]subscription.OrderOption{}, _q.order...),
+		order:              append([]entsubscription.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Subscription{}, _q.predicates...),
 		withBillingAccount: _q.withBillingAccount.Clone(),
@@ -306,14 +306,14 @@ func (_q *SubscriptionQuery) WithBillingAccount(opts ...func(*BillingAccountQuer
 //	}
 //
 //	client.Subscription.Query().
-//		GroupBy(subscription.FieldMor).
+//		GroupBy(entsubscription.FieldMor).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SubscriptionQuery) GroupBy(field string, fields ...string) *SubscriptionGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &SubscriptionGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = subscription.Label
+	grbuild.label = entsubscription.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *SubscriptionQuery) GroupBy(field string, fields ...string) *Subscripti
 //	}
 //
 //	client.Subscription.Query().
-//		Select(subscription.FieldMor).
+//		Select(entsubscription.FieldMor).
 //		Scan(ctx, &v)
 func (_q *SubscriptionQuery) Select(fields ...string) *SubscriptionSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &SubscriptionSelect{SubscriptionQuery: _q}
-	sbuild.label = subscription.Label
+	sbuild.label = entsubscription.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *SubscriptionQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !subscription.ValidColumn(f) {
+		if !entsubscription.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *SubscriptionQuery) loadBillingAccount(ctx context.Context, query *Bill
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(billingaccount.IdIn(ids...))
+	query.Where(entbillingaccount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *SubscriptionQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *SubscriptionQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(subscription.Table, subscription.Columns, sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entsubscription.Table, entsubscription.Columns, sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *SubscriptionQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, subscription.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entsubscription.FieldId)
 		for i := range fields {
-			if fields[i] != subscription.FieldId {
+			if fields[i] != entsubscription.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withBillingAccount != nil {
-			_spec.Node.AddColumnOnce(subscription.FieldBillingAccountId)
+			_spec.Node.AddColumnOnce(entsubscription.FieldBillingAccountId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *SubscriptionQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *SubscriptionQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(subscription.Table)
+	t1 := builder.Table(entsubscription.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = subscription.Columns
+		columns = entsubscription.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

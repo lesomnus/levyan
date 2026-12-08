@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/noticecursor"
+	entnoticecursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -145,11 +145,11 @@ func (_c *NoticeCursorCreate) sqlSave(ctx context.Context) (*NoticeCursor, error
 func (_c *NoticeCursorCreate) createSpec() (*NoticeCursor, *sqlgraph.CreateSpec) {
 	var (
 		_node = &NoticeCursor{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(noticecursor.Table, sqlgraph.NewFieldSpec(noticecursor.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entnoticecursor.Table, sqlgraph.NewFieldSpec(entnoticecursor.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &NoticeCursor{config: _c.config}
-		_spec.Returning = noticecursor.Columns
+		_spec.Returning = entnoticecursor.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -164,19 +164,19 @@ func (_c *NoticeCursorCreate) createSpec() (*NoticeCursor, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Mor(); ok {
-		_spec.SetField(noticecursor.FieldMor, field.TypeString, value)
+		_spec.SetField(entnoticecursor.FieldMor, field.TypeString, value)
 		_node.Mor = value
 	}
 	if value, ok := _c.mutation.MorEvent(); ok {
-		_spec.SetField(noticecursor.FieldMorEvent, field.TypeString, value)
+		_spec.SetField(entnoticecursor.FieldMorEvent, field.TypeString, value)
 		_node.MorEvent = value
 	}
 	if value, ok := _c.mutation.DateRead(); ok {
-		_spec.SetField(noticecursor.FieldDateRead, field.TypeTime, value)
+		_spec.SetField(entnoticecursor.FieldDateRead, field.TypeTime, value)
 		_node.DateRead = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(noticecursor.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entnoticecursor.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec

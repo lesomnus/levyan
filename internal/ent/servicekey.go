@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/servicekey"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entservicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -54,7 +54,7 @@ func (e ServiceKeyEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -64,13 +64,13 @@ func (*ServiceKey) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case servicekey.FieldSecret:
+		case entservicekey.FieldSecret:
 			values[i] = new([]byte)
-		case servicekey.FieldAlias, servicekey.FieldDesc:
+		case entservicekey.FieldAlias, entservicekey.FieldDesc:
 			values[i] = new(sql.NullString)
-		case servicekey.FieldDateExpired, servicekey.FieldDateErased, servicekey.FieldDateCreated:
+		case entservicekey.FieldDateExpired, entservicekey.FieldDateErased, entservicekey.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case servicekey.FieldId, servicekey.FieldTenantId:
+		case entservicekey.FieldId, entservicekey.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -87,25 +87,25 @@ func (_m *ServiceKey) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case servicekey.FieldId:
+		case entservicekey.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case servicekey.FieldAlias:
+		case entservicekey.FieldAlias:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field alias", values[i])
 			} else if value.Valid {
 				_m.Alias = value.String
 			}
-		case servicekey.FieldDesc:
+		case entservicekey.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case servicekey.FieldSecret:
+		case entservicekey.FieldSecret:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field secret", values[i])
 			} else if value != nil {
@@ -114,27 +114,27 @@ func (_m *ServiceKey) assignValues(columns []string, values []any) error {
 					_m.Secret = []byte{}
 				}
 			}
-		case servicekey.FieldDateExpired:
+		case entservicekey.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = new(time.Time)
 				*_m.DateExpired = value.Time
 			}
-		case servicekey.FieldDateErased:
+		case entservicekey.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case servicekey.FieldDateCreated:
+		case entservicekey.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case servicekey.FieldTenantId:
+		case entservicekey.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {

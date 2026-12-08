@@ -442,7 +442,7 @@ type Statement_builder struct {
 	// What it is priced on and in: the billing account the workspace was paid
 	// for with over the period, and the product's for a workspace with none
 	// (#4). The channel is a value of `Channel` by its name, as the product's
-	// is (see `Tenant.channel` for why a name).
+	// and the billing account's are.
 	Channel  string
 	Currency string
 	// Never stamped: there is no Erase.

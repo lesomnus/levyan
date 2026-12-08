@@ -9,9 +9,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/price"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entprice "github.com/lesomnus/levyan/internal/ent/price"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -70,7 +70,7 @@ func (e PriceEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -81,7 +81,7 @@ func (e PriceEdges) MeterOrErr() (*Meter, error) {
 	if e.Meter != nil {
 		return e.Meter, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: meter.Label}
+		return nil, &NotFoundError{label: entmeter.Label}
 	}
 	return nil, &NotLoadedError{edge: "meter"}
 }
@@ -91,16 +91,16 @@ func (*Price) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case price.FieldChannel, price.FieldIncluded, price.FieldUnitPrice, price.FieldPer:
+		case entprice.FieldChannel, entprice.FieldIncluded, entprice.FieldUnitPrice, entprice.FieldPer:
 			values[i] = new(sql.NullInt64)
-		case price.FieldDesc, price.FieldCurrency:
+		case entprice.FieldDesc, entprice.FieldCurrency:
 			values[i] = new(sql.NullString)
-		case price.FieldDateErased, price.FieldDateCreated, price.FieldDateEffective, price.FieldDateExisting:
+		case entprice.FieldDateErased, entprice.FieldDateCreated, entprice.FieldDateEffective, entprice.FieldDateExisting:
 			values[i] = new(sql.NullTime)
-		case price.FieldId, price.FieldTenantId, price.FieldMeterId:
+		case entprice.FieldId, entprice.FieldTenantId, entprice.FieldMeterId:
 			values[i] = new(uuid.UUID)
-		case price.FieldBands:
-			values[i] = price.ValueScanner.Bands.ScanValue()
+		case entprice.FieldBands:
+			values[i] = entprice.ValueScanner.Bands.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -116,86 +116,86 @@ func (_m *Price) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case price.FieldId:
+		case entprice.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case price.FieldDesc:
+		case entprice.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case price.FieldChannel:
+		case entprice.FieldChannel:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = int32(value.Int64)
 			}
-		case price.FieldCurrency:
+		case entprice.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case price.FieldIncluded:
+		case entprice.FieldIncluded:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field included", values[i])
 			} else if value.Valid {
 				_m.Included = value.Int64
 			}
-		case price.FieldUnitPrice:
+		case entprice.FieldUnitPrice:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field unit_price", values[i])
 			} else if value.Valid {
 				_m.UnitPrice = value.Int64
 			}
-		case price.FieldDateErased:
+		case entprice.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case price.FieldDateCreated:
+		case entprice.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case price.FieldPer:
+		case entprice.FieldPer:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field per", values[i])
 			} else if value.Valid {
 				_m.Per = value.Int64
 			}
-		case price.FieldBands:
-			if value, err := price.ValueScanner.Bands.FromValue(values[i]); err != nil {
+		case entprice.FieldBands:
+			if value, err := entprice.ValueScanner.Bands.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Bands = value
 			}
-		case price.FieldDateEffective:
+		case entprice.FieldDateEffective:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_effective", values[i])
 			} else if value.Valid {
 				_m.DateEffective = value.Time
 			}
-		case price.FieldDateExisting:
+		case entprice.FieldDateExisting:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_existing", values[i])
 			} else if value.Valid {
 				_m.DateExisting = value.Time
 			}
-		case price.FieldTenantId:
+		case entprice.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case price.FieldMeterId:
+		case entprice.FieldMeterId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field meter_id", values[i])
 			} else if value != nil {

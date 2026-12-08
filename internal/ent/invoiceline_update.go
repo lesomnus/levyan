@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/invoiceline"
+	entinvoiceline "github.com/lesomnus/levyan/internal/ent/invoiceline"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -108,7 +108,7 @@ func (_u *InvoiceLineUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(invoiceline.Table, invoiceline.Columns, sqlgraph.NewFieldSpec(invoiceline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entinvoiceline.Table, entinvoiceline.Columns, sqlgraph.NewFieldSpec(entinvoiceline.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -117,27 +117,27 @@ func (_u *InvoiceLineUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(invoiceline.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(invoiceline.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(invoiceline.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinvoiceline.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoiceline.FieldDateErased); ok {
-		_spec.SetField(invoiceline.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoiceline.FieldDateErased); ok {
+		_spec.SetField(entinvoiceline.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(invoiceline.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(invoiceline.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{invoiceline.Label}
+			err = &NotFoundError{entinvoiceline.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -248,7 +248,7 @@ func (_u *InvoiceLineUpdateOne) sqlSave(ctx context.Context) (_node *InvoiceLine
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(invoiceline.Table, invoiceline.Columns, sqlgraph.NewFieldSpec(invoiceline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entinvoiceline.Table, entinvoiceline.Columns, sqlgraph.NewFieldSpec(entinvoiceline.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "InvoiceLine.id" for update`)}
@@ -256,12 +256,12 @@ func (_u *InvoiceLineUpdateOne) sqlSave(ctx context.Context) (_node *InvoiceLine
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, invoiceline.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entinvoiceline.FieldId)
 		for _, f := range fields {
-			if !invoiceline.ValidColumn(f) {
+			if !entinvoiceline.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != invoiceline.FieldId {
+			if f != entinvoiceline.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -274,22 +274,22 @@ func (_u *InvoiceLineUpdateOne) sqlSave(ctx context.Context) (_node *InvoiceLine
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(invoiceline.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(invoiceline.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(invoiceline.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinvoiceline.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoiceline.FieldDateErased); ok {
-		_spec.SetField(invoiceline.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoiceline.FieldDateErased); ok {
+		_spec.SetField(entinvoiceline.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(invoiceline.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(invoiceline.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entinvoiceline.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &InvoiceLine{config: _u.config}
@@ -297,7 +297,7 @@ func (_u *InvoiceLineUpdateOne) sqlSave(ctx context.Context) (_node *InvoiceLine
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{invoiceline.Label}
+			err = &NotFoundError{entinvoiceline.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

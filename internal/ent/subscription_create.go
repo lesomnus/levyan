@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -360,11 +360,11 @@ func (_c *SubscriptionCreate) sqlSave(ctx context.Context) (*Subscription, error
 func (_c *SubscriptionCreate) createSpec() (*Subscription, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Subscription{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(subscription.Table, sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entsubscription.Table, sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Subscription{config: _c.config}
-		_spec.Returning = subscription.Columns
+		_spec.Returning = entsubscription.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -379,102 +379,102 @@ func (_c *SubscriptionCreate) createSpec() (*Subscription, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Mor(); ok {
-		_spec.SetField(subscription.FieldMor, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMor, field.TypeString, value)
 		_node.Mor = value
 	}
 	if value, ok := _c.mutation.MorSubscription(); ok {
-		_spec.SetField(subscription.FieldMorSubscription, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMorSubscription, field.TypeString, value)
 		_node.MorSubscription = value
 	}
 	if value, ok := _c.mutation.MorCustomer(); ok {
-		_spec.SetField(subscription.FieldMorCustomer, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMorCustomer, field.TypeString, value)
 		_node.MorCustomer = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(subscription.FieldStatus, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldStatus, field.TypeInt32, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(subscription.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.DatePeriodStart(); ok {
-		_spec.SetField(subscription.FieldDatePeriodStart, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDatePeriodStart, field.TypeTime, value)
 		_node.DatePeriodStart = &value
 	}
 	if value, ok := _c.mutation.DatePeriodEnd(); ok {
-		_spec.SetField(subscription.FieldDatePeriodEnd, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDatePeriodEnd, field.TypeTime, value)
 		_node.DatePeriodEnd = &value
 	}
 	if value, ok := _c.mutation.DateNextBilled(); ok {
-		_spec.SetField(subscription.FieldDateNextBilled, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateNextBilled, field.TypeTime, value)
 		_node.DateNextBilled = &value
 	}
 	if value, ok := _c.mutation.Change(); ok {
-		_spec.SetField(subscription.FieldChange, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldChange, field.TypeInt32, value)
 		_node.Change = value
 	}
 	if value, ok := _c.mutation.DateChanged(); ok {
-		_spec.SetField(subscription.FieldDateChanged, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateChanged, field.TypeTime, value)
 		_node.DateChanged = &value
 	}
 	if value, ok := _c.mutation.DateCanceled(); ok {
-		_spec.SetField(subscription.FieldDateCanceled, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateCanceled, field.TypeTime, value)
 		_node.DateCanceled = &value
 	}
 	if value, ok := _c.mutation.MethodType(); ok {
-		_spec.SetField(subscription.FieldMethodType, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodType, field.TypeString, value)
 		_node.MethodType = value
 	}
 	if value, ok := _c.mutation.MethodBrand(); ok {
-		_spec.SetField(subscription.FieldMethodBrand, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodBrand, field.TypeString, value)
 		_node.MethodBrand = value
 	}
 	if value, ok := _c.mutation.MethodLast4(); ok {
-		_spec.SetField(subscription.FieldMethodLast4, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldMethodLast4, field.TypeString, value)
 		_node.MethodLast4 = value
 	}
 	if value, ok := _c.mutation.LastTransaction(); ok {
-		_spec.SetField(subscription.FieldLastTransaction, field.TypeString, value)
+		_spec.SetField(entsubscription.FieldLastTransaction, field.TypeString, value)
 		_node.LastTransaction = value
 	}
 	if value, ok := _c.mutation.LastProgress(); ok {
-		_spec.SetField(subscription.FieldLastProgress, field.TypeInt32, value)
+		_spec.SetField(entsubscription.FieldLastProgress, field.TypeInt32, value)
 		_node.LastProgress = value
 	}
 	if value, ok := _c.mutation.AwaitingPayer(); ok {
-		_spec.SetField(subscription.FieldAwaitingPayer, field.TypeBool, value)
+		_spec.SetField(entsubscription.FieldAwaitingPayer, field.TypeBool, value)
 		_node.AwaitingPayer = value
 	}
 	if value, ok := _c.mutation.DateMorUpdated(); ok {
-		_spec.SetField(subscription.FieldDateMorUpdated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateMorUpdated, field.TypeTime, value)
 		_node.DateMorUpdated = value
 	}
 	if value, ok := _c.mutation.DateChecked(); ok {
-		_spec.SetField(subscription.FieldDateChecked, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateChecked, field.TypeTime, value)
 		_node.DateChecked = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(subscription.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(subscription.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(subscription.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entsubscription.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.BillingAccountIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   subscription.BillingAccountTable,
-			Columns: []string{subscription.BillingAccountColumn},
+			Table:   entsubscription.BillingAccountTable,
+			Columns: []string{entsubscription.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/reading"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entreading "github.com/lesomnus/levyan/internal/ent/reading"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type ReadingQuery struct {
 	config
 	ctx           *QueryContext
-	order         []reading.OrderOption
+	order         []entreading.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.Reading
 	withTenant    *TenantQuery
@@ -61,7 +61,7 @@ func (_q *ReadingQuery) Unique(unique bool) *ReadingQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *ReadingQuery) Order(o ...reading.OrderOption) *ReadingQuery {
+func (_q *ReadingQuery) Order(o ...entreading.OrderOption) *ReadingQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *ReadingQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(reading.Table, reading.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, reading.TenantTable, reading.TenantColumn),
+			sqlgraph.From(entreading.Table, entreading.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entreading.TenantTable, entreading.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *ReadingQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(reading.Table, reading.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, reading.WorkspaceTable, reading.WorkspaceColumn),
+			sqlgraph.From(entreading.Table, entreading.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entreading.WorkspaceTable, entreading.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *ReadingQuery) QueryMeter() *MeterQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(reading.Table, reading.FieldId, selector),
-			sqlgraph.To(meter.Table, meter.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, reading.MeterTable, reading.MeterColumn),
+			sqlgraph.From(entreading.Table, entreading.FieldId, selector),
+			sqlgraph.To(entmeter.Table, entmeter.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entreading.MeterTable, entreading.MeterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *ReadingQuery) First(ctx context.Context) (*Reading, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{reading.Label}
+		return nil, &NotFoundError{entreading.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *ReadingQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{reading.Label}
+		err = &NotFoundError{entreading.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *ReadingQuery) Only(ctx context.Context) (*Reading, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{reading.Label}
+		return nil, &NotFoundError{entreading.Label}
 	default:
-		return nil, &NotSingularError{reading.Label}
+		return nil, &NotSingularError{entreading.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *ReadingQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{reading.Label}
+		err = &NotFoundError{entreading.Label}
 	default:
-		err = &NotSingularError{reading.Label}
+		err = &NotSingularError{entreading.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *ReadingQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(reading.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entreading.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *ReadingQuery) Clone() *ReadingQuery {
 	return &ReadingQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]reading.OrderOption{}, _q.order...),
+		order:         append([]entreading.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.Reading{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *ReadingQuery) WithMeter(opts ...func(*MeterQuery)) *ReadingQuery {
 //	}
 //
 //	client.Reading.Query().
-//		GroupBy(reading.FieldDateMeasured).
+//		GroupBy(entreading.FieldDateMeasured).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ReadingQuery) GroupBy(field string, fields ...string) *ReadingGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ReadingGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = reading.Label
+	grbuild.label = entreading.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *ReadingQuery) GroupBy(field string, fields ...string) *ReadingGroupBy 
 //	}
 //
 //	client.Reading.Query().
-//		Select(reading.FieldDateMeasured).
+//		Select(entreading.FieldDateMeasured).
 //		Scan(ctx, &v)
 func (_q *ReadingQuery) Select(fields ...string) *ReadingSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &ReadingSelect{ReadingQuery: _q}
-	sbuild.label = reading.Label
+	sbuild.label = entreading.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *ReadingQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !reading.ValidColumn(f) {
+		if !entreading.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *ReadingQuery) loadTenant(ctx context.Context, query *TenantQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *ReadingQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *ReadingQuery) loadMeter(ctx context.Context, query *MeterQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(meter.IdIn(ids...))
+	query.Where(entmeter.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *ReadingQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ReadingQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(reading.Table, reading.Columns, sqlgraph.NewFieldSpec(reading.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entreading.Table, entreading.Columns, sqlgraph.NewFieldSpec(entreading.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *ReadingQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, reading.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entreading.FieldId)
 		for i := range fields {
-			if fields[i] != reading.FieldId {
+			if fields[i] != entreading.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(reading.FieldTenantId)
+			_spec.Node.AddColumnOnce(entreading.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(reading.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entreading.FieldWorkspaceId)
 		}
 		if _q.withMeter != nil {
-			_spec.Node.AddColumnOnce(reading.FieldMeterId)
+			_spec.Node.AddColumnOnce(entreading.FieldMeterId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *ReadingQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *ReadingQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(reading.Table)
+	t1 := builder.Table(entreading.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = reading.Columns
+		columns = entreading.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

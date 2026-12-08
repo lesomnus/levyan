@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	link "github.com/lesomnus/levyan/internal/ent/link"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entLink "github.com/lesomnus/levyan/internal/ent/link"
 )
 
 type LinkServiceServer struct {
@@ -57,7 +60,7 @@ func LinkNarrow(ctx context.Context, scope Scope, p predicate.Link) (predicate.L
 	ps := make([]predicate.Link, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, link.DateErasedIsNil())
+	ps = append(ps, entLink.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func LinkNarrow(ctx context.Context, scope Scope, p predicate.Link) (predicate.L
 	case 1:
 		return ps[0], nil
 	default:
-		return link.And(ps...), nil
+		return entLink.And(ps...), nil
 	}
 }
 
@@ -357,41 +360,41 @@ func (s LinkServiceServer) Get(ctx context.Context, req *levyan.LinkGetRequest) 
 }
 
 func selectLinkKey(q *ent.LinkQuery) {
-	q.Select(link.FieldId)
+	q.Select(entLink.FieldId)
 }
 
 func LinkSelectedFields(m *levyan.LinkSelect) []string {
 	if m.GetAll() {
-		return link.Columns
+		return entLink.Columns
 	}
 
-	vs := make([]string, 0, len(link.Columns))
+	vs := make([]string, 0, len(entLink.Columns))
 	{
-		vs = append(vs, link.FieldId)
+		vs = append(vs, entLink.FieldId)
 	}
 	if m.GetPayer() {
-		vs = append(vs, link.FieldPayer)
+		vs = append(vs, entLink.FieldPayer)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, link.FieldDateStart)
+		vs = append(vs, entLink.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, link.FieldDateEnd)
+		vs = append(vs, entLink.FieldDateEnd)
 	}
 	if m.GetBegan() {
-		vs = append(vs, link.FieldBegan)
+		vs = append(vs, entLink.FieldBegan)
 	}
 	if m.GetEnded() {
-		vs = append(vs, link.FieldEnded)
+		vs = append(vs, entLink.FieldEnded)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, link.FieldDateUpdated)
+		vs = append(vs, entLink.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, link.FieldDateErased)
+		vs = append(vs, entLink.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, link.FieldDateCreated)
+		vs = append(vs, entLink.FieldDateCreated)
 	}
 
 	return vs
@@ -528,7 +531,7 @@ func LinkGetKey(ctx context.Context, db *ent.Client, ref *levyan.LinkRef) (uuid.
 var linkOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_link_proto, "Link")
 
 var linkPatchColumns = entpatch.Columns{
-	1: link.FieldId, 2: link.TenantColumn, 3: link.WorkspaceColumn, 8: link.FieldPayer, 9: link.BillingAccountColumn, 10: link.FieldDateStart, 11: link.FieldDateEnd, 12: link.FieldBegan, 16: link.FieldEnded, 17: link.OfferColumn, 13: link.FieldDateUpdated, 14: link.FieldDateErased, 15: link.FieldDateCreated}
+	1: entLink.FieldId, 2: entLink.TenantColumn, 3: entLink.WorkspaceColumn, 8: entLink.FieldPayer, 9: entLink.BillingAccountColumn, 10: entLink.FieldDateStart, 11: entLink.FieldDateEnd, 12: entLink.FieldBegan, 16: entLink.FieldEnded, 17: entLink.OfferColumn, 13: entLink.FieldDateUpdated, 14: entLink.FieldDateErased, 15: entLink.FieldDateCreated}
 
 func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *patchpb.Patch, by string) (*levyan.Link, error) {
 	plan := &ormpatch.Plan{Entity: linkOrmEntity}
@@ -574,7 +577,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 	}
 	at := &levyan.LinkRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, link.IdEQ(k))
+	p, err := s.narrow(ctx, entLink.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -681,7 +684,7 @@ func LinkPick(req *levyan.LinkRef) (predicate.Link, error) {
 		return nil, err
 	}
 
-	return link.And(link.DateErasedIsNil(), p), nil
+	return entLink.And(entLink.DateErasedIsNil(), p), nil
 }
 
 func pickLink(req *levyan.LinkRef) (predicate.Link, error) {
@@ -690,7 +693,7 @@ func pickLink(req *levyan.LinkRef) (predicate.Link, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return link.IdEQ(v), nil
+			return entLink.IdEQ(v), nil
 		}
 	case levyan.LinkRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Link")

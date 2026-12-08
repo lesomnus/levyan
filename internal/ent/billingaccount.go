@@ -9,7 +9,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -57,16 +57,16 @@ func (*BillingAccount) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case billingaccount.FieldCollection:
+		case entbillingaccount.FieldCollection:
 			values[i] = new(sql.NullInt64)
-		case billingaccount.FieldName, billingaccount.FieldCountry, billingaccount.FieldChannel, billingaccount.FieldCurrency, billingaccount.FieldRecipient, billingaccount.FieldEmail, billingaccount.FieldAddress:
+		case entbillingaccount.FieldName, entbillingaccount.FieldCountry, entbillingaccount.FieldChannel, entbillingaccount.FieldCurrency, entbillingaccount.FieldRecipient, entbillingaccount.FieldEmail, entbillingaccount.FieldAddress:
 			values[i] = new(sql.NullString)
-		case billingaccount.FieldDateForgotten, billingaccount.FieldDateCollection, billingaccount.FieldDateUpdated, billingaccount.FieldDateErased, billingaccount.FieldDateCreated:
+		case entbillingaccount.FieldDateForgotten, entbillingaccount.FieldDateCollection, entbillingaccount.FieldDateUpdated, entbillingaccount.FieldDateErased, entbillingaccount.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case billingaccount.FieldId, billingaccount.FieldOwner:
+		case entbillingaccount.FieldId, entbillingaccount.FieldOwner:
 			values[i] = new(uuid.UUID)
-		case billingaccount.FieldBusiness:
-			values[i] = billingaccount.ValueScanner.Business.ScanValue()
+		case entbillingaccount.FieldBusiness:
+			values[i] = entbillingaccount.ValueScanner.Business.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -82,100 +82,100 @@ func (_m *BillingAccount) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case billingaccount.FieldId:
+		case entbillingaccount.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case billingaccount.FieldName:
+		case entbillingaccount.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case billingaccount.FieldOwner:
+		case entbillingaccount.FieldOwner:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field owner", values[i])
 			} else if value != nil {
 				_m.Owner = *value
 			}
-		case billingaccount.FieldCountry:
+		case entbillingaccount.FieldCountry:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field country", values[i])
 			} else if value.Valid {
 				_m.Country = value.String
 			}
-		case billingaccount.FieldChannel:
+		case entbillingaccount.FieldChannel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = value.String
 			}
-		case billingaccount.FieldCurrency:
+		case entbillingaccount.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case billingaccount.FieldRecipient:
+		case entbillingaccount.FieldRecipient:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field recipient", values[i])
 			} else if value.Valid {
 				_m.Recipient = value.String
 			}
-		case billingaccount.FieldEmail:
+		case entbillingaccount.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = value.String
 			}
-		case billingaccount.FieldAddress:
+		case entbillingaccount.FieldAddress:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field address", values[i])
 			} else if value.Valid {
 				_m.Address = value.String
 			}
-		case billingaccount.FieldBusiness:
-			if value, err := billingaccount.ValueScanner.Business.FromValue(values[i]); err != nil {
+		case entbillingaccount.FieldBusiness:
+			if value, err := entbillingaccount.ValueScanner.Business.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Business = value
 			}
-		case billingaccount.FieldDateForgotten:
+		case entbillingaccount.FieldDateForgotten:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_forgotten", values[i])
 			} else if value.Valid {
 				_m.DateForgotten = new(time.Time)
 				*_m.DateForgotten = value.Time
 			}
-		case billingaccount.FieldCollection:
+		case entbillingaccount.FieldCollection:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field collection", values[i])
 			} else if value.Valid {
 				_m.Collection = int32(value.Int64)
 			}
-		case billingaccount.FieldDateCollection:
+		case entbillingaccount.FieldDateCollection:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_collection", values[i])
 			} else if value.Valid {
 				_m.DateCollection = new(time.Time)
 				*_m.DateCollection = value.Time
 			}
-		case billingaccount.FieldDateUpdated:
+		case entbillingaccount.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case billingaccount.FieldDateErased:
+		case entbillingaccount.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case billingaccount.FieldDateCreated:
+		case entbillingaccount.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {

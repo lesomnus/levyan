@@ -9,7 +9,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	tenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -21,6 +20,10 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	uuid "uuid"
+)
+
+import (
+	entTenant "github.com/lesomnus/levyan/internal/ent/tenant"
 )
 
 type TenantServiceServer struct {
@@ -72,7 +75,7 @@ func TenantNarrow(ctx context.Context, scope Scope, p predicate.Tenant) (predica
 	case 1:
 		return ps[0], nil
 	default:
-		return tenant.And(ps...), nil
+		return entTenant.And(ps...), nil
 	}
 }
 
@@ -265,44 +268,44 @@ func (s TenantServiceServer) Get(ctx context.Context, req *levyan.TenantGetReque
 }
 
 func selectTenantKey(q *ent.TenantQuery) {
-	q.Select(tenant.FieldId)
+	q.Select(entTenant.FieldId)
 }
 
 func TenantSelectedFields(m *levyan.TenantSelect) []string {
 	if m.GetAll() {
-		return tenant.Columns
+		return entTenant.Columns
 	}
 
-	vs := make([]string, 0, len(tenant.Columns))
+	vs := make([]string, 0, len(entTenant.Columns))
 	{
-		vs = append(vs, tenant.FieldId)
+		vs = append(vs, entTenant.FieldId)
 	}
 	if m.GetAlias() {
-		vs = append(vs, tenant.FieldAlias)
+		vs = append(vs, entTenant.FieldAlias)
 	}
 	if m.GetName() {
-		vs = append(vs, tenant.FieldName)
+		vs = append(vs, entTenant.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, tenant.FieldDesc)
+		vs = append(vs, entTenant.FieldDesc)
 	}
 	if m.GetLabels() {
-		vs = append(vs, tenant.FieldLabels)
+		vs = append(vs, entTenant.FieldLabels)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, tenant.FieldDateUpdated)
+		vs = append(vs, entTenant.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, tenant.FieldDateCreated)
+		vs = append(vs, entTenant.FieldDateCreated)
 	}
 	if m.GetZone() {
-		vs = append(vs, tenant.FieldZone)
+		vs = append(vs, entTenant.FieldZone)
 	}
 	if m.GetChannel() {
-		vs = append(vs, tenant.FieldChannel)
+		vs = append(vs, entTenant.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, tenant.FieldCurrency)
+		vs = append(vs, entTenant.FieldCurrency)
 	}
 
 	return vs
@@ -379,7 +382,7 @@ func TenantGetKey(ctx context.Context, db *ent.Client, ref *levyan.TenantRef) (u
 var tenantOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_payday_tenant_proto, "Tenant")
 
 var tenantPatchColumns = entpatch.Columns{
-	1: tenant.FieldId, 4: tenant.FieldAlias, 5: tenant.FieldName, 6: tenant.FieldDesc, 7: tenant.FieldLabels, 13: tenant.FieldDateUpdated, 15: tenant.FieldDateCreated, 8: tenant.FieldZone, 9: tenant.FieldChannel, 10: tenant.FieldCurrency}
+	1: entTenant.FieldId, 4: entTenant.FieldAlias, 5: entTenant.FieldName, 6: entTenant.FieldDesc, 7: entTenant.FieldLabels, 13: entTenant.FieldDateUpdated, 15: entTenant.FieldDateCreated, 8: entTenant.FieldZone, 9: entTenant.FieldChannel, 10: entTenant.FieldCurrency}
 
 func (s TenantServiceServer) apply(ctx context.Context, ref *levyan.TenantRef, doc *patchpb.Patch, by string) (*levyan.Tenant, error) {
 	plan := &ormpatch.Plan{Entity: tenantOrmEntity}
@@ -425,7 +428,7 @@ func (s TenantServiceServer) apply(ctx context.Context, ref *levyan.TenantRef, d
 	}
 	at := &levyan.TenantRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, tenant.IdEQ(k))
+	p, err := s.narrow(ctx, entTenant.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -548,7 +551,7 @@ func (s TenantServiceServer) Erase(ctx context.Context, req *levyan.TenantRef) (
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Tenant.Query().Where(p).Select(tenant.FieldId).Only(ctx)
+			v, err = st.Db.Tenant.Query().Where(p).Select(entTenant.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -561,7 +564,7 @@ func (s TenantServiceServer) Erase(ctx context.Context, req *levyan.TenantRef) (
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = tenant.And(p, tenant.IdEQ(v.Id))
+		p = entTenant.And(p, entTenant.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -597,10 +600,10 @@ func TenantPick(req *levyan.TenantRef) (predicate.Tenant, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return tenant.IdEQ(v), nil
+			return entTenant.IdEQ(v), nil
 		}
 	case levyan.TenantRef_Alias_case:
-		return tenant.AliasEQ(req.GetAlias()), nil
+		return entTenant.AliasEQ(req.GetAlias()), nil
 	case levyan.TenantRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Tenant")
 	default:

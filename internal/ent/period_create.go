@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -205,11 +205,11 @@ func (_c *PeriodCreate) sqlSave(ctx context.Context) (*Period, error) {
 func (_c *PeriodCreate) createSpec() (*Period, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Period{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(period.Table, sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entperiod.Table, sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Period{config: _c.config}
-		_spec.Returning = period.Columns
+		_spec.Returning = entperiod.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -224,42 +224,42 @@ func (_c *PeriodCreate) createSpec() (*Period, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(period.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(period.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.Zone(); ok {
-		_spec.SetField(period.FieldZone, field.TypeString, value)
+		_spec.SetField(entperiod.FieldZone, field.TypeString, value)
 		_node.Zone = value
 	}
 	if value, ok := _c.mutation.DateClosed(); ok {
-		_spec.SetField(period.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateClosed, field.TypeTime, value)
 		_node.DateClosed = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(period.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(period.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(period.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entperiod.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   period.TenantTable,
-			Columns: []string{period.TenantColumn},
+			Table:   entperiod.TenantTable,
+			Columns: []string{entperiod.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

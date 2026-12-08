@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/grant"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entgrant "github.com/lesomnus/levyan/internal/ent/grant"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -73,7 +73,7 @@ func (e GrantEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -84,7 +84,7 @@ func (e GrantEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -94,15 +94,15 @@ func (*Grant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case grant.FieldRenews:
+		case entgrant.FieldRenews:
 			values[i] = new(sql.NullBool)
-		case grant.FieldValue, grant.FieldLimit, grant.FieldVersion, grant.FieldSource:
+		case entgrant.FieldValue, entgrant.FieldLimit, entgrant.FieldVersion, entgrant.FieldSource:
 			values[i] = new(sql.NullInt64)
-		case grant.FieldDesc, grant.FieldKey, grant.FieldRule:
+		case entgrant.FieldDesc, entgrant.FieldKey, entgrant.FieldRule:
 			values[i] = new(sql.NullString)
-		case grant.FieldDateEffective, grant.FieldDateExpired, grant.FieldDateUpdated, grant.FieldDateErased, grant.FieldDateCreated:
+		case entgrant.FieldDateEffective, entgrant.FieldDateExpired, entgrant.FieldDateUpdated, entgrant.FieldDateErased, entgrant.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case grant.FieldId, grant.FieldTenantId, grant.FieldWorkspaceId:
+		case entgrant.FieldId, entgrant.FieldTenantId, entgrant.FieldWorkspaceId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -119,98 +119,98 @@ func (_m *Grant) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case grant.FieldId:
+		case entgrant.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case grant.FieldDesc:
+		case entgrant.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case grant.FieldKey:
+		case entgrant.FieldKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field key", values[i])
 			} else if value.Valid {
 				_m.Key = value.String
 			}
-		case grant.FieldValue:
+		case entgrant.FieldValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field value", values[i])
 			} else if value.Valid {
 				_m.Value = int32(value.Int64)
 			}
-		case grant.FieldLimit:
+		case entgrant.FieldLimit:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field limit", values[i])
 			} else if value.Valid {
 				_m.Limit = value.Int64
 			}
-		case grant.FieldDateEffective:
+		case entgrant.FieldDateEffective:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_effective", values[i])
 			} else if value.Valid {
 				_m.DateEffective = value.Time
 			}
-		case grant.FieldDateExpired:
+		case entgrant.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = value.Time
 			}
-		case grant.FieldDateUpdated:
+		case entgrant.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case grant.FieldDateErased:
+		case entgrant.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case grant.FieldDateCreated:
+		case entgrant.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case grant.FieldVersion:
+		case entgrant.FieldVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field version", values[i])
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case grant.FieldSource:
+		case entgrant.FieldSource:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = int32(value.Int64)
 			}
-		case grant.FieldRule:
+		case entgrant.FieldRule:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field rule", values[i])
 			} else if value.Valid {
 				_m.Rule = value.String
 			}
-		case grant.FieldRenews:
+		case entgrant.FieldRenews:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field renews", values[i])
 			} else if value.Valid {
 				_m.Renews = value.Bool
 			}
-		case grant.FieldTenantId:
+		case entgrant.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case grant.FieldWorkspaceId:
+		case entgrant.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {

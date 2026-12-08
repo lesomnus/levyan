@@ -8,9 +8,9 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type MeterQuery struct {
 	config
 	ctx        *QueryContext
-	order      []meter.OrderOption
+	order      []entmeter.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Meter
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *MeterQuery) Unique(unique bool) *MeterQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *MeterQuery) Order(o ...meter.OrderOption) *MeterQuery {
+func (_q *MeterQuery) Order(o ...entmeter.OrderOption) *MeterQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *MeterQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(meter.Table, meter.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, meter.TenantTable, meter.TenantColumn),
+			sqlgraph.From(entmeter.Table, entmeter.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entmeter.TenantTable, entmeter.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *MeterQuery) First(ctx context.Context) (*Meter, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{meter.Label}
+		return nil, &NotFoundError{entmeter.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *MeterQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{meter.Label}
+		err = &NotFoundError{entmeter.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *MeterQuery) Only(ctx context.Context) (*Meter, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{meter.Label}
+		return nil, &NotFoundError{entmeter.Label}
 	default:
-		return nil, &NotSingularError{meter.Label}
+		return nil, &NotSingularError{entmeter.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *MeterQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{meter.Label}
+		err = &NotFoundError{entmeter.Label}
 	default:
-		err = &NotSingularError{meter.Label}
+		err = &NotSingularError{entmeter.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *MeterQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(meter.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entmeter.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *MeterQuery) Clone() *MeterQuery {
 	return &MeterQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]meter.OrderOption{}, _q.order...),
+		order:      append([]entmeter.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Meter{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *MeterQuery) WithTenant(opts ...func(*TenantQuery)) *MeterQuery {
 //	}
 //
 //	client.Meter.Query().
-//		GroupBy(meter.FieldName).
+//		GroupBy(entmeter.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *MeterQuery) GroupBy(field string, fields ...string) *MeterGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &MeterGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = meter.Label
+	grbuild.label = entmeter.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *MeterQuery) GroupBy(field string, fields ...string) *MeterGroupBy {
 //	}
 //
 //	client.Meter.Query().
-//		Select(meter.FieldName).
+//		Select(entmeter.FieldName).
 //		Scan(ctx, &v)
 func (_q *MeterQuery) Select(fields ...string) *MeterSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &MeterSelect{MeterQuery: _q}
-	sbuild.label = meter.Label
+	sbuild.label = entmeter.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *MeterQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !meter.ValidColumn(f) {
+		if !entmeter.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *MeterQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *MeterQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *MeterQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(meter.Table, meter.Columns, sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entmeter.Table, entmeter.Columns, sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *MeterQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, meter.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entmeter.FieldId)
 		for i := range fields {
-			if fields[i] != meter.FieldId {
+			if fields[i] != entmeter.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(meter.FieldTenantId)
+			_spec.Node.AddColumnOnce(entmeter.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *MeterQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *MeterQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(meter.Table)
+	t1 := builder.Table(entmeter.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = meter.Columns
+		columns = entmeter.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

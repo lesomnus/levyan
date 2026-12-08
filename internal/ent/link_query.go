@@ -8,12 +8,12 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/link"
-	"github.com/lesomnus/levyan/internal/ent/offer"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entlink "github.com/lesomnus/levyan/internal/ent/link"
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -24,7 +24,7 @@ import (
 type LinkQuery struct {
 	config
 	ctx                *QueryContext
-	order              []link.OrderOption
+	order              []entlink.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Link
 	withTenant         *TenantQuery
@@ -63,7 +63,7 @@ func (_q *LinkQuery) Unique(unique bool) *LinkQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *LinkQuery) Order(o ...link.OrderOption) *LinkQuery {
+func (_q *LinkQuery) Order(o ...entlink.OrderOption) *LinkQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -80,9 +80,9 @@ func (_q *LinkQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(link.Table, link.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, link.TenantTable, link.TenantColumn),
+			sqlgraph.From(entlink.Table, entlink.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entlink.TenantTable, entlink.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -102,9 +102,9 @@ func (_q *LinkQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(link.Table, link.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, link.WorkspaceTable, link.WorkspaceColumn),
+			sqlgraph.From(entlink.Table, entlink.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entlink.WorkspaceTable, entlink.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -124,9 +124,9 @@ func (_q *LinkQuery) QueryBillingAccount() *BillingAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(link.Table, link.FieldId, selector),
-			sqlgraph.To(billingaccount.Table, billingaccount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, link.BillingAccountTable, link.BillingAccountColumn),
+			sqlgraph.From(entlink.Table, entlink.FieldId, selector),
+			sqlgraph.To(entbillingaccount.Table, entbillingaccount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entlink.BillingAccountTable, entlink.BillingAccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -146,9 +146,9 @@ func (_q *LinkQuery) QueryOffer() *OfferQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(link.Table, link.FieldId, selector),
-			sqlgraph.To(offer.Table, offer.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, link.OfferTable, link.OfferColumn),
+			sqlgraph.From(entlink.Table, entlink.FieldId, selector),
+			sqlgraph.To(entoffer.Table, entoffer.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entlink.OfferTable, entlink.OfferColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -164,7 +164,7 @@ func (_q *LinkQuery) First(ctx context.Context) (*Link, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{link.Label}
+		return nil, &NotFoundError{entlink.Label}
 	}
 	return nodes[0], nil
 }
@@ -186,7 +186,7 @@ func (_q *LinkQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{link.Label}
+		err = &NotFoundError{entlink.Label}
 		return
 	}
 	return ids[0], nil
@@ -213,9 +213,9 @@ func (_q *LinkQuery) Only(ctx context.Context) (*Link, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{link.Label}
+		return nil, &NotFoundError{entlink.Label}
 	default:
-		return nil, &NotSingularError{link.Label}
+		return nil, &NotSingularError{entlink.Label}
 	}
 }
 
@@ -240,9 +240,9 @@ func (_q *LinkQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{link.Label}
+		err = &NotFoundError{entlink.Label}
 	default:
-		err = &NotSingularError{link.Label}
+		err = &NotSingularError{entlink.Label}
 	}
 	return
 }
@@ -281,7 +281,7 @@ func (_q *LinkQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(link.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entlink.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -345,7 +345,7 @@ func (_q *LinkQuery) Clone() *LinkQuery {
 	return &LinkQuery{
 		config:             _q.config,
 		ctx:                _q.ctx.Clone(),
-		order:              append([]link.OrderOption{}, _q.order...),
+		order:              append([]entlink.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Link{}, _q.predicates...),
 		withTenant:         _q.withTenant.Clone(),
@@ -414,14 +414,14 @@ func (_q *LinkQuery) WithOffer(opts ...func(*OfferQuery)) *LinkQuery {
 //	}
 //
 //	client.Link.Query().
-//		GroupBy(link.FieldPayer).
+//		GroupBy(entlink.FieldPayer).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *LinkQuery) GroupBy(field string, fields ...string) *LinkGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &LinkGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = link.Label
+	grbuild.label = entlink.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -436,12 +436,12 @@ func (_q *LinkQuery) GroupBy(field string, fields ...string) *LinkGroupBy {
 //	}
 //
 //	client.Link.Query().
-//		Select(link.FieldPayer).
+//		Select(entlink.FieldPayer).
 //		Scan(ctx, &v)
 func (_q *LinkQuery) Select(fields ...string) *LinkSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &LinkSelect{LinkQuery: _q}
-	sbuild.label = link.Label
+	sbuild.label = entlink.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -463,7 +463,7 @@ func (_q *LinkQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !link.ValidColumn(f) {
+		if !entlink.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -549,7 +549,7 @@ func (_q *LinkQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes [
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -578,7 +578,7 @@ func (_q *LinkQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -607,7 +607,7 @@ func (_q *LinkQuery) loadBillingAccount(ctx context.Context, query *BillingAccou
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(billingaccount.IdIn(ids...))
+	query.Where(entbillingaccount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -636,7 +636,7 @@ func (_q *LinkQuery) loadOffer(ctx context.Context, query *OfferQuery, nodes []*
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(offer.IdIn(ids...))
+	query.Where(entoffer.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -666,7 +666,7 @@ func (_q *LinkQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *LinkQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(link.Table, link.Columns, sqlgraph.NewFieldSpec(link.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entlink.Table, entlink.Columns, sqlgraph.NewFieldSpec(entlink.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -675,23 +675,23 @@ func (_q *LinkQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, link.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entlink.FieldId)
 		for i := range fields {
-			if fields[i] != link.FieldId {
+			if fields[i] != entlink.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(link.FieldTenantId)
+			_spec.Node.AddColumnOnce(entlink.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(link.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entlink.FieldWorkspaceId)
 		}
 		if _q.withBillingAccount != nil {
-			_spec.Node.AddColumnOnce(link.FieldBillingAccountId)
+			_spec.Node.AddColumnOnce(entlink.FieldBillingAccountId)
 		}
 		if _q.withOffer != nil {
-			_spec.Node.AddColumnOnce(link.FieldOfferId)
+			_spec.Node.AddColumnOnce(entlink.FieldOfferId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -719,10 +719,10 @@ func (_q *LinkQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *LinkQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(link.Table)
+	t1 := builder.Table(entlink.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = link.Columns
+		columns = entlink.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

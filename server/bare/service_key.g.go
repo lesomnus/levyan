@@ -9,7 +9,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	servicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entServiceKey "github.com/lesomnus/levyan/internal/ent/servicekey"
 )
 
 type ServiceKeyServiceServer struct {
@@ -57,7 +60,7 @@ func ServiceKeyNarrow(ctx context.Context, scope Scope, p predicate.ServiceKey) 
 	ps := make([]predicate.ServiceKey, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, servicekey.DateErasedIsNil())
+	ps = append(ps, entServiceKey.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func ServiceKeyNarrow(ctx context.Context, scope Scope, p predicate.ServiceKey) 
 	case 1:
 		return ps[0], nil
 	default:
-		return servicekey.And(ps...), nil
+		return entServiceKey.And(ps...), nil
 	}
 }
 
@@ -277,35 +280,35 @@ func (s ServiceKeyServiceServer) Get(ctx context.Context, req *levyan.ServiceKey
 }
 
 func selectServiceKeyKey(q *ent.ServiceKeyQuery) {
-	q.Select(servicekey.FieldId)
+	q.Select(entServiceKey.FieldId)
 }
 
 func ServiceKeySelectedFields(m *levyan.ServiceKeySelect) []string {
 	if m.GetAll() {
-		return servicekey.Columns
+		return entServiceKey.Columns
 	}
 
-	vs := make([]string, 0, len(servicekey.Columns))
+	vs := make([]string, 0, len(entServiceKey.Columns))
 	{
-		vs = append(vs, servicekey.FieldId)
+		vs = append(vs, entServiceKey.FieldId)
 	}
 	if m.GetAlias() {
-		vs = append(vs, servicekey.FieldAlias)
+		vs = append(vs, entServiceKey.FieldAlias)
 	}
 	if m.GetDesc() {
-		vs = append(vs, servicekey.FieldDesc)
+		vs = append(vs, entServiceKey.FieldDesc)
 	}
 	if m.GetSecret() {
-		vs = append(vs, servicekey.FieldSecret)
+		vs = append(vs, entServiceKey.FieldSecret)
 	}
 	if m.GetDateExpired() {
-		vs = append(vs, servicekey.FieldDateExpired)
+		vs = append(vs, entServiceKey.FieldDateExpired)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, servicekey.FieldDateErased)
+		vs = append(vs, entServiceKey.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, servicekey.FieldDateCreated)
+		vs = append(vs, entServiceKey.FieldDateCreated)
 	}
 
 	return vs
@@ -397,7 +400,7 @@ func ServiceKeyGetKey(ctx context.Context, db *ent.Client, ref *levyan.ServiceKe
 var serviceKeyOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_service_key_proto, "ServiceKey")
 
 var serviceKeyPatchColumns = entpatch.Columns{
-	1: servicekey.FieldId, 2: servicekey.TenantColumn, 4: servicekey.FieldAlias, 6: servicekey.FieldDesc, 8: servicekey.FieldSecret, 9: servicekey.FieldDateExpired, 14: servicekey.FieldDateErased, 15: servicekey.FieldDateCreated}
+	1: entServiceKey.FieldId, 2: entServiceKey.TenantColumn, 4: entServiceKey.FieldAlias, 6: entServiceKey.FieldDesc, 8: entServiceKey.FieldSecret, 9: entServiceKey.FieldDateExpired, 14: entServiceKey.FieldDateErased, 15: entServiceKey.FieldDateCreated}
 
 func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceKeyRef, doc *patchpb.Patch, by string) (*levyan.ServiceKey, error) {
 	plan := &ormpatch.Plan{Entity: serviceKeyOrmEntity}
@@ -443,7 +446,7 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 	}
 	at := &levyan.ServiceKeyRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, servicekey.IdEQ(k))
+	p, err := s.narrow(ctx, entServiceKey.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -563,7 +566,7 @@ func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceK
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.ServiceKey.Query().Where(p).Select(servicekey.FieldId).Only(ctx)
+			v, err = st.Db.ServiceKey.Query().Where(p).Select(entServiceKey.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -576,7 +579,7 @@ func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceK
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = servicekey.And(p, servicekey.IdEQ(v.Id))
+		p = entServiceKey.And(p, entServiceKey.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -620,7 +623,7 @@ func ServiceKeyPick(req *levyan.ServiceKeyRef) (predicate.ServiceKey, error) {
 		return nil, err
 	}
 
-	return servicekey.And(servicekey.DateErasedIsNil(), p), nil
+	return entServiceKey.And(entServiceKey.DateErasedIsNil(), p), nil
 }
 
 func pickServiceKey(req *levyan.ServiceKeyRef) (predicate.ServiceKey, error) {
@@ -629,20 +632,20 @@ func pickServiceKey(req *levyan.ServiceKeyRef) (predicate.ServiceKey, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return servicekey.IdEQ(v), nil
+			return entServiceKey.IdEQ(v), nil
 		}
 	case levyan.ServiceKeyRef_Secret_case:
-		return servicekey.SecretEQ(req.GetSecret()), nil
+		return entServiceKey.SecretEQ(req.GetSecret()), nil
 	case levyan.ServiceKeyRef_Slug_case:
 		k := req.GetSlug()
 		ps := make([]predicate.ServiceKey, 0, 2)
-		ps = append(ps, servicekey.AliasEQ(k.GetAlias()))
+		ps = append(ps, entServiceKey.AliasEQ(k.GetAlias()))
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "slug.tenant: %s", err)
 		} else {
-			ps = append(ps, servicekey.HasTenantWith(p))
+			ps = append(ps, entServiceKey.HasTenantWith(p))
 		}
-		return servicekey.And(ps...), nil
+		return entServiceKey.And(ps...), nil
 	case levyan.ServiceKeyRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: ServiceKey")
 	default:

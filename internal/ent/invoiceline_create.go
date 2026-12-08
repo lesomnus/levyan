@@ -9,11 +9,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/invoiceline"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entinvoiceline "github.com/lesomnus/levyan/internal/ent/invoiceline"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -245,11 +245,11 @@ func (_c *InvoiceLineCreate) sqlSave(ctx context.Context) (*InvoiceLine, error) 
 func (_c *InvoiceLineCreate) createSpec() (*InvoiceLine, *sqlgraph.CreateSpec) {
 	var (
 		_node = &InvoiceLine{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(invoiceline.Table, sqlgraph.NewFieldSpec(invoiceline.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entinvoiceline.Table, sqlgraph.NewFieldSpec(entinvoiceline.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &InvoiceLine{config: _c.config}
-		_spec.Returning = invoiceline.Columns
+		_spec.Returning = entinvoiceline.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -264,38 +264,38 @@ func (_c *InvoiceLineCreate) createSpec() (*InvoiceLine, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Label(); ok {
-		_spec.SetField(invoiceline.FieldLabel, field.TypeString, value)
+		_spec.SetField(entinvoiceline.FieldLabel, field.TypeString, value)
 		_node.Label = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(invoiceline.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entinvoiceline.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(invoiceline.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entinvoiceline.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(invoiceline.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinvoiceline.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(invoiceline.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entinvoiceline.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Total(); ok {
-		_spec.SetField(invoiceline.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entinvoiceline.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoiceline.TenantTable,
-			Columns: []string{invoiceline.TenantColumn},
+			Table:   entinvoiceline.TenantTable,
+			Columns: []string{entinvoiceline.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -308,11 +308,11 @@ func (_c *InvoiceLineCreate) createSpec() (*InvoiceLine, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoiceline.WorkspaceTable,
-			Columns: []string{invoiceline.WorkspaceColumn},
+			Table:   entinvoiceline.WorkspaceTable,
+			Columns: []string{entinvoiceline.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -325,11 +325,11 @@ func (_c *InvoiceLineCreate) createSpec() (*InvoiceLine, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoiceline.InvoiceTable,
-			Columns: []string{invoiceline.InvoiceColumn},
+			Table:   entinvoiceline.InvoiceTable,
+			Columns: []string{entinvoiceline.InvoiceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -342,11 +342,11 @@ func (_c *InvoiceLineCreate) createSpec() (*InvoiceLine, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoiceline.StatementTable,
-			Columns: []string{invoiceline.StatementColumn},
+			Table:   entinvoiceline.StatementTable,
+			Columns: []string{entinvoiceline.StatementColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(statement.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entstatement.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

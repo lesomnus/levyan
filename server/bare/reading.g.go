@@ -8,7 +8,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	reading "github.com/lesomnus/levyan/internal/ent/reading"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -18,6 +17,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entReading "github.com/lesomnus/levyan/internal/ent/reading"
 )
 
 type ReadingServiceServer struct {
@@ -53,7 +56,7 @@ func ReadingNarrow(ctx context.Context, scope Scope, p predicate.Reading) (predi
 	ps := make([]predicate.Reading, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, reading.DateErasedIsNil())
+	ps = append(ps, entReading.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -73,7 +76,7 @@ func ReadingNarrow(ctx context.Context, scope Scope, p predicate.Reading) (predi
 	case 1:
 		return ps[0], nil
 	default:
-		return reading.And(ps...), nil
+		return entReading.And(ps...), nil
 	}
 }
 
@@ -446,32 +449,32 @@ func (s ReadingServiceServer) Get(ctx context.Context, req *levyan.ReadingGetReq
 }
 
 func selectReadingKey(q *ent.ReadingQuery) {
-	q.Select(reading.FieldId)
+	q.Select(entReading.FieldId)
 }
 
 func ReadingSelectedFields(m *levyan.ReadingSelect) []string {
 	if m.GetAll() {
-		return reading.Columns
+		return entReading.Columns
 	}
 
-	vs := make([]string, 0, len(reading.Columns))
+	vs := make([]string, 0, len(entReading.Columns))
 	{
-		vs = append(vs, reading.FieldId)
+		vs = append(vs, entReading.FieldId)
 	}
 	if m.GetDateMeasured() {
-		vs = append(vs, reading.FieldDateMeasured)
+		vs = append(vs, entReading.FieldDateMeasured)
 	}
 	if m.GetValue() {
-		vs = append(vs, reading.FieldValue)
+		vs = append(vs, entReading.FieldValue)
 	}
 	if m.GetLate() {
-		vs = append(vs, reading.FieldLate)
+		vs = append(vs, entReading.FieldLate)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, reading.FieldDateErased)
+		vs = append(vs, entReading.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, reading.FieldDateCreated)
+		vs = append(vs, entReading.FieldDateCreated)
 	}
 
 	return vs
@@ -558,7 +561,7 @@ func ReadingPick(req *levyan.ReadingRef) (predicate.Reading, error) {
 		return nil, err
 	}
 
-	return reading.And(reading.DateErasedIsNil(), p), nil
+	return entReading.And(entReading.DateErasedIsNil(), p), nil
 }
 
 func pickReading(req *levyan.ReadingRef) (predicate.Reading, error) {
@@ -567,7 +570,7 @@ func pickReading(req *levyan.ReadingRef) (predicate.Reading, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return reading.IdEQ(v), nil
+			return entReading.IdEQ(v), nil
 		}
 	case levyan.ReadingRef_Measured_case:
 		k := req.GetMeasured()
@@ -575,20 +578,20 @@ func pickReading(req *levyan.ReadingRef) (predicate.Reading, error) {
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "measured.tenant: %s", err)
 		} else {
-			ps = append(ps, reading.HasTenantWith(p))
+			ps = append(ps, entReading.HasTenantWith(p))
 		}
 		if p, err := WorkspacePick(k.GetWorkspace()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "measured.workspace: %s", err)
 		} else {
-			ps = append(ps, reading.HasWorkspaceWith(p))
+			ps = append(ps, entReading.HasWorkspaceWith(p))
 		}
 		if p, err := MeterPick(k.GetMeter()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "measured.meter: %s", err)
 		} else {
-			ps = append(ps, reading.HasMeterWith(p))
+			ps = append(ps, entReading.HasMeterWith(p))
 		}
-		ps = append(ps, reading.DateMeasuredEQ(k.GetDateMeasured().AsTime()))
-		return reading.And(ps...), nil
+		ps = append(ps, entReading.DateMeasuredEQ(k.GetDateMeasured().AsTime()))
+		return entReading.And(ps...), nil
 	case levyan.ReadingRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Reading")
 	default:

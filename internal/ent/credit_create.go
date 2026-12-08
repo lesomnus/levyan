@@ -9,13 +9,13 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/credit"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcredit "github.com/lesomnus/levyan/internal/ent/credit"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -265,7 +265,7 @@ func (_c *CreditCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *CreditCreate) defaults() {
 	if _, ok := _c.mutation.Reason(); !ok {
-		v := credit.DefaultReason
+		v := entcredit.DefaultReason
 		_c.mutation.SetReason(v)
 	}
 }
@@ -323,11 +323,11 @@ func (_c *CreditCreate) sqlSave(ctx context.Context) (*Credit, error) {
 func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Credit{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(credit.Table, sqlgraph.NewFieldSpec(credit.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcredit.Table, sqlgraph.NewFieldSpec(entcredit.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Credit{config: _c.config}
-		_spec.Returning = credit.Columns
+		_spec.Returning = entcredit.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -342,46 +342,46 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Amount(); ok {
-		_spec.SetField(credit.FieldAmount, field.TypeInt64, value)
+		_spec.SetField(entcredit.FieldAmount, field.TypeInt64, value)
 		_node.Amount = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(credit.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entcredit.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(credit.FieldKind, field.TypeInt32, value)
+		_spec.SetField(entcredit.FieldKind, field.TypeInt32, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(credit.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcredit.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(credit.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcredit.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Lot(); ok {
-		_spec.SetField(credit.FieldLot, field.TypeUuid, value)
+		_spec.SetField(entcredit.FieldLot, field.TypeUuid, value)
 		_node.Lot = &value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(credit.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entcredit.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = &value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(credit.FieldReason, field.TypeString, value)
+		_spec.SetField(entcredit.FieldReason, field.TypeString, value)
 		_node.Reason = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   credit.TenantTable,
-			Columns: []string{credit.TenantColumn},
+			Table:   entcredit.TenantTable,
+			Columns: []string{entcredit.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -394,11 +394,11 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   credit.BillingAccountTable,
-			Columns: []string{credit.BillingAccountColumn},
+			Table:   entcredit.BillingAccountTable,
+			Columns: []string{entcredit.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -411,11 +411,11 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   credit.InvoiceTable,
-			Columns: []string{credit.InvoiceColumn},
+			Table:   entcredit.InvoiceTable,
+			Columns: []string{entcredit.InvoiceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -428,11 +428,11 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   credit.CreditNoteTable,
-			Columns: []string{credit.CreditNoteColumn},
+			Table:   entcredit.CreditNoteTable,
+			Columns: []string{entcredit.CreditNoteColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(creditnote.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcreditnote.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -445,11 +445,11 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   credit.WorkspaceTable,
-			Columns: []string{credit.WorkspaceColumn},
+			Table:   entcredit.WorkspaceTable,
+			Columns: []string{entcredit.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -462,11 +462,11 @@ func (_c *CreditCreate) createSpec() (*Credit, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   credit.OperatorTable,
-			Columns: []string{credit.OperatorColumn},
+			Table:   entcredit.OperatorTable,
+			Columns: []string{entcredit.OperatorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

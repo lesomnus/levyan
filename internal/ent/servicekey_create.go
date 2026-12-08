@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/servicekey"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entservicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -186,11 +186,11 @@ func (_c *ServiceKeyCreate) sqlSave(ctx context.Context) (*ServiceKey, error) {
 func (_c *ServiceKeyCreate) createSpec() (*ServiceKey, *sqlgraph.CreateSpec) {
 	var (
 		_node = &ServiceKey{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(servicekey.Table, sqlgraph.NewFieldSpec(servicekey.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entservicekey.Table, sqlgraph.NewFieldSpec(entservicekey.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &ServiceKey{config: _c.config}
-		_spec.Returning = servicekey.Columns
+		_spec.Returning = entservicekey.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -205,38 +205,38 @@ func (_c *ServiceKeyCreate) createSpec() (*ServiceKey, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Alias(); ok {
-		_spec.SetField(servicekey.FieldAlias, field.TypeString, value)
+		_spec.SetField(entservicekey.FieldAlias, field.TypeString, value)
 		_node.Alias = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(servicekey.FieldDesc, field.TypeString, value)
+		_spec.SetField(entservicekey.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Secret(); ok {
-		_spec.SetField(servicekey.FieldSecret, field.TypeBytes, value)
+		_spec.SetField(entservicekey.FieldSecret, field.TypeBytes, value)
 		_node.Secret = value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(servicekey.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entservicekey.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = &value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entservicekey.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(servicekey.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entservicekey.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   servicekey.TenantTable,
-			Columns: []string{servicekey.TenantColumn},
+			Table:   entservicekey.TenantTable,
+			Columns: []string{entservicekey.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

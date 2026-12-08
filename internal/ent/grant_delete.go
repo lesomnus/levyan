@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/grant"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entgrant "github.com/lesomnus/levyan/internal/ent/grant"
 )
 
 // GrantDelete is the builder for deleting a Grant entity.
@@ -40,7 +41,7 @@ func (_d *GrantDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *GrantDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(grant.Table, sqlgraph.NewFieldSpec(grant.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entgrant.Table, sqlgraph.NewFieldSpec(entgrant.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *GrantDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{grant.Label}
+		return &NotFoundError{entgrant.Label}
 	default:
 		return nil
 	}

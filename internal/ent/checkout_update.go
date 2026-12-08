@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/checkout"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -187,7 +187,7 @@ func (_u *CheckoutUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(checkout.Table, checkout.Columns, sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcheckout.Table, entcheckout.Columns, sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -196,50 +196,50 @@ func (_u *CheckoutUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(checkout.FieldState, field.TypeInt32, value)
+		_spec.SetField(entcheckout.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldState); ok {
-		_spec.SetField(checkout.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldState); ok {
+		_spec.SetField(entcheckout.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(checkout.FieldState, field.TypeInt32, value)
+		_spec.AddField(entcheckout.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateDone(); ok {
-		_spec.SetField(checkout.FieldDateDone, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateDone, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldDateDone); ok {
-		_spec.SetField(checkout.FieldDateDone, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldDateDone); ok {
+		_spec.SetField(entcheckout.FieldDateDone, field.TypeTime, e)
 	}
 	if _u.mutation.DateDoneCleared() {
-		_spec.ClearField(checkout.FieldDateDone, field.TypeTime)
+		_spec.ClearField(entcheckout.FieldDateDone, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(checkout.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldDateUpdated); ok {
-		_spec.SetField(checkout.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldDateUpdated); ok {
+		_spec.SetField(entcheckout.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(checkout.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldDateErased); ok {
-		_spec.SetField(checkout.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldDateErased); ok {
+		_spec.SetField(entcheckout.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(checkout.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcheckout.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(checkout.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcheckout.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.SubscriptionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   checkout.SubscriptionTable,
-			Columns: []string{checkout.SubscriptionColumn},
+			Table:   entcheckout.SubscriptionTable,
+			Columns: []string{entcheckout.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -248,11 +248,11 @@ func (_u *CheckoutUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   checkout.SubscriptionTable,
-			Columns: []string{checkout.SubscriptionColumn},
+			Table:   entcheckout.SubscriptionTable,
+			Columns: []string{entcheckout.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -263,7 +263,7 @@ func (_u *CheckoutUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{checkout.Label}
+			err = &NotFoundError{entcheckout.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -451,7 +451,7 @@ func (_u *CheckoutUpdateOne) sqlSave(ctx context.Context) (_node *Checkout, err 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(checkout.Table, checkout.Columns, sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcheckout.Table, entcheckout.Columns, sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Checkout.id" for update`)}
@@ -459,12 +459,12 @@ func (_u *CheckoutUpdateOne) sqlSave(ctx context.Context) (_node *Checkout, err 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, checkout.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcheckout.FieldId)
 		for _, f := range fields {
-			if !checkout.ValidColumn(f) {
+			if !entcheckout.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != checkout.FieldId {
+			if f != entcheckout.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -477,50 +477,50 @@ func (_u *CheckoutUpdateOne) sqlSave(ctx context.Context) (_node *Checkout, err 
 		}
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(checkout.FieldState, field.TypeInt32, value)
+		_spec.SetField(entcheckout.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldState); ok {
-		_spec.SetField(checkout.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldState); ok {
+		_spec.SetField(entcheckout.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(checkout.FieldState, field.TypeInt32, value)
+		_spec.AddField(entcheckout.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateDone(); ok {
-		_spec.SetField(checkout.FieldDateDone, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateDone, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldDateDone); ok {
-		_spec.SetField(checkout.FieldDateDone, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldDateDone); ok {
+		_spec.SetField(entcheckout.FieldDateDone, field.TypeTime, e)
 	}
 	if _u.mutation.DateDoneCleared() {
-		_spec.ClearField(checkout.FieldDateDone, field.TypeTime)
+		_spec.ClearField(entcheckout.FieldDateDone, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(checkout.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldDateUpdated); ok {
-		_spec.SetField(checkout.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldDateUpdated); ok {
+		_spec.SetField(entcheckout.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(checkout.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkout.FieldDateErased); ok {
-		_spec.SetField(checkout.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckout.FieldDateErased); ok {
+		_spec.SetField(entcheckout.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(checkout.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcheckout.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(checkout.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcheckout.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.SubscriptionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   checkout.SubscriptionTable,
-			Columns: []string{checkout.SubscriptionColumn},
+			Table:   entcheckout.SubscriptionTable,
+			Columns: []string{entcheckout.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -529,11 +529,11 @@ func (_u *CheckoutUpdateOne) sqlSave(ctx context.Context) (_node *Checkout, err 
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   checkout.SubscriptionTable,
-			Columns: []string{checkout.SubscriptionColumn},
+			Table:   entcheckout.SubscriptionTable,
+			Columns: []string{entcheckout.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -547,7 +547,7 @@ func (_u *CheckoutUpdateOne) sqlSave(ctx context.Context) (_node *Checkout, err 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{checkout.Label}
+			err = &NotFoundError{entcheckout.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

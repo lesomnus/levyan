@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/departure"
+	entdeparture "github.com/lesomnus/levyan/internal/ent/departure"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -196,11 +196,11 @@ func (_c *DepartureCreate) sqlSave(ctx context.Context) (*Departure, error) {
 func (_c *DepartureCreate) createSpec() (*Departure, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Departure{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(departure.Table, sqlgraph.NewFieldSpec(departure.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entdeparture.Table, sqlgraph.NewFieldSpec(entdeparture.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Departure{config: _c.config}
-		_spec.Returning = departure.Columns
+		_spec.Returning = entdeparture.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -215,35 +215,35 @@ func (_c *DepartureCreate) createSpec() (*Departure, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Account(); ok {
-		_spec.SetField(departure.FieldAccount, field.TypeUuid, value)
+		_spec.SetField(entdeparture.FieldAccount, field.TypeUuid, value)
 		_node.Account = value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(departure.FieldReason, field.TypeInt32, value)
+		_spec.SetField(entdeparture.FieldReason, field.TypeInt32, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.DateHeard(); ok {
-		_spec.SetField(departure.FieldDateHeard, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateHeard, field.TypeTime, value)
 		_node.DateHeard = value
 	}
 	if value, ok := _c.mutation.DateSettled(); ok {
-		_spec.SetField(departure.FieldDateSettled, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateSettled, field.TypeTime, value)
 		_node.DateSettled = &value
 	}
 	if value, ok := _c.mutation.DateBack(); ok {
-		_spec.SetField(departure.FieldDateBack, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateBack, field.TypeTime, value)
 		_node.DateBack = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(departure.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(departure.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(departure.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec

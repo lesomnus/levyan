@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/finding"
-	"github.com/lesomnus/levyan/internal/ent/operator"
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type FindingQuery struct {
 	config
 	ctx            *QueryContext
-	order          []finding.OrderOption
+	order          []entfinding.OrderOption
 	inters         []Interceptor
 	predicates     []predicate.Finding
 	withProduct    *TenantQuery
@@ -59,7 +59,7 @@ func (_q *FindingQuery) Unique(unique bool) *FindingQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *FindingQuery) Order(o ...finding.OrderOption) *FindingQuery {
+func (_q *FindingQuery) Order(o ...entfinding.OrderOption) *FindingQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *FindingQuery) QueryProduct() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(finding.Table, finding.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, finding.ProductTable, finding.ProductColumn),
+			sqlgraph.From(entfinding.Table, entfinding.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entfinding.ProductTable, entfinding.ProductColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *FindingQuery) QueryAcceptedBy() *OperatorQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(finding.Table, finding.FieldId, selector),
-			sqlgraph.To(operator.Table, operator.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, finding.AcceptedByTable, finding.AcceptedByColumn),
+			sqlgraph.From(entfinding.Table, entfinding.FieldId, selector),
+			sqlgraph.To(entoperator.Table, entoperator.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entfinding.AcceptedByTable, entfinding.AcceptedByColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *FindingQuery) First(ctx context.Context) (*Finding, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{finding.Label}
+		return nil, &NotFoundError{entfinding.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *FindingQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{finding.Label}
+		err = &NotFoundError{entfinding.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *FindingQuery) Only(ctx context.Context) (*Finding, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{finding.Label}
+		return nil, &NotFoundError{entfinding.Label}
 	default:
-		return nil, &NotSingularError{finding.Label}
+		return nil, &NotSingularError{entfinding.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *FindingQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{finding.Label}
+		err = &NotFoundError{entfinding.Label}
 	default:
-		err = &NotSingularError{finding.Label}
+		err = &NotSingularError{entfinding.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *FindingQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(finding.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entfinding.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *FindingQuery) Clone() *FindingQuery {
 	return &FindingQuery{
 		config:         _q.config,
 		ctx:            _q.ctx.Clone(),
-		order:          append([]finding.OrderOption{}, _q.order...),
+		order:          append([]entfinding.OrderOption{}, _q.order...),
 		inters:         append([]Interceptor{}, _q.inters...),
 		predicates:     append([]predicate.Finding{}, _q.predicates...),
 		withProduct:    _q.withProduct.Clone(),
@@ -342,14 +342,14 @@ func (_q *FindingQuery) WithAcceptedBy(opts ...func(*OperatorQuery)) *FindingQue
 //	}
 //
 //	client.Finding.Query().
-//		GroupBy(finding.FieldKind).
+//		GroupBy(entfinding.FieldKind).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *FindingQuery) GroupBy(field string, fields ...string) *FindingGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &FindingGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = finding.Label
+	grbuild.label = entfinding.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *FindingQuery) GroupBy(field string, fields ...string) *FindingGroupBy 
 //	}
 //
 //	client.Finding.Query().
-//		Select(finding.FieldKind).
+//		Select(entfinding.FieldKind).
 //		Scan(ctx, &v)
 func (_q *FindingQuery) Select(fields ...string) *FindingSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &FindingSelect{FindingQuery: _q}
-	sbuild.label = finding.Label
+	sbuild.label = entfinding.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *FindingQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !finding.ValidColumn(f) {
+		if !entfinding.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *FindingQuery) loadProduct(ctx context.Context, query *TenantQuery, nod
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *FindingQuery) loadAcceptedBy(ctx context.Context, query *OperatorQuery
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(operator.IdIn(ids...))
+	query.Where(entoperator.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *FindingQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *FindingQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(finding.Table, finding.Columns, sqlgraph.NewFieldSpec(finding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entfinding.Table, entfinding.Columns, sqlgraph.NewFieldSpec(entfinding.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *FindingQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, finding.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entfinding.FieldId)
 		for i := range fields {
-			if fields[i] != finding.FieldId {
+			if fields[i] != entfinding.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withProduct != nil {
-			_spec.Node.AddColumnOnce(finding.FieldProductId)
+			_spec.Node.AddColumnOnce(entfinding.FieldProductId)
 		}
 		if _q.withAcceptedBy != nil {
-			_spec.Node.AddColumnOnce(finding.FieldAcceptedById)
+			_spec.Node.AddColumnOnce(entfinding.FieldAcceptedById)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *FindingQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *FindingQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(finding.Table)
+	t1 := builder.Table(entfinding.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = finding.Columns
+		columns = entfinding.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

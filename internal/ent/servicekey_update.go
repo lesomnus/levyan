@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/servicekey"
+	entservicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -127,7 +127,7 @@ func (_u *ServiceKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(servicekey.Table, servicekey.Columns, sqlgraph.NewFieldSpec(servicekey.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entservicekey.Table, entservicekey.Columns, sqlgraph.NewFieldSpec(entservicekey.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -136,36 +136,36 @@ func (_u *ServiceKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if value, ok := _u.mutation.Alias(); ok {
-		_spec.SetField(servicekey.FieldAlias, field.TypeString, value)
+		_spec.SetField(entservicekey.FieldAlias, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(servicekey.FieldAlias); ok {
-		_spec.SetField(servicekey.FieldAlias, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entservicekey.FieldAlias); ok {
+		_spec.SetField(entservicekey.FieldAlias, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(servicekey.FieldDesc, field.TypeString, value)
+		_spec.SetField(entservicekey.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(servicekey.FieldDesc); ok {
-		_spec.SetField(servicekey.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entservicekey.FieldDesc); ok {
+		_spec.SetField(entservicekey.FieldDesc, field.TypeString, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(servicekey.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entservicekey.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entservicekey.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(servicekey.FieldDateErased); ok {
-		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entservicekey.FieldDateErased); ok {
+		_spec.SetField(entservicekey.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(servicekey.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entservicekey.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(servicekey.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entservicekey.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{servicekey.Label}
+			err = &NotFoundError{entservicekey.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -295,7 +295,7 @@ func (_u *ServiceKeyUpdateOne) sqlSave(ctx context.Context) (_node *ServiceKey, 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(servicekey.Table, servicekey.Columns, sqlgraph.NewFieldSpec(servicekey.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entservicekey.Table, entservicekey.Columns, sqlgraph.NewFieldSpec(entservicekey.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "ServiceKey.id" for update`)}
@@ -303,12 +303,12 @@ func (_u *ServiceKeyUpdateOne) sqlSave(ctx context.Context) (_node *ServiceKey, 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, servicekey.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entservicekey.FieldId)
 		for _, f := range fields {
-			if !servicekey.ValidColumn(f) {
+			if !entservicekey.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != servicekey.FieldId {
+			if f != entservicekey.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -321,31 +321,31 @@ func (_u *ServiceKeyUpdateOne) sqlSave(ctx context.Context) (_node *ServiceKey, 
 		}
 	}
 	if value, ok := _u.mutation.Alias(); ok {
-		_spec.SetField(servicekey.FieldAlias, field.TypeString, value)
+		_spec.SetField(entservicekey.FieldAlias, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(servicekey.FieldAlias); ok {
-		_spec.SetField(servicekey.FieldAlias, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entservicekey.FieldAlias); ok {
+		_spec.SetField(entservicekey.FieldAlias, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(servicekey.FieldDesc, field.TypeString, value)
+		_spec.SetField(entservicekey.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(servicekey.FieldDesc); ok {
-		_spec.SetField(servicekey.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entservicekey.FieldDesc); ok {
+		_spec.SetField(entservicekey.FieldDesc, field.TypeString, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(servicekey.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entservicekey.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entservicekey.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(servicekey.FieldDateErased); ok {
-		_spec.SetField(servicekey.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entservicekey.FieldDateErased); ok {
+		_spec.SetField(entservicekey.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(servicekey.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entservicekey.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(servicekey.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entservicekey.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ServiceKey{config: _u.config}
@@ -353,7 +353,7 @@ func (_u *ServiceKeyUpdateOne) sqlSave(ctx context.Context) (_node *ServiceKey, 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{servicekey.Label}
+			err = &NotFoundError{entservicekey.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type CheckoutQuery struct {
 	config
 	ctx                *QueryContext
-	order              []checkout.OrderOption
+	order              []entcheckout.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Checkout
 	withBillingAccount *BillingAccountQuery
@@ -59,7 +59,7 @@ func (_q *CheckoutQuery) Unique(unique bool) *CheckoutQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *CheckoutQuery) Order(o ...checkout.OrderOption) *CheckoutQuery {
+func (_q *CheckoutQuery) Order(o ...entcheckout.OrderOption) *CheckoutQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *CheckoutQuery) QueryBillingAccount() *BillingAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(checkout.Table, checkout.FieldId, selector),
-			sqlgraph.To(billingaccount.Table, billingaccount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, checkout.BillingAccountTable, checkout.BillingAccountColumn),
+			sqlgraph.From(entcheckout.Table, entcheckout.FieldId, selector),
+			sqlgraph.To(entbillingaccount.Table, entbillingaccount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcheckout.BillingAccountTable, entcheckout.BillingAccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *CheckoutQuery) QuerySubscription() *SubscriptionQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(checkout.Table, checkout.FieldId, selector),
-			sqlgraph.To(subscription.Table, subscription.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, checkout.SubscriptionTable, checkout.SubscriptionColumn),
+			sqlgraph.From(entcheckout.Table, entcheckout.FieldId, selector),
+			sqlgraph.To(entsubscription.Table, entsubscription.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcheckout.SubscriptionTable, entcheckout.SubscriptionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *CheckoutQuery) First(ctx context.Context) (*Checkout, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{checkout.Label}
+		return nil, &NotFoundError{entcheckout.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *CheckoutQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) 
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{checkout.Label}
+		err = &NotFoundError{entcheckout.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *CheckoutQuery) Only(ctx context.Context) (*Checkout, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{checkout.Label}
+		return nil, &NotFoundError{entcheckout.Label}
 	default:
-		return nil, &NotSingularError{checkout.Label}
+		return nil, &NotSingularError{entcheckout.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *CheckoutQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{checkout.Label}
+		err = &NotFoundError{entcheckout.Label}
 	default:
-		err = &NotSingularError{checkout.Label}
+		err = &NotSingularError{entcheckout.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *CheckoutQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(checkout.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entcheckout.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *CheckoutQuery) Clone() *CheckoutQuery {
 	return &CheckoutQuery{
 		config:             _q.config,
 		ctx:                _q.ctx.Clone(),
-		order:              append([]checkout.OrderOption{}, _q.order...),
+		order:              append([]entcheckout.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Checkout{}, _q.predicates...),
 		withBillingAccount: _q.withBillingAccount.Clone(),
@@ -342,14 +342,14 @@ func (_q *CheckoutQuery) WithSubscription(opts ...func(*SubscriptionQuery)) *Che
 //	}
 //
 //	client.Checkout.Query().
-//		GroupBy(checkout.FieldAccount).
+//		GroupBy(entcheckout.FieldAccount).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *CheckoutQuery) GroupBy(field string, fields ...string) *CheckoutGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &CheckoutGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = checkout.Label
+	grbuild.label = entcheckout.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *CheckoutQuery) GroupBy(field string, fields ...string) *CheckoutGroupB
 //	}
 //
 //	client.Checkout.Query().
-//		Select(checkout.FieldAccount).
+//		Select(entcheckout.FieldAccount).
 //		Scan(ctx, &v)
 func (_q *CheckoutQuery) Select(fields ...string) *CheckoutSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &CheckoutSelect{CheckoutQuery: _q}
-	sbuild.label = checkout.Label
+	sbuild.label = entcheckout.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *CheckoutQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !checkout.ValidColumn(f) {
+		if !entcheckout.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *CheckoutQuery) loadBillingAccount(ctx context.Context, query *BillingA
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(billingaccount.IdIn(ids...))
+	query.Where(entbillingaccount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *CheckoutQuery) loadSubscription(ctx context.Context, query *Subscripti
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(subscription.IdIn(ids...))
+	query.Where(entsubscription.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *CheckoutQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *CheckoutQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(checkout.Table, checkout.Columns, sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entcheckout.Table, entcheckout.Columns, sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *CheckoutQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, checkout.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcheckout.FieldId)
 		for i := range fields {
-			if fields[i] != checkout.FieldId {
+			if fields[i] != entcheckout.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withBillingAccount != nil {
-			_spec.Node.AddColumnOnce(checkout.FieldBillingAccountId)
+			_spec.Node.AddColumnOnce(entcheckout.FieldBillingAccountId)
 		}
 		if _q.withSubscription != nil {
-			_spec.Node.AddColumnOnce(checkout.FieldSubscriptionId)
+			_spec.Node.AddColumnOnce(entcheckout.FieldSubscriptionId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *CheckoutQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *CheckoutQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(checkout.Table)
+	t1 := builder.Table(entcheckout.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = checkout.Columns
+		columns = entcheckout.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

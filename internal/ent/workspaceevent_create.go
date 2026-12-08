@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
-	"github.com/lesomnus/levyan/internal/ent/workspaceevent"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
+	entworkspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -200,11 +200,11 @@ func (_c *WorkspaceEventCreate) sqlSave(ctx context.Context) (*WorkspaceEvent, e
 func (_c *WorkspaceEventCreate) createSpec() (*WorkspaceEvent, *sqlgraph.CreateSpec) {
 	var (
 		_node = &WorkspaceEvent{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(workspaceevent.Table, sqlgraph.NewFieldSpec(workspaceevent.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entworkspaceevent.Table, sqlgraph.NewFieldSpec(entworkspaceevent.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &WorkspaceEvent{config: _c.config}
-		_spec.Returning = workspaceevent.Columns
+		_spec.Returning = entworkspaceevent.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -219,34 +219,34 @@ func (_c *WorkspaceEventCreate) createSpec() (*WorkspaceEvent, *sqlgraph.CreateS
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(workspaceevent.FieldKind, field.TypeInt32, value)
+		_spec.SetField(entworkspaceevent.FieldKind, field.TypeInt32, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.DateOccurred(); ok {
-		_spec.SetField(workspaceevent.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entworkspaceevent.FieldDateOccurred, field.TypeTime, value)
 		_node.DateOccurred = value
 	}
 	if value, ok := _c.mutation.DateLateThrough(); ok {
-		_spec.SetField(workspaceevent.FieldDateLateThrough, field.TypeTime, value)
+		_spec.SetField(entworkspaceevent.FieldDateLateThrough, field.TypeTime, value)
 		_node.DateLateThrough = &value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(workspaceevent.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkspaceevent.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(workspaceevent.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entworkspaceevent.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workspaceevent.TenantTable,
-			Columns: []string{workspaceevent.TenantColumn},
+			Table:   entworkspaceevent.TenantTable,
+			Columns: []string{entworkspaceevent.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -259,11 +259,11 @@ func (_c *WorkspaceEventCreate) createSpec() (*WorkspaceEvent, *sqlgraph.CreateS
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workspaceevent.WorkspaceTable,
-			Columns: []string{workspaceevent.WorkspaceColumn},
+			Table:   entworkspaceevent.WorkspaceTable,
+			Columns: []string{entworkspaceevent.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

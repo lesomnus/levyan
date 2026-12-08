@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	meter "github.com/lesomnus/levyan/internal/ent/meter"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entMeter "github.com/lesomnus/levyan/internal/ent/meter"
 )
 
 type MeterServiceServer struct {
@@ -57,7 +60,7 @@ func MeterNarrow(ctx context.Context, scope Scope, p predicate.Meter) (predicate
 	ps := make([]predicate.Meter, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, meter.DateErasedIsNil())
+	ps = append(ps, entMeter.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func MeterNarrow(ctx context.Context, scope Scope, p predicate.Meter) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return meter.And(ps...), nil
+		return entMeter.And(ps...), nil
 	}
 }
 
@@ -279,47 +282,47 @@ func (s MeterServiceServer) Get(ctx context.Context, req *levyan.MeterGetRequest
 }
 
 func selectMeterKey(q *ent.MeterQuery) {
-	q.Select(meter.FieldId)
+	q.Select(entMeter.FieldId)
 }
 
 func MeterSelectedFields(m *levyan.MeterSelect) []string {
 	if m.GetAll() {
-		return meter.Columns
+		return entMeter.Columns
 	}
 
-	vs := make([]string, 0, len(meter.Columns))
+	vs := make([]string, 0, len(entMeter.Columns))
 	{
-		vs = append(vs, meter.FieldId)
+		vs = append(vs, entMeter.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, meter.FieldName)
+		vs = append(vs, entMeter.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, meter.FieldDesc)
+		vs = append(vs, entMeter.FieldDesc)
 	}
 	if m.GetKey() {
-		vs = append(vs, meter.FieldKey)
+		vs = append(vs, entMeter.FieldKey)
 	}
 	if m.GetUnit() {
-		vs = append(vs, meter.FieldUnit)
+		vs = append(vs, entMeter.FieldUnit)
 	}
 	if m.GetKind() {
-		vs = append(vs, meter.FieldKind)
+		vs = append(vs, entMeter.FieldKind)
 	}
 	if m.GetAggregation() {
-		vs = append(vs, meter.FieldAggregation)
+		vs = append(vs, entMeter.FieldAggregation)
 	}
 	if m.GetUnboundedZero() {
-		vs = append(vs, meter.FieldUnboundedZero)
+		vs = append(vs, entMeter.FieldUnboundedZero)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, meter.FieldDateUpdated)
+		vs = append(vs, entMeter.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, meter.FieldDateErased)
+		vs = append(vs, entMeter.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, meter.FieldDateCreated)
+		vs = append(vs, entMeter.FieldDateCreated)
 	}
 
 	return vs
@@ -411,7 +414,7 @@ func MeterGetKey(ctx context.Context, db *ent.Client, ref *levyan.MeterRef) (uui
 var meterOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_meter_proto, "Meter")
 
 var meterPatchColumns = entpatch.Columns{
-	1: meter.FieldId, 2: meter.TenantColumn, 5: meter.FieldName, 6: meter.FieldDesc, 8: meter.FieldKey, 9: meter.FieldUnit, 10: meter.FieldKind, 11: meter.FieldAggregation, 12: meter.FieldUnboundedZero, 13: meter.FieldDateUpdated, 14: meter.FieldDateErased, 15: meter.FieldDateCreated}
+	1: entMeter.FieldId, 2: entMeter.TenantColumn, 5: entMeter.FieldName, 6: entMeter.FieldDesc, 8: entMeter.FieldKey, 9: entMeter.FieldUnit, 10: entMeter.FieldKind, 11: entMeter.FieldAggregation, 12: entMeter.FieldUnboundedZero, 13: entMeter.FieldDateUpdated, 14: entMeter.FieldDateErased, 15: entMeter.FieldDateCreated}
 
 func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc *patchpb.Patch, by string) (*levyan.Meter, error) {
 	plan := &ormpatch.Plan{Entity: meterOrmEntity}
@@ -457,7 +460,7 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 	}
 	at := &levyan.MeterRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, meter.IdEQ(k))
+	p, err := s.narrow(ctx, entMeter.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -564,7 +567,7 @@ func MeterPick(req *levyan.MeterRef) (predicate.Meter, error) {
 		return nil, err
 	}
 
-	return meter.And(meter.DateErasedIsNil(), p), nil
+	return entMeter.And(entMeter.DateErasedIsNil(), p), nil
 }
 
 func pickMeter(req *levyan.MeterRef) (predicate.Meter, error) {
@@ -573,18 +576,18 @@ func pickMeter(req *levyan.MeterRef) (predicate.Meter, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return meter.IdEQ(v), nil
+			return entMeter.IdEQ(v), nil
 		}
 	case levyan.MeterRef_Keyed_case:
 		k := req.GetKeyed()
 		ps := make([]predicate.Meter, 0, 2)
-		ps = append(ps, meter.KeyEQ(k.GetKey()))
+		ps = append(ps, entMeter.KeyEQ(k.GetKey()))
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "keyed.tenant: %s", err)
 		} else {
-			ps = append(ps, meter.HasTenantWith(p))
+			ps = append(ps, entMeter.HasTenantWith(p))
 		}
-		return meter.And(ps...), nil
+		return entMeter.And(ps...), nil
 	case levyan.MeterRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Meter")
 	default:

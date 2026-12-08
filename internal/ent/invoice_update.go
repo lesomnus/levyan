@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -538,7 +538,7 @@ func (_u *InvoiceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(invoice.Table, invoice.Columns, sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entinvoice.Table, entinvoice.Columns, sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -547,223 +547,223 @@ func (_u *InvoiceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(invoice.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(invoice.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateEnd); ok {
-		_spec.SetField(invoice.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateEnd); ok {
+		_spec.SetField(entinvoice.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(invoice.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(invoice.FieldState, field.TypeInt32, value)
+		_spec.SetField(entinvoice.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldState); ok {
-		_spec.SetField(invoice.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldState); ok {
+		_spec.SetField(entinvoice.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(invoice.FieldState, field.TypeInt32, value)
+		_spec.AddField(entinvoice.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Subtotal(); ok {
-		_spec.SetField(invoice.FieldSubtotal, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldSubtotal, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldSubtotal); ok {
-		_spec.SetField(invoice.FieldSubtotal, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldSubtotal); ok {
+		_spec.SetField(entinvoice.FieldSubtotal, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedSubtotal(); ok {
-		_spec.AddField(invoice.FieldSubtotal, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldSubtotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Tax(); ok {
-		_spec.SetField(invoice.FieldTax, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldTax, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldTax); ok {
-		_spec.SetField(invoice.FieldTax, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldTax); ok {
+		_spec.SetField(entinvoice.FieldTax, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedTax(); ok {
-		_spec.AddField(invoice.FieldTax, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldTax, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TaxRate(); ok {
-		_spec.SetField(invoice.FieldTaxRate, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldTaxRate, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldTaxRate); ok {
-		_spec.SetField(invoice.FieldTaxRate, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldTaxRate); ok {
+		_spec.SetField(entinvoice.FieldTaxRate, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Total(); ok {
-		_spec.SetField(invoice.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldTotal, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldTotal); ok {
-		_spec.SetField(invoice.FieldTotal, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldTotal); ok {
+		_spec.SetField(entinvoice.FieldTotal, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
-		_spec.AddField(invoice.FieldTotal, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Credited(); ok {
-		_spec.SetField(invoice.FieldCredited, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldCredited, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldCredited); ok {
-		_spec.SetField(invoice.FieldCredited, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldCredited); ok {
+		_spec.SetField(entinvoice.FieldCredited, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedCredited(); ok {
-		_spec.AddField(invoice.FieldCredited, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldCredited, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Due(); ok {
-		_spec.SetField(invoice.FieldDue, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldDue, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDue); ok {
-		_spec.SetField(invoice.FieldDue, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDue); ok {
+		_spec.SetField(entinvoice.FieldDue, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedDue(); ok {
-		_spec.AddField(invoice.FieldDue, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldDue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Paid(); ok {
-		_spec.SetField(invoice.FieldPaid, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldPaid, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldPaid); ok {
-		_spec.SetField(invoice.FieldPaid, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldPaid); ok {
+		_spec.SetField(entinvoice.FieldPaid, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedPaid(); ok {
-		_spec.AddField(invoice.FieldPaid, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldPaid, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Reduced(); ok {
-		_spec.SetField(invoice.FieldReduced, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldReduced, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldReduced); ok {
-		_spec.SetField(invoice.FieldReduced, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldReduced); ok {
+		_spec.SetField(entinvoice.FieldReduced, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedReduced(); ok {
-		_spec.AddField(invoice.FieldReduced, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldReduced, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Number(); ok {
-		_spec.SetField(invoice.FieldNumber, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldNumber, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldNumber); ok {
-		_spec.SetField(invoice.FieldNumber, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldNumber); ok {
+		_spec.SetField(entinvoice.FieldNumber, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedNumber(); ok {
-		_spec.AddField(invoice.FieldNumber, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldNumber, field.TypeInt64, value)
 	}
 	if _u.mutation.NumberCleared() {
-		_spec.ClearField(invoice.FieldNumber, field.TypeInt64)
+		_spec.ClearField(entinvoice.FieldNumber, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.DateFinalized(); ok {
-		_spec.SetField(invoice.FieldDateFinalized, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateFinalized, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateFinalized); ok {
-		_spec.SetField(invoice.FieldDateFinalized, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateFinalized); ok {
+		_spec.SetField(entinvoice.FieldDateFinalized, field.TypeTime, e)
 	}
 	if _u.mutation.DateFinalizedCleared() {
-		_spec.ClearField(invoice.FieldDateFinalized, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateFinalized, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateIssued(); ok {
-		_spec.SetField(invoice.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateIssued, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateIssued); ok {
-		_spec.SetField(invoice.FieldDateIssued, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateIssued); ok {
+		_spec.SetField(entinvoice.FieldDateIssued, field.TypeTime, e)
 	}
 	if _u.mutation.DateIssuedCleared() {
-		_spec.ClearField(invoice.FieldDateIssued, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateIssued, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Document(); ok {
-		_spec.SetField(invoice.FieldDocument, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldDocument, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDocument); ok {
-		_spec.SetField(invoice.FieldDocument, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDocument); ok {
+		_spec.SetField(entinvoice.FieldDocument, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateDue(); ok {
-		_spec.SetField(invoice.FieldDateDue, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateDue, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateDue); ok {
-		_spec.SetField(invoice.FieldDateDue, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateDue); ok {
+		_spec.SetField(entinvoice.FieldDateDue, field.TypeTime, e)
 	}
 	if _u.mutation.DateDueCleared() {
-		_spec.ClearField(invoice.FieldDateDue, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateDue, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateSettled(); ok {
-		_spec.SetField(invoice.FieldDateSettled, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateSettled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateSettled); ok {
-		_spec.SetField(invoice.FieldDateSettled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateSettled); ok {
+		_spec.SetField(entinvoice.FieldDateSettled, field.TypeTime, e)
 	}
 	if _u.mutation.DateSettledCleared() {
-		_spec.ClearField(invoice.FieldDateSettled, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateSettled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.BillTo(); ok {
-		vv, err := invoice.ValueScanner.BillTo.Value(value)
+		vv, err := entinvoice.ValueScanner.BillTo.Value(value)
 		if err != nil {
 			return 0, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return 0, err
 		}
-		_spec.SetField(invoice.FieldBillTo, field.TypeJson, vv)
+		_spec.SetField(entinvoice.FieldBillTo, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldBillTo); ok {
-		_spec.SetField(invoice.FieldBillTo, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldBillTo); ok {
+		_spec.SetField(entinvoice.FieldBillTo, field.TypeJson, e)
 	}
 	if _u.mutation.BillToCleared() {
-		_spec.ClearField(invoice.FieldBillTo, field.TypeJson)
+		_spec.ClearField(entinvoice.FieldBillTo, field.TypeJson)
 	}
 	if value, ok := _u.mutation.ChannelRef(); ok {
-		_spec.SetField(invoice.FieldChannelRef, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannelRef, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldChannelRef); ok {
-		_spec.SetField(invoice.FieldChannelRef, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldChannelRef); ok {
+		_spec.SetField(entinvoice.FieldChannelRef, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ChannelNumber(); ok {
-		_spec.SetField(invoice.FieldChannelNumber, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannelNumber, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldChannelNumber); ok {
-		_spec.SetField(invoice.FieldChannelNumber, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldChannelNumber); ok {
+		_spec.SetField(entinvoice.FieldChannelNumber, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Carried(); ok {
-		_spec.SetField(invoice.FieldCarried, field.TypeUint32, value)
+		_spec.SetField(entinvoice.FieldCarried, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldCarried); ok {
-		_spec.SetField(invoice.FieldCarried, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldCarried); ok {
+		_spec.SetField(entinvoice.FieldCarried, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedCarried(); ok {
-		_spec.AddField(invoice.FieldCarried, field.TypeUint32, value)
+		_spec.AddField(entinvoice.FieldCarried, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(invoice.FieldReason, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldReason); ok {
-		_spec.SetField(invoice.FieldReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldReason); ok {
+		_spec.SetField(entinvoice.FieldReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateCarried(); ok {
-		_spec.SetField(invoice.FieldDateCarried, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateCarried, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateCarried); ok {
-		_spec.SetField(invoice.FieldDateCarried, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateCarried); ok {
+		_spec.SetField(entinvoice.FieldDateCarried, field.TypeTime, e)
 	}
 	if _u.mutation.DateCarriedCleared() {
-		_spec.ClearField(invoice.FieldDateCarried, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateCarried, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(invoice.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateUpdated); ok {
-		_spec.SetField(invoice.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateUpdated); ok {
+		_spec.SetField(entinvoice.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(invoice.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateErased); ok {
-		_spec.SetField(invoice.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateErased); ok {
+		_spec.SetField(entinvoice.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(invoice.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(invoice.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{invoice.Label}
+			err = &NotFoundError{entinvoice.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -1303,7 +1303,7 @@ func (_u *InvoiceUpdateOne) sqlSave(ctx context.Context) (_node *Invoice, err er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(invoice.Table, invoice.Columns, sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entinvoice.Table, entinvoice.Columns, sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Invoice.id" for update`)}
@@ -1311,12 +1311,12 @@ func (_u *InvoiceUpdateOne) sqlSave(ctx context.Context) (_node *Invoice, err er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, invoice.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entinvoice.FieldId)
 		for _, f := range fields {
-			if !invoice.ValidColumn(f) {
+			if !entinvoice.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != invoice.FieldId {
+			if f != entinvoice.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -1329,218 +1329,218 @@ func (_u *InvoiceUpdateOne) sqlSave(ctx context.Context) (_node *Invoice, err er
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(invoice.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(invoice.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateEnd); ok {
-		_spec.SetField(invoice.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateEnd); ok {
+		_spec.SetField(entinvoice.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(invoice.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(invoice.FieldState, field.TypeInt32, value)
+		_spec.SetField(entinvoice.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldState); ok {
-		_spec.SetField(invoice.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldState); ok {
+		_spec.SetField(entinvoice.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(invoice.FieldState, field.TypeInt32, value)
+		_spec.AddField(entinvoice.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Subtotal(); ok {
-		_spec.SetField(invoice.FieldSubtotal, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldSubtotal, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldSubtotal); ok {
-		_spec.SetField(invoice.FieldSubtotal, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldSubtotal); ok {
+		_spec.SetField(entinvoice.FieldSubtotal, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedSubtotal(); ok {
-		_spec.AddField(invoice.FieldSubtotal, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldSubtotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Tax(); ok {
-		_spec.SetField(invoice.FieldTax, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldTax, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldTax); ok {
-		_spec.SetField(invoice.FieldTax, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldTax); ok {
+		_spec.SetField(entinvoice.FieldTax, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedTax(); ok {
-		_spec.AddField(invoice.FieldTax, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldTax, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TaxRate(); ok {
-		_spec.SetField(invoice.FieldTaxRate, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldTaxRate, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldTaxRate); ok {
-		_spec.SetField(invoice.FieldTaxRate, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldTaxRate); ok {
+		_spec.SetField(entinvoice.FieldTaxRate, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Total(); ok {
-		_spec.SetField(invoice.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldTotal, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldTotal); ok {
-		_spec.SetField(invoice.FieldTotal, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldTotal); ok {
+		_spec.SetField(entinvoice.FieldTotal, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
-		_spec.AddField(invoice.FieldTotal, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Credited(); ok {
-		_spec.SetField(invoice.FieldCredited, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldCredited, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldCredited); ok {
-		_spec.SetField(invoice.FieldCredited, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldCredited); ok {
+		_spec.SetField(entinvoice.FieldCredited, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedCredited(); ok {
-		_spec.AddField(invoice.FieldCredited, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldCredited, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Due(); ok {
-		_spec.SetField(invoice.FieldDue, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldDue, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDue); ok {
-		_spec.SetField(invoice.FieldDue, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDue); ok {
+		_spec.SetField(entinvoice.FieldDue, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedDue(); ok {
-		_spec.AddField(invoice.FieldDue, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldDue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Paid(); ok {
-		_spec.SetField(invoice.FieldPaid, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldPaid, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldPaid); ok {
-		_spec.SetField(invoice.FieldPaid, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldPaid); ok {
+		_spec.SetField(entinvoice.FieldPaid, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedPaid(); ok {
-		_spec.AddField(invoice.FieldPaid, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldPaid, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Reduced(); ok {
-		_spec.SetField(invoice.FieldReduced, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldReduced, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldReduced); ok {
-		_spec.SetField(invoice.FieldReduced, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldReduced); ok {
+		_spec.SetField(entinvoice.FieldReduced, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedReduced(); ok {
-		_spec.AddField(invoice.FieldReduced, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldReduced, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Number(); ok {
-		_spec.SetField(invoice.FieldNumber, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldNumber, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldNumber); ok {
-		_spec.SetField(invoice.FieldNumber, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldNumber); ok {
+		_spec.SetField(entinvoice.FieldNumber, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedNumber(); ok {
-		_spec.AddField(invoice.FieldNumber, field.TypeInt64, value)
+		_spec.AddField(entinvoice.FieldNumber, field.TypeInt64, value)
 	}
 	if _u.mutation.NumberCleared() {
-		_spec.ClearField(invoice.FieldNumber, field.TypeInt64)
+		_spec.ClearField(entinvoice.FieldNumber, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.DateFinalized(); ok {
-		_spec.SetField(invoice.FieldDateFinalized, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateFinalized, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateFinalized); ok {
-		_spec.SetField(invoice.FieldDateFinalized, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateFinalized); ok {
+		_spec.SetField(entinvoice.FieldDateFinalized, field.TypeTime, e)
 	}
 	if _u.mutation.DateFinalizedCleared() {
-		_spec.ClearField(invoice.FieldDateFinalized, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateFinalized, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateIssued(); ok {
-		_spec.SetField(invoice.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateIssued, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateIssued); ok {
-		_spec.SetField(invoice.FieldDateIssued, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateIssued); ok {
+		_spec.SetField(entinvoice.FieldDateIssued, field.TypeTime, e)
 	}
 	if _u.mutation.DateIssuedCleared() {
-		_spec.ClearField(invoice.FieldDateIssued, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateIssued, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Document(); ok {
-		_spec.SetField(invoice.FieldDocument, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldDocument, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDocument); ok {
-		_spec.SetField(invoice.FieldDocument, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDocument); ok {
+		_spec.SetField(entinvoice.FieldDocument, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateDue(); ok {
-		_spec.SetField(invoice.FieldDateDue, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateDue, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateDue); ok {
-		_spec.SetField(invoice.FieldDateDue, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateDue); ok {
+		_spec.SetField(entinvoice.FieldDateDue, field.TypeTime, e)
 	}
 	if _u.mutation.DateDueCleared() {
-		_spec.ClearField(invoice.FieldDateDue, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateDue, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateSettled(); ok {
-		_spec.SetField(invoice.FieldDateSettled, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateSettled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateSettled); ok {
-		_spec.SetField(invoice.FieldDateSettled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateSettled); ok {
+		_spec.SetField(entinvoice.FieldDateSettled, field.TypeTime, e)
 	}
 	if _u.mutation.DateSettledCleared() {
-		_spec.ClearField(invoice.FieldDateSettled, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateSettled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.BillTo(); ok {
-		vv, err := invoice.ValueScanner.BillTo.Value(value)
+		vv, err := entinvoice.ValueScanner.BillTo.Value(value)
 		if err != nil {
 			return nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, err
 		}
-		_spec.SetField(invoice.FieldBillTo, field.TypeJson, vv)
+		_spec.SetField(entinvoice.FieldBillTo, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldBillTo); ok {
-		_spec.SetField(invoice.FieldBillTo, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldBillTo); ok {
+		_spec.SetField(entinvoice.FieldBillTo, field.TypeJson, e)
 	}
 	if _u.mutation.BillToCleared() {
-		_spec.ClearField(invoice.FieldBillTo, field.TypeJson)
+		_spec.ClearField(entinvoice.FieldBillTo, field.TypeJson)
 	}
 	if value, ok := _u.mutation.ChannelRef(); ok {
-		_spec.SetField(invoice.FieldChannelRef, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannelRef, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldChannelRef); ok {
-		_spec.SetField(invoice.FieldChannelRef, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldChannelRef); ok {
+		_spec.SetField(entinvoice.FieldChannelRef, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ChannelNumber(); ok {
-		_spec.SetField(invoice.FieldChannelNumber, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannelNumber, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldChannelNumber); ok {
-		_spec.SetField(invoice.FieldChannelNumber, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldChannelNumber); ok {
+		_spec.SetField(entinvoice.FieldChannelNumber, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Carried(); ok {
-		_spec.SetField(invoice.FieldCarried, field.TypeUint32, value)
+		_spec.SetField(entinvoice.FieldCarried, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldCarried); ok {
-		_spec.SetField(invoice.FieldCarried, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldCarried); ok {
+		_spec.SetField(entinvoice.FieldCarried, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedCarried(); ok {
-		_spec.AddField(invoice.FieldCarried, field.TypeUint32, value)
+		_spec.AddField(entinvoice.FieldCarried, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(invoice.FieldReason, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldReason); ok {
-		_spec.SetField(invoice.FieldReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldReason); ok {
+		_spec.SetField(entinvoice.FieldReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateCarried(); ok {
-		_spec.SetField(invoice.FieldDateCarried, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateCarried, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateCarried); ok {
-		_spec.SetField(invoice.FieldDateCarried, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateCarried); ok {
+		_spec.SetField(entinvoice.FieldDateCarried, field.TypeTime, e)
 	}
 	if _u.mutation.DateCarriedCleared() {
-		_spec.ClearField(invoice.FieldDateCarried, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateCarried, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(invoice.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateUpdated); ok {
-		_spec.SetField(invoice.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateUpdated); ok {
+		_spec.SetField(entinvoice.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(invoice.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(invoice.FieldDateErased); ok {
-		_spec.SetField(invoice.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinvoice.FieldDateErased); ok {
+		_spec.SetField(entinvoice.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(invoice.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(invoice.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entinvoice.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Invoice{config: _u.config}
@@ -1548,7 +1548,7 @@ func (_u *InvoiceUpdateOne) sqlSave(ctx context.Context) (_node *Invoice, err er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{invoice.Label}
+			err = &NotFoundError{entinvoice.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

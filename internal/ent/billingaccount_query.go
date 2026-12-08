@@ -8,7 +8,7 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -20,7 +20,7 @@ import (
 type BillingAccountQuery struct {
 	config
 	ctx        *QueryContext
-	order      []billingaccount.OrderOption
+	order      []entbillingaccount.OrderOption
 	inters     []Interceptor
 	predicates []predicate.BillingAccount
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *BillingAccountQuery) Unique(unique bool) *BillingAccountQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *BillingAccountQuery) Order(o ...billingaccount.OrderOption) *BillingAccountQuery {
+func (_q *BillingAccountQuery) Order(o ...entbillingaccount.OrderOption) *BillingAccountQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *BillingAccountQuery) First(ctx context.Context) (*BillingAccount, erro
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{billingaccount.Label}
+		return nil, &NotFoundError{entbillingaccount.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *BillingAccountQuery) FirstId(ctx context.Context) (id uuid.UUID, err e
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{billingaccount.Label}
+		err = &NotFoundError{entbillingaccount.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *BillingAccountQuery) Only(ctx context.Context) (*BillingAccount, error
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{billingaccount.Label}
+		return nil, &NotFoundError{entbillingaccount.Label}
 	default:
-		return nil, &NotSingularError{billingaccount.Label}
+		return nil, &NotSingularError{entbillingaccount.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *BillingAccountQuery) OnlyId(ctx context.Context) (id uuid.UUID, err er
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{billingaccount.Label}
+		err = &NotFoundError{entbillingaccount.Label}
 	default:
-		err = &NotSingularError{billingaccount.Label}
+		err = &NotSingularError{entbillingaccount.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *BillingAccountQuery) Ids(ctx context.Context) (ids []uuid.UUID, err er
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(billingaccount.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entbillingaccount.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *BillingAccountQuery) Clone() *BillingAccountQuery {
 	return &BillingAccountQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]billingaccount.OrderOption{}, _q.order...),
+		order:      append([]entbillingaccount.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.BillingAccount{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *BillingAccountQuery) Clone() *BillingAccountQuery {
 //	}
 //
 //	client.BillingAccount.Query().
-//		GroupBy(billingaccount.FieldName).
+//		GroupBy(entbillingaccount.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *BillingAccountQuery) GroupBy(field string, fields ...string) *BillingAccountGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &BillingAccountGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = billingaccount.Label
+	grbuild.label = entbillingaccount.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *BillingAccountQuery) GroupBy(field string, fields ...string) *BillingA
 //	}
 //
 //	client.BillingAccount.Query().
-//		Select(billingaccount.FieldName).
+//		Select(entbillingaccount.FieldName).
 //		Scan(ctx, &v)
 func (_q *BillingAccountQuery) Select(fields ...string) *BillingAccountSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &BillingAccountSelect{BillingAccountQuery: _q}
-	sbuild.label = billingaccount.Label
+	sbuild.label = entbillingaccount.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *BillingAccountQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !billingaccount.ValidColumn(f) {
+		if !entbillingaccount.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *BillingAccountQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *BillingAccountQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(billingaccount.Table, billingaccount.Columns, sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entbillingaccount.Table, entbillingaccount.Columns, sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *BillingAccountQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, billingaccount.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entbillingaccount.FieldId)
 		for i := range fields {
-			if fields[i] != billingaccount.FieldId {
+			if fields[i] != entbillingaccount.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *BillingAccountQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *BillingAccountQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(billingaccount.Table)
+	t1 := builder.Table(entbillingaccount.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = billingaccount.Columns
+		columns = entbillingaccount.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

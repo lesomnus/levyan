@@ -9,7 +9,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	subscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entSubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 )
 
 type SubscriptionServiceServer struct {
@@ -57,7 +60,7 @@ func SubscriptionNarrow(ctx context.Context, scope Scope, p predicate.Subscripti
 	ps := make([]predicate.Subscription, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, subscription.DateErasedIsNil())
+	ps = append(ps, entSubscription.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func SubscriptionNarrow(ctx context.Context, scope Scope, p predicate.Subscripti
 	case 1:
 		return ps[0], nil
 	default:
-		return subscription.And(ps...), nil
+		return entSubscription.And(ps...), nil
 	}
 }
 
@@ -309,83 +312,83 @@ func (s SubscriptionServiceServer) Get(ctx context.Context, req *levyan.Subscrip
 }
 
 func selectSubscriptionKey(q *ent.SubscriptionQuery) {
-	q.Select(subscription.FieldId)
+	q.Select(entSubscription.FieldId)
 }
 
 func SubscriptionSelectedFields(m *levyan.SubscriptionSelect) []string {
 	if m.GetAll() {
-		return subscription.Columns
+		return entSubscription.Columns
 	}
 
-	vs := make([]string, 0, len(subscription.Columns))
+	vs := make([]string, 0, len(entSubscription.Columns))
 	{
-		vs = append(vs, subscription.FieldId)
+		vs = append(vs, entSubscription.FieldId)
 	}
 	if m.GetMor() {
-		vs = append(vs, subscription.FieldMor)
+		vs = append(vs, entSubscription.FieldMor)
 	}
 	if m.GetMorSubscription() {
-		vs = append(vs, subscription.FieldMorSubscription)
+		vs = append(vs, entSubscription.FieldMorSubscription)
 	}
 	if m.GetMorCustomer() {
-		vs = append(vs, subscription.FieldMorCustomer)
+		vs = append(vs, entSubscription.FieldMorCustomer)
 	}
 	if m.GetStatus() {
-		vs = append(vs, subscription.FieldStatus)
+		vs = append(vs, entSubscription.FieldStatus)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, subscription.FieldCurrency)
+		vs = append(vs, entSubscription.FieldCurrency)
 	}
 	if m.GetDatePeriodStart() {
-		vs = append(vs, subscription.FieldDatePeriodStart)
+		vs = append(vs, entSubscription.FieldDatePeriodStart)
 	}
 	if m.GetDatePeriodEnd() {
-		vs = append(vs, subscription.FieldDatePeriodEnd)
+		vs = append(vs, entSubscription.FieldDatePeriodEnd)
 	}
 	if m.GetDateNextBilled() {
-		vs = append(vs, subscription.FieldDateNextBilled)
+		vs = append(vs, entSubscription.FieldDateNextBilled)
 	}
 	if m.GetChange() {
-		vs = append(vs, subscription.FieldChange)
+		vs = append(vs, entSubscription.FieldChange)
 	}
 	if m.GetDateChanged() {
-		vs = append(vs, subscription.FieldDateChanged)
+		vs = append(vs, entSubscription.FieldDateChanged)
 	}
 	if m.GetDateCanceled() {
-		vs = append(vs, subscription.FieldDateCanceled)
+		vs = append(vs, entSubscription.FieldDateCanceled)
 	}
 	if m.GetMethodType() {
-		vs = append(vs, subscription.FieldMethodType)
+		vs = append(vs, entSubscription.FieldMethodType)
 	}
 	if m.GetMethodBrand() {
-		vs = append(vs, subscription.FieldMethodBrand)
+		vs = append(vs, entSubscription.FieldMethodBrand)
 	}
 	if m.GetMethodLast4() {
-		vs = append(vs, subscription.FieldMethodLast4)
+		vs = append(vs, entSubscription.FieldMethodLast4)
 	}
 	if m.GetLastTransaction() {
-		vs = append(vs, subscription.FieldLastTransaction)
+		vs = append(vs, entSubscription.FieldLastTransaction)
 	}
 	if m.GetLastProgress() {
-		vs = append(vs, subscription.FieldLastProgress)
+		vs = append(vs, entSubscription.FieldLastProgress)
 	}
 	if m.GetAwaitingPayer() {
-		vs = append(vs, subscription.FieldAwaitingPayer)
+		vs = append(vs, entSubscription.FieldAwaitingPayer)
 	}
 	if m.GetDateMorUpdated() {
-		vs = append(vs, subscription.FieldDateMorUpdated)
+		vs = append(vs, entSubscription.FieldDateMorUpdated)
 	}
 	if m.GetDateChecked() {
-		vs = append(vs, subscription.FieldDateChecked)
+		vs = append(vs, entSubscription.FieldDateChecked)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, subscription.FieldDateUpdated)
+		vs = append(vs, entSubscription.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, subscription.FieldDateErased)
+		vs = append(vs, entSubscription.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, subscription.FieldDateCreated)
+		vs = append(vs, entSubscription.FieldDateCreated)
 	}
 
 	return vs
@@ -477,7 +480,7 @@ func SubscriptionGetKey(ctx context.Context, db *ent.Client, ref *levyan.Subscri
 var subscriptionOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_subscription_proto, "Subscription")
 
 var subscriptionPatchColumns = entpatch.Columns{
-	1: subscription.FieldId, 8: subscription.BillingAccountColumn, 9: subscription.FieldMor, 10: subscription.FieldMorSubscription, 11: subscription.FieldMorCustomer, 12: subscription.FieldStatus, 16: subscription.FieldCurrency, 17: subscription.FieldDatePeriodStart, 18: subscription.FieldDatePeriodEnd, 19: subscription.FieldDateNextBilled, 20: subscription.FieldChange, 21: subscription.FieldDateChanged, 22: subscription.FieldDateCanceled, 23: subscription.FieldMethodType, 24: subscription.FieldMethodBrand, 25: subscription.FieldMethodLast4, 26: subscription.FieldLastTransaction, 27: subscription.FieldLastProgress, 28: subscription.FieldAwaitingPayer, 29: subscription.FieldDateMorUpdated, 30: subscription.FieldDateChecked, 13: subscription.FieldDateUpdated, 14: subscription.FieldDateErased, 15: subscription.FieldDateCreated}
+	1: entSubscription.FieldId, 8: entSubscription.BillingAccountColumn, 9: entSubscription.FieldMor, 10: entSubscription.FieldMorSubscription, 11: entSubscription.FieldMorCustomer, 12: entSubscription.FieldStatus, 16: entSubscription.FieldCurrency, 17: entSubscription.FieldDatePeriodStart, 18: entSubscription.FieldDatePeriodEnd, 19: entSubscription.FieldDateNextBilled, 20: entSubscription.FieldChange, 21: entSubscription.FieldDateChanged, 22: entSubscription.FieldDateCanceled, 23: entSubscription.FieldMethodType, 24: entSubscription.FieldMethodBrand, 25: entSubscription.FieldMethodLast4, 26: entSubscription.FieldLastTransaction, 27: entSubscription.FieldLastProgress, 28: entSubscription.FieldAwaitingPayer, 29: entSubscription.FieldDateMorUpdated, 30: entSubscription.FieldDateChecked, 13: entSubscription.FieldDateUpdated, 14: entSubscription.FieldDateErased, 15: entSubscription.FieldDateCreated}
 
 func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.SubscriptionRef, doc *patchpb.Patch, by string) (*levyan.Subscription, error) {
 	plan := &ormpatch.Plan{Entity: subscriptionOrmEntity}
@@ -523,7 +526,7 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 	}
 	at := &levyan.SubscriptionRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, subscription.IdEQ(k))
+	p, err := s.narrow(ctx, entSubscription.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -630,7 +633,7 @@ func SubscriptionPick(req *levyan.SubscriptionRef) (predicate.Subscription, erro
 		return nil, err
 	}
 
-	return subscription.And(subscription.DateErasedIsNil(), p), nil
+	return entSubscription.And(entSubscription.DateErasedIsNil(), p), nil
 }
 
 func pickSubscription(req *levyan.SubscriptionRef) (predicate.Subscription, error) {
@@ -639,14 +642,14 @@ func pickSubscription(req *levyan.SubscriptionRef) (predicate.Subscription, erro
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return subscription.IdEQ(v), nil
+			return entSubscription.IdEQ(v), nil
 		}
 	case levyan.SubscriptionRef_MorSubscription_case:
 		k := req.GetMorSubscription()
 		ps := make([]predicate.Subscription, 0, 2)
-		ps = append(ps, subscription.MorEQ(k.GetMor()))
-		ps = append(ps, subscription.MorSubscriptionEQ(k.GetMorSubscription()))
-		return subscription.And(ps...), nil
+		ps = append(ps, entSubscription.MorEQ(k.GetMor()))
+		ps = append(ps, entSubscription.MorSubscriptionEQ(k.GetMorSubscription()))
+		return entSubscription.And(ps...), nil
 	case levyan.SubscriptionRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Subscription")
 	default:

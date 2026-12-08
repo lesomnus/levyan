@@ -9,7 +9,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	workspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entWorkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 )
 
 type WorkspaceServiceServer struct {
@@ -57,7 +60,7 @@ func WorkspaceNarrow(ctx context.Context, scope Scope, p predicate.Workspace) (p
 	ps := make([]predicate.Workspace, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, workspace.DateErasedIsNil())
+	ps = append(ps, entWorkspace.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func WorkspaceNarrow(ctx context.Context, scope Scope, p predicate.Workspace) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return workspace.And(ps...), nil
+		return entWorkspace.And(ps...), nil
 	}
 }
 
@@ -277,29 +280,29 @@ func (s WorkspaceServiceServer) Get(ctx context.Context, req *levyan.WorkspaceGe
 }
 
 func selectWorkspaceKey(q *ent.WorkspaceQuery) {
-	q.Select(workspace.FieldId)
+	q.Select(entWorkspace.FieldId)
 }
 
 func WorkspaceSelectedFields(m *levyan.WorkspaceSelect) []string {
 	if m.GetAll() {
-		return workspace.Columns
+		return entWorkspace.Columns
 	}
 
-	vs := make([]string, 0, len(workspace.Columns))
+	vs := make([]string, 0, len(entWorkspace.Columns))
 	{
-		vs = append(vs, workspace.FieldId)
+		vs = append(vs, entWorkspace.FieldId)
 	}
 	if m.GetKey() {
-		vs = append(vs, workspace.FieldKey)
+		vs = append(vs, entWorkspace.FieldKey)
 	}
 	if m.GetLabel() {
-		vs = append(vs, workspace.FieldLabel)
+		vs = append(vs, entWorkspace.FieldLabel)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, workspace.FieldDateErased)
+		vs = append(vs, entWorkspace.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, workspace.FieldDateCreated)
+		vs = append(vs, entWorkspace.FieldDateCreated)
 	}
 
 	return vs
@@ -391,7 +394,7 @@ func WorkspaceGetKey(ctx context.Context, db *ent.Client, ref *levyan.WorkspaceR
 var workspaceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_workspace_proto, "Workspace")
 
 var workspacePatchColumns = entpatch.Columns{
-	1: workspace.FieldId, 2: workspace.TenantColumn, 8: workspace.FieldKey, 9: workspace.FieldLabel, 14: workspace.FieldDateErased, 15: workspace.FieldDateCreated}
+	1: entWorkspace.FieldId, 2: entWorkspace.TenantColumn, 8: entWorkspace.FieldKey, 9: entWorkspace.FieldLabel, 14: entWorkspace.FieldDateErased, 15: entWorkspace.FieldDateCreated}
 
 func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.WorkspaceRef, doc *patchpb.Patch, by string) (*levyan.Workspace, error) {
 	plan := &ormpatch.Plan{Entity: workspaceOrmEntity}
@@ -437,7 +440,7 @@ func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.Workspace
 	}
 	at := &levyan.WorkspaceRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, workspace.IdEQ(k))
+	p, err := s.narrow(ctx, entWorkspace.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -541,7 +544,7 @@ func WorkspacePick(req *levyan.WorkspaceRef) (predicate.Workspace, error) {
 		return nil, err
 	}
 
-	return workspace.And(workspace.DateErasedIsNil(), p), nil
+	return entWorkspace.And(entWorkspace.DateErasedIsNil(), p), nil
 }
 
 func pickWorkspace(req *levyan.WorkspaceRef) (predicate.Workspace, error) {
@@ -550,18 +553,18 @@ func pickWorkspace(req *levyan.WorkspaceRef) (predicate.Workspace, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return workspace.IdEQ(v), nil
+			return entWorkspace.IdEQ(v), nil
 		}
 	case levyan.WorkspaceRef_Keyed_case:
 		k := req.GetKeyed()
 		ps := make([]predicate.Workspace, 0, 2)
-		ps = append(ps, workspace.KeyEQ(k.GetKey()))
+		ps = append(ps, entWorkspace.KeyEQ(k.GetKey()))
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "keyed.tenant: %s", err)
 		} else {
-			ps = append(ps, workspace.HasTenantWith(p))
+			ps = append(ps, entWorkspace.HasTenantWith(p))
 		}
-		return workspace.And(ps...), nil
+		return entWorkspace.And(ps...), nil
 	case levyan.WorkspaceRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Workspace")
 	default:

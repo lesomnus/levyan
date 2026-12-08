@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/period"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
 )
 
 // PeriodDelete is the builder for deleting a Period entity.
@@ -40,7 +41,7 @@ func (_d *PeriodDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *PeriodDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(period.Table, sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entperiod.Table, sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *PeriodDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{period.Label}
+		return &NotFoundError{entperiod.Label}
 	default:
 		return nil
 	}

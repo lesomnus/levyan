@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	operator "github.com/lesomnus/levyan/internal/ent/operator"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -21,6 +20,10 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	uuid "uuid"
+)
+
+import (
+	entOperator "github.com/lesomnus/levyan/internal/ent/operator"
 )
 
 type OperatorServiceServer struct {
@@ -56,7 +59,7 @@ func OperatorNarrow(ctx context.Context, scope Scope, p predicate.Operator) (pre
 	ps := make([]predicate.Operator, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, operator.DateErasedIsNil())
+	ps = append(ps, entOperator.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -76,7 +79,7 @@ func OperatorNarrow(ctx context.Context, scope Scope, p predicate.Operator) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return operator.And(ps...), nil
+		return entOperator.And(ps...), nil
 	}
 }
 
@@ -248,26 +251,26 @@ func (s OperatorServiceServer) Get(ctx context.Context, req *levyan.OperatorGetR
 }
 
 func selectOperatorKey(q *ent.OperatorQuery) {
-	q.Select(operator.FieldId)
+	q.Select(entOperator.FieldId)
 }
 
 func OperatorSelectedFields(m *levyan.OperatorSelect) []string {
 	if m.GetAll() {
-		return operator.Columns
+		return entOperator.Columns
 	}
 
-	vs := make([]string, 0, len(operator.Columns))
+	vs := make([]string, 0, len(entOperator.Columns))
 	{
-		vs = append(vs, operator.FieldId)
+		vs = append(vs, entOperator.FieldId)
 	}
 	if m.GetAlias() {
-		vs = append(vs, operator.FieldAlias)
+		vs = append(vs, entOperator.FieldAlias)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, operator.FieldDateErased)
+		vs = append(vs, entOperator.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, operator.FieldDateCreated)
+		vs = append(vs, entOperator.FieldDateCreated)
 	}
 
 	return vs
@@ -344,7 +347,7 @@ func OperatorGetKey(ctx context.Context, db *ent.Client, ref *levyan.OperatorRef
 var operatorOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_operator_proto, "Operator")
 
 var operatorPatchColumns = entpatch.Columns{
-	1: operator.FieldId, 4: operator.FieldAlias, 14: operator.FieldDateErased, 15: operator.FieldDateCreated}
+	1: entOperator.FieldId, 4: entOperator.FieldAlias, 14: entOperator.FieldDateErased, 15: entOperator.FieldDateCreated}
 
 func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRef, doc *patchpb.Patch, by string) (*levyan.Operator, error) {
 	plan := &ormpatch.Plan{Entity: operatorOrmEntity}
@@ -390,7 +393,7 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 	}
 	at := &levyan.OperatorRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, operator.IdEQ(k))
+	p, err := s.narrow(ctx, entOperator.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -510,7 +513,7 @@ func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Operator.Query().Where(p).Select(operator.FieldId).Only(ctx)
+			v, err = st.Db.Operator.Query().Where(p).Select(entOperator.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -523,7 +526,7 @@ func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = operator.And(p, operator.IdEQ(v.Id))
+		p = entOperator.And(p, entOperator.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -567,7 +570,7 @@ func OperatorPick(req *levyan.OperatorRef) (predicate.Operator, error) {
 		return nil, err
 	}
 
-	return operator.And(operator.DateErasedIsNil(), p), nil
+	return entOperator.And(entOperator.DateErasedIsNil(), p), nil
 }
 
 func pickOperator(req *levyan.OperatorRef) (predicate.Operator, error) {
@@ -576,13 +579,13 @@ func pickOperator(req *levyan.OperatorRef) (predicate.Operator, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return operator.IdEQ(v), nil
+			return entOperator.IdEQ(v), nil
 		}
 	case levyan.OperatorRef_Slug_case:
 		k := req.GetSlug()
 		ps := make([]predicate.Operator, 0, 1)
-		ps = append(ps, operator.AliasEQ(k.GetAlias()))
-		return operator.And(ps...), nil
+		ps = append(ps, entOperator.AliasEQ(k.GetAlias()))
+		return entOperator.And(ps...), nil
 	case levyan.OperatorRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Operator")
 	default:

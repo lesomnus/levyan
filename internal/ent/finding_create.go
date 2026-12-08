@@ -10,9 +10,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/finding"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -313,11 +313,11 @@ func (_c *FindingCreate) sqlSave(ctx context.Context) (*Finding, error) {
 func (_c *FindingCreate) createSpec() (*Finding, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &Finding{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(finding.Table, sqlgraph.NewFieldSpec(finding.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entfinding.Table, sqlgraph.NewFieldSpec(entfinding.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Finding{config: _c.config}
-		_spec.Returning = finding.Columns
+		_spec.Returning = entfinding.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -332,89 +332,89 @@ func (_c *FindingCreate) createSpec() (*Finding, *sqlgraph.CreateSpec, error) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(finding.FieldKind, field.TypeString, value)
+		_spec.SetField(entfinding.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Subject(); ok {
-		_spec.SetField(finding.FieldSubject, field.TypeString, value)
+		_spec.SetField(entfinding.FieldSubject, field.TypeString, value)
 		_node.Subject = value
 	}
 	if value, ok := _c.mutation.Severity(); ok {
-		_spec.SetField(finding.FieldSeverity, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldSeverity, field.TypeInt32, value)
 		_node.Severity = value
 	}
 	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(finding.FieldState, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldState, field.TypeInt32, value)
 		_node.State = value
 	}
 	if value, ok := _c.mutation.Summary(); ok {
-		_spec.SetField(finding.FieldSummary, field.TypeString, value)
+		_spec.SetField(entfinding.FieldSummary, field.TypeString, value)
 		_node.Summary = value
 	}
 	if value, ok := _c.mutation.Facts(); ok {
-		_spec.SetField(finding.FieldFacts, field.TypeString, value)
+		_spec.SetField(entfinding.FieldFacts, field.TypeString, value)
 		_node.Facts = value
 	}
 	if value, ok := _c.mutation.Rows(); ok {
-		vv, err := finding.ValueScanner.Rows.Value(value)
+		vv, err := entfinding.ValueScanner.Rows.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(finding.FieldRows, field.TypeJson, vv)
+		_spec.SetField(entfinding.FieldRows, field.TypeJson, vv)
 		_node.Rows = value
 	}
 	if value, ok := _c.mutation.Amount(); ok {
-		_spec.SetField(finding.FieldAmount, field.TypeInt64, value)
+		_spec.SetField(entfinding.FieldAmount, field.TypeInt64, value)
 		_node.Amount = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(finding.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entfinding.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Correction(); ok {
-		_spec.SetField(finding.FieldCorrection, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldCorrection, field.TypeInt32, value)
 		_node.Correction = value
 	}
 	if value, ok := _c.mutation.DateResolved(); ok {
-		_spec.SetField(finding.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateResolved, field.TypeTime, value)
 		_node.DateResolved = &value
 	}
 	if value, ok := _c.mutation.Resolution(); ok {
-		_spec.SetField(finding.FieldResolution, field.TypeString, value)
+		_spec.SetField(entfinding.FieldResolution, field.TypeString, value)
 		_node.Resolution = value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(finding.FieldReason, field.TypeString, value)
+		_spec.SetField(entfinding.FieldReason, field.TypeString, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.DateAccepted(); ok {
-		_spec.SetField(finding.FieldDateAccepted, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateAccepted, field.TypeTime, value)
 		_node.DateAccepted = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(finding.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(finding.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(finding.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.ProductIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   finding.ProductTable,
-			Columns: []string{finding.ProductColumn},
+			Table:   entfinding.ProductTable,
+			Columns: []string{entfinding.ProductColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -427,11 +427,11 @@ func (_c *FindingCreate) createSpec() (*Finding, *sqlgraph.CreateSpec, error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   finding.AcceptedByTable,
-			Columns: []string{finding.AcceptedByColumn},
+			Table:   entfinding.AcceptedByTable,
+			Columns: []string{entfinding.AcceptedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -8,10 +8,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -84,7 +84,7 @@ func (e CreditNoteEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -95,7 +95,7 @@ func (e CreditNoteEdges) InvoiceOrErr() (*Invoice, error) {
 	if e.Invoice != nil {
 		return e.Invoice, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: invoice.Label}
+		return nil, &NotFoundError{label: entinvoice.Label}
 	}
 	return nil, &NotLoadedError{edge: "invoice"}
 }
@@ -106,7 +106,7 @@ func (e CreditNoteEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -116,13 +116,13 @@ func (*CreditNote) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case creditnote.FieldReason, creditnote.FieldAmount, creditnote.FieldTax, creditnote.FieldTotal, creditnote.FieldReduced, creditnote.FieldRefunded, creditnote.FieldCredited, creditnote.FieldNumber:
+		case entcreditnote.FieldReason, entcreditnote.FieldAmount, entcreditnote.FieldTax, entcreditnote.FieldTotal, entcreditnote.FieldReduced, entcreditnote.FieldRefunded, entcreditnote.FieldCredited, entcreditnote.FieldNumber:
 			values[i] = new(sql.NullInt64)
-		case creditnote.FieldChannel, creditnote.FieldCurrency, creditnote.FieldDocument, creditnote.FieldWords:
+		case entcreditnote.FieldChannel, entcreditnote.FieldCurrency, entcreditnote.FieldDocument, entcreditnote.FieldWords:
 			values[i] = new(sql.NullString)
-		case creditnote.FieldDateIssued, creditnote.FieldDateUpdated, creditnote.FieldDateErased, creditnote.FieldDateCreated:
+		case entcreditnote.FieldDateIssued, entcreditnote.FieldDateUpdated, entcreditnote.FieldDateErased, entcreditnote.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case creditnote.FieldId, creditnote.FieldTenantId, creditnote.FieldInvoiceId, creditnote.FieldBillingAccountId:
+		case entcreditnote.FieldId, entcreditnote.FieldTenantId, entcreditnote.FieldInvoiceId, entcreditnote.FieldBillingAccountId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -139,124 +139,124 @@ func (_m *CreditNote) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case creditnote.FieldId:
+		case entcreditnote.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case creditnote.FieldReason:
+		case entcreditnote.FieldReason:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = int32(value.Int64)
 			}
-		case creditnote.FieldAmount:
+		case entcreditnote.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field amount", values[i])
 			} else if value.Valid {
 				_m.Amount = value.Int64
 			}
-		case creditnote.FieldTax:
+		case entcreditnote.FieldTax:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field tax", values[i])
 			} else if value.Valid {
 				_m.Tax = value.Int64
 			}
-		case creditnote.FieldTotal:
+		case entcreditnote.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
 			} else if value.Valid {
 				_m.Total = value.Int64
 			}
-		case creditnote.FieldReduced:
+		case entcreditnote.FieldReduced:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field reduced", values[i])
 			} else if value.Valid {
 				_m.Reduced = value.Int64
 			}
-		case creditnote.FieldRefunded:
+		case entcreditnote.FieldRefunded:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field refunded", values[i])
 			} else if value.Valid {
 				_m.Refunded = value.Int64
 			}
-		case creditnote.FieldCredited:
+		case entcreditnote.FieldCredited:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field credited", values[i])
 			} else if value.Valid {
 				_m.Credited = value.Int64
 			}
-		case creditnote.FieldChannel:
+		case entcreditnote.FieldChannel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = value.String
 			}
-		case creditnote.FieldCurrency:
+		case entcreditnote.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case creditnote.FieldNumber:
+		case entcreditnote.FieldNumber:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field number", values[i])
 			} else if value.Valid {
 				_m.Number = new(int64)
 				*_m.Number = value.Int64
 			}
-		case creditnote.FieldDateIssued:
+		case entcreditnote.FieldDateIssued:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_issued", values[i])
 			} else if value.Valid {
 				_m.DateIssued = new(time.Time)
 				*_m.DateIssued = value.Time
 			}
-		case creditnote.FieldDocument:
+		case entcreditnote.FieldDocument:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field document", values[i])
 			} else if value.Valid {
 				_m.Document = value.String
 			}
-		case creditnote.FieldWords:
+		case entcreditnote.FieldWords:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field words", values[i])
 			} else if value.Valid {
 				_m.Words = value.String
 			}
-		case creditnote.FieldDateUpdated:
+		case entcreditnote.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case creditnote.FieldDateErased:
+		case entcreditnote.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case creditnote.FieldDateCreated:
+		case entcreditnote.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case creditnote.FieldTenantId:
+		case entcreditnote.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case creditnote.FieldInvoiceId:
+		case entcreditnote.FieldInvoiceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field invoice_id", values[i])
 			} else if value != nil {
 				_m.InvoiceId = *value
 			}
-		case creditnote.FieldBillingAccountId:
+		case entcreditnote.FieldBillingAccountId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value != nil {

@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/invoice"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
 )
 
 // InvoiceDelete is the builder for deleting a Invoice entity.
@@ -40,7 +41,7 @@ func (_d *InvoiceDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *InvoiceDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(invoice.Table, sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entinvoice.Table, sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *InvoiceDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{invoice.Label}
+		return &NotFoundError{entinvoice.Label}
 	default:
 		return nil
 	}

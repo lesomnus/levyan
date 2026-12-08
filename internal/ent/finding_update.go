@@ -10,8 +10,8 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/finding"
-	"github.com/lesomnus/levyan/internal/ent/operator"
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -342,7 +342,7 @@ func (_u *FindingUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Findin
 }
 
 func (_u *FindingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(finding.Table, finding.Columns, sqlgraph.NewFieldSpec(finding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entfinding.Table, entfinding.Columns, sqlgraph.NewFieldSpec(entfinding.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -351,132 +351,132 @@ func (_u *FindingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Severity(); ok {
-		_spec.SetField(finding.FieldSeverity, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldSeverity, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldSeverity); ok {
-		_spec.SetField(finding.FieldSeverity, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldSeverity); ok {
+		_spec.SetField(entfinding.FieldSeverity, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedSeverity(); ok {
-		_spec.AddField(finding.FieldSeverity, field.TypeInt32, value)
+		_spec.AddField(entfinding.FieldSeverity, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(finding.FieldState, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldState); ok {
-		_spec.SetField(finding.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldState); ok {
+		_spec.SetField(entfinding.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(finding.FieldState, field.TypeInt32, value)
+		_spec.AddField(entfinding.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Summary(); ok {
-		_spec.SetField(finding.FieldSummary, field.TypeString, value)
+		_spec.SetField(entfinding.FieldSummary, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldSummary); ok {
-		_spec.SetField(finding.FieldSummary, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldSummary); ok {
+		_spec.SetField(entfinding.FieldSummary, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Facts(); ok {
-		_spec.SetField(finding.FieldFacts, field.TypeString, value)
+		_spec.SetField(entfinding.FieldFacts, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldFacts); ok {
-		_spec.SetField(finding.FieldFacts, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldFacts); ok {
+		_spec.SetField(entfinding.FieldFacts, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Rows(); ok {
-		vv, err := finding.ValueScanner.Rows.Value(value)
+		vv, err := entfinding.ValueScanner.Rows.Value(value)
 		if err != nil {
 			return 0, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return 0, err
 		}
-		_spec.SetField(finding.FieldRows, field.TypeJson, vv)
+		_spec.SetField(entfinding.FieldRows, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldRows); ok {
-		_spec.SetField(finding.FieldRows, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldRows); ok {
+		_spec.SetField(entfinding.FieldRows, field.TypeJson, e)
 	}
 	if _u.mutation.RowsCleared() {
-		_spec.ClearField(finding.FieldRows, field.TypeJson)
+		_spec.ClearField(entfinding.FieldRows, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Amount(); ok {
-		_spec.SetField(finding.FieldAmount, field.TypeInt64, value)
+		_spec.SetField(entfinding.FieldAmount, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldAmount); ok {
-		_spec.SetField(finding.FieldAmount, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldAmount); ok {
+		_spec.SetField(entfinding.FieldAmount, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedAmount(); ok {
-		_spec.AddField(finding.FieldAmount, field.TypeInt64, value)
+		_spec.AddField(entfinding.FieldAmount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(finding.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entfinding.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldCurrency); ok {
-		_spec.SetField(finding.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldCurrency); ok {
+		_spec.SetField(entfinding.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Correction(); ok {
-		_spec.SetField(finding.FieldCorrection, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldCorrection, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldCorrection); ok {
-		_spec.SetField(finding.FieldCorrection, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldCorrection); ok {
+		_spec.SetField(entfinding.FieldCorrection, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedCorrection(); ok {
-		_spec.AddField(finding.FieldCorrection, field.TypeInt32, value)
+		_spec.AddField(entfinding.FieldCorrection, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateResolved(); ok {
-		_spec.SetField(finding.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateResolved, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateResolved); ok {
-		_spec.SetField(finding.FieldDateResolved, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateResolved); ok {
+		_spec.SetField(entfinding.FieldDateResolved, field.TypeTime, e)
 	}
 	if _u.mutation.DateResolvedCleared() {
-		_spec.ClearField(finding.FieldDateResolved, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateResolved, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Resolution(); ok {
-		_spec.SetField(finding.FieldResolution, field.TypeString, value)
+		_spec.SetField(entfinding.FieldResolution, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldResolution); ok {
-		_spec.SetField(finding.FieldResolution, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldResolution); ok {
+		_spec.SetField(entfinding.FieldResolution, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(finding.FieldReason, field.TypeString, value)
+		_spec.SetField(entfinding.FieldReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldReason); ok {
-		_spec.SetField(finding.FieldReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldReason); ok {
+		_spec.SetField(entfinding.FieldReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateAccepted(); ok {
-		_spec.SetField(finding.FieldDateAccepted, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateAccepted, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateAccepted); ok {
-		_spec.SetField(finding.FieldDateAccepted, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateAccepted); ok {
+		_spec.SetField(entfinding.FieldDateAccepted, field.TypeTime, e)
 	}
 	if _u.mutation.DateAcceptedCleared() {
-		_spec.ClearField(finding.FieldDateAccepted, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateAccepted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(finding.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateUpdated); ok {
-		_spec.SetField(finding.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateUpdated); ok {
+		_spec.SetField(entfinding.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(finding.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateErased); ok {
-		_spec.SetField(finding.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateErased); ok {
+		_spec.SetField(entfinding.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(finding.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(finding.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.AcceptedByCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   finding.AcceptedByTable,
-			Columns: []string{finding.AcceptedByColumn},
+			Table:   entfinding.AcceptedByTable,
+			Columns: []string{entfinding.AcceptedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -485,11 +485,11 @@ func (_u *FindingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   finding.AcceptedByTable,
-			Columns: []string{finding.AcceptedByColumn},
+			Table:   entfinding.AcceptedByTable,
+			Columns: []string{entfinding.AcceptedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -500,7 +500,7 @@ func (_u *FindingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{finding.Label}
+			err = &NotFoundError{entfinding.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -842,7 +842,7 @@ func (_u *FindingUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Fin
 }
 
 func (_u *FindingUpdateOne) sqlSave(ctx context.Context) (_node *Finding, err error) {
-	_spec := sqlgraph.NewUpdateSpec(finding.Table, finding.Columns, sqlgraph.NewFieldSpec(finding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entfinding.Table, entfinding.Columns, sqlgraph.NewFieldSpec(entfinding.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Finding.id" for update`)}
@@ -850,12 +850,12 @@ func (_u *FindingUpdateOne) sqlSave(ctx context.Context) (_node *Finding, err er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, finding.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entfinding.FieldId)
 		for _, f := range fields {
-			if !finding.ValidColumn(f) {
+			if !entfinding.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != finding.FieldId {
+			if f != entfinding.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -868,132 +868,132 @@ func (_u *FindingUpdateOne) sqlSave(ctx context.Context) (_node *Finding, err er
 		}
 	}
 	if value, ok := _u.mutation.Severity(); ok {
-		_spec.SetField(finding.FieldSeverity, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldSeverity, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldSeverity); ok {
-		_spec.SetField(finding.FieldSeverity, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldSeverity); ok {
+		_spec.SetField(entfinding.FieldSeverity, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedSeverity(); ok {
-		_spec.AddField(finding.FieldSeverity, field.TypeInt32, value)
+		_spec.AddField(entfinding.FieldSeverity, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(finding.FieldState, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldState); ok {
-		_spec.SetField(finding.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldState); ok {
+		_spec.SetField(entfinding.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(finding.FieldState, field.TypeInt32, value)
+		_spec.AddField(entfinding.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Summary(); ok {
-		_spec.SetField(finding.FieldSummary, field.TypeString, value)
+		_spec.SetField(entfinding.FieldSummary, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldSummary); ok {
-		_spec.SetField(finding.FieldSummary, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldSummary); ok {
+		_spec.SetField(entfinding.FieldSummary, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Facts(); ok {
-		_spec.SetField(finding.FieldFacts, field.TypeString, value)
+		_spec.SetField(entfinding.FieldFacts, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldFacts); ok {
-		_spec.SetField(finding.FieldFacts, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldFacts); ok {
+		_spec.SetField(entfinding.FieldFacts, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Rows(); ok {
-		vv, err := finding.ValueScanner.Rows.Value(value)
+		vv, err := entfinding.ValueScanner.Rows.Value(value)
 		if err != nil {
 			return nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, err
 		}
-		_spec.SetField(finding.FieldRows, field.TypeJson, vv)
+		_spec.SetField(entfinding.FieldRows, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldRows); ok {
-		_spec.SetField(finding.FieldRows, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldRows); ok {
+		_spec.SetField(entfinding.FieldRows, field.TypeJson, e)
 	}
 	if _u.mutation.RowsCleared() {
-		_spec.ClearField(finding.FieldRows, field.TypeJson)
+		_spec.ClearField(entfinding.FieldRows, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Amount(); ok {
-		_spec.SetField(finding.FieldAmount, field.TypeInt64, value)
+		_spec.SetField(entfinding.FieldAmount, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldAmount); ok {
-		_spec.SetField(finding.FieldAmount, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldAmount); ok {
+		_spec.SetField(entfinding.FieldAmount, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedAmount(); ok {
-		_spec.AddField(finding.FieldAmount, field.TypeInt64, value)
+		_spec.AddField(entfinding.FieldAmount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(finding.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entfinding.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldCurrency); ok {
-		_spec.SetField(finding.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldCurrency); ok {
+		_spec.SetField(entfinding.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Correction(); ok {
-		_spec.SetField(finding.FieldCorrection, field.TypeInt32, value)
+		_spec.SetField(entfinding.FieldCorrection, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldCorrection); ok {
-		_spec.SetField(finding.FieldCorrection, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldCorrection); ok {
+		_spec.SetField(entfinding.FieldCorrection, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedCorrection(); ok {
-		_spec.AddField(finding.FieldCorrection, field.TypeInt32, value)
+		_spec.AddField(entfinding.FieldCorrection, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateResolved(); ok {
-		_spec.SetField(finding.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateResolved, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateResolved); ok {
-		_spec.SetField(finding.FieldDateResolved, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateResolved); ok {
+		_spec.SetField(entfinding.FieldDateResolved, field.TypeTime, e)
 	}
 	if _u.mutation.DateResolvedCleared() {
-		_spec.ClearField(finding.FieldDateResolved, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateResolved, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Resolution(); ok {
-		_spec.SetField(finding.FieldResolution, field.TypeString, value)
+		_spec.SetField(entfinding.FieldResolution, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldResolution); ok {
-		_spec.SetField(finding.FieldResolution, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldResolution); ok {
+		_spec.SetField(entfinding.FieldResolution, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(finding.FieldReason, field.TypeString, value)
+		_spec.SetField(entfinding.FieldReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldReason); ok {
-		_spec.SetField(finding.FieldReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldReason); ok {
+		_spec.SetField(entfinding.FieldReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateAccepted(); ok {
-		_spec.SetField(finding.FieldDateAccepted, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateAccepted, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateAccepted); ok {
-		_spec.SetField(finding.FieldDateAccepted, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateAccepted); ok {
+		_spec.SetField(entfinding.FieldDateAccepted, field.TypeTime, e)
 	}
 	if _u.mutation.DateAcceptedCleared() {
-		_spec.ClearField(finding.FieldDateAccepted, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateAccepted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(finding.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateUpdated); ok {
-		_spec.SetField(finding.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateUpdated); ok {
+		_spec.SetField(entfinding.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(finding.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entfinding.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(finding.FieldDateErased); ok {
-		_spec.SetField(finding.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entfinding.FieldDateErased); ok {
+		_spec.SetField(entfinding.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(finding.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(finding.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entfinding.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.AcceptedByCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   finding.AcceptedByTable,
-			Columns: []string{finding.AcceptedByColumn},
+			Table:   entfinding.AcceptedByTable,
+			Columns: []string{entfinding.AcceptedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1002,11 +1002,11 @@ func (_u *FindingUpdateOne) sqlSave(ctx context.Context) (_node *Finding, err er
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   finding.AcceptedByTable,
-			Columns: []string{finding.AcceptedByColumn},
+			Table:   entfinding.AcceptedByTable,
+			Columns: []string{entfinding.AcceptedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -1020,7 +1020,7 @@ func (_u *FindingUpdateOne) sqlSave(ctx context.Context) (_node *Finding, err er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{finding.Label}
+			err = &NotFoundError{entfinding.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

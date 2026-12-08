@@ -26,8 +26,7 @@ message Tenant {
   // for yet, whose periods are not closed.
   //
   // A name and not the enum, because the enum is the price's, in a file
-  // that imports this one, and the service contracts protobuf-orm generates
-  // do not import an enum declared in another file than their entity's.
+  // that imports this one, which this one cannot import back.
   string channel = 9 [
     (orm.field) = {default: ""},
     (payday.field) = {personal: false}

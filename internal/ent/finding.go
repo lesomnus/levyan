@@ -9,9 +9,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/finding"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -82,7 +82,7 @@ func (e FindingEdges) ProductOrErr() (*Tenant, error) {
 	if e.Product != nil {
 		return e.Product, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "product"}
 }
@@ -93,7 +93,7 @@ func (e FindingEdges) AcceptedByOrErr() (*Operator, error) {
 	if e.AcceptedBy != nil {
 		return e.AcceptedBy, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: operator.Label}
+		return nil, &NotFoundError{label: entoperator.Label}
 	}
 	return nil, &NotLoadedError{edge: "accepted_by"}
 }
@@ -103,18 +103,18 @@ func (*Finding) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case finding.FieldSeverity, finding.FieldState, finding.FieldAmount, finding.FieldCorrection:
+		case entfinding.FieldSeverity, entfinding.FieldState, entfinding.FieldAmount, entfinding.FieldCorrection:
 			values[i] = new(sql.NullInt64)
-		case finding.FieldKind, finding.FieldSubject, finding.FieldSummary, finding.FieldFacts, finding.FieldCurrency, finding.FieldResolution, finding.FieldReason:
+		case entfinding.FieldKind, entfinding.FieldSubject, entfinding.FieldSummary, entfinding.FieldFacts, entfinding.FieldCurrency, entfinding.FieldResolution, entfinding.FieldReason:
 			values[i] = new(sql.NullString)
-		case finding.FieldDateResolved, finding.FieldDateAccepted, finding.FieldDateUpdated, finding.FieldDateErased, finding.FieldDateCreated:
+		case entfinding.FieldDateResolved, entfinding.FieldDateAccepted, entfinding.FieldDateUpdated, entfinding.FieldDateErased, entfinding.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case finding.FieldProductId, finding.FieldAcceptedById:
+		case entfinding.FieldProductId, entfinding.FieldAcceptedById:
 			values[i] = new(sql.Null[uuid.UUID])
-		case finding.FieldId:
+		case entfinding.FieldId:
 			values[i] = new(uuid.UUID)
-		case finding.FieldRows:
-			values[i] = finding.ValueScanner.Rows.ScanValue()
+		case entfinding.FieldRows:
+			values[i] = entfinding.ValueScanner.Rows.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -130,124 +130,124 @@ func (_m *Finding) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case finding.FieldId:
+		case entfinding.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case finding.FieldKind:
+		case entfinding.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case finding.FieldSubject:
+		case entfinding.FieldSubject:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field subject", values[i])
 			} else if value.Valid {
 				_m.Subject = value.String
 			}
-		case finding.FieldSeverity:
+		case entfinding.FieldSeverity:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field severity", values[i])
 			} else if value.Valid {
 				_m.Severity = int32(value.Int64)
 			}
-		case finding.FieldState:
+		case entfinding.FieldState:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
 				_m.State = int32(value.Int64)
 			}
-		case finding.FieldSummary:
+		case entfinding.FieldSummary:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field summary", values[i])
 			} else if value.Valid {
 				_m.Summary = value.String
 			}
-		case finding.FieldFacts:
+		case entfinding.FieldFacts:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field facts", values[i])
 			} else if value.Valid {
 				_m.Facts = value.String
 			}
-		case finding.FieldRows:
-			if value, err := finding.ValueScanner.Rows.FromValue(values[i]); err != nil {
+		case entfinding.FieldRows:
+			if value, err := entfinding.ValueScanner.Rows.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Rows = value
 			}
-		case finding.FieldAmount:
+		case entfinding.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field amount", values[i])
 			} else if value.Valid {
 				_m.Amount = value.Int64
 			}
-		case finding.FieldCurrency:
+		case entfinding.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case finding.FieldCorrection:
+		case entfinding.FieldCorrection:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field correction", values[i])
 			} else if value.Valid {
 				_m.Correction = int32(value.Int64)
 			}
-		case finding.FieldDateResolved:
+		case entfinding.FieldDateResolved:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_resolved", values[i])
 			} else if value.Valid {
 				_m.DateResolved = new(time.Time)
 				*_m.DateResolved = value.Time
 			}
-		case finding.FieldResolution:
+		case entfinding.FieldResolution:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field resolution", values[i])
 			} else if value.Valid {
 				_m.Resolution = value.String
 			}
-		case finding.FieldReason:
+		case entfinding.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = value.String
 			}
-		case finding.FieldDateAccepted:
+		case entfinding.FieldDateAccepted:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_accepted", values[i])
 			} else if value.Valid {
 				_m.DateAccepted = new(time.Time)
 				*_m.DateAccepted = value.Time
 			}
-		case finding.FieldDateUpdated:
+		case entfinding.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case finding.FieldDateErased:
+		case entfinding.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case finding.FieldDateCreated:
+		case entfinding.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case finding.FieldProductId:
+		case entfinding.FieldProductId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field product_id", values[i])
 			} else if value.Valid {
 				_m.ProductId = value.V
 			}
-		case finding.FieldAcceptedById:
+		case entfinding.FieldAcceptedById:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field accepted_by_id", values[i])
 			} else if value.Valid {

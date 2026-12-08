@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/statement"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -105,7 +105,7 @@ func (_u *StatementUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(statement.Table, statement.Columns, sqlgraph.NewFieldSpec(statement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstatement.Table, entstatement.Columns, sqlgraph.NewFieldSpec(entstatement.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -114,33 +114,33 @@ func (_u *StatementUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(statement.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(statement.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(statement.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entstatement.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(statement.FieldDateErased); ok {
-		_spec.SetField(statement.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstatement.FieldDateErased); ok {
+		_spec.SetField(entstatement.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(statement.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(statement.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.LinesCleared() {
-		_spec.ClearField(statement.FieldLines, field.TypeJson)
+		_spec.ClearField(entstatement.FieldLines, field.TypeJson)
 	}
 	if _u.mutation.PayerCleared() {
-		_spec.ClearField(statement.FieldPayer, field.TypeUuid)
+		_spec.ClearField(entstatement.FieldPayer, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{statement.Label}
+			err = &NotFoundError{entstatement.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -248,7 +248,7 @@ func (_u *StatementUpdateOne) sqlSave(ctx context.Context) (_node *Statement, er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(statement.Table, statement.Columns, sqlgraph.NewFieldSpec(statement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstatement.Table, entstatement.Columns, sqlgraph.NewFieldSpec(entstatement.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Statement.id" for update`)}
@@ -256,12 +256,12 @@ func (_u *StatementUpdateOne) sqlSave(ctx context.Context) (_node *Statement, er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, statement.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstatement.FieldId)
 		for _, f := range fields {
-			if !statement.ValidColumn(f) {
+			if !entstatement.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != statement.FieldId {
+			if f != entstatement.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -274,28 +274,28 @@ func (_u *StatementUpdateOne) sqlSave(ctx context.Context) (_node *Statement, er
 		}
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(statement.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(statement.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(statement.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entstatement.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(statement.FieldDateErased); ok {
-		_spec.SetField(statement.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstatement.FieldDateErased); ok {
+		_spec.SetField(entstatement.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(statement.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(statement.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstatement.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.LinesCleared() {
-		_spec.ClearField(statement.FieldLines, field.TypeJson)
+		_spec.ClearField(entstatement.FieldLines, field.TypeJson)
 	}
 	if _u.mutation.PayerCleared() {
-		_spec.ClearField(statement.FieldPayer, field.TypeUuid)
+		_spec.ClearField(entstatement.FieldPayer, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Statement{config: _u.config}
@@ -303,7 +303,7 @@ func (_u *StatementUpdateOne) sqlSave(ctx context.Context) (_node *Statement, er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{statement.Label}
+			err = &NotFoundError{entstatement.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

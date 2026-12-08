@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lesomnus/payday/pdpb"
 	"github.com/lesomnus/payday/pdtest"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -193,4 +194,41 @@ func TestNothingIsServedOpen(t *testing.T) {
 
 	_, err = w.S.Grpc(t.Context(), w.C)
 	x.NoError(err, "and with both, it is served")
+}
+
+// payday's resource stream is served, and no caller of levyan's is given it:
+// a product watches what it is granted by `payday.GrantService/Watch`, and
+// `server/policy` names neither method of `payday.ResourceService`. Nobody
+// is refused who they are, a product's key and an account a product relays
+// a call for what they may call -- each by the interceptor that refuses them
+// before the stream is opened, so its guard never reads a row for them. And
+// levyan declares no search, so a search is answered by nothing behind the
+// door either.
+func TestTheResourceStreamIsNobodys(t *testing.T) {
+	w := levyantest.New(t)
+	x := pdtest.NewX(t)
+	ctx := context.Background()
+
+	loft := w.Product("loft")
+	key, _ := w.Key(loft, "loft-prod", nil)
+	resources := pdpb.NewResourceServiceClient(w.Serve())
+
+	for _, c := range []struct {
+		name string
+		ctx  context.Context
+		code codes.Code
+	}{
+		{"nobody", ctx, codes.Unauthenticated},
+		{"a product", levyantest.As(ctx, key), codes.PermissionDenied},
+		{"an account a product relays a call for", levyantest.AsAccount(ctx, key, levyantest.Account()), codes.PermissionDenied},
+	} {
+		stream, err := resources.Watch(c.ctx, &pdpb.WatchRequest{})
+		if err == nil {
+			_, err = stream.Recv()
+		}
+		x.Equal(c.code, status.Code(err), "%s watching every resource", c.name)
+
+		_, err = resources.Search(c.ctx, &pdpb.SearchRequest{})
+		x.Equal(c.code, status.Code(err), "%s searching", c.name)
+	}
 }

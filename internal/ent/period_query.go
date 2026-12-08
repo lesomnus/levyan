@@ -8,9 +8,9 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/period"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type PeriodQuery struct {
 	config
 	ctx        *QueryContext
-	order      []period.OrderOption
+	order      []entperiod.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Period
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *PeriodQuery) Unique(unique bool) *PeriodQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PeriodQuery) Order(o ...period.OrderOption) *PeriodQuery {
+func (_q *PeriodQuery) Order(o ...entperiod.OrderOption) *PeriodQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *PeriodQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(period.Table, period.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, period.TenantTable, period.TenantColumn),
+			sqlgraph.From(entperiod.Table, entperiod.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entperiod.TenantTable, entperiod.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *PeriodQuery) First(ctx context.Context) (*Period, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{period.Label}
+		return nil, &NotFoundError{entperiod.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *PeriodQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{period.Label}
+		err = &NotFoundError{entperiod.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *PeriodQuery) Only(ctx context.Context) (*Period, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{period.Label}
+		return nil, &NotFoundError{entperiod.Label}
 	default:
-		return nil, &NotSingularError{period.Label}
+		return nil, &NotSingularError{entperiod.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *PeriodQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{period.Label}
+		err = &NotFoundError{entperiod.Label}
 	default:
-		err = &NotSingularError{period.Label}
+		err = &NotSingularError{entperiod.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *PeriodQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(period.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entperiod.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *PeriodQuery) Clone() *PeriodQuery {
 	return &PeriodQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]period.OrderOption{}, _q.order...),
+		order:      append([]entperiod.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Period{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *PeriodQuery) WithTenant(opts ...func(*TenantQuery)) *PeriodQuery {
 //	}
 //
 //	client.Period.Query().
-//		GroupBy(period.FieldDateStart).
+//		GroupBy(entperiod.FieldDateStart).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PeriodQuery) GroupBy(field string, fields ...string) *PeriodGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PeriodGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = period.Label
+	grbuild.label = entperiod.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *PeriodQuery) GroupBy(field string, fields ...string) *PeriodGroupBy {
 //	}
 //
 //	client.Period.Query().
-//		Select(period.FieldDateStart).
+//		Select(entperiod.FieldDateStart).
 //		Scan(ctx, &v)
 func (_q *PeriodQuery) Select(fields ...string) *PeriodSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PeriodSelect{PeriodQuery: _q}
-	sbuild.label = period.Label
+	sbuild.label = entperiod.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *PeriodQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !period.ValidColumn(f) {
+		if !entperiod.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *PeriodQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *PeriodQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PeriodQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(period.Table, period.Columns, sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entperiod.Table, entperiod.Columns, sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *PeriodQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, period.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entperiod.FieldId)
 		for i := range fields {
-			if fields[i] != period.FieldId {
+			if fields[i] != entperiod.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(period.FieldTenantId)
+			_spec.Node.AddColumnOnce(entperiod.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *PeriodQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PeriodQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(period.Table)
+	t1 := builder.Table(entperiod.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = period.Columns
+		columns = entperiod.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

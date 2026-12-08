@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/checkout"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
 )
 
 // CheckoutDelete is the builder for deleting a Checkout entity.
@@ -40,7 +41,7 @@ func (_d *CheckoutDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *CheckoutDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(checkout.Table, sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entcheckout.Table, sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *CheckoutDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{checkout.Label}
+		return &NotFoundError{entcheckout.Label}
 	default:
 		return nil
 	}

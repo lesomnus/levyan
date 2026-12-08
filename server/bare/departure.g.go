@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	departure "github.com/lesomnus/levyan/internal/ent/departure"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -21,6 +20,10 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	uuid "uuid"
+)
+
+import (
+	entDeparture "github.com/lesomnus/levyan/internal/ent/departure"
 )
 
 type DepartureServiceServer struct {
@@ -56,7 +59,7 @@ func DepartureNarrow(ctx context.Context, scope Scope, p predicate.Departure) (p
 	ps := make([]predicate.Departure, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, departure.DateErasedIsNil())
+	ps = append(ps, entDeparture.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -76,7 +79,7 @@ func DepartureNarrow(ctx context.Context, scope Scope, p predicate.Departure) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return departure.And(ps...), nil
+		return entDeparture.And(ps...), nil
 	}
 }
 
@@ -265,41 +268,41 @@ func (s DepartureServiceServer) Get(ctx context.Context, req *levyan.DepartureGe
 }
 
 func selectDepartureKey(q *ent.DepartureQuery) {
-	q.Select(departure.FieldId)
+	q.Select(entDeparture.FieldId)
 }
 
 func DepartureSelectedFields(m *levyan.DepartureSelect) []string {
 	if m.GetAll() {
-		return departure.Columns
+		return entDeparture.Columns
 	}
 
-	vs := make([]string, 0, len(departure.Columns))
+	vs := make([]string, 0, len(entDeparture.Columns))
 	{
-		vs = append(vs, departure.FieldId)
+		vs = append(vs, entDeparture.FieldId)
 	}
 	if m.GetAccount() {
-		vs = append(vs, departure.FieldAccount)
+		vs = append(vs, entDeparture.FieldAccount)
 	}
 	if m.GetReason() {
-		vs = append(vs, departure.FieldReason)
+		vs = append(vs, entDeparture.FieldReason)
 	}
 	if m.GetDateHeard() {
-		vs = append(vs, departure.FieldDateHeard)
+		vs = append(vs, entDeparture.FieldDateHeard)
 	}
 	if m.GetDateSettled() {
-		vs = append(vs, departure.FieldDateSettled)
+		vs = append(vs, entDeparture.FieldDateSettled)
 	}
 	if m.GetDateBack() {
-		vs = append(vs, departure.FieldDateBack)
+		vs = append(vs, entDeparture.FieldDateBack)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, departure.FieldDateUpdated)
+		vs = append(vs, entDeparture.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, departure.FieldDateErased)
+		vs = append(vs, entDeparture.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, departure.FieldDateCreated)
+		vs = append(vs, entDeparture.FieldDateCreated)
 	}
 
 	return vs
@@ -376,7 +379,7 @@ func DepartureGetKey(ctx context.Context, db *ent.Client, ref *levyan.DepartureR
 var departureOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_departure_proto, "Departure")
 
 var departurePatchColumns = entpatch.Columns{
-	1: departure.FieldId, 8: departure.FieldAccount, 9: departure.FieldReason, 10: departure.FieldDateHeard, 11: departure.FieldDateSettled, 12: departure.FieldDateBack, 13: departure.FieldDateUpdated, 14: departure.FieldDateErased, 15: departure.FieldDateCreated}
+	1: entDeparture.FieldId, 8: entDeparture.FieldAccount, 9: entDeparture.FieldReason, 10: entDeparture.FieldDateHeard, 11: entDeparture.FieldDateSettled, 12: entDeparture.FieldDateBack, 13: entDeparture.FieldDateUpdated, 14: entDeparture.FieldDateErased, 15: entDeparture.FieldDateCreated}
 
 func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.DepartureRef, doc *patchpb.Patch, by string) (*levyan.Departure, error) {
 	plan := &ormpatch.Plan{Entity: departureOrmEntity}
@@ -422,7 +425,7 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 	}
 	at := &levyan.DepartureRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, departure.IdEQ(k))
+	p, err := s.narrow(ctx, entDeparture.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -529,7 +532,7 @@ func DeparturePick(req *levyan.DepartureRef) (predicate.Departure, error) {
 		return nil, err
 	}
 
-	return departure.And(departure.DateErasedIsNil(), p), nil
+	return entDeparture.And(entDeparture.DateErasedIsNil(), p), nil
 }
 
 func pickDeparture(req *levyan.DepartureRef) (predicate.Departure, error) {
@@ -538,7 +541,7 @@ func pickDeparture(req *levyan.DepartureRef) (predicate.Departure, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return departure.IdEQ(v), nil
+			return entDeparture.IdEQ(v), nil
 		}
 	case levyan.DepartureRef_Account_case:
 		k := req.GetAccount()
@@ -546,9 +549,9 @@ func pickDeparture(req *levyan.DepartureRef) (predicate.Departure, error) {
 		if v, err := entuuid.FromBytes(k.GetAccount()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "account.account: %s", err)
 		} else {
-			ps = append(ps, departure.AccountEQ(v))
+			ps = append(ps, entDeparture.AccountEQ(v))
 		}
-		return departure.And(ps...), nil
+		return entDeparture.And(ps...), nil
 	case levyan.DepartureRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Departure")
 	default:

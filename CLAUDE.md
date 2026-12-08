@@ -324,9 +324,8 @@ in force). Keep it there; `server/billing` only reads the ledger into it.
 - **A period is a calendar month in the product's zone** (`Tenant.zone`, the
   overlay), and periods follow one another from where the last one ended. A
   product with no `channel` or `currency` is priced nothing and closed never.
-  Both are names (`CHANNEL_PG_KR`), not the enum: protobuf-orm's service
-  contracts do not import an enum declared in another file than their
-  entity's, and the price's is in a file that imports the tenant's.
+  Both are names (`CHANNEL_PG_KR`), not the enum: the price's is in a file
+  that imports the tenant's, which cannot import it back.
 - **The close writes the `Period` row first**, then each workspace's
   statement in a transaction of its own that holds the workspace's row
   (`ledger.Lock`), then stamps the period closed. Twice is once: a statement
@@ -862,8 +861,8 @@ what they did not -- never the main path.
   opened again when found again; an accepted one stays accepted while its
   `facts` are the same. **Never put in `facts` or `summary` what moves by
   itself** -- "for 3h", a count of tries -- or it is written every pass. Its
-  kind is the enum's **name**: protobuf-orm's lookup by a unique index takes
-  no enum.
+  kind is the enum's **name** (`FINDING_KIND_TWICE`), which the unique index
+  is over.
 - **A pass changes no money.** It may ask a channel again only through the
   paths that ask anyway: `invoices.Invoices.Ask` for an attempt that is out,
   `Channel.Subscription` and `Subscriptions.Observe` for a mirror. What

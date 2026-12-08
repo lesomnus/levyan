@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	creditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entCreditNote "github.com/lesomnus/levyan/internal/ent/creditnote"
 )
 
 type CreditNoteServiceServer struct {
@@ -57,7 +60,7 @@ func CreditNoteNarrow(ctx context.Context, scope Scope, p predicate.CreditNote) 
 	ps := make([]predicate.CreditNote, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, creditnote.DateErasedIsNil())
+	ps = append(ps, entCreditNote.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func CreditNoteNarrow(ctx context.Context, scope Scope, p predicate.CreditNote) 
 	case 1:
 		return ps[0], nil
 	default:
-		return creditnote.And(ps...), nil
+		return entCreditNote.And(ps...), nil
 	}
 }
 
@@ -333,65 +336,65 @@ func (s CreditNoteServiceServer) Get(ctx context.Context, req *levyan.CreditNote
 }
 
 func selectCreditNoteKey(q *ent.CreditNoteQuery) {
-	q.Select(creditnote.FieldId)
+	q.Select(entCreditNote.FieldId)
 }
 
 func CreditNoteSelectedFields(m *levyan.CreditNoteSelect) []string {
 	if m.GetAll() {
-		return creditnote.Columns
+		return entCreditNote.Columns
 	}
 
-	vs := make([]string, 0, len(creditnote.Columns))
+	vs := make([]string, 0, len(entCreditNote.Columns))
 	{
-		vs = append(vs, creditnote.FieldId)
+		vs = append(vs, entCreditNote.FieldId)
 	}
 	if m.GetReason() {
-		vs = append(vs, creditnote.FieldReason)
+		vs = append(vs, entCreditNote.FieldReason)
 	}
 	if m.GetAmount() {
-		vs = append(vs, creditnote.FieldAmount)
+		vs = append(vs, entCreditNote.FieldAmount)
 	}
 	if m.GetTax() {
-		vs = append(vs, creditnote.FieldTax)
+		vs = append(vs, entCreditNote.FieldTax)
 	}
 	if m.GetTotal() {
-		vs = append(vs, creditnote.FieldTotal)
+		vs = append(vs, entCreditNote.FieldTotal)
 	}
 	if m.GetReduced() {
-		vs = append(vs, creditnote.FieldReduced)
+		vs = append(vs, entCreditNote.FieldReduced)
 	}
 	if m.GetRefunded() {
-		vs = append(vs, creditnote.FieldRefunded)
+		vs = append(vs, entCreditNote.FieldRefunded)
 	}
 	if m.GetCredited() {
-		vs = append(vs, creditnote.FieldCredited)
+		vs = append(vs, entCreditNote.FieldCredited)
 	}
 	if m.GetChannel() {
-		vs = append(vs, creditnote.FieldChannel)
+		vs = append(vs, entCreditNote.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, creditnote.FieldCurrency)
+		vs = append(vs, entCreditNote.FieldCurrency)
 	}
 	if m.GetNumber() {
-		vs = append(vs, creditnote.FieldNumber)
+		vs = append(vs, entCreditNote.FieldNumber)
 	}
 	if m.GetDateIssued() {
-		vs = append(vs, creditnote.FieldDateIssued)
+		vs = append(vs, entCreditNote.FieldDateIssued)
 	}
 	if m.GetDocument() {
-		vs = append(vs, creditnote.FieldDocument)
+		vs = append(vs, entCreditNote.FieldDocument)
 	}
 	if m.GetWords() {
-		vs = append(vs, creditnote.FieldWords)
+		vs = append(vs, entCreditNote.FieldWords)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, creditnote.FieldDateUpdated)
+		vs = append(vs, entCreditNote.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, creditnote.FieldDateErased)
+		vs = append(vs, entCreditNote.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, creditnote.FieldDateCreated)
+		vs = append(vs, entCreditNote.FieldDateCreated)
 	}
 
 	return vs
@@ -513,7 +516,7 @@ func CreditNoteGetKey(ctx context.Context, db *ent.Client, ref *levyan.CreditNot
 var creditNoteOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_credit_note_proto, "CreditNote")
 
 var creditNotePatchColumns = entpatch.Columns{
-	1: creditnote.FieldId, 2: creditnote.TenantColumn, 8: creditnote.InvoiceColumn, 9: creditnote.BillingAccountColumn, 10: creditnote.FieldReason, 11: creditnote.FieldAmount, 12: creditnote.FieldTax, 16: creditnote.FieldTotal, 17: creditnote.FieldReduced, 18: creditnote.FieldRefunded, 19: creditnote.FieldCredited, 20: creditnote.FieldChannel, 21: creditnote.FieldCurrency, 22: creditnote.FieldNumber, 23: creditnote.FieldDateIssued, 24: creditnote.FieldDocument, 25: creditnote.FieldWords, 13: creditnote.FieldDateUpdated, 14: creditnote.FieldDateErased, 15: creditnote.FieldDateCreated}
+	1: entCreditNote.FieldId, 2: entCreditNote.TenantColumn, 8: entCreditNote.InvoiceColumn, 9: entCreditNote.BillingAccountColumn, 10: entCreditNote.FieldReason, 11: entCreditNote.FieldAmount, 12: entCreditNote.FieldTax, 16: entCreditNote.FieldTotal, 17: entCreditNote.FieldReduced, 18: entCreditNote.FieldRefunded, 19: entCreditNote.FieldCredited, 20: entCreditNote.FieldChannel, 21: entCreditNote.FieldCurrency, 22: entCreditNote.FieldNumber, 23: entCreditNote.FieldDateIssued, 24: entCreditNote.FieldDocument, 25: entCreditNote.FieldWords, 13: entCreditNote.FieldDateUpdated, 14: entCreditNote.FieldDateErased, 15: entCreditNote.FieldDateCreated}
 
 func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNoteRef, doc *patchpb.Patch, by string) (*levyan.CreditNote, error) {
 	plan := &ormpatch.Plan{Entity: creditNoteOrmEntity}
@@ -559,7 +562,7 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 	}
 	at := &levyan.CreditNoteRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, creditnote.IdEQ(k))
+	p, err := s.narrow(ctx, entCreditNote.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -666,7 +669,7 @@ func CreditNotePick(req *levyan.CreditNoteRef) (predicate.CreditNote, error) {
 		return nil, err
 	}
 
-	return creditnote.And(creditnote.DateErasedIsNil(), p), nil
+	return entCreditNote.And(entCreditNote.DateErasedIsNil(), p), nil
 }
 
 func pickCreditNote(req *levyan.CreditNoteRef) (predicate.CreditNote, error) {
@@ -675,13 +678,13 @@ func pickCreditNote(req *levyan.CreditNoteRef) (predicate.CreditNote, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return creditnote.IdEQ(v), nil
+			return entCreditNote.IdEQ(v), nil
 		}
 	case levyan.CreditNoteRef_Number_case:
 		k := req.GetNumber()
 		ps := make([]predicate.CreditNote, 0, 1)
-		ps = append(ps, creditnote.NumberEQ(k.GetNumber()))
-		return creditnote.And(ps...), nil
+		ps = append(ps, entCreditNote.NumberEQ(k.GetNumber()))
+		return entCreditNote.And(ps...), nil
 	case levyan.CreditNoteRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: CreditNote")
 	default:

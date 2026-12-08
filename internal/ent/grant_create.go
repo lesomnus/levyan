@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/grant"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entgrant "github.com/lesomnus/levyan/internal/ent/grant"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -272,11 +272,11 @@ func (_c *GrantCreate) sqlSave(ctx context.Context) (*Grant, error) {
 func (_c *GrantCreate) createSpec() (*Grant, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Grant{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(grant.Table, sqlgraph.NewFieldSpec(grant.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entgrant.Table, sqlgraph.NewFieldSpec(entgrant.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Grant{config: _c.config}
-		_spec.Returning = grant.Columns
+		_spec.Returning = entgrant.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -291,66 +291,66 @@ func (_c *GrantCreate) createSpec() (*Grant, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(grant.FieldDesc, field.TypeString, value)
+		_spec.SetField(entgrant.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Key(); ok {
-		_spec.SetField(grant.FieldKey, field.TypeString, value)
+		_spec.SetField(entgrant.FieldKey, field.TypeString, value)
 		_node.Key = value
 	}
 	if value, ok := _c.mutation.Value(); ok {
-		_spec.SetField(grant.FieldValue, field.TypeInt32, value)
+		_spec.SetField(entgrant.FieldValue, field.TypeInt32, value)
 		_node.Value = value
 	}
 	if value, ok := _c.mutation.Limit(); ok {
-		_spec.SetField(grant.FieldLimit, field.TypeInt64, value)
+		_spec.SetField(entgrant.FieldLimit, field.TypeInt64, value)
 		_node.Limit = value
 	}
 	if value, ok := _c.mutation.DateEffective(); ok {
-		_spec.SetField(grant.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(grant.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(grant.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(grant.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Version(); ok {
-		_spec.SetField(grant.FieldVersion, field.TypeUint64, value)
+		_spec.SetField(entgrant.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
 	if value, ok := _c.mutation.Source(); ok {
-		_spec.SetField(grant.FieldSource, field.TypeInt32, value)
+		_spec.SetField(entgrant.FieldSource, field.TypeInt32, value)
 		_node.Source = value
 	}
 	if value, ok := _c.mutation.Rule(); ok {
-		_spec.SetField(grant.FieldRule, field.TypeString, value)
+		_spec.SetField(entgrant.FieldRule, field.TypeString, value)
 		_node.Rule = value
 	}
 	if value, ok := _c.mutation.Renews(); ok {
-		_spec.SetField(grant.FieldRenews, field.TypeBool, value)
+		_spec.SetField(entgrant.FieldRenews, field.TypeBool, value)
 		_node.Renews = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   grant.TenantTable,
-			Columns: []string{grant.TenantColumn},
+			Table:   entgrant.TenantTable,
+			Columns: []string{entgrant.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -363,11 +363,11 @@ func (_c *GrantCreate) createSpec() (*Grant, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   grant.WorkspaceTable,
-			Columns: []string{grant.WorkspaceColumn},
+			Table:   entgrant.WorkspaceTable,
+			Columns: []string{entgrant.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

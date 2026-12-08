@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/grant"
+	entgrant "github.com/lesomnus/levyan/internal/ent/grant"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -171,7 +171,7 @@ func (_u *GrantUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(grant.Table, grant.Columns, sqlgraph.NewFieldSpec(grant.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entgrant.Table, entgrant.Columns, sqlgraph.NewFieldSpec(entgrant.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -180,54 +180,54 @@ func (_u *GrantUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateEffectiveCleared() {
-		_spec.ClearField(grant.FieldDateEffective, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateEffective, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(grant.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateExpired); ok {
-		_spec.SetField(grant.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldDateExpired); ok {
+		_spec.SetField(entgrant.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(grant.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateUpdated); ok {
-		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldDateUpdated); ok {
+		_spec.SetField(entgrant.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(grant.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateErased); ok {
-		_spec.SetField(grant.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldDateErased); ok {
+		_spec.SetField(entgrant.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(grant.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(grant.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Version(); ok {
-		_spec.SetField(grant.FieldVersion, field.TypeUint64, value)
+		_spec.SetField(entgrant.FieldVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldVersion); ok {
-		_spec.SetField(grant.FieldVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldVersion); ok {
+		_spec.SetField(entgrant.FieldVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
-		_spec.AddField(grant.FieldVersion, field.TypeUint64, value)
+		_spec.AddField(entgrant.FieldVersion, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.Renews(); ok {
-		_spec.SetField(grant.FieldRenews, field.TypeBool, value)
+		_spec.SetField(entgrant.FieldRenews, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldRenews); ok {
-		_spec.SetField(grant.FieldRenews, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldRenews); ok {
+		_spec.SetField(entgrant.FieldRenews, field.TypeBool, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{grant.Label}
+			err = &NotFoundError{entgrant.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -401,7 +401,7 @@ func (_u *GrantUpdateOne) sqlSave(ctx context.Context) (_node *Grant, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(grant.Table, grant.Columns, sqlgraph.NewFieldSpec(grant.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entgrant.Table, entgrant.Columns, sqlgraph.NewFieldSpec(entgrant.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Grant.id" for update`)}
@@ -409,12 +409,12 @@ func (_u *GrantUpdateOne) sqlSave(ctx context.Context) (_node *Grant, err error)
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, grant.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entgrant.FieldId)
 		for _, f := range fields {
-			if !grant.ValidColumn(f) {
+			if !entgrant.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != grant.FieldId {
+			if f != entgrant.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -427,49 +427,49 @@ func (_u *GrantUpdateOne) sqlSave(ctx context.Context) (_node *Grant, err error)
 		}
 	}
 	if _u.mutation.DateEffectiveCleared() {
-		_spec.ClearField(grant.FieldDateEffective, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateEffective, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(grant.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateExpired); ok {
-		_spec.SetField(grant.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldDateExpired); ok {
+		_spec.SetField(entgrant.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(grant.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateUpdated); ok {
-		_spec.SetField(grant.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldDateUpdated); ok {
+		_spec.SetField(entgrant.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(grant.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entgrant.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldDateErased); ok {
-		_spec.SetField(grant.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldDateErased); ok {
+		_spec.SetField(entgrant.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(grant.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(grant.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entgrant.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Version(); ok {
-		_spec.SetField(grant.FieldVersion, field.TypeUint64, value)
+		_spec.SetField(entgrant.FieldVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldVersion); ok {
-		_spec.SetField(grant.FieldVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldVersion); ok {
+		_spec.SetField(entgrant.FieldVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
-		_spec.AddField(grant.FieldVersion, field.TypeUint64, value)
+		_spec.AddField(entgrant.FieldVersion, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.Renews(); ok {
-		_spec.SetField(grant.FieldRenews, field.TypeBool, value)
+		_spec.SetField(entgrant.FieldRenews, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(grant.FieldRenews); ok {
-		_spec.SetField(grant.FieldRenews, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entgrant.FieldRenews); ok {
+		_spec.SetField(entgrant.FieldRenews, field.TypeBool, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Grant{config: _u.config}
@@ -477,7 +477,7 @@ func (_u *GrantUpdateOne) sqlSave(ctx context.Context) (_node *Grant, err error)
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{grant.Label}
+			err = &NotFoundError{entgrant.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

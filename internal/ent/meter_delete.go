@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
 )
 
 // MeterDelete is the builder for deleting a Meter entity.
@@ -40,7 +41,7 @@ func (_d *MeterDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *MeterDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(meter.Table, sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entmeter.Table, sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *MeterDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{meter.Label}
+		return &NotFoundError{entmeter.Label}
 	default:
 		return nil
 	}

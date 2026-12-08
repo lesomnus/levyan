@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	pool "github.com/lesomnus/levyan/internal/ent/pool"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -23,6 +22,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entPool "github.com/lesomnus/levyan/internal/ent/pool"
 )
 
 type PoolServiceServer struct {
@@ -58,7 +61,7 @@ func PoolNarrow(ctx context.Context, scope Scope, p predicate.Pool) (predicate.P
 	ps := make([]predicate.Pool, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, pool.DateErasedIsNil())
+	ps = append(ps, entPool.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func PoolNarrow(ctx context.Context, scope Scope, p predicate.Pool) (predicate.P
 	case 1:
 		return ps[0], nil
 	default:
-		return pool.And(ps...), nil
+		return entPool.And(ps...), nil
 	}
 }
 
@@ -378,41 +381,41 @@ func (s PoolServiceServer) Get(ctx context.Context, req *levyan.PoolGetRequest) 
 }
 
 func selectPoolKey(q *ent.PoolQuery) {
-	q.Select(pool.FieldId)
+	q.Select(entPool.FieldId)
 }
 
 func PoolSelectedFields(m *levyan.PoolSelect) []string {
 	if m.GetAll() {
-		return pool.Columns
+		return entPool.Columns
 	}
 
-	vs := make([]string, 0, len(pool.Columns))
+	vs := make([]string, 0, len(entPool.Columns))
 	{
-		vs = append(vs, pool.FieldId)
+		vs = append(vs, entPool.FieldId)
 	}
 	if m.GetQuantity() {
-		vs = append(vs, pool.FieldQuantity)
+		vs = append(vs, entPool.FieldQuantity)
 	}
 	if m.GetDateEffective() {
-		vs = append(vs, pool.FieldDateEffective)
+		vs = append(vs, entPool.FieldDateEffective)
 	}
 	if m.GetDateExpired() {
-		vs = append(vs, pool.FieldDateExpired)
+		vs = append(vs, entPool.FieldDateExpired)
 	}
 	if m.GetReason() {
-		vs = append(vs, pool.FieldReason)
+		vs = append(vs, entPool.FieldReason)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, pool.FieldDateUpdated)
+		vs = append(vs, entPool.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, pool.FieldDateErased)
+		vs = append(vs, entPool.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, pool.FieldDateCreated)
+		vs = append(vs, entPool.FieldDateCreated)
 	}
 	if m.GetEndReason() {
-		vs = append(vs, pool.FieldEndReason)
+		vs = append(vs, entPool.FieldEndReason)
 	}
 
 	return vs
@@ -574,7 +577,7 @@ func PoolGetKey(ctx context.Context, db *ent.Client, ref *levyan.PoolRef) (uuid.
 var poolOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_pool_proto, "Pool")
 
 var poolPatchColumns = entpatch.Columns{
-	1: pool.FieldId, 2: pool.TenantColumn, 3: pool.WorkspaceColumn, 8: pool.MeterColumn, 9: pool.FieldQuantity, 10: pool.FieldDateEffective, 11: pool.FieldDateExpired, 12: pool.FieldReason, 13: pool.FieldDateUpdated, 14: pool.FieldDateErased, 15: pool.FieldDateCreated, 16: pool.GrantedByColumn, 17: pool.EndedByColumn, 18: pool.FieldEndReason}
+	1: entPool.FieldId, 2: entPool.TenantColumn, 3: entPool.WorkspaceColumn, 8: entPool.MeterColumn, 9: entPool.FieldQuantity, 10: entPool.FieldDateEffective, 11: entPool.FieldDateExpired, 12: entPool.FieldReason, 13: entPool.FieldDateUpdated, 14: entPool.FieldDateErased, 15: entPool.FieldDateCreated, 16: entPool.GrantedByColumn, 17: entPool.EndedByColumn, 18: entPool.FieldEndReason}
 
 func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *patchpb.Patch, by string) (*levyan.Pool, error) {
 	plan := &ormpatch.Plan{Entity: poolOrmEntity}
@@ -620,7 +623,7 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 	}
 	at := &levyan.PoolRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, pool.IdEQ(k))
+	p, err := s.narrow(ctx, entPool.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -727,7 +730,7 @@ func PoolPick(req *levyan.PoolRef) (predicate.Pool, error) {
 		return nil, err
 	}
 
-	return pool.And(pool.DateErasedIsNil(), p), nil
+	return entPool.And(entPool.DateErasedIsNil(), p), nil
 }
 
 func pickPool(req *levyan.PoolRef) (predicate.Pool, error) {
@@ -736,7 +739,7 @@ func pickPool(req *levyan.PoolRef) (predicate.Pool, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return pool.IdEQ(v), nil
+			return entPool.IdEQ(v), nil
 		}
 	case levyan.PoolRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Pool")

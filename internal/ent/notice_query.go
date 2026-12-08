@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/notice"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type NoticeQuery struct {
 	config
 	ctx                *QueryContext
-	order              []notice.OrderOption
+	order              []entnotice.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Notice
 	withBillingAccount *BillingAccountQuery
@@ -61,7 +61,7 @@ func (_q *NoticeQuery) Unique(unique bool) *NoticeQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *NoticeQuery) Order(o ...notice.OrderOption) *NoticeQuery {
+func (_q *NoticeQuery) Order(o ...entnotice.OrderOption) *NoticeQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *NoticeQuery) QueryBillingAccount() *BillingAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(notice.Table, notice.FieldId, selector),
-			sqlgraph.To(billingaccount.Table, billingaccount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, notice.BillingAccountTable, notice.BillingAccountColumn),
+			sqlgraph.From(entnotice.Table, entnotice.FieldId, selector),
+			sqlgraph.To(entbillingaccount.Table, entbillingaccount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entnotice.BillingAccountTable, entnotice.BillingAccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *NoticeQuery) QuerySubscription() *SubscriptionQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(notice.Table, notice.FieldId, selector),
-			sqlgraph.To(subscription.Table, subscription.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, notice.SubscriptionTable, notice.SubscriptionColumn),
+			sqlgraph.From(entnotice.Table, entnotice.FieldId, selector),
+			sqlgraph.To(entsubscription.Table, entsubscription.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entnotice.SubscriptionTable, entnotice.SubscriptionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *NoticeQuery) QueryCheckout() *CheckoutQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(notice.Table, notice.FieldId, selector),
-			sqlgraph.To(checkout.Table, checkout.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, notice.CheckoutTable, notice.CheckoutColumn),
+			sqlgraph.From(entnotice.Table, entnotice.FieldId, selector),
+			sqlgraph.To(entcheckout.Table, entcheckout.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entnotice.CheckoutTable, entnotice.CheckoutColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *NoticeQuery) First(ctx context.Context) (*Notice, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{notice.Label}
+		return nil, &NotFoundError{entnotice.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *NoticeQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{notice.Label}
+		err = &NotFoundError{entnotice.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *NoticeQuery) Only(ctx context.Context) (*Notice, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{notice.Label}
+		return nil, &NotFoundError{entnotice.Label}
 	default:
-		return nil, &NotSingularError{notice.Label}
+		return nil, &NotSingularError{entnotice.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *NoticeQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{notice.Label}
+		err = &NotFoundError{entnotice.Label}
 	default:
-		err = &NotSingularError{notice.Label}
+		err = &NotSingularError{entnotice.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *NoticeQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(notice.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entnotice.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *NoticeQuery) Clone() *NoticeQuery {
 	return &NoticeQuery{
 		config:             _q.config,
 		ctx:                _q.ctx.Clone(),
-		order:              append([]notice.OrderOption{}, _q.order...),
+		order:              append([]entnotice.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Notice{}, _q.predicates...),
 		withBillingAccount: _q.withBillingAccount.Clone(),
@@ -378,14 +378,14 @@ func (_q *NoticeQuery) WithCheckout(opts ...func(*CheckoutQuery)) *NoticeQuery {
 //	}
 //
 //	client.Notice.Query().
-//		GroupBy(notice.FieldMor).
+//		GroupBy(entnotice.FieldMor).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *NoticeQuery) GroupBy(field string, fields ...string) *NoticeGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &NoticeGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = notice.Label
+	grbuild.label = entnotice.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *NoticeQuery) GroupBy(field string, fields ...string) *NoticeGroupBy {
 //	}
 //
 //	client.Notice.Query().
-//		Select(notice.FieldMor).
+//		Select(entnotice.FieldMor).
 //		Scan(ctx, &v)
 func (_q *NoticeQuery) Select(fields ...string) *NoticeSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &NoticeSelect{NoticeQuery: _q}
-	sbuild.label = notice.Label
+	sbuild.label = entnotice.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *NoticeQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !notice.ValidColumn(f) {
+		if !entnotice.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *NoticeQuery) loadBillingAccount(ctx context.Context, query *BillingAcc
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(billingaccount.IdIn(ids...))
+	query.Where(entbillingaccount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *NoticeQuery) loadSubscription(ctx context.Context, query *Subscription
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(subscription.IdIn(ids...))
+	query.Where(entsubscription.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *NoticeQuery) loadCheckout(ctx context.Context, query *CheckoutQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(checkout.IdIn(ids...))
+	query.Where(entcheckout.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *NoticeQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *NoticeQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(notice.Table, notice.Columns, sqlgraph.NewFieldSpec(notice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entnotice.Table, entnotice.Columns, sqlgraph.NewFieldSpec(entnotice.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *NoticeQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, notice.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entnotice.FieldId)
 		for i := range fields {
-			if fields[i] != notice.FieldId {
+			if fields[i] != entnotice.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withBillingAccount != nil {
-			_spec.Node.AddColumnOnce(notice.FieldBillingAccountId)
+			_spec.Node.AddColumnOnce(entnotice.FieldBillingAccountId)
 		}
 		if _q.withSubscription != nil {
-			_spec.Node.AddColumnOnce(notice.FieldSubscriptionId)
+			_spec.Node.AddColumnOnce(entnotice.FieldSubscriptionId)
 		}
 		if _q.withCheckout != nil {
-			_spec.Node.AddColumnOnce(notice.FieldCheckoutId)
+			_spec.Node.AddColumnOnce(entnotice.FieldCheckoutId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *NoticeQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *NoticeQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(notice.Table)
+	t1 := builder.Table(entnotice.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = notice.Columns
+		columns = entnotice.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

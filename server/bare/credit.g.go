@@ -7,7 +7,6 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	credit "github.com/lesomnus/levyan/internal/ent/credit"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -18,6 +17,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entCredit "github.com/lesomnus/levyan/internal/ent/credit"
 )
 
 type CreditServiceServer struct {
@@ -53,7 +56,7 @@ func CreditNarrow(ctx context.Context, scope Scope, p predicate.Credit) (predica
 	ps := make([]predicate.Credit, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, credit.DateErasedIsNil())
+	ps = append(ps, entCredit.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -73,7 +76,7 @@ func CreditNarrow(ctx context.Context, scope Scope, p predicate.Credit) (predica
 	case 1:
 		return ps[0], nil
 	default:
-		return credit.And(ps...), nil
+		return entCredit.And(ps...), nil
 	}
 }
 
@@ -405,41 +408,41 @@ func (s CreditServiceServer) Get(ctx context.Context, req *levyan.CreditGetReque
 }
 
 func selectCreditKey(q *ent.CreditQuery) {
-	q.Select(credit.FieldId)
+	q.Select(entCredit.FieldId)
 }
 
 func CreditSelectedFields(m *levyan.CreditSelect) []string {
 	if m.GetAll() {
-		return credit.Columns
+		return entCredit.Columns
 	}
 
-	vs := make([]string, 0, len(credit.Columns))
+	vs := make([]string, 0, len(entCredit.Columns))
 	{
-		vs = append(vs, credit.FieldId)
+		vs = append(vs, entCredit.FieldId)
 	}
 	if m.GetAmount() {
-		vs = append(vs, credit.FieldAmount)
+		vs = append(vs, entCredit.FieldAmount)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, credit.FieldCurrency)
+		vs = append(vs, entCredit.FieldCurrency)
 	}
 	if m.GetKind() {
-		vs = append(vs, credit.FieldKind)
+		vs = append(vs, entCredit.FieldKind)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, credit.FieldDateErased)
+		vs = append(vs, entCredit.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, credit.FieldDateCreated)
+		vs = append(vs, entCredit.FieldDateCreated)
 	}
 	if m.GetLot() {
-		vs = append(vs, credit.FieldLot)
+		vs = append(vs, entCredit.FieldLot)
 	}
 	if m.GetDateExpired() {
-		vs = append(vs, credit.FieldDateExpired)
+		vs = append(vs, entCredit.FieldDateExpired)
 	}
 	if m.GetReason() {
-		vs = append(vs, credit.FieldReason)
+		vs = append(vs, entCredit.FieldReason)
 	}
 
 	return vs
@@ -571,7 +574,7 @@ func CreditPick(req *levyan.CreditRef) (predicate.Credit, error) {
 		return nil, err
 	}
 
-	return credit.And(credit.DateErasedIsNil(), p), nil
+	return entCredit.And(entCredit.DateErasedIsNil(), p), nil
 }
 
 func pickCredit(req *levyan.CreditRef) (predicate.Credit, error) {
@@ -580,7 +583,7 @@ func pickCredit(req *levyan.CreditRef) (predicate.Credit, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return credit.IdEQ(v), nil
+			return entCredit.IdEQ(v), nil
 		}
 	case levyan.CreditRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Credit")

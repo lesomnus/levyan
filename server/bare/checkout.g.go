@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	checkout "github.com/lesomnus/levyan/internal/ent/checkout"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -23,6 +22,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entCheckout "github.com/lesomnus/levyan/internal/ent/checkout"
 )
 
 type CheckoutServiceServer struct {
@@ -58,7 +61,7 @@ func CheckoutNarrow(ctx context.Context, scope Scope, p predicate.Checkout) (pre
 	ps := make([]predicate.Checkout, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, checkout.DateErasedIsNil())
+	ps = append(ps, entCheckout.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func CheckoutNarrow(ctx context.Context, scope Scope, p predicate.Checkout) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return checkout.And(ps...), nil
+		return entCheckout.And(ps...), nil
 	}
 }
 
@@ -308,41 +311,41 @@ func (s CheckoutServiceServer) Get(ctx context.Context, req *levyan.CheckoutGetR
 }
 
 func selectCheckoutKey(q *ent.CheckoutQuery) {
-	q.Select(checkout.FieldId)
+	q.Select(entCheckout.FieldId)
 }
 
 func CheckoutSelectedFields(m *levyan.CheckoutSelect) []string {
 	if m.GetAll() {
-		return checkout.Columns
+		return entCheckout.Columns
 	}
 
-	vs := make([]string, 0, len(checkout.Columns))
+	vs := make([]string, 0, len(entCheckout.Columns))
 	{
-		vs = append(vs, checkout.FieldId)
+		vs = append(vs, entCheckout.FieldId)
 	}
 	if m.GetAccount() {
-		vs = append(vs, checkout.FieldAccount)
+		vs = append(vs, entCheckout.FieldAccount)
 	}
 	if m.GetMor() {
-		vs = append(vs, checkout.FieldMor)
+		vs = append(vs, entCheckout.FieldMor)
 	}
 	if m.GetMorTransaction() {
-		vs = append(vs, checkout.FieldMorTransaction)
+		vs = append(vs, entCheckout.FieldMorTransaction)
 	}
 	if m.GetState() {
-		vs = append(vs, checkout.FieldState)
+		vs = append(vs, entCheckout.FieldState)
 	}
 	if m.GetDateDone() {
-		vs = append(vs, checkout.FieldDateDone)
+		vs = append(vs, entCheckout.FieldDateDone)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, checkout.FieldDateUpdated)
+		vs = append(vs, entCheckout.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, checkout.FieldDateErased)
+		vs = append(vs, entCheckout.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, checkout.FieldDateCreated)
+		vs = append(vs, entCheckout.FieldDateCreated)
 	}
 
 	return vs
@@ -459,7 +462,7 @@ func CheckoutGetKey(ctx context.Context, db *ent.Client, ref *levyan.CheckoutRef
 var checkoutOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_checkout_proto, "Checkout")
 
 var checkoutPatchColumns = entpatch.Columns{
-	1: checkout.FieldId, 8: checkout.FieldAccount, 9: checkout.BillingAccountColumn, 10: checkout.FieldMor, 11: checkout.FieldMorTransaction, 12: checkout.FieldState, 16: checkout.SubscriptionColumn, 17: checkout.FieldDateDone, 13: checkout.FieldDateUpdated, 14: checkout.FieldDateErased, 15: checkout.FieldDateCreated}
+	1: entCheckout.FieldId, 8: entCheckout.FieldAccount, 9: entCheckout.BillingAccountColumn, 10: entCheckout.FieldMor, 11: entCheckout.FieldMorTransaction, 12: entCheckout.FieldState, 16: entCheckout.SubscriptionColumn, 17: entCheckout.FieldDateDone, 13: entCheckout.FieldDateUpdated, 14: entCheckout.FieldDateErased, 15: entCheckout.FieldDateCreated}
 
 func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRef, doc *patchpb.Patch, by string) (*levyan.Checkout, error) {
 	plan := &ormpatch.Plan{Entity: checkoutOrmEntity}
@@ -505,7 +508,7 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 	}
 	at := &levyan.CheckoutRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, checkout.IdEQ(k))
+	p, err := s.narrow(ctx, entCheckout.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -612,7 +615,7 @@ func CheckoutPick(req *levyan.CheckoutRef) (predicate.Checkout, error) {
 		return nil, err
 	}
 
-	return checkout.And(checkout.DateErasedIsNil(), p), nil
+	return entCheckout.And(entCheckout.DateErasedIsNil(), p), nil
 }
 
 func pickCheckout(req *levyan.CheckoutRef) (predicate.Checkout, error) {
@@ -621,14 +624,14 @@ func pickCheckout(req *levyan.CheckoutRef) (predicate.Checkout, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return checkout.IdEQ(v), nil
+			return entCheckout.IdEQ(v), nil
 		}
 	case levyan.CheckoutRef_MorTransaction_case:
 		k := req.GetMorTransaction()
 		ps := make([]predicate.Checkout, 0, 2)
-		ps = append(ps, checkout.MorEQ(k.GetMor()))
-		ps = append(ps, checkout.MorTransactionEQ(k.GetMorTransaction()))
-		return checkout.And(ps...), nil
+		ps = append(ps, entCheckout.MorEQ(k.GetMor()))
+		ps = append(ps, entCheckout.MorTransactionEQ(k.GetMorTransaction()))
+		return entCheckout.And(ps...), nil
 	case levyan.CheckoutRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Checkout")
 	default:

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/departure"
+	entdeparture "github.com/lesomnus/levyan/internal/ent/departure"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -183,7 +183,7 @@ func (_u *DepartureUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Depa
 }
 
 func (_u *DepartureUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(departure.Table, departure.Columns, sqlgraph.NewFieldSpec(departure.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entdeparture.Table, entdeparture.Columns, sqlgraph.NewFieldSpec(entdeparture.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -192,63 +192,63 @@ func (_u *DepartureUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(departure.FieldReason, field.TypeInt32, value)
+		_spec.SetField(entdeparture.FieldReason, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldReason); ok {
-		_spec.SetField(departure.FieldReason, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldReason); ok {
+		_spec.SetField(entdeparture.FieldReason, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedReason(); ok {
-		_spec.AddField(departure.FieldReason, field.TypeInt32, value)
+		_spec.AddField(entdeparture.FieldReason, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateHeard(); ok {
-		_spec.SetField(departure.FieldDateHeard, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateHeard, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateHeard); ok {
-		_spec.SetField(departure.FieldDateHeard, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateHeard); ok {
+		_spec.SetField(entdeparture.FieldDateHeard, field.TypeTime, e)
 	}
 	if _u.mutation.DateHeardCleared() {
-		_spec.ClearField(departure.FieldDateHeard, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateHeard, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateSettled(); ok {
-		_spec.SetField(departure.FieldDateSettled, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateSettled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateSettled); ok {
-		_spec.SetField(departure.FieldDateSettled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateSettled); ok {
+		_spec.SetField(entdeparture.FieldDateSettled, field.TypeTime, e)
 	}
 	if _u.mutation.DateSettledCleared() {
-		_spec.ClearField(departure.FieldDateSettled, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateSettled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateBack(); ok {
-		_spec.SetField(departure.FieldDateBack, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateBack, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateBack); ok {
-		_spec.SetField(departure.FieldDateBack, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateBack); ok {
+		_spec.SetField(entdeparture.FieldDateBack, field.TypeTime, e)
 	}
 	if _u.mutation.DateBackCleared() {
-		_spec.ClearField(departure.FieldDateBack, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateBack, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(departure.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateUpdated); ok {
-		_spec.SetField(departure.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateUpdated); ok {
+		_spec.SetField(entdeparture.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(departure.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateErased); ok {
-		_spec.SetField(departure.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateErased); ok {
+		_spec.SetField(entdeparture.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(departure.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(departure.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{departure.Label}
+			err = &NotFoundError{entdeparture.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -434,7 +434,7 @@ func (_u *DepartureUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *D
 }
 
 func (_u *DepartureUpdateOne) sqlSave(ctx context.Context) (_node *Departure, err error) {
-	_spec := sqlgraph.NewUpdateSpec(departure.Table, departure.Columns, sqlgraph.NewFieldSpec(departure.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entdeparture.Table, entdeparture.Columns, sqlgraph.NewFieldSpec(entdeparture.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Departure.id" for update`)}
@@ -442,12 +442,12 @@ func (_u *DepartureUpdateOne) sqlSave(ctx context.Context) (_node *Departure, er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, departure.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entdeparture.FieldId)
 		for _, f := range fields {
-			if !departure.ValidColumn(f) {
+			if !entdeparture.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != departure.FieldId {
+			if f != entdeparture.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -460,58 +460,58 @@ func (_u *DepartureUpdateOne) sqlSave(ctx context.Context) (_node *Departure, er
 		}
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(departure.FieldReason, field.TypeInt32, value)
+		_spec.SetField(entdeparture.FieldReason, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldReason); ok {
-		_spec.SetField(departure.FieldReason, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldReason); ok {
+		_spec.SetField(entdeparture.FieldReason, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedReason(); ok {
-		_spec.AddField(departure.FieldReason, field.TypeInt32, value)
+		_spec.AddField(entdeparture.FieldReason, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateHeard(); ok {
-		_spec.SetField(departure.FieldDateHeard, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateHeard, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateHeard); ok {
-		_spec.SetField(departure.FieldDateHeard, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateHeard); ok {
+		_spec.SetField(entdeparture.FieldDateHeard, field.TypeTime, e)
 	}
 	if _u.mutation.DateHeardCleared() {
-		_spec.ClearField(departure.FieldDateHeard, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateHeard, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateSettled(); ok {
-		_spec.SetField(departure.FieldDateSettled, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateSettled, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateSettled); ok {
-		_spec.SetField(departure.FieldDateSettled, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateSettled); ok {
+		_spec.SetField(entdeparture.FieldDateSettled, field.TypeTime, e)
 	}
 	if _u.mutation.DateSettledCleared() {
-		_spec.ClearField(departure.FieldDateSettled, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateSettled, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateBack(); ok {
-		_spec.SetField(departure.FieldDateBack, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateBack, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateBack); ok {
-		_spec.SetField(departure.FieldDateBack, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateBack); ok {
+		_spec.SetField(entdeparture.FieldDateBack, field.TypeTime, e)
 	}
 	if _u.mutation.DateBackCleared() {
-		_spec.ClearField(departure.FieldDateBack, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateBack, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(departure.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateUpdated); ok {
-		_spec.SetField(departure.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateUpdated); ok {
+		_spec.SetField(entdeparture.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(departure.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entdeparture.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(departure.FieldDateErased); ok {
-		_spec.SetField(departure.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entdeparture.FieldDateErased); ok {
+		_spec.SetField(entdeparture.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(departure.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(departure.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entdeparture.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Departure{config: _u.config}
@@ -519,7 +519,7 @@ func (_u *DepartureUpdateOne) sqlSave(ctx context.Context) (_node *Departure, er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{departure.Label}
+			err = &NotFoundError{entdeparture.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

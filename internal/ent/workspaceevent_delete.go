@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/workspaceevent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entworkspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 )
 
 // WorkspaceEventDelete is the builder for deleting a WorkspaceEvent entity.
@@ -40,7 +41,7 @@ func (_d *WorkspaceEventDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *WorkspaceEventDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(workspaceevent.Table, sqlgraph.NewFieldSpec(workspaceevent.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entworkspaceevent.Table, sqlgraph.NewFieldSpec(entworkspaceevent.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *WorkspaceEventDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{workspaceevent.Label}
+		return &NotFoundError{entworkspaceevent.Label}
 	default:
 		return nil
 	}

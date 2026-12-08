@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/offer"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -59,7 +59,7 @@ func (e OfferEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -70,7 +70,7 @@ func (e OfferEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -80,11 +80,11 @@ func (*Offer) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case offer.FieldAnswer:
+		case entoffer.FieldAnswer:
 			values[i] = new(sql.NullInt64)
-		case offer.FieldDateAnswered, offer.FieldDateUpdated, offer.FieldDateErased, offer.FieldDateCreated:
+		case entoffer.FieldDateAnswered, entoffer.FieldDateUpdated, entoffer.FieldDateErased, entoffer.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case offer.FieldId, offer.FieldAccount, offer.FieldTenantId, offer.FieldWorkspaceId:
+		case entoffer.FieldId, entoffer.FieldAccount, entoffer.FieldTenantId, entoffer.FieldWorkspaceId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -101,57 +101,57 @@ func (_m *Offer) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case offer.FieldId:
+		case entoffer.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case offer.FieldAccount:
+		case entoffer.FieldAccount:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field account", values[i])
 			} else if value != nil {
 				_m.Account = *value
 			}
-		case offer.FieldAnswer:
+		case entoffer.FieldAnswer:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field answer", values[i])
 			} else if value.Valid {
 				_m.Answer = int32(value.Int64)
 			}
-		case offer.FieldDateAnswered:
+		case entoffer.FieldDateAnswered:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_answered", values[i])
 			} else if value.Valid {
 				_m.DateAnswered = new(time.Time)
 				*_m.DateAnswered = value.Time
 			}
-		case offer.FieldDateUpdated:
+		case entoffer.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case offer.FieldDateErased:
+		case entoffer.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case offer.FieldDateCreated:
+		case entoffer.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case offer.FieldTenantId:
+		case entoffer.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case offer.FieldWorkspaceId:
+		case entoffer.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {

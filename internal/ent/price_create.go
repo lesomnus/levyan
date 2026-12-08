@@ -10,9 +10,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/price"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entprice "github.com/lesomnus/levyan/internal/ent/price"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -255,11 +255,11 @@ func (_c *PriceCreate) sqlSave(ctx context.Context) (*Price, error) {
 func (_c *PriceCreate) createSpec() (*Price, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &Price{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(price.Table, sqlgraph.NewFieldSpec(price.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entprice.Table, sqlgraph.NewFieldSpec(entprice.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Price{config: _c.config}
-		_spec.Returning = price.Columns
+		_spec.Returning = entprice.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -274,65 +274,65 @@ func (_c *PriceCreate) createSpec() (*Price, *sqlgraph.CreateSpec, error) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(price.FieldDesc, field.TypeString, value)
+		_spec.SetField(entprice.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Channel(); ok {
-		_spec.SetField(price.FieldChannel, field.TypeInt32, value)
+		_spec.SetField(entprice.FieldChannel, field.TypeInt32, value)
 		_node.Channel = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(price.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entprice.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Included(); ok {
-		_spec.SetField(price.FieldIncluded, field.TypeInt64, value)
+		_spec.SetField(entprice.FieldIncluded, field.TypeInt64, value)
 		_node.Included = value
 	}
 	if value, ok := _c.mutation.UnitPrice(); ok {
-		_spec.SetField(price.FieldUnitPrice, field.TypeInt64, value)
+		_spec.SetField(entprice.FieldUnitPrice, field.TypeInt64, value)
 		_node.UnitPrice = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(price.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entprice.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(price.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entprice.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Per(); ok {
-		_spec.SetField(price.FieldPer, field.TypeInt64, value)
+		_spec.SetField(entprice.FieldPer, field.TypeInt64, value)
 		_node.Per = value
 	}
 	if value, ok := _c.mutation.Bands(); ok {
-		vv, err := price.ValueScanner.Bands.Value(value)
+		vv, err := entprice.ValueScanner.Bands.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(price.FieldBands, field.TypeJson, vv)
+		_spec.SetField(entprice.FieldBands, field.TypeJson, vv)
 		_node.Bands = value
 	}
 	if value, ok := _c.mutation.DateEffective(); ok {
-		_spec.SetField(price.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(entprice.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
 	if value, ok := _c.mutation.DateExisting(); ok {
-		_spec.SetField(price.FieldDateExisting, field.TypeTime, value)
+		_spec.SetField(entprice.FieldDateExisting, field.TypeTime, value)
 		_node.DateExisting = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   price.TenantTable,
-			Columns: []string{price.TenantColumn},
+			Table:   entprice.TenantTable,
+			Columns: []string{entprice.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -345,11 +345,11 @@ func (_c *PriceCreate) createSpec() (*Price, *sqlgraph.CreateSpec, error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   price.MeterTable,
-			Columns: []string{price.MeterColumn},
+			Table:   entprice.MeterTable,
+			Columns: []string{entprice.MeterColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

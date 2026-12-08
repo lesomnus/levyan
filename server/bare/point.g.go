@@ -7,7 +7,6 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	point "github.com/lesomnus/levyan/internal/ent/point"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -18,6 +17,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entPoint "github.com/lesomnus/levyan/internal/ent/point"
 )
 
 type PointServiceServer struct {
@@ -53,7 +56,7 @@ func PointNarrow(ctx context.Context, scope Scope, p predicate.Point) (predicate
 	ps := make([]predicate.Point, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, point.DateErasedIsNil())
+	ps = append(ps, entPoint.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -73,7 +76,7 @@ func PointNarrow(ctx context.Context, scope Scope, p predicate.Point) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return point.And(ps...), nil
+		return entPoint.And(ps...), nil
 	}
 }
 
@@ -451,35 +454,35 @@ func (s PointServiceServer) Get(ctx context.Context, req *levyan.PointGetRequest
 }
 
 func selectPointKey(q *ent.PointQuery) {
-	q.Select(point.FieldId)
+	q.Select(entPoint.FieldId)
 }
 
 func PointSelectedFields(m *levyan.PointSelect) []string {
 	if m.GetAll() {
-		return point.Columns
+		return entPoint.Columns
 	}
 
-	vs := make([]string, 0, len(point.Columns))
+	vs := make([]string, 0, len(entPoint.Columns))
 	{
-		vs = append(vs, point.FieldId)
+		vs = append(vs, entPoint.FieldId)
 	}
 	if m.GetDateStarted() {
-		vs = append(vs, point.FieldDateStarted)
+		vs = append(vs, entPoint.FieldDateStarted)
 	}
 	if m.GetDateCounted() {
-		vs = append(vs, point.FieldDateCounted)
+		vs = append(vs, entPoint.FieldDateCounted)
 	}
 	if m.GetValue() {
-		vs = append(vs, point.FieldValue)
+		vs = append(vs, entPoint.FieldValue)
 	}
 	if m.GetLate() {
-		vs = append(vs, point.FieldLate)
+		vs = append(vs, entPoint.FieldLate)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, point.FieldDateErased)
+		vs = append(vs, entPoint.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, point.FieldDateCreated)
+		vs = append(vs, entPoint.FieldDateCreated)
 	}
 
 	return vs
@@ -566,7 +569,7 @@ func PointPick(req *levyan.PointRef) (predicate.Point, error) {
 		return nil, err
 	}
 
-	return point.And(point.DateErasedIsNil(), p), nil
+	return entPoint.And(entPoint.DateErasedIsNil(), p), nil
 }
 
 func pickPoint(req *levyan.PointRef) (predicate.Point, error) {
@@ -575,7 +578,7 @@ func pickPoint(req *levyan.PointRef) (predicate.Point, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return point.IdEQ(v), nil
+			return entPoint.IdEQ(v), nil
 		}
 	case levyan.PointRef_Counted_case:
 		k := req.GetCounted()
@@ -583,11 +586,11 @@ func pickPoint(req *levyan.PointRef) (predicate.Point, error) {
 		if p, err := SeriesPick(k.GetSeries()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "counted.series: %s", err)
 		} else {
-			ps = append(ps, point.HasSeriesWith(p))
+			ps = append(ps, entPoint.HasSeriesWith(p))
 		}
-		ps = append(ps, point.DateStartedEQ(k.GetDateStarted().AsTime()))
-		ps = append(ps, point.DateCountedEQ(k.GetDateCounted().AsTime()))
-		return point.And(ps...), nil
+		ps = append(ps, entPoint.DateStartedEQ(k.GetDateStarted().AsTime()))
+		ps = append(ps, entPoint.DateCountedEQ(k.GetDateCounted().AsTime()))
+		return entPoint.And(ps...), nil
 	case levyan.PointRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Point")
 	default:

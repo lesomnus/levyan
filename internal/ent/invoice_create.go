@@ -10,10 +10,10 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -456,11 +456,11 @@ func (_c *InvoiceCreate) sqlSave(ctx context.Context) (*Invoice, error) {
 func (_c *InvoiceCreate) createSpec() (*Invoice, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &Invoice{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(invoice.Table, sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entinvoice.Table, sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Invoice{config: _c.config}
-		_spec.Returning = invoice.Columns
+		_spec.Returning = entinvoice.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -475,133 +475,133 @@ func (_c *InvoiceCreate) createSpec() (*Invoice, *sqlgraph.CreateSpec, error) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(invoice.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(invoice.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.Channel(); ok {
-		_spec.SetField(invoice.FieldChannel, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannel, field.TypeString, value)
 		_node.Channel = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(invoice.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(invoice.FieldState, field.TypeInt32, value)
+		_spec.SetField(entinvoice.FieldState, field.TypeInt32, value)
 		_node.State = value
 	}
 	if value, ok := _c.mutation.Subtotal(); ok {
-		_spec.SetField(invoice.FieldSubtotal, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldSubtotal, field.TypeInt64, value)
 		_node.Subtotal = value
 	}
 	if value, ok := _c.mutation.Tax(); ok {
-		_spec.SetField(invoice.FieldTax, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldTax, field.TypeInt64, value)
 		_node.Tax = value
 	}
 	if value, ok := _c.mutation.TaxRate(); ok {
-		_spec.SetField(invoice.FieldTaxRate, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldTaxRate, field.TypeString, value)
 		_node.TaxRate = value
 	}
 	if value, ok := _c.mutation.Total(); ok {
-		_spec.SetField(invoice.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
 	}
 	if value, ok := _c.mutation.Credited(); ok {
-		_spec.SetField(invoice.FieldCredited, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldCredited, field.TypeInt64, value)
 		_node.Credited = value
 	}
 	if value, ok := _c.mutation.Due(); ok {
-		_spec.SetField(invoice.FieldDue, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldDue, field.TypeInt64, value)
 		_node.Due = value
 	}
 	if value, ok := _c.mutation.Paid(); ok {
-		_spec.SetField(invoice.FieldPaid, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldPaid, field.TypeInt64, value)
 		_node.Paid = value
 	}
 	if value, ok := _c.mutation.Reduced(); ok {
-		_spec.SetField(invoice.FieldReduced, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldReduced, field.TypeInt64, value)
 		_node.Reduced = value
 	}
 	if value, ok := _c.mutation.Number(); ok {
-		_spec.SetField(invoice.FieldNumber, field.TypeInt64, value)
+		_spec.SetField(entinvoice.FieldNumber, field.TypeInt64, value)
 		_node.Number = &value
 	}
 	if value, ok := _c.mutation.DateFinalized(); ok {
-		_spec.SetField(invoice.FieldDateFinalized, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateFinalized, field.TypeTime, value)
 		_node.DateFinalized = &value
 	}
 	if value, ok := _c.mutation.DateIssued(); ok {
-		_spec.SetField(invoice.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateIssued, field.TypeTime, value)
 		_node.DateIssued = &value
 	}
 	if value, ok := _c.mutation.Document(); ok {
-		_spec.SetField(invoice.FieldDocument, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldDocument, field.TypeString, value)
 		_node.Document = value
 	}
 	if value, ok := _c.mutation.DateDue(); ok {
-		_spec.SetField(invoice.FieldDateDue, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateDue, field.TypeTime, value)
 		_node.DateDue = &value
 	}
 	if value, ok := _c.mutation.DateSettled(); ok {
-		_spec.SetField(invoice.FieldDateSettled, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateSettled, field.TypeTime, value)
 		_node.DateSettled = &value
 	}
 	if value, ok := _c.mutation.BillTo(); ok {
-		vv, err := invoice.ValueScanner.BillTo.Value(value)
+		vv, err := entinvoice.ValueScanner.BillTo.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(invoice.FieldBillTo, field.TypeJson, vv)
+		_spec.SetField(entinvoice.FieldBillTo, field.TypeJson, vv)
 		_node.BillTo = value
 	}
 	if value, ok := _c.mutation.ChannelRef(); ok {
-		_spec.SetField(invoice.FieldChannelRef, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannelRef, field.TypeString, value)
 		_node.ChannelRef = value
 	}
 	if value, ok := _c.mutation.ChannelNumber(); ok {
-		_spec.SetField(invoice.FieldChannelNumber, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldChannelNumber, field.TypeString, value)
 		_node.ChannelNumber = value
 	}
 	if value, ok := _c.mutation.Carried(); ok {
-		_spec.SetField(invoice.FieldCarried, field.TypeUint32, value)
+		_spec.SetField(entinvoice.FieldCarried, field.TypeUint32, value)
 		_node.Carried = value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(invoice.FieldReason, field.TypeString, value)
+		_spec.SetField(entinvoice.FieldReason, field.TypeString, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.DateCarried(); ok {
-		_spec.SetField(invoice.FieldDateCarried, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateCarried, field.TypeTime, value)
 		_node.DateCarried = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(invoice.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(invoice.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(invoice.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entinvoice.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoice.TenantTable,
-			Columns: []string{invoice.TenantColumn},
+			Table:   entinvoice.TenantTable,
+			Columns: []string{entinvoice.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -614,11 +614,11 @@ func (_c *InvoiceCreate) createSpec() (*Invoice, *sqlgraph.CreateSpec, error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoice.BillingAccountTable,
-			Columns: []string{invoice.BillingAccountColumn},
+			Table:   entinvoice.BillingAccountTable,
+			Columns: []string{entinvoice.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -631,11 +631,11 @@ func (_c *InvoiceCreate) createSpec() (*Invoice, *sqlgraph.CreateSpec, error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   invoice.PeriodTable,
-			Columns: []string{invoice.PeriodColumn},
+			Table:   entinvoice.PeriodTable,
+			Columns: []string{entinvoice.PeriodColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

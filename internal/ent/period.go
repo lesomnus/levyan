@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -56,7 +56,7 @@ func (e PeriodEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -66,11 +66,11 @@ func (*Period) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case period.FieldZone:
+		case entperiod.FieldZone:
 			values[i] = new(sql.NullString)
-		case period.FieldDateStart, period.FieldDateEnd, period.FieldDateClosed, period.FieldDateUpdated, period.FieldDateErased, period.FieldDateCreated:
+		case entperiod.FieldDateStart, entperiod.FieldDateEnd, entperiod.FieldDateClosed, entperiod.FieldDateUpdated, entperiod.FieldDateErased, entperiod.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case period.FieldId, period.FieldTenantId:
+		case entperiod.FieldId, entperiod.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -87,57 +87,57 @@ func (_m *Period) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case period.FieldId:
+		case entperiod.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case period.FieldDateStart:
+		case entperiod.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case period.FieldDateEnd:
+		case entperiod.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case period.FieldZone:
+		case entperiod.FieldZone:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field zone", values[i])
 			} else if value.Valid {
 				_m.Zone = value.String
 			}
-		case period.FieldDateClosed:
+		case entperiod.FieldDateClosed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_closed", values[i])
 			} else if value.Valid {
 				_m.DateClosed = new(time.Time)
 				*_m.DateClosed = value.Time
 			}
-		case period.FieldDateUpdated:
+		case entperiod.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case period.FieldDateErased:
+		case entperiod.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case period.FieldDateCreated:
+		case entperiod.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case period.FieldTenantId:
+		case entperiod.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {

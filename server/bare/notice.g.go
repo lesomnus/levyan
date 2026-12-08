@@ -7,8 +7,11 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	notice "github.com/lesomnus/levyan/internal/ent/notice"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
+)
+
+import (
+	entNotice "github.com/lesomnus/levyan/internal/ent/notice"
 )
 
 type NoticeServiceServer struct {
@@ -60,7 +63,7 @@ func NoticeNarrow(ctx context.Context, scope Scope, p predicate.Notice) (predica
 	case 1:
 		return ps[0], nil
 	default:
-		return notice.And(ps...), nil
+		return entNotice.And(ps...), nil
 	}
 }
 

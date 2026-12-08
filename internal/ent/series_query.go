@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/series"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entseries "github.com/lesomnus/levyan/internal/ent/series"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type SeriesQuery struct {
 	config
 	ctx           *QueryContext
-	order         []series.OrderOption
+	order         []entseries.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.Series
 	withTenant    *TenantQuery
@@ -61,7 +61,7 @@ func (_q *SeriesQuery) Unique(unique bool) *SeriesQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *SeriesQuery) Order(o ...series.OrderOption) *SeriesQuery {
+func (_q *SeriesQuery) Order(o ...entseries.OrderOption) *SeriesQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *SeriesQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(series.Table, series.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, series.TenantTable, series.TenantColumn),
+			sqlgraph.From(entseries.Table, entseries.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entseries.TenantTable, entseries.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *SeriesQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(series.Table, series.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, series.WorkspaceTable, series.WorkspaceColumn),
+			sqlgraph.From(entseries.Table, entseries.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entseries.WorkspaceTable, entseries.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *SeriesQuery) QueryMeter() *MeterQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(series.Table, series.FieldId, selector),
-			sqlgraph.To(meter.Table, meter.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, series.MeterTable, series.MeterColumn),
+			sqlgraph.From(entseries.Table, entseries.FieldId, selector),
+			sqlgraph.To(entmeter.Table, entmeter.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entseries.MeterTable, entseries.MeterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *SeriesQuery) First(ctx context.Context) (*Series, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{series.Label}
+		return nil, &NotFoundError{entseries.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *SeriesQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{series.Label}
+		err = &NotFoundError{entseries.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *SeriesQuery) Only(ctx context.Context) (*Series, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{series.Label}
+		return nil, &NotFoundError{entseries.Label}
 	default:
-		return nil, &NotSingularError{series.Label}
+		return nil, &NotSingularError{entseries.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *SeriesQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{series.Label}
+		err = &NotFoundError{entseries.Label}
 	default:
-		err = &NotSingularError{series.Label}
+		err = &NotSingularError{entseries.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *SeriesQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(series.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entseries.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *SeriesQuery) Clone() *SeriesQuery {
 	return &SeriesQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]series.OrderOption{}, _q.order...),
+		order:         append([]entseries.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.Series{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *SeriesQuery) WithMeter(opts ...func(*MeterQuery)) *SeriesQuery {
 //	}
 //
 //	client.Series.Query().
-//		GroupBy(series.FieldDigest).
+//		GroupBy(entseries.FieldDigest).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SeriesQuery) GroupBy(field string, fields ...string) *SeriesGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &SeriesGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = series.Label
+	grbuild.label = entseries.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *SeriesQuery) GroupBy(field string, fields ...string) *SeriesGroupBy {
 //	}
 //
 //	client.Series.Query().
-//		Select(series.FieldDigest).
+//		Select(entseries.FieldDigest).
 //		Scan(ctx, &v)
 func (_q *SeriesQuery) Select(fields ...string) *SeriesSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &SeriesSelect{SeriesQuery: _q}
-	sbuild.label = series.Label
+	sbuild.label = entseries.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *SeriesQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !series.ValidColumn(f) {
+		if !entseries.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *SeriesQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *SeriesQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery,
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *SeriesQuery) loadMeter(ctx context.Context, query *MeterQuery, nodes [
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(meter.IdIn(ids...))
+	query.Where(entmeter.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *SeriesQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *SeriesQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(series.Table, series.Columns, sqlgraph.NewFieldSpec(series.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entseries.Table, entseries.Columns, sqlgraph.NewFieldSpec(entseries.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *SeriesQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, series.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entseries.FieldId)
 		for i := range fields {
-			if fields[i] != series.FieldId {
+			if fields[i] != entseries.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(series.FieldTenantId)
+			_spec.Node.AddColumnOnce(entseries.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(series.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entseries.FieldWorkspaceId)
 		}
 		if _q.withMeter != nil {
-			_spec.Node.AddColumnOnce(series.FieldMeterId)
+			_spec.Node.AddColumnOnce(entseries.FieldMeterId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *SeriesQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *SeriesQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(series.Table)
+	t1 := builder.Table(entseries.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = series.Columns
+		columns = entseries.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/noticecursor"
+	entnoticecursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -34,11 +34,11 @@ func (*NoticeCursor) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case noticecursor.FieldMor, noticecursor.FieldMorEvent:
+		case entnoticecursor.FieldMor, entnoticecursor.FieldMorEvent:
 			values[i] = new(sql.NullString)
-		case noticecursor.FieldDateRead, noticecursor.FieldDateCreated:
+		case entnoticecursor.FieldDateRead, entnoticecursor.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case noticecursor.FieldId:
+		case entnoticecursor.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -55,31 +55,31 @@ func (_m *NoticeCursor) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case noticecursor.FieldId:
+		case entnoticecursor.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case noticecursor.FieldMor:
+		case entnoticecursor.FieldMor:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor", values[i])
 			} else if value.Valid {
 				_m.Mor = value.String
 			}
-		case noticecursor.FieldMorEvent:
+		case entnoticecursor.FieldMorEvent:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_event", values[i])
 			} else if value.Valid {
 				_m.MorEvent = value.String
 			}
-		case noticecursor.FieldDateRead:
+		case entnoticecursor.FieldDateRead:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_read", values[i])
 			} else if value.Valid {
 				_m.DateRead = value.Time
 			}
-		case noticecursor.FieldDateCreated:
+		case entnoticecursor.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {

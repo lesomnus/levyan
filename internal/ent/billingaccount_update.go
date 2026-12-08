@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -238,7 +238,7 @@ func (_u *BillingAccountUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) 
 }
 
 func (_u *BillingAccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(billingaccount.Table, billingaccount.Columns, sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entbillingaccount.Table, entbillingaccount.Columns, sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -247,97 +247,97 @@ func (_u *BillingAccountUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(billingaccount.FieldName, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldName); ok {
-		_spec.SetField(billingaccount.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldName); ok {
+		_spec.SetField(entbillingaccount.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Recipient(); ok {
-		_spec.SetField(billingaccount.FieldRecipient, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldRecipient, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldRecipient); ok {
-		_spec.SetField(billingaccount.FieldRecipient, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldRecipient); ok {
+		_spec.SetField(entbillingaccount.FieldRecipient, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Email(); ok {
-		_spec.SetField(billingaccount.FieldEmail, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldEmail, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldEmail); ok {
-		_spec.SetField(billingaccount.FieldEmail, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldEmail); ok {
+		_spec.SetField(entbillingaccount.FieldEmail, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Address(); ok {
-		_spec.SetField(billingaccount.FieldAddress, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldAddress, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldAddress); ok {
-		_spec.SetField(billingaccount.FieldAddress, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldAddress); ok {
+		_spec.SetField(entbillingaccount.FieldAddress, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Business(); ok {
-		vv, err := billingaccount.ValueScanner.Business.Value(value)
+		vv, err := entbillingaccount.ValueScanner.Business.Value(value)
 		if err != nil {
 			return 0, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return 0, err
 		}
-		_spec.SetField(billingaccount.FieldBusiness, field.TypeJson, vv)
+		_spec.SetField(entbillingaccount.FieldBusiness, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldBusiness); ok {
-		_spec.SetField(billingaccount.FieldBusiness, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldBusiness); ok {
+		_spec.SetField(entbillingaccount.FieldBusiness, field.TypeJson, e)
 	}
 	if _u.mutation.BusinessCleared() {
-		_spec.ClearField(billingaccount.FieldBusiness, field.TypeJson)
+		_spec.ClearField(entbillingaccount.FieldBusiness, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateForgotten(); ok {
-		_spec.SetField(billingaccount.FieldDateForgotten, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateForgotten, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateForgotten); ok {
-		_spec.SetField(billingaccount.FieldDateForgotten, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateForgotten); ok {
+		_spec.SetField(entbillingaccount.FieldDateForgotten, field.TypeTime, e)
 	}
 	if _u.mutation.DateForgottenCleared() {
-		_spec.ClearField(billingaccount.FieldDateForgotten, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateForgotten, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Collection(); ok {
-		_spec.SetField(billingaccount.FieldCollection, field.TypeInt32, value)
+		_spec.SetField(entbillingaccount.FieldCollection, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldCollection); ok {
-		_spec.SetField(billingaccount.FieldCollection, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldCollection); ok {
+		_spec.SetField(entbillingaccount.FieldCollection, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedCollection(); ok {
-		_spec.AddField(billingaccount.FieldCollection, field.TypeInt32, value)
+		_spec.AddField(entbillingaccount.FieldCollection, field.TypeInt32, value)
 	}
 	if _u.mutation.CollectionCleared() {
-		_spec.ClearField(billingaccount.FieldCollection, field.TypeInt32)
+		_spec.ClearField(entbillingaccount.FieldCollection, field.TypeInt32)
 	}
 	if value, ok := _u.mutation.DateCollection(); ok {
-		_spec.SetField(billingaccount.FieldDateCollection, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateCollection, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateCollection); ok {
-		_spec.SetField(billingaccount.FieldDateCollection, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateCollection); ok {
+		_spec.SetField(entbillingaccount.FieldDateCollection, field.TypeTime, e)
 	}
 	if _u.mutation.DateCollectionCleared() {
-		_spec.ClearField(billingaccount.FieldDateCollection, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateCollection, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(billingaccount.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateUpdated); ok {
-		_spec.SetField(billingaccount.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateUpdated); ok {
+		_spec.SetField(entbillingaccount.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(billingaccount.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateErased); ok {
-		_spec.SetField(billingaccount.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateErased); ok {
+		_spec.SetField(entbillingaccount.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(billingaccount.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(billingaccount.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{billingaccount.Label}
+			err = &NotFoundError{entbillingaccount.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -577,7 +577,7 @@ func (_u *BillingAccountUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder
 }
 
 func (_u *BillingAccountUpdateOne) sqlSave(ctx context.Context) (_node *BillingAccount, err error) {
-	_spec := sqlgraph.NewUpdateSpec(billingaccount.Table, billingaccount.Columns, sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entbillingaccount.Table, entbillingaccount.Columns, sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "BillingAccount.id" for update`)}
@@ -585,12 +585,12 @@ func (_u *BillingAccountUpdateOne) sqlSave(ctx context.Context) (_node *BillingA
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, billingaccount.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entbillingaccount.FieldId)
 		for _, f := range fields {
-			if !billingaccount.ValidColumn(f) {
+			if !entbillingaccount.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != billingaccount.FieldId {
+			if f != entbillingaccount.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -603,92 +603,92 @@ func (_u *BillingAccountUpdateOne) sqlSave(ctx context.Context) (_node *BillingA
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(billingaccount.FieldName, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldName); ok {
-		_spec.SetField(billingaccount.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldName); ok {
+		_spec.SetField(entbillingaccount.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Recipient(); ok {
-		_spec.SetField(billingaccount.FieldRecipient, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldRecipient, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldRecipient); ok {
-		_spec.SetField(billingaccount.FieldRecipient, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldRecipient); ok {
+		_spec.SetField(entbillingaccount.FieldRecipient, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Email(); ok {
-		_spec.SetField(billingaccount.FieldEmail, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldEmail, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldEmail); ok {
-		_spec.SetField(billingaccount.FieldEmail, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldEmail); ok {
+		_spec.SetField(entbillingaccount.FieldEmail, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Address(); ok {
-		_spec.SetField(billingaccount.FieldAddress, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldAddress, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldAddress); ok {
-		_spec.SetField(billingaccount.FieldAddress, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldAddress); ok {
+		_spec.SetField(entbillingaccount.FieldAddress, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Business(); ok {
-		vv, err := billingaccount.ValueScanner.Business.Value(value)
+		vv, err := entbillingaccount.ValueScanner.Business.Value(value)
 		if err != nil {
 			return nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, err
 		}
-		_spec.SetField(billingaccount.FieldBusiness, field.TypeJson, vv)
+		_spec.SetField(entbillingaccount.FieldBusiness, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldBusiness); ok {
-		_spec.SetField(billingaccount.FieldBusiness, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldBusiness); ok {
+		_spec.SetField(entbillingaccount.FieldBusiness, field.TypeJson, e)
 	}
 	if _u.mutation.BusinessCleared() {
-		_spec.ClearField(billingaccount.FieldBusiness, field.TypeJson)
+		_spec.ClearField(entbillingaccount.FieldBusiness, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateForgotten(); ok {
-		_spec.SetField(billingaccount.FieldDateForgotten, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateForgotten, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateForgotten); ok {
-		_spec.SetField(billingaccount.FieldDateForgotten, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateForgotten); ok {
+		_spec.SetField(entbillingaccount.FieldDateForgotten, field.TypeTime, e)
 	}
 	if _u.mutation.DateForgottenCleared() {
-		_spec.ClearField(billingaccount.FieldDateForgotten, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateForgotten, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Collection(); ok {
-		_spec.SetField(billingaccount.FieldCollection, field.TypeInt32, value)
+		_spec.SetField(entbillingaccount.FieldCollection, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldCollection); ok {
-		_spec.SetField(billingaccount.FieldCollection, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldCollection); ok {
+		_spec.SetField(entbillingaccount.FieldCollection, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedCollection(); ok {
-		_spec.AddField(billingaccount.FieldCollection, field.TypeInt32, value)
+		_spec.AddField(entbillingaccount.FieldCollection, field.TypeInt32, value)
 	}
 	if _u.mutation.CollectionCleared() {
-		_spec.ClearField(billingaccount.FieldCollection, field.TypeInt32)
+		_spec.ClearField(entbillingaccount.FieldCollection, field.TypeInt32)
 	}
 	if value, ok := _u.mutation.DateCollection(); ok {
-		_spec.SetField(billingaccount.FieldDateCollection, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateCollection, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateCollection); ok {
-		_spec.SetField(billingaccount.FieldDateCollection, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateCollection); ok {
+		_spec.SetField(entbillingaccount.FieldDateCollection, field.TypeTime, e)
 	}
 	if _u.mutation.DateCollectionCleared() {
-		_spec.ClearField(billingaccount.FieldDateCollection, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateCollection, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(billingaccount.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateUpdated); ok {
-		_spec.SetField(billingaccount.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateUpdated); ok {
+		_spec.SetField(entbillingaccount.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(billingaccount.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(billingaccount.FieldDateErased); ok {
-		_spec.SetField(billingaccount.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entbillingaccount.FieldDateErased); ok {
+		_spec.SetField(entbillingaccount.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(billingaccount.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(billingaccount.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entbillingaccount.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &BillingAccount{config: _u.config}
@@ -696,7 +696,7 @@ func (_u *BillingAccountUpdateOne) sqlSave(ctx context.Context) (_node *BillingA
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{billingaccount.Label}
+			err = &NotFoundError{entbillingaccount.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

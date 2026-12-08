@@ -9,7 +9,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	series "github.com/lesomnus/levyan/internal/ent/series"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entSeries "github.com/lesomnus/levyan/internal/ent/series"
 )
 
 type SeriesServiceServer struct {
@@ -57,7 +60,7 @@ func SeriesNarrow(ctx context.Context, scope Scope, p predicate.Series) (predica
 	ps := make([]predicate.Series, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, series.DateErasedIsNil())
+	ps = append(ps, entSeries.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func SeriesNarrow(ctx context.Context, scope Scope, p predicate.Series) (predica
 	case 1:
 		return ps[0], nil
 	default:
-		return series.And(ps...), nil
+		return entSeries.And(ps...), nil
 	}
 }
 
@@ -317,29 +320,29 @@ func (s SeriesServiceServer) Get(ctx context.Context, req *levyan.SeriesGetReque
 }
 
 func selectSeriesKey(q *ent.SeriesQuery) {
-	q.Select(series.FieldId)
+	q.Select(entSeries.FieldId)
 }
 
 func SeriesSelectedFields(m *levyan.SeriesSelect) []string {
 	if m.GetAll() {
-		return series.Columns
+		return entSeries.Columns
 	}
 
-	vs := make([]string, 0, len(series.Columns))
+	vs := make([]string, 0, len(entSeries.Columns))
 	{
-		vs = append(vs, series.FieldId)
+		vs = append(vs, entSeries.FieldId)
 	}
 	if m.GetDigest() {
-		vs = append(vs, series.FieldDigest)
+		vs = append(vs, entSeries.FieldDigest)
 	}
 	if m.GetSource() {
-		vs = append(vs, series.FieldSource)
+		vs = append(vs, entSeries.FieldSource)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, series.FieldDateErased)
+		vs = append(vs, entSeries.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, series.FieldDateCreated)
+		vs = append(vs, entSeries.FieldDateCreated)
 	}
 
 	return vs
@@ -461,7 +464,7 @@ func SeriesGetKey(ctx context.Context, db *ent.Client, ref *levyan.SeriesRef) (u
 var seriesOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_series_proto, "Series")
 
 var seriesPatchColumns = entpatch.Columns{
-	1: series.FieldId, 2: series.TenantColumn, 3: series.WorkspaceColumn, 8: series.MeterColumn, 9: series.FieldDigest, 10: series.FieldSource, 14: series.FieldDateErased, 15: series.FieldDateCreated}
+	1: entSeries.FieldId, 2: entSeries.TenantColumn, 3: entSeries.WorkspaceColumn, 8: entSeries.MeterColumn, 9: entSeries.FieldDigest, 10: entSeries.FieldSource, 14: entSeries.FieldDateErased, 15: entSeries.FieldDateCreated}
 
 func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, doc *patchpb.Patch, by string) (*levyan.Series, error) {
 	plan := &ormpatch.Plan{Entity: seriesOrmEntity}
@@ -507,7 +510,7 @@ func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, d
 	}
 	at := &levyan.SeriesRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, series.IdEQ(k))
+	p, err := s.narrow(ctx, entSeries.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -611,7 +614,7 @@ func SeriesPick(req *levyan.SeriesRef) (predicate.Series, error) {
 		return nil, err
 	}
 
-	return series.And(series.DateErasedIsNil(), p), nil
+	return entSeries.And(entSeries.DateErasedIsNil(), p), nil
 }
 
 func pickSeries(req *levyan.SeriesRef) (predicate.Series, error) {
@@ -620,7 +623,7 @@ func pickSeries(req *levyan.SeriesRef) (predicate.Series, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return series.IdEQ(v), nil
+			return entSeries.IdEQ(v), nil
 		}
 	case levyan.SeriesRef_Stream_case:
 		k := req.GetStream()
@@ -628,10 +631,10 @@ func pickSeries(req *levyan.SeriesRef) (predicate.Series, error) {
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "stream.tenant: %s", err)
 		} else {
-			ps = append(ps, series.HasTenantWith(p))
+			ps = append(ps, entSeries.HasTenantWith(p))
 		}
-		ps = append(ps, series.DigestEQ(k.GetDigest()))
-		return series.And(ps...), nil
+		ps = append(ps, entSeries.DigestEQ(k.GetDigest()))
+		return entSeries.And(ps...), nil
 	case levyan.SeriesRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Series")
 	default:

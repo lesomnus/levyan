@@ -8,13 +8,13 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/credit"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcredit "github.com/lesomnus/levyan/internal/ent/credit"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -83,7 +83,7 @@ func (e CreditEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -94,7 +94,7 @@ func (e CreditEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -105,7 +105,7 @@ func (e CreditEdges) InvoiceOrErr() (*Invoice, error) {
 	if e.Invoice != nil {
 		return e.Invoice, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: invoice.Label}
+		return nil, &NotFoundError{label: entinvoice.Label}
 	}
 	return nil, &NotLoadedError{edge: "invoice"}
 }
@@ -116,7 +116,7 @@ func (e CreditEdges) CreditNoteOrErr() (*CreditNote, error) {
 	if e.CreditNote != nil {
 		return e.CreditNote, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: creditnote.Label}
+		return nil, &NotFoundError{label: entcreditnote.Label}
 	}
 	return nil, &NotLoadedError{edge: "credit_note"}
 }
@@ -127,7 +127,7 @@ func (e CreditEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[4] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -138,7 +138,7 @@ func (e CreditEdges) OperatorOrErr() (*Operator, error) {
 	if e.Operator != nil {
 		return e.Operator, nil
 	} else if e.loadedTypes[5] {
-		return nil, &NotFoundError{label: operator.Label}
+		return nil, &NotFoundError{label: entoperator.Label}
 	}
 	return nil, &NotLoadedError{edge: "operator"}
 }
@@ -148,15 +148,15 @@ func (*Credit) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case credit.FieldAmount, credit.FieldKind:
+		case entcredit.FieldAmount, entcredit.FieldKind:
 			values[i] = new(sql.NullInt64)
-		case credit.FieldCurrency, credit.FieldReason:
+		case entcredit.FieldCurrency, entcredit.FieldReason:
 			values[i] = new(sql.NullString)
-		case credit.FieldDateErased, credit.FieldDateCreated, credit.FieldDateExpired:
+		case entcredit.FieldDateErased, entcredit.FieldDateCreated, entcredit.FieldDateExpired:
 			values[i] = new(sql.NullTime)
-		case credit.FieldLot, credit.FieldBillingAccountId, credit.FieldInvoiceId, credit.FieldCreditNoteId, credit.FieldWorkspaceId, credit.FieldOperatorId:
+		case entcredit.FieldLot, entcredit.FieldBillingAccountId, entcredit.FieldInvoiceId, entcredit.FieldCreditNoteId, entcredit.FieldWorkspaceId, entcredit.FieldOperatorId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case credit.FieldId, credit.FieldTenantId:
+		case entcredit.FieldId, entcredit.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -173,94 +173,94 @@ func (_m *Credit) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case credit.FieldId:
+		case entcredit.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case credit.FieldAmount:
+		case entcredit.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field amount", values[i])
 			} else if value.Valid {
 				_m.Amount = value.Int64
 			}
-		case credit.FieldCurrency:
+		case entcredit.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case credit.FieldKind:
+		case entcredit.FieldKind:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = int32(value.Int64)
 			}
-		case credit.FieldDateErased:
+		case entcredit.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case credit.FieldDateCreated:
+		case entcredit.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case credit.FieldLot:
+		case entcredit.FieldLot:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field lot", values[i])
 			} else if value.Valid {
 				_m.Lot = new(uuid.UUID)
 				*_m.Lot = value.V
 			}
-		case credit.FieldDateExpired:
+		case entcredit.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = new(time.Time)
 				*_m.DateExpired = value.Time
 			}
-		case credit.FieldReason:
+		case entcredit.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = value.String
 			}
-		case credit.FieldTenantId:
+		case entcredit.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case credit.FieldBillingAccountId:
+		case entcredit.FieldBillingAccountId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value.Valid {
 				_m.BillingAccountId = value.V
 			}
-		case credit.FieldInvoiceId:
+		case entcredit.FieldInvoiceId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field invoice_id", values[i])
 			} else if value.Valid {
 				_m.InvoiceId = value.V
 			}
-		case credit.FieldCreditNoteId:
+		case entcredit.FieldCreditNoteId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field credit_note_id", values[i])
 			} else if value.Valid {
 				_m.CreditNoteId = value.V
 			}
-		case credit.FieldWorkspaceId:
+		case entcredit.FieldWorkspaceId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value.Valid {
 				_m.WorkspaceId = value.V
 			}
-		case credit.FieldOperatorId:
+		case entcredit.FieldOperatorId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field operator_id", values[i])
 			} else if value.Valid {

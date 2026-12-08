@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	period "github.com/lesomnus/levyan/internal/ent/period"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entPeriod "github.com/lesomnus/levyan/internal/ent/period"
 )
 
 type PeriodServiceServer struct {
@@ -57,7 +60,7 @@ func PeriodNarrow(ctx context.Context, scope Scope, p predicate.Period) (predica
 	ps := make([]predicate.Period, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, period.DateErasedIsNil())
+	ps = append(ps, entPeriod.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func PeriodNarrow(ctx context.Context, scope Scope, p predicate.Period) (predica
 	case 1:
 		return ps[0], nil
 	default:
-		return period.And(ps...), nil
+		return entPeriod.And(ps...), nil
 	}
 }
 
@@ -286,38 +289,38 @@ func (s PeriodServiceServer) Get(ctx context.Context, req *levyan.PeriodGetReque
 }
 
 func selectPeriodKey(q *ent.PeriodQuery) {
-	q.Select(period.FieldId)
+	q.Select(entPeriod.FieldId)
 }
 
 func PeriodSelectedFields(m *levyan.PeriodSelect) []string {
 	if m.GetAll() {
-		return period.Columns
+		return entPeriod.Columns
 	}
 
-	vs := make([]string, 0, len(period.Columns))
+	vs := make([]string, 0, len(entPeriod.Columns))
 	{
-		vs = append(vs, period.FieldId)
+		vs = append(vs, entPeriod.FieldId)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, period.FieldDateStart)
+		vs = append(vs, entPeriod.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, period.FieldDateEnd)
+		vs = append(vs, entPeriod.FieldDateEnd)
 	}
 	if m.GetZone() {
-		vs = append(vs, period.FieldZone)
+		vs = append(vs, entPeriod.FieldZone)
 	}
 	if m.GetDateClosed() {
-		vs = append(vs, period.FieldDateClosed)
+		vs = append(vs, entPeriod.FieldDateClosed)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, period.FieldDateUpdated)
+		vs = append(vs, entPeriod.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, period.FieldDateErased)
+		vs = append(vs, entPeriod.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, period.FieldDateCreated)
+		vs = append(vs, entPeriod.FieldDateCreated)
 	}
 
 	return vs
@@ -409,7 +412,7 @@ func PeriodGetKey(ctx context.Context, db *ent.Client, ref *levyan.PeriodRef) (u
 var periodOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_period_proto, "Period")
 
 var periodPatchColumns = entpatch.Columns{
-	1: period.FieldId, 2: period.TenantColumn, 8: period.FieldDateStart, 9: period.FieldDateEnd, 10: period.FieldZone, 11: period.FieldDateClosed, 13: period.FieldDateUpdated, 14: period.FieldDateErased, 15: period.FieldDateCreated}
+	1: entPeriod.FieldId, 2: entPeriod.TenantColumn, 8: entPeriod.FieldDateStart, 9: entPeriod.FieldDateEnd, 10: entPeriod.FieldZone, 11: entPeriod.FieldDateClosed, 13: entPeriod.FieldDateUpdated, 14: entPeriod.FieldDateErased, 15: entPeriod.FieldDateCreated}
 
 func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, doc *patchpb.Patch, by string) (*levyan.Period, error) {
 	plan := &ormpatch.Plan{Entity: periodOrmEntity}
@@ -455,7 +458,7 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 	}
 	at := &levyan.PeriodRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, period.IdEQ(k))
+	p, err := s.narrow(ctx, entPeriod.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -562,7 +565,7 @@ func PeriodPick(req *levyan.PeriodRef) (predicate.Period, error) {
 		return nil, err
 	}
 
-	return period.And(period.DateErasedIsNil(), p), nil
+	return entPeriod.And(entPeriod.DateErasedIsNil(), p), nil
 }
 
 func pickPeriod(req *levyan.PeriodRef) (predicate.Period, error) {
@@ -571,7 +574,7 @@ func pickPeriod(req *levyan.PeriodRef) (predicate.Period, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return period.IdEQ(v), nil
+			return entPeriod.IdEQ(v), nil
 		}
 	case levyan.PeriodRef_Begins_case:
 		k := req.GetBegins()
@@ -579,10 +582,10 @@ func pickPeriod(req *levyan.PeriodRef) (predicate.Period, error) {
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "begins.tenant: %s", err)
 		} else {
-			ps = append(ps, period.HasTenantWith(p))
+			ps = append(ps, entPeriod.HasTenantWith(p))
 		}
-		ps = append(ps, period.DateStartEQ(k.GetDateStart().AsTime()))
-		return period.And(ps...), nil
+		ps = append(ps, entPeriod.DateStartEQ(k.GetDateStart().AsTime()))
+		return entPeriod.And(ps...), nil
 	case levyan.PeriodRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Period")
 	default:

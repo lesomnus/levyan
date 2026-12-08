@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/offer"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -204,11 +204,11 @@ func (_c *OfferCreate) sqlSave(ctx context.Context) (*Offer, error) {
 func (_c *OfferCreate) createSpec() (*Offer, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Offer{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(offer.Table, sqlgraph.NewFieldSpec(offer.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entoffer.Table, sqlgraph.NewFieldSpec(entoffer.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Offer{config: _c.config}
-		_spec.Returning = offer.Columns
+		_spec.Returning = entoffer.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -223,38 +223,38 @@ func (_c *OfferCreate) createSpec() (*Offer, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Account(); ok {
-		_spec.SetField(offer.FieldAccount, field.TypeUuid, value)
+		_spec.SetField(entoffer.FieldAccount, field.TypeUuid, value)
 		_node.Account = value
 	}
 	if value, ok := _c.mutation.Answer(); ok {
-		_spec.SetField(offer.FieldAnswer, field.TypeInt32, value)
+		_spec.SetField(entoffer.FieldAnswer, field.TypeInt32, value)
 		_node.Answer = value
 	}
 	if value, ok := _c.mutation.DateAnswered(); ok {
-		_spec.SetField(offer.FieldDateAnswered, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateAnswered, field.TypeTime, value)
 		_node.DateAnswered = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(offer.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(offer.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(offer.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   offer.TenantTable,
-			Columns: []string{offer.TenantColumn},
+			Table:   entoffer.TenantTable,
+			Columns: []string{entoffer.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -267,11 +267,11 @@ func (_c *OfferCreate) createSpec() (*Offer, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   offer.WorkspaceTable,
-			Columns: []string{offer.WorkspaceColumn},
+			Table:   entoffer.WorkspaceTable,
+			Columns: []string{entoffer.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -8,12 +8,12 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/allowance"
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/operator"
+	entallowance "github.com/lesomnus/levyan/internal/ent/allowance"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -24,7 +24,7 @@ import (
 type AllowanceQuery struct {
 	config
 	ctx           *QueryContext
-	order         []allowance.OrderOption
+	order         []entallowance.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.Allowance
 	withTenant    *TenantQuery
@@ -64,7 +64,7 @@ func (_q *AllowanceQuery) Unique(unique bool) *AllowanceQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *AllowanceQuery) Order(o ...allowance.OrderOption) *AllowanceQuery {
+func (_q *AllowanceQuery) Order(o ...entallowance.OrderOption) *AllowanceQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -81,9 +81,9 @@ func (_q *AllowanceQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allowance.Table, allowance.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allowance.TenantTable, allowance.TenantColumn),
+			sqlgraph.From(entallowance.Table, entallowance.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallowance.TenantTable, entallowance.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -103,9 +103,9 @@ func (_q *AllowanceQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allowance.Table, allowance.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allowance.WorkspaceTable, allowance.WorkspaceColumn),
+			sqlgraph.From(entallowance.Table, entallowance.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallowance.WorkspaceTable, entallowance.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -125,9 +125,9 @@ func (_q *AllowanceQuery) QueryMeter() *MeterQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allowance.Table, allowance.FieldId, selector),
-			sqlgraph.To(meter.Table, meter.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allowance.MeterTable, allowance.MeterColumn),
+			sqlgraph.From(entallowance.Table, entallowance.FieldId, selector),
+			sqlgraph.To(entmeter.Table, entmeter.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallowance.MeterTable, entallowance.MeterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -147,9 +147,9 @@ func (_q *AllowanceQuery) QueryGrantedBy() *OperatorQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allowance.Table, allowance.FieldId, selector),
-			sqlgraph.To(operator.Table, operator.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allowance.GrantedByTable, allowance.GrantedByColumn),
+			sqlgraph.From(entallowance.Table, entallowance.FieldId, selector),
+			sqlgraph.To(entoperator.Table, entoperator.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallowance.GrantedByTable, entallowance.GrantedByColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -169,9 +169,9 @@ func (_q *AllowanceQuery) QueryEndedBy() *OperatorQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allowance.Table, allowance.FieldId, selector),
-			sqlgraph.To(operator.Table, operator.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allowance.EndedByTable, allowance.EndedByColumn),
+			sqlgraph.From(entallowance.Table, entallowance.FieldId, selector),
+			sqlgraph.To(entoperator.Table, entoperator.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallowance.EndedByTable, entallowance.EndedByColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -187,7 +187,7 @@ func (_q *AllowanceQuery) First(ctx context.Context) (*Allowance, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{allowance.Label}
+		return nil, &NotFoundError{entallowance.Label}
 	}
 	return nodes[0], nil
 }
@@ -209,7 +209,7 @@ func (_q *AllowanceQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{allowance.Label}
+		err = &NotFoundError{entallowance.Label}
 		return
 	}
 	return ids[0], nil
@@ -236,9 +236,9 @@ func (_q *AllowanceQuery) Only(ctx context.Context) (*Allowance, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{allowance.Label}
+		return nil, &NotFoundError{entallowance.Label}
 	default:
-		return nil, &NotSingularError{allowance.Label}
+		return nil, &NotSingularError{entallowance.Label}
 	}
 }
 
@@ -263,9 +263,9 @@ func (_q *AllowanceQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{allowance.Label}
+		err = &NotFoundError{entallowance.Label}
 	default:
-		err = &NotSingularError{allowance.Label}
+		err = &NotSingularError{entallowance.Label}
 	}
 	return
 }
@@ -304,7 +304,7 @@ func (_q *AllowanceQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(allowance.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entallowance.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -368,7 +368,7 @@ func (_q *AllowanceQuery) Clone() *AllowanceQuery {
 	return &AllowanceQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]allowance.OrderOption{}, _q.order...),
+		order:         append([]entallowance.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.Allowance{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -449,14 +449,14 @@ func (_q *AllowanceQuery) WithEndedBy(opts ...func(*OperatorQuery)) *AllowanceQu
 //	}
 //
 //	client.Allowance.Query().
-//		GroupBy(allowance.FieldQuantity).
+//		GroupBy(entallowance.FieldQuantity).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AllowanceQuery) GroupBy(field string, fields ...string) *AllowanceGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &AllowanceGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = allowance.Label
+	grbuild.label = entallowance.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -471,12 +471,12 @@ func (_q *AllowanceQuery) GroupBy(field string, fields ...string) *AllowanceGrou
 //	}
 //
 //	client.Allowance.Query().
-//		Select(allowance.FieldQuantity).
+//		Select(entallowance.FieldQuantity).
 //		Scan(ctx, &v)
 func (_q *AllowanceQuery) Select(fields ...string) *AllowanceSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &AllowanceSelect{AllowanceQuery: _q}
-	sbuild.label = allowance.Label
+	sbuild.label = entallowance.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -498,7 +498,7 @@ func (_q *AllowanceQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !allowance.ValidColumn(f) {
+		if !entallowance.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -591,7 +591,7 @@ func (_q *AllowanceQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -620,7 +620,7 @@ func (_q *AllowanceQuery) loadWorkspace(ctx context.Context, query *WorkspaceQue
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -649,7 +649,7 @@ func (_q *AllowanceQuery) loadMeter(ctx context.Context, query *MeterQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(meter.IdIn(ids...))
+	query.Where(entmeter.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -678,7 +678,7 @@ func (_q *AllowanceQuery) loadGrantedBy(ctx context.Context, query *OperatorQuer
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(operator.IdIn(ids...))
+	query.Where(entoperator.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -707,7 +707,7 @@ func (_q *AllowanceQuery) loadEndedBy(ctx context.Context, query *OperatorQuery,
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(operator.IdIn(ids...))
+	query.Where(entoperator.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -737,7 +737,7 @@ func (_q *AllowanceQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *AllowanceQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(allowance.Table, allowance.Columns, sqlgraph.NewFieldSpec(allowance.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entallowance.Table, entallowance.Columns, sqlgraph.NewFieldSpec(entallowance.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -746,26 +746,26 @@ func (_q *AllowanceQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, allowance.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entallowance.FieldId)
 		for i := range fields {
-			if fields[i] != allowance.FieldId {
+			if fields[i] != entallowance.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(allowance.FieldTenantId)
+			_spec.Node.AddColumnOnce(entallowance.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(allowance.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entallowance.FieldWorkspaceId)
 		}
 		if _q.withMeter != nil {
-			_spec.Node.AddColumnOnce(allowance.FieldMeterId)
+			_spec.Node.AddColumnOnce(entallowance.FieldMeterId)
 		}
 		if _q.withGrantedBy != nil {
-			_spec.Node.AddColumnOnce(allowance.FieldGrantedById)
+			_spec.Node.AddColumnOnce(entallowance.FieldGrantedById)
 		}
 		if _q.withEndedBy != nil {
-			_spec.Node.AddColumnOnce(allowance.FieldEndedById)
+			_spec.Node.AddColumnOnce(entallowance.FieldEndedById)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -793,10 +793,10 @@ func (_q *AllowanceQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *AllowanceQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(allowance.Table)
+	t1 := builder.Table(entallowance.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = allowance.Columns
+		columns = entallowance.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -9,45 +9,81 @@ import (
 	"reflect"
 	"sync"
 
-	"github.com/lesomnus/levyan/internal/ent/access"
-	"github.com/lesomnus/levyan/internal/ent/allowance"
-	"github.com/lesomnus/levyan/internal/ent/archived"
-	"github.com/lesomnus/levyan/internal/ent/audit"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/credit"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/departure"
-	"github.com/lesomnus/levyan/internal/ent/finding"
-	"github.com/lesomnus/levyan/internal/ent/grant"
-	"github.com/lesomnus/levyan/internal/ent/holder"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/invoiceline"
-	"github.com/lesomnus/levyan/internal/ent/link"
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/notice"
-	"github.com/lesomnus/levyan/internal/ent/noticecursor"
-	"github.com/lesomnus/levyan/internal/ent/offer"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/outbox"
-	"github.com/lesomnus/levyan/internal/ent/owed"
-	"github.com/lesomnus/levyan/internal/ent/paymentattempt"
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/point"
-	"github.com/lesomnus/levyan/internal/ent/pool"
-	"github.com/lesomnus/levyan/internal/ent/price"
-	"github.com/lesomnus/levyan/internal/ent/reading"
-	"github.com/lesomnus/levyan/internal/ent/rowseal"
-	"github.com/lesomnus/levyan/internal/ent/series"
-	"github.com/lesomnus/levyan/internal/ent/servicekey"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
-	"github.com/lesomnus/levyan/internal/ent/workspaceevent"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
+
+	entaccess "github.com/lesomnus/levyan/internal/ent/access"
+
+	entallowance "github.com/lesomnus/levyan/internal/ent/allowance"
+
+	entarchived "github.com/lesomnus/levyan/internal/ent/archived"
+
+	entaudit "github.com/lesomnus/levyan/internal/ent/audit"
+
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+
+	entcredit "github.com/lesomnus/levyan/internal/ent/credit"
+
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+
+	entdeparture "github.com/lesomnus/levyan/internal/ent/departure"
+
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
+
+	entgrant "github.com/lesomnus/levyan/internal/ent/grant"
+
+	entholder "github.com/lesomnus/levyan/internal/ent/holder"
+
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+
+	entinvoiceline "github.com/lesomnus/levyan/internal/ent/invoiceline"
+
+	entlink "github.com/lesomnus/levyan/internal/ent/link"
+
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+
+	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
+
+	entnoticecursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
+
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
+
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+
+	entoutbox "github.com/lesomnus/levyan/internal/ent/outbox"
+
+	entowed "github.com/lesomnus/levyan/internal/ent/owed"
+
+	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
+
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+
+	entpoint "github.com/lesomnus/levyan/internal/ent/point"
+
+	entpool "github.com/lesomnus/levyan/internal/ent/pool"
+
+	entprice "github.com/lesomnus/levyan/internal/ent/price"
+
+	entreading "github.com/lesomnus/levyan/internal/ent/reading"
+
+	entrowseal "github.com/lesomnus/levyan/internal/ent/rowseal"
+
+	entseries "github.com/lesomnus/levyan/internal/ent/series"
+
+	entservicekey "github.com/lesomnus/levyan/internal/ent/servicekey"
+
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
+
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
+
+	entworkspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -108,42 +144,42 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			access.Table:         access.ValidColumn,
-			allowance.Table:      allowance.ValidColumn,
-			archived.Table:       archived.ValidColumn,
-			audit.Table:          audit.ValidColumn,
-			billingaccount.Table: billingaccount.ValidColumn,
-			checkout.Table:       checkout.ValidColumn,
-			credit.Table:         credit.ValidColumn,
-			creditnote.Table:     creditnote.ValidColumn,
-			departure.Table:      departure.ValidColumn,
-			finding.Table:        finding.ValidColumn,
-			grant.Table:          grant.ValidColumn,
-			holder.Table:         holder.ValidColumn,
-			invoice.Table:        invoice.ValidColumn,
-			invoiceline.Table:    invoiceline.ValidColumn,
-			link.Table:           link.ValidColumn,
-			meter.Table:          meter.ValidColumn,
-			notice.Table:         notice.ValidColumn,
-			noticecursor.Table:   noticecursor.ValidColumn,
-			offer.Table:          offer.ValidColumn,
-			operator.Table:       operator.ValidColumn,
-			outbox.Table:         outbox.ValidColumn,
-			owed.Table:           owed.ValidColumn,
-			paymentattempt.Table: paymentattempt.ValidColumn,
-			period.Table:         period.ValidColumn,
-			point.Table:          point.ValidColumn,
-			pool.Table:           pool.ValidColumn,
-			price.Table:          price.ValidColumn,
-			reading.Table:        reading.ValidColumn,
-			rowseal.Table:        rowseal.ValidColumn,
-			series.Table:         series.ValidColumn,
-			servicekey.Table:     servicekey.ValidColumn,
-			statement.Table:      statement.ValidColumn,
-			subscription.Table:   subscription.ValidColumn,
-			tenant.Table:         tenant.ValidColumn,
-			workspace.Table:      workspace.ValidColumn,
-			workspaceevent.Table: workspaceevent.ValidColumn,
+			entaccess.Table:         entaccess.ValidColumn,
+			entallowance.Table:      entallowance.ValidColumn,
+			entarchived.Table:       entarchived.ValidColumn,
+			entaudit.Table:          entaudit.ValidColumn,
+			entbillingaccount.Table: entbillingaccount.ValidColumn,
+			entcheckout.Table:       entcheckout.ValidColumn,
+			entcredit.Table:         entcredit.ValidColumn,
+			entcreditnote.Table:     entcreditnote.ValidColumn,
+			entdeparture.Table:      entdeparture.ValidColumn,
+			entfinding.Table:        entfinding.ValidColumn,
+			entgrant.Table:          entgrant.ValidColumn,
+			entholder.Table:         entholder.ValidColumn,
+			entinvoice.Table:        entinvoice.ValidColumn,
+			entinvoiceline.Table:    entinvoiceline.ValidColumn,
+			entlink.Table:           entlink.ValidColumn,
+			entmeter.Table:          entmeter.ValidColumn,
+			entnotice.Table:         entnotice.ValidColumn,
+			entnoticecursor.Table:   entnoticecursor.ValidColumn,
+			entoffer.Table:          entoffer.ValidColumn,
+			entoperator.Table:       entoperator.ValidColumn,
+			entoutbox.Table:         entoutbox.ValidColumn,
+			entowed.Table:           entowed.ValidColumn,
+			entpaymentattempt.Table: entpaymentattempt.ValidColumn,
+			entperiod.Table:         entperiod.ValidColumn,
+			entpoint.Table:          entpoint.ValidColumn,
+			entpool.Table:           entpool.ValidColumn,
+			entprice.Table:          entprice.ValidColumn,
+			entreading.Table:        entreading.ValidColumn,
+			entrowseal.Table:        entrowseal.ValidColumn,
+			entseries.Table:         entseries.ValidColumn,
+			entservicekey.Table:     entservicekey.ValidColumn,
+			entstatement.Table:      entstatement.ValidColumn,
+			entsubscription.Table:   entsubscription.ValidColumn,
+			enttenant.Table:         enttenant.ValidColumn,
+			entworkspace.Table:      entworkspace.ValidColumn,
+			entworkspaceevent.Table: entworkspaceevent.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

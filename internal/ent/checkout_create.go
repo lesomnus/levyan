@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -224,11 +224,11 @@ func (_c *CheckoutCreate) sqlSave(ctx context.Context) (*Checkout, error) {
 func (_c *CheckoutCreate) createSpec() (*Checkout, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Checkout{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(checkout.Table, sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcheckout.Table, sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Checkout{config: _c.config}
-		_spec.Returning = checkout.Columns
+		_spec.Returning = entcheckout.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -243,46 +243,46 @@ func (_c *CheckoutCreate) createSpec() (*Checkout, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Account(); ok {
-		_spec.SetField(checkout.FieldAccount, field.TypeUuid, value)
+		_spec.SetField(entcheckout.FieldAccount, field.TypeUuid, value)
 		_node.Account = value
 	}
 	if value, ok := _c.mutation.Mor(); ok {
-		_spec.SetField(checkout.FieldMor, field.TypeString, value)
+		_spec.SetField(entcheckout.FieldMor, field.TypeString, value)
 		_node.Mor = value
 	}
 	if value, ok := _c.mutation.MorTransaction(); ok {
-		_spec.SetField(checkout.FieldMorTransaction, field.TypeString, value)
+		_spec.SetField(entcheckout.FieldMorTransaction, field.TypeString, value)
 		_node.MorTransaction = value
 	}
 	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(checkout.FieldState, field.TypeInt32, value)
+		_spec.SetField(entcheckout.FieldState, field.TypeInt32, value)
 		_node.State = value
 	}
 	if value, ok := _c.mutation.DateDone(); ok {
-		_spec.SetField(checkout.FieldDateDone, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateDone, field.TypeTime, value)
 		_node.DateDone = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(checkout.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(checkout.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(checkout.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcheckout.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.BillingAccountIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   checkout.BillingAccountTable,
-			Columns: []string{checkout.BillingAccountColumn},
+			Table:   entcheckout.BillingAccountTable,
+			Columns: []string{entcheckout.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -295,11 +295,11 @@ func (_c *CheckoutCreate) createSpec() (*Checkout, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   checkout.SubscriptionTable,
-			Columns: []string{checkout.SubscriptionColumn},
+			Table:   entcheckout.SubscriptionTable,
+			Columns: []string{entcheckout.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/noticecursor"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entnoticecursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
 )
 
 // NoticeCursorDelete is the builder for deleting a NoticeCursor entity.
@@ -40,7 +41,7 @@ func (_d *NoticeCursorDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *NoticeCursorDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(noticecursor.Table, sqlgraph.NewFieldSpec(noticecursor.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entnoticecursor.Table, sqlgraph.NewFieldSpec(entnoticecursor.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *NoticeCursorDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{noticecursor.Label}
+		return &NotFoundError{entnoticecursor.Label}
 	default:
 		return nil
 	}

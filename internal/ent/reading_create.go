@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/reading"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entreading "github.com/lesomnus/levyan/internal/ent/reading"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -213,11 +213,11 @@ func (_c *ReadingCreate) sqlSave(ctx context.Context) (*Reading, error) {
 func (_c *ReadingCreate) createSpec() (*Reading, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Reading{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(reading.Table, sqlgraph.NewFieldSpec(reading.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entreading.Table, sqlgraph.NewFieldSpec(entreading.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Reading{config: _c.config}
-		_spec.Returning = reading.Columns
+		_spec.Returning = entreading.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -232,34 +232,34 @@ func (_c *ReadingCreate) createSpec() (*Reading, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.DateMeasured(); ok {
-		_spec.SetField(reading.FieldDateMeasured, field.TypeTime, value)
+		_spec.SetField(entreading.FieldDateMeasured, field.TypeTime, value)
 		_node.DateMeasured = value
 	}
 	if value, ok := _c.mutation.Value(); ok {
-		_spec.SetField(reading.FieldValue, field.TypeInt64, value)
+		_spec.SetField(entreading.FieldValue, field.TypeInt64, value)
 		_node.Value = value
 	}
 	if value, ok := _c.mutation.Late(); ok {
-		_spec.SetField(reading.FieldLate, field.TypeBool, value)
+		_spec.SetField(entreading.FieldLate, field.TypeBool, value)
 		_node.Late = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(reading.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entreading.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(reading.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entreading.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reading.TenantTable,
-			Columns: []string{reading.TenantColumn},
+			Table:   entreading.TenantTable,
+			Columns: []string{entreading.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -272,11 +272,11 @@ func (_c *ReadingCreate) createSpec() (*Reading, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reading.WorkspaceTable,
-			Columns: []string{reading.WorkspaceColumn},
+			Table:   entreading.WorkspaceTable,
+			Columns: []string{entreading.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -289,11 +289,11 @@ func (_c *ReadingCreate) createSpec() (*Reading, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reading.MeterTable,
-			Columns: []string{reading.MeterColumn},
+			Table:   entreading.MeterTable,
+			Columns: []string{entreading.MeterColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

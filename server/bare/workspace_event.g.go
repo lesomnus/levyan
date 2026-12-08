@@ -8,7 +8,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	workspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -18,6 +17,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entWorkspaceEvent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 )
 
 type WorkspaceEventServiceServer struct {
@@ -53,7 +56,7 @@ func WorkspaceEventNarrow(ctx context.Context, scope Scope, p predicate.Workspac
 	ps := make([]predicate.WorkspaceEvent, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, workspaceevent.DateErasedIsNil())
+	ps = append(ps, entWorkspaceEvent.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -73,7 +76,7 @@ func WorkspaceEventNarrow(ctx context.Context, scope Scope, p predicate.Workspac
 	case 1:
 		return ps[0], nil
 	default:
-		return workspaceevent.And(ps...), nil
+		return entWorkspaceEvent.And(ps...), nil
 	}
 }
 
@@ -298,32 +301,32 @@ func (s WorkspaceEventServiceServer) Get(ctx context.Context, req *levyan.Worksp
 }
 
 func selectWorkspaceEventKey(q *ent.WorkspaceEventQuery) {
-	q.Select(workspaceevent.FieldId)
+	q.Select(entWorkspaceEvent.FieldId)
 }
 
 func WorkspaceEventSelectedFields(m *levyan.WorkspaceEventSelect) []string {
 	if m.GetAll() {
-		return workspaceevent.Columns
+		return entWorkspaceEvent.Columns
 	}
 
-	vs := make([]string, 0, len(workspaceevent.Columns))
+	vs := make([]string, 0, len(entWorkspaceEvent.Columns))
 	{
-		vs = append(vs, workspaceevent.FieldId)
+		vs = append(vs, entWorkspaceEvent.FieldId)
 	}
 	if m.GetKind() {
-		vs = append(vs, workspaceevent.FieldKind)
+		vs = append(vs, entWorkspaceEvent.FieldKind)
 	}
 	if m.GetDateOccurred() {
-		vs = append(vs, workspaceevent.FieldDateOccurred)
+		vs = append(vs, entWorkspaceEvent.FieldDateOccurred)
 	}
 	if m.GetDateLateThrough() {
-		vs = append(vs, workspaceevent.FieldDateLateThrough)
+		vs = append(vs, entWorkspaceEvent.FieldDateLateThrough)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, workspaceevent.FieldDateErased)
+		vs = append(vs, entWorkspaceEvent.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, workspaceevent.FieldDateCreated)
+		vs = append(vs, entWorkspaceEvent.FieldDateCreated)
 	}
 
 	return vs
@@ -395,7 +398,7 @@ func WorkspaceEventPick(req *levyan.WorkspaceEventRef) (predicate.WorkspaceEvent
 		return nil, err
 	}
 
-	return workspaceevent.And(workspaceevent.DateErasedIsNil(), p), nil
+	return entWorkspaceEvent.And(entWorkspaceEvent.DateErasedIsNil(), p), nil
 }
 
 func pickWorkspaceEvent(req *levyan.WorkspaceEventRef) (predicate.WorkspaceEvent, error) {
@@ -404,7 +407,7 @@ func pickWorkspaceEvent(req *levyan.WorkspaceEventRef) (predicate.WorkspaceEvent
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return workspaceevent.IdEQ(v), nil
+			return entWorkspaceEvent.IdEQ(v), nil
 		}
 	case levyan.WorkspaceEventRef_Happened_case:
 		k := req.GetHappened()
@@ -412,15 +415,15 @@ func pickWorkspaceEvent(req *levyan.WorkspaceEventRef) (predicate.WorkspaceEvent
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "happened.tenant: %s", err)
 		} else {
-			ps = append(ps, workspaceevent.HasTenantWith(p))
+			ps = append(ps, entWorkspaceEvent.HasTenantWith(p))
 		}
 		if p, err := WorkspacePick(k.GetWorkspace()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "happened.workspace: %s", err)
 		} else {
-			ps = append(ps, workspaceevent.HasWorkspaceWith(p))
+			ps = append(ps, entWorkspaceEvent.HasWorkspaceWith(p))
 		}
-		ps = append(ps, workspaceevent.DateOccurredEQ(k.GetDateOccurred().AsTime()))
-		return workspaceevent.And(ps...), nil
+		ps = append(ps, entWorkspaceEvent.DateOccurredEQ(k.GetDateOccurred().AsTime()))
+		return entWorkspaceEvent.And(ps...), nil
 	case levyan.WorkspaceEventRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: WorkspaceEvent")
 	default:

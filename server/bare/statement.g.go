@@ -9,7 +9,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	statement "github.com/lesomnus/levyan/internal/ent/statement"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entStatement "github.com/lesomnus/levyan/internal/ent/statement"
 )
 
 type StatementServiceServer struct {
@@ -57,7 +60,7 @@ func StatementNarrow(ctx context.Context, scope Scope, p predicate.Statement) (p
 	ps := make([]predicate.Statement, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, statement.DateErasedIsNil())
+	ps = append(ps, entStatement.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func StatementNarrow(ctx context.Context, scope Scope, p predicate.Statement) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return statement.And(ps...), nil
+		return entStatement.And(ps...), nil
 	}
 }
 
@@ -365,53 +368,53 @@ func (s StatementServiceServer) Get(ctx context.Context, req *levyan.StatementGe
 }
 
 func selectStatementKey(q *ent.StatementQuery) {
-	q.Select(statement.FieldId)
+	q.Select(entStatement.FieldId)
 }
 
 func StatementSelectedFields(m *levyan.StatementSelect) []string {
 	if m.GetAll() {
-		return statement.Columns
+		return entStatement.Columns
 	}
 
-	vs := make([]string, 0, len(statement.Columns))
+	vs := make([]string, 0, len(entStatement.Columns))
 	{
-		vs = append(vs, statement.FieldId)
+		vs = append(vs, entStatement.FieldId)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, statement.FieldDateStart)
+		vs = append(vs, entStatement.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, statement.FieldDateEnd)
+		vs = append(vs, entStatement.FieldDateEnd)
 	}
 	if m.GetChannel() {
-		vs = append(vs, statement.FieldChannel)
+		vs = append(vs, entStatement.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, statement.FieldCurrency)
+		vs = append(vs, entStatement.FieldCurrency)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, statement.FieldDateErased)
+		vs = append(vs, entStatement.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, statement.FieldDateCreated)
+		vs = append(vs, entStatement.FieldDateCreated)
 	}
 	if m.GetLines() {
-		vs = append(vs, statement.FieldLines)
+		vs = append(vs, entStatement.FieldLines)
 	}
 	if m.GetTotal() {
-		vs = append(vs, statement.FieldTotal)
+		vs = append(vs, entStatement.FieldTotal)
 	}
 	if m.GetExact() {
-		vs = append(vs, statement.FieldExact)
+		vs = append(vs, entStatement.FieldExact)
 	}
 	if m.GetRating() {
-		vs = append(vs, statement.FieldRating)
+		vs = append(vs, entStatement.FieldRating)
 	}
 	if m.GetPayer() {
-		vs = append(vs, statement.FieldPayer)
+		vs = append(vs, entStatement.FieldPayer)
 	}
 	if m.GetFirstUnit() {
-		vs = append(vs, statement.FieldFirstUnit)
+		vs = append(vs, entStatement.FieldFirstUnit)
 	}
 
 	return vs
@@ -548,7 +551,7 @@ func StatementGetKey(ctx context.Context, db *ent.Client, ref *levyan.StatementR
 var statementOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_statement_proto, "Statement")
 
 var statementPatchColumns = entpatch.Columns{
-	1: statement.FieldId, 2: statement.TenantColumn, 3: statement.WorkspaceColumn, 8: statement.PeriodColumn, 9: statement.FieldDateStart, 10: statement.FieldDateEnd, 11: statement.FieldChannel, 12: statement.FieldCurrency, 14: statement.FieldDateErased, 15: statement.FieldDateCreated, 16: statement.FieldLines, 17: statement.FieldTotal, 18: statement.FieldExact, 19: statement.FieldRating, 20: statement.FieldPayer, 21: statement.BillingAccountColumn, 22: statement.FieldFirstUnit}
+	1: entStatement.FieldId, 2: entStatement.TenantColumn, 3: entStatement.WorkspaceColumn, 8: entStatement.PeriodColumn, 9: entStatement.FieldDateStart, 10: entStatement.FieldDateEnd, 11: entStatement.FieldChannel, 12: entStatement.FieldCurrency, 14: entStatement.FieldDateErased, 15: entStatement.FieldDateCreated, 16: entStatement.FieldLines, 17: entStatement.FieldTotal, 18: entStatement.FieldExact, 19: entStatement.FieldRating, 20: entStatement.FieldPayer, 21: entStatement.BillingAccountColumn, 22: entStatement.FieldFirstUnit}
 
 func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.StatementRef, doc *patchpb.Patch, by string) (*levyan.Statement, error) {
 	plan := &ormpatch.Plan{Entity: statementOrmEntity}
@@ -594,7 +597,7 @@ func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.Statement
 	}
 	at := &levyan.StatementRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, statement.IdEQ(k))
+	p, err := s.narrow(ctx, entStatement.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -698,7 +701,7 @@ func StatementPick(req *levyan.StatementRef) (predicate.Statement, error) {
 		return nil, err
 	}
 
-	return statement.And(statement.DateErasedIsNil(), p), nil
+	return entStatement.And(entStatement.DateErasedIsNil(), p), nil
 }
 
 func pickStatement(req *levyan.StatementRef) (predicate.Statement, error) {
@@ -707,7 +710,7 @@ func pickStatement(req *levyan.StatementRef) (predicate.Statement, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return statement.IdEQ(v), nil
+			return entStatement.IdEQ(v), nil
 		}
 	case levyan.StatementRef_Closed_case:
 		k := req.GetClosed()
@@ -715,19 +718,19 @@ func pickStatement(req *levyan.StatementRef) (predicate.Statement, error) {
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "closed.tenant: %s", err)
 		} else {
-			ps = append(ps, statement.HasTenantWith(p))
+			ps = append(ps, entStatement.HasTenantWith(p))
 		}
 		if p, err := WorkspacePick(k.GetWorkspace()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "closed.workspace: %s", err)
 		} else {
-			ps = append(ps, statement.HasWorkspaceWith(p))
+			ps = append(ps, entStatement.HasWorkspaceWith(p))
 		}
 		if p, err := PeriodPick(k.GetPeriod()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "closed.period: %s", err)
 		} else {
-			ps = append(ps, statement.HasPeriodWith(p))
+			ps = append(ps, entStatement.HasPeriodWith(p))
 		}
-		return statement.And(ps...), nil
+		return entStatement.And(ps...), nil
 	case levyan.StatementRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Statement")
 	default:

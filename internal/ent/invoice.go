@@ -9,10 +9,10 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -109,7 +109,7 @@ func (e InvoiceEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -120,7 +120,7 @@ func (e InvoiceEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -131,7 +131,7 @@ func (e InvoiceEdges) PeriodOrErr() (*Period, error) {
 	if e.Period != nil {
 		return e.Period, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: period.Label}
+		return nil, &NotFoundError{label: entperiod.Label}
 	}
 	return nil, &NotLoadedError{edge: "period"}
 }
@@ -141,16 +141,16 @@ func (*Invoice) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case invoice.FieldState, invoice.FieldSubtotal, invoice.FieldTax, invoice.FieldTotal, invoice.FieldCredited, invoice.FieldDue, invoice.FieldPaid, invoice.FieldReduced, invoice.FieldNumber, invoice.FieldCarried:
+		case entinvoice.FieldState, entinvoice.FieldSubtotal, entinvoice.FieldTax, entinvoice.FieldTotal, entinvoice.FieldCredited, entinvoice.FieldDue, entinvoice.FieldPaid, entinvoice.FieldReduced, entinvoice.FieldNumber, entinvoice.FieldCarried:
 			values[i] = new(sql.NullInt64)
-		case invoice.FieldChannel, invoice.FieldCurrency, invoice.FieldTaxRate, invoice.FieldDocument, invoice.FieldChannelRef, invoice.FieldChannelNumber, invoice.FieldReason:
+		case entinvoice.FieldChannel, entinvoice.FieldCurrency, entinvoice.FieldTaxRate, entinvoice.FieldDocument, entinvoice.FieldChannelRef, entinvoice.FieldChannelNumber, entinvoice.FieldReason:
 			values[i] = new(sql.NullString)
-		case invoice.FieldDateStart, invoice.FieldDateEnd, invoice.FieldDateFinalized, invoice.FieldDateIssued, invoice.FieldDateDue, invoice.FieldDateSettled, invoice.FieldDateCarried, invoice.FieldDateUpdated, invoice.FieldDateErased, invoice.FieldDateCreated:
+		case entinvoice.FieldDateStart, entinvoice.FieldDateEnd, entinvoice.FieldDateFinalized, entinvoice.FieldDateIssued, entinvoice.FieldDateDue, entinvoice.FieldDateSettled, entinvoice.FieldDateCarried, entinvoice.FieldDateUpdated, entinvoice.FieldDateErased, entinvoice.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case invoice.FieldId, invoice.FieldTenantId, invoice.FieldBillingAccountId, invoice.FieldPeriodId:
+		case entinvoice.FieldId, entinvoice.FieldTenantId, entinvoice.FieldBillingAccountId, entinvoice.FieldPeriodId:
 			values[i] = new(uuid.UUID)
-		case invoice.FieldBillTo:
-			values[i] = invoice.ValueScanner.BillTo.ScanValue()
+		case entinvoice.FieldBillTo:
+			values[i] = entinvoice.ValueScanner.BillTo.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -166,200 +166,200 @@ func (_m *Invoice) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case invoice.FieldId:
+		case entinvoice.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case invoice.FieldDateStart:
+		case entinvoice.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case invoice.FieldDateEnd:
+		case entinvoice.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case invoice.FieldChannel:
+		case entinvoice.FieldChannel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = value.String
 			}
-		case invoice.FieldCurrency:
+		case entinvoice.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case invoice.FieldState:
+		case entinvoice.FieldState:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
 				_m.State = int32(value.Int64)
 			}
-		case invoice.FieldSubtotal:
+		case entinvoice.FieldSubtotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field subtotal", values[i])
 			} else if value.Valid {
 				_m.Subtotal = value.Int64
 			}
-		case invoice.FieldTax:
+		case entinvoice.FieldTax:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field tax", values[i])
 			} else if value.Valid {
 				_m.Tax = value.Int64
 			}
-		case invoice.FieldTaxRate:
+		case entinvoice.FieldTaxRate:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field tax_rate", values[i])
 			} else if value.Valid {
 				_m.TaxRate = value.String
 			}
-		case invoice.FieldTotal:
+		case entinvoice.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
 			} else if value.Valid {
 				_m.Total = value.Int64
 			}
-		case invoice.FieldCredited:
+		case entinvoice.FieldCredited:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field credited", values[i])
 			} else if value.Valid {
 				_m.Credited = value.Int64
 			}
-		case invoice.FieldDue:
+		case entinvoice.FieldDue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field due", values[i])
 			} else if value.Valid {
 				_m.Due = value.Int64
 			}
-		case invoice.FieldPaid:
+		case entinvoice.FieldPaid:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field paid", values[i])
 			} else if value.Valid {
 				_m.Paid = value.Int64
 			}
-		case invoice.FieldReduced:
+		case entinvoice.FieldReduced:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field reduced", values[i])
 			} else if value.Valid {
 				_m.Reduced = value.Int64
 			}
-		case invoice.FieldNumber:
+		case entinvoice.FieldNumber:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field number", values[i])
 			} else if value.Valid {
 				_m.Number = new(int64)
 				*_m.Number = value.Int64
 			}
-		case invoice.FieldDateFinalized:
+		case entinvoice.FieldDateFinalized:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_finalized", values[i])
 			} else if value.Valid {
 				_m.DateFinalized = new(time.Time)
 				*_m.DateFinalized = value.Time
 			}
-		case invoice.FieldDateIssued:
+		case entinvoice.FieldDateIssued:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_issued", values[i])
 			} else if value.Valid {
 				_m.DateIssued = new(time.Time)
 				*_m.DateIssued = value.Time
 			}
-		case invoice.FieldDocument:
+		case entinvoice.FieldDocument:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field document", values[i])
 			} else if value.Valid {
 				_m.Document = value.String
 			}
-		case invoice.FieldDateDue:
+		case entinvoice.FieldDateDue:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_due", values[i])
 			} else if value.Valid {
 				_m.DateDue = new(time.Time)
 				*_m.DateDue = value.Time
 			}
-		case invoice.FieldDateSettled:
+		case entinvoice.FieldDateSettled:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_settled", values[i])
 			} else if value.Valid {
 				_m.DateSettled = new(time.Time)
 				*_m.DateSettled = value.Time
 			}
-		case invoice.FieldBillTo:
-			if value, err := invoice.ValueScanner.BillTo.FromValue(values[i]); err != nil {
+		case entinvoice.FieldBillTo:
+			if value, err := entinvoice.ValueScanner.BillTo.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.BillTo = value
 			}
-		case invoice.FieldChannelRef:
+		case entinvoice.FieldChannelRef:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel_ref", values[i])
 			} else if value.Valid {
 				_m.ChannelRef = value.String
 			}
-		case invoice.FieldChannelNumber:
+		case entinvoice.FieldChannelNumber:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel_number", values[i])
 			} else if value.Valid {
 				_m.ChannelNumber = value.String
 			}
-		case invoice.FieldCarried:
+		case entinvoice.FieldCarried:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field carried", values[i])
 			} else if value.Valid {
 				_m.Carried = uint32(value.Int64)
 			}
-		case invoice.FieldReason:
+		case entinvoice.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = value.String
 			}
-		case invoice.FieldDateCarried:
+		case entinvoice.FieldDateCarried:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_carried", values[i])
 			} else if value.Valid {
 				_m.DateCarried = new(time.Time)
 				*_m.DateCarried = value.Time
 			}
-		case invoice.FieldDateUpdated:
+		case entinvoice.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case invoice.FieldDateErased:
+		case entinvoice.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case invoice.FieldDateCreated:
+		case entinvoice.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case invoice.FieldTenantId:
+		case entinvoice.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case invoice.FieldBillingAccountId:
+		case entinvoice.FieldBillingAccountId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value != nil {
 				_m.BillingAccountId = *value
 			}
-		case invoice.FieldPeriodId:
+		case entinvoice.FieldPeriodId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field period_id", values[i])
 			} else if value != nil {

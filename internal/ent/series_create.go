@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/series"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entseries "github.com/lesomnus/levyan/internal/ent/series"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -199,11 +199,11 @@ func (_c *SeriesCreate) sqlSave(ctx context.Context) (*Series, error) {
 func (_c *SeriesCreate) createSpec() (*Series, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Series{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(series.Table, sqlgraph.NewFieldSpec(series.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entseries.Table, sqlgraph.NewFieldSpec(entseries.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Series{config: _c.config}
-		_spec.Returning = series.Columns
+		_spec.Returning = entseries.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -218,30 +218,30 @@ func (_c *SeriesCreate) createSpec() (*Series, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Digest(); ok {
-		_spec.SetField(series.FieldDigest, field.TypeBytes, value)
+		_spec.SetField(entseries.FieldDigest, field.TypeBytes, value)
 		_node.Digest = value
 	}
 	if value, ok := _c.mutation.Source(); ok {
-		_spec.SetField(series.FieldSource, field.TypeString, value)
+		_spec.SetField(entseries.FieldSource, field.TypeString, value)
 		_node.Source = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(series.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entseries.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(series.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entseries.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   series.TenantTable,
-			Columns: []string{series.TenantColumn},
+			Table:   entseries.TenantTable,
+			Columns: []string{entseries.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -254,11 +254,11 @@ func (_c *SeriesCreate) createSpec() (*Series, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   series.WorkspaceTable,
-			Columns: []string{series.WorkspaceColumn},
+			Table:   entseries.WorkspaceTable,
+			Columns: []string{entseries.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -271,11 +271,11 @@ func (_c *SeriesCreate) createSpec() (*Series, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   series.MeterTable,
-			Columns: []string{series.MeterColumn},
+			Table:   entseries.MeterTable,
+			Columns: []string{entseries.MeterColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/noticecursor"
+	entnoticecursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -102,7 +102,7 @@ func (_u *NoticeCursorUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *N
 }
 
 func (_u *NoticeCursorUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(noticecursor.Table, noticecursor.Columns, sqlgraph.NewFieldSpec(noticecursor.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entnoticecursor.Table, entnoticecursor.Columns, sqlgraph.NewFieldSpec(entnoticecursor.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -111,27 +111,27 @@ func (_u *NoticeCursorUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.MorEvent(); ok {
-		_spec.SetField(noticecursor.FieldMorEvent, field.TypeString, value)
+		_spec.SetField(entnoticecursor.FieldMorEvent, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(noticecursor.FieldMorEvent); ok {
-		_spec.SetField(noticecursor.FieldMorEvent, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnoticecursor.FieldMorEvent); ok {
+		_spec.SetField(entnoticecursor.FieldMorEvent, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateRead(); ok {
-		_spec.SetField(noticecursor.FieldDateRead, field.TypeTime, value)
+		_spec.SetField(entnoticecursor.FieldDateRead, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(noticecursor.FieldDateRead); ok {
-		_spec.SetField(noticecursor.FieldDateRead, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnoticecursor.FieldDateRead); ok {
+		_spec.SetField(entnoticecursor.FieldDateRead, field.TypeTime, e)
 	}
 	if _u.mutation.DateReadCleared() {
-		_spec.ClearField(noticecursor.FieldDateRead, field.TypeTime)
+		_spec.ClearField(entnoticecursor.FieldDateRead, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(noticecursor.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entnoticecursor.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{noticecursor.Label}
+			err = &NotFoundError{entnoticecursor.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -236,7 +236,7 @@ func (_u *NoticeCursorUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder))
 }
 
 func (_u *NoticeCursorUpdateOne) sqlSave(ctx context.Context) (_node *NoticeCursor, err error) {
-	_spec := sqlgraph.NewUpdateSpec(noticecursor.Table, noticecursor.Columns, sqlgraph.NewFieldSpec(noticecursor.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entnoticecursor.Table, entnoticecursor.Columns, sqlgraph.NewFieldSpec(entnoticecursor.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "NoticeCursor.id" for update`)}
@@ -244,12 +244,12 @@ func (_u *NoticeCursorUpdateOne) sqlSave(ctx context.Context) (_node *NoticeCurs
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, noticecursor.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entnoticecursor.FieldId)
 		for _, f := range fields {
-			if !noticecursor.ValidColumn(f) {
+			if !entnoticecursor.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != noticecursor.FieldId {
+			if f != entnoticecursor.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -262,22 +262,22 @@ func (_u *NoticeCursorUpdateOne) sqlSave(ctx context.Context) (_node *NoticeCurs
 		}
 	}
 	if value, ok := _u.mutation.MorEvent(); ok {
-		_spec.SetField(noticecursor.FieldMorEvent, field.TypeString, value)
+		_spec.SetField(entnoticecursor.FieldMorEvent, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(noticecursor.FieldMorEvent); ok {
-		_spec.SetField(noticecursor.FieldMorEvent, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnoticecursor.FieldMorEvent); ok {
+		_spec.SetField(entnoticecursor.FieldMorEvent, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateRead(); ok {
-		_spec.SetField(noticecursor.FieldDateRead, field.TypeTime, value)
+		_spec.SetField(entnoticecursor.FieldDateRead, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(noticecursor.FieldDateRead); ok {
-		_spec.SetField(noticecursor.FieldDateRead, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnoticecursor.FieldDateRead); ok {
+		_spec.SetField(entnoticecursor.FieldDateRead, field.TypeTime, e)
 	}
 	if _u.mutation.DateReadCleared() {
-		_spec.ClearField(noticecursor.FieldDateRead, field.TypeTime)
+		_spec.ClearField(entnoticecursor.FieldDateRead, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(noticecursor.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entnoticecursor.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &NoticeCursor{config: _u.config}
@@ -285,7 +285,7 @@ func (_u *NoticeCursorUpdateOne) sqlSave(ctx context.Context) (_node *NoticeCurs
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{noticecursor.Label}
+			err = &NotFoundError{entnoticecursor.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

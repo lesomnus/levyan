@@ -8,11 +8,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/allowance"
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entallowance "github.com/lesomnus/levyan/internal/ent/allowance"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -77,7 +77,7 @@ func (e AllowanceEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -88,7 +88,7 @@ func (e AllowanceEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -99,7 +99,7 @@ func (e AllowanceEdges) MeterOrErr() (*Meter, error) {
 	if e.Meter != nil {
 		return e.Meter, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: meter.Label}
+		return nil, &NotFoundError{label: entmeter.Label}
 	}
 	return nil, &NotLoadedError{edge: "meter"}
 }
@@ -110,7 +110,7 @@ func (e AllowanceEdges) GrantedByOrErr() (*Operator, error) {
 	if e.GrantedBy != nil {
 		return e.GrantedBy, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: operator.Label}
+		return nil, &NotFoundError{label: entoperator.Label}
 	}
 	return nil, &NotLoadedError{edge: "granted_by"}
 }
@@ -121,7 +121,7 @@ func (e AllowanceEdges) EndedByOrErr() (*Operator, error) {
 	if e.EndedBy != nil {
 		return e.EndedBy, nil
 	} else if e.loadedTypes[4] {
-		return nil, &NotFoundError{label: operator.Label}
+		return nil, &NotFoundError{label: entoperator.Label}
 	}
 	return nil, &NotLoadedError{edge: "ended_by"}
 }
@@ -131,15 +131,15 @@ func (*Allowance) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case allowance.FieldQuantity:
+		case entallowance.FieldQuantity:
 			values[i] = new(sql.NullInt64)
-		case allowance.FieldReason, allowance.FieldEndReason:
+		case entallowance.FieldReason, entallowance.FieldEndReason:
 			values[i] = new(sql.NullString)
-		case allowance.FieldDateEffective, allowance.FieldDateExpired, allowance.FieldDateUpdated, allowance.FieldDateErased, allowance.FieldDateCreated:
+		case entallowance.FieldDateEffective, entallowance.FieldDateExpired, entallowance.FieldDateUpdated, entallowance.FieldDateErased, entallowance.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case allowance.FieldGrantedById, allowance.FieldEndedById:
+		case entallowance.FieldGrantedById, entallowance.FieldEndedById:
 			values[i] = new(sql.Null[uuid.UUID])
-		case allowance.FieldId, allowance.FieldTenantId, allowance.FieldWorkspaceId, allowance.FieldMeterId:
+		case entallowance.FieldId, entallowance.FieldTenantId, entallowance.FieldWorkspaceId, entallowance.FieldMeterId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -156,87 +156,87 @@ func (_m *Allowance) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case allowance.FieldId:
+		case entallowance.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case allowance.FieldQuantity:
+		case entallowance.FieldQuantity:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field quantity", values[i])
 			} else if value.Valid {
 				_m.Quantity = value.Int64
 			}
-		case allowance.FieldDateEffective:
+		case entallowance.FieldDateEffective:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_effective", values[i])
 			} else if value.Valid {
 				_m.DateEffective = value.Time
 			}
-		case allowance.FieldDateExpired:
+		case entallowance.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = new(time.Time)
 				*_m.DateExpired = value.Time
 			}
-		case allowance.FieldReason:
+		case entallowance.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = value.String
 			}
-		case allowance.FieldDateUpdated:
+		case entallowance.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case allowance.FieldDateErased:
+		case entallowance.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case allowance.FieldDateCreated:
+		case entallowance.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case allowance.FieldEndReason:
+		case entallowance.FieldEndReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field end_reason", values[i])
 			} else if value.Valid {
 				_m.EndReason = value.String
 			}
-		case allowance.FieldTenantId:
+		case entallowance.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case allowance.FieldWorkspaceId:
+		case entallowance.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {
 				_m.WorkspaceId = *value
 			}
-		case allowance.FieldMeterId:
+		case entallowance.FieldMeterId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field meter_id", values[i])
 			} else if value != nil {
 				_m.MeterId = *value
 			}
-		case allowance.FieldGrantedById:
+		case entallowance.FieldGrantedById:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field granted_by_id", values[i])
 			} else if value.Valid {
 				_m.GrantedById = value.V
 			}
-		case allowance.FieldEndedById:
+		case entallowance.FieldEndedById:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field ended_by_id", values[i])
 			} else if value.Valid {

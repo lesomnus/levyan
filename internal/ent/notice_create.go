@@ -10,10 +10,10 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/notice"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -324,11 +324,11 @@ func (_c *NoticeCreate) sqlSave(ctx context.Context) (*Notice, error) {
 func (_c *NoticeCreate) createSpec() (*Notice, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &Notice{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(notice.Table, sqlgraph.NewFieldSpec(notice.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entnotice.Table, sqlgraph.NewFieldSpec(entnotice.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Notice{config: _c.config}
-		_spec.Returning = notice.Columns
+		_spec.Returning = entnotice.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -343,85 +343,85 @@ func (_c *NoticeCreate) createSpec() (*Notice, *sqlgraph.CreateSpec, error) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Mor(); ok {
-		_spec.SetField(notice.FieldMor, field.TypeString, value)
+		_spec.SetField(entnotice.FieldMor, field.TypeString, value)
 		_node.Mor = value
 	}
 	if value, ok := _c.mutation.MorEvent(); ok {
-		_spec.SetField(notice.FieldMorEvent, field.TypeString, value)
+		_spec.SetField(entnotice.FieldMorEvent, field.TypeString, value)
 		_node.MorEvent = value
 	}
 	if value, ok := _c.mutation.GetType(); ok {
-		_spec.SetField(notice.FieldType, field.TypeString, value)
+		_spec.SetField(entnotice.FieldType, field.TypeString, value)
 		_node.Type = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(notice.FieldKind, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldKind, field.TypeInt32, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Via(); ok {
-		_spec.SetField(notice.FieldVia, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldVia, field.TypeInt32, value)
 		_node.Via = value
 	}
 	if value, ok := _c.mutation.MorTransaction(); ok {
-		_spec.SetField(notice.FieldMorTransaction, field.TypeString, value)
+		_spec.SetField(entnotice.FieldMorTransaction, field.TypeString, value)
 		_node.MorTransaction = value
 	}
 	if value, ok := _c.mutation.MorSubscription(); ok {
-		_spec.SetField(notice.FieldMorSubscription, field.TypeString, value)
+		_spec.SetField(entnotice.FieldMorSubscription, field.TypeString, value)
 		_node.MorSubscription = value
 	}
 	if value, ok := _c.mutation.MorAdjustment(); ok {
-		_spec.SetField(notice.FieldMorAdjustment, field.TypeString, value)
+		_spec.SetField(entnotice.FieldMorAdjustment, field.TypeString, value)
 		_node.MorAdjustment = value
 	}
 	if value, ok := _c.mutation.DateOccurred(); ok {
-		_spec.SetField(notice.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateOccurred, field.TypeTime, value)
 		_node.DateOccurred = &value
 	}
 	if value, ok := _c.mutation.Transaction(); ok {
-		vv, err := notice.ValueScanner.Transaction.Value(value)
+		vv, err := entnotice.ValueScanner.Transaction.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(notice.FieldTransaction, field.TypeJson, vv)
+		_spec.SetField(entnotice.FieldTransaction, field.TypeJson, vv)
 		_node.Transaction = value
 	}
 	if value, ok := _c.mutation.Outcome(); ok {
-		_spec.SetField(notice.FieldOutcome, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldOutcome, field.TypeInt32, value)
 		_node.Outcome = value
 	}
 	if value, ok := _c.mutation.Tries(); ok {
-		_spec.SetField(notice.FieldTries, field.TypeInt32, value)
+		_spec.SetField(entnotice.FieldTries, field.TypeInt32, value)
 		_node.Tries = value
 	}
 	if value, ok := _c.mutation.Error(); ok {
-		_spec.SetField(notice.FieldError, field.TypeString, value)
+		_spec.SetField(entnotice.FieldError, field.TypeString, value)
 		_node.Error = value
 	}
 	if value, ok := _c.mutation.DateRetried(); ok {
-		_spec.SetField(notice.FieldDateRetried, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateRetried, field.TypeTime, value)
 		_node.DateRetried = &value
 	}
 	if value, ok := _c.mutation.DateDone(); ok {
-		_spec.SetField(notice.FieldDateDone, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateDone, field.TypeTime, value)
 		_node.DateDone = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(notice.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entnotice.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.BillingAccountIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.BillingAccountTable,
-			Columns: []string{notice.BillingAccountColumn},
+			Table:   entnotice.BillingAccountTable,
+			Columns: []string{entnotice.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -434,11 +434,11 @@ func (_c *NoticeCreate) createSpec() (*Notice, *sqlgraph.CreateSpec, error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.SubscriptionTable,
-			Columns: []string{notice.SubscriptionColumn},
+			Table:   entnotice.SubscriptionTable,
+			Columns: []string{entnotice.SubscriptionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(subscription.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entsubscription.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -451,11 +451,11 @@ func (_c *NoticeCreate) createSpec() (*Notice, *sqlgraph.CreateSpec, error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notice.CheckoutTable,
-			Columns: []string{notice.CheckoutColumn},
+			Table:   entnotice.CheckoutTable,
+			Columns: []string{entnotice.CheckoutColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(checkout.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcheckout.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

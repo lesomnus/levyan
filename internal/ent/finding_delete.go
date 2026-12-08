@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/levyan/internal/ent/finding"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
 )
 
 // FindingDelete is the builder for deleting a Finding entity.
@@ -40,7 +41,7 @@ func (_d *FindingDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *FindingDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(finding.Table, sqlgraph.NewFieldSpec(finding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entfinding.Table, sqlgraph.NewFieldSpec(entfinding.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *FindingDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{finding.Label}
+		return &NotFoundError{entfinding.Label}
 	default:
 		return nil
 	}

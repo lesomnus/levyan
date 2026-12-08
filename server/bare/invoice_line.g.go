@@ -7,7 +7,6 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	invoiceline "github.com/lesomnus/levyan/internal/ent/invoiceline"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -18,6 +17,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entInvoiceLine "github.com/lesomnus/levyan/internal/ent/invoiceline"
 )
 
 type InvoiceLineServiceServer struct {
@@ -53,7 +56,7 @@ func InvoiceLineNarrow(ctx context.Context, scope Scope, p predicate.InvoiceLine
 	ps := make([]predicate.InvoiceLine, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, invoiceline.DateErasedIsNil())
+	ps = append(ps, entInvoiceLine.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -73,7 +76,7 @@ func InvoiceLineNarrow(ctx context.Context, scope Scope, p predicate.InvoiceLine
 	case 1:
 		return ps[0], nil
 	default:
-		return invoiceline.And(ps...), nil
+		return entInvoiceLine.And(ps...), nil
 	}
 }
 
@@ -345,35 +348,35 @@ func (s InvoiceLineServiceServer) Get(ctx context.Context, req *levyan.InvoiceLi
 }
 
 func selectInvoiceLineKey(q *ent.InvoiceLineQuery) {
-	q.Select(invoiceline.FieldId)
+	q.Select(entInvoiceLine.FieldId)
 }
 
 func InvoiceLineSelectedFields(m *levyan.InvoiceLineSelect) []string {
 	if m.GetAll() {
-		return invoiceline.Columns
+		return entInvoiceLine.Columns
 	}
 
-	vs := make([]string, 0, len(invoiceline.Columns))
+	vs := make([]string, 0, len(entInvoiceLine.Columns))
 	{
-		vs = append(vs, invoiceline.FieldId)
+		vs = append(vs, entInvoiceLine.FieldId)
 	}
 	if m.GetLabel() {
-		vs = append(vs, invoiceline.FieldLabel)
+		vs = append(vs, entInvoiceLine.FieldLabel)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, invoiceline.FieldDateStart)
+		vs = append(vs, entInvoiceLine.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, invoiceline.FieldDateEnd)
+		vs = append(vs, entInvoiceLine.FieldDateEnd)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, invoiceline.FieldDateErased)
+		vs = append(vs, entInvoiceLine.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, invoiceline.FieldDateCreated)
+		vs = append(vs, entInvoiceLine.FieldDateCreated)
 	}
 	if m.GetTotal() {
-		vs = append(vs, invoiceline.FieldTotal)
+		vs = append(vs, entInvoiceLine.FieldTotal)
 	}
 
 	return vs
@@ -475,7 +478,7 @@ func InvoiceLinePick(req *levyan.InvoiceLineRef) (predicate.InvoiceLine, error) 
 		return nil, err
 	}
 
-	return invoiceline.And(invoiceline.DateErasedIsNil(), p), nil
+	return entInvoiceLine.And(entInvoiceLine.DateErasedIsNil(), p), nil
 }
 
 func pickInvoiceLine(req *levyan.InvoiceLineRef) (predicate.InvoiceLine, error) {
@@ -484,7 +487,7 @@ func pickInvoiceLine(req *levyan.InvoiceLineRef) (predicate.InvoiceLine, error) 
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return invoiceline.IdEQ(v), nil
+			return entInvoiceLine.IdEQ(v), nil
 		}
 	case levyan.InvoiceLineRef_Statement_case:
 		k := req.GetStatement()
@@ -492,9 +495,9 @@ func pickInvoiceLine(req *levyan.InvoiceLineRef) (predicate.InvoiceLine, error) 
 		if p, err := StatementPick(k.GetStatement()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "statement.statement: %s", err)
 		} else {
-			ps = append(ps, invoiceline.HasStatementWith(p))
+			ps = append(ps, entInvoiceLine.HasStatementWith(p))
 		}
-		return invoiceline.And(ps...), nil
+		return entInvoiceLine.And(ps...), nil
 	case levyan.InvoiceLineRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: InvoiceLine")
 	default:

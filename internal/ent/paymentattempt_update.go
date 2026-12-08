@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/paymentattempt"
+	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -279,7 +279,7 @@ func (_u *PaymentAttemptUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(paymentattempt.Table, paymentattempt.Columns, sqlgraph.NewFieldSpec(paymentattempt.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpaymentattempt.Table, entpaymentattempt.Columns, sqlgraph.NewFieldSpec(entpaymentattempt.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -288,115 +288,115 @@ func (_u *PaymentAttemptUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(paymentattempt.FieldState, field.TypeInt32, value)
+		_spec.SetField(entpaymentattempt.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldState); ok {
-		_spec.SetField(paymentattempt.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldState); ok {
+		_spec.SetField(entpaymentattempt.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(paymentattempt.FieldState, field.TypeInt32, value)
+		_spec.AddField(entpaymentattempt.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Sends(); ok {
-		_spec.SetField(paymentattempt.FieldSends, field.TypeUint32, value)
+		_spec.SetField(entpaymentattempt.FieldSends, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldSends); ok {
-		_spec.SetField(paymentattempt.FieldSends, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldSends); ok {
+		_spec.SetField(entpaymentattempt.FieldSends, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedSends(); ok {
-		_spec.AddField(paymentattempt.FieldSends, field.TypeUint32, value)
+		_spec.AddField(entpaymentattempt.FieldSends, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.DateSent(); ok {
-		_spec.SetField(paymentattempt.FieldDateSent, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateSent, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateSent); ok {
-		_spec.SetField(paymentattempt.FieldDateSent, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateSent); ok {
+		_spec.SetField(entpaymentattempt.FieldDateSent, field.TypeTime, e)
 	}
 	if _u.mutation.DateSentCleared() {
-		_spec.ClearField(paymentattempt.FieldDateSent, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateSent, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Failure(); ok {
-		vv, err := paymentattempt.ValueScanner.Failure.Value(value)
+		vv, err := entpaymentattempt.ValueScanner.Failure.Value(value)
 		if err != nil {
 			return 0, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return 0, err
 		}
-		_spec.SetField(paymentattempt.FieldFailure, field.TypeJson, vv)
+		_spec.SetField(entpaymentattempt.FieldFailure, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldFailure); ok {
-		_spec.SetField(paymentattempt.FieldFailure, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldFailure); ok {
+		_spec.SetField(entpaymentattempt.FieldFailure, field.TypeJson, e)
 	}
 	if _u.mutation.FailureCleared() {
-		_spec.ClearField(paymentattempt.FieldFailure, field.TypeJson)
+		_spec.ClearField(entpaymentattempt.FieldFailure, field.TypeJson)
 	}
 	if value, ok := _u.mutation.ChannelRef(); ok {
-		_spec.SetField(paymentattempt.FieldChannelRef, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannelRef, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldChannelRef); ok {
-		_spec.SetField(paymentattempt.FieldChannelRef, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldChannelRef); ok {
+		_spec.SetField(entpaymentattempt.FieldChannelRef, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ChannelNumber(); ok {
-		_spec.SetField(paymentattempt.FieldChannelNumber, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannelNumber, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldChannelNumber); ok {
-		_spec.SetField(paymentattempt.FieldChannelNumber, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldChannelNumber); ok {
+		_spec.SetField(entpaymentattempt.FieldChannelNumber, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateResolved(); ok {
-		_spec.SetField(paymentattempt.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateResolved, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateResolved); ok {
-		_spec.SetField(paymentattempt.FieldDateResolved, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateResolved); ok {
+		_spec.SetField(entpaymentattempt.FieldDateResolved, field.TypeTime, e)
 	}
 	if _u.mutation.DateResolvedCleared() {
-		_spec.ClearField(paymentattempt.FieldDateResolved, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateResolved, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DatePaid(); ok {
-		_spec.SetField(paymentattempt.FieldDatePaid, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDatePaid, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDatePaid); ok {
-		_spec.SetField(paymentattempt.FieldDatePaid, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDatePaid); ok {
+		_spec.SetField(entpaymentattempt.FieldDatePaid, field.TypeTime, e)
 	}
 	if _u.mutation.DatePaidCleared() {
-		_spec.ClearField(paymentattempt.FieldDatePaid, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDatePaid, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateTwice(); ok {
-		_spec.SetField(paymentattempt.FieldDateTwice, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateTwice, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateTwice); ok {
-		_spec.SetField(paymentattempt.FieldDateTwice, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateTwice); ok {
+		_spec.SetField(entpaymentattempt.FieldDateTwice, field.TypeTime, e)
 	}
 	if _u.mutation.DateTwiceCleared() {
-		_spec.ClearField(paymentattempt.FieldDateTwice, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateTwice, field.TypeTime)
 	}
 	if _u.mutation.ExtraOfCleared() {
-		_spec.ClearField(paymentattempt.FieldExtraOf, field.TypeString)
+		_spec.ClearField(entpaymentattempt.FieldExtraOf, field.TypeString)
 	}
 	if _u.mutation.RefundsCleared() {
-		_spec.ClearField(paymentattempt.FieldRefunds, field.TypeString)
+		_spec.ClearField(entpaymentattempt.FieldRefunds, field.TypeString)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(paymentattempt.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateUpdated); ok {
-		_spec.SetField(paymentattempt.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateUpdated); ok {
+		_spec.SetField(entpaymentattempt.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(paymentattempt.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateErased); ok {
-		_spec.SetField(paymentattempt.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateErased); ok {
+		_spec.SetField(entpaymentattempt.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(paymentattempt.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(paymentattempt.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{paymentattempt.Label}
+			err = &NotFoundError{entpaymentattempt.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -677,7 +677,7 @@ func (_u *PaymentAttemptUpdateOne) sqlSave(ctx context.Context) (_node *PaymentA
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(paymentattempt.Table, paymentattempt.Columns, sqlgraph.NewFieldSpec(paymentattempt.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpaymentattempt.Table, entpaymentattempt.Columns, sqlgraph.NewFieldSpec(entpaymentattempt.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "PaymentAttempt.id" for update`)}
@@ -685,12 +685,12 @@ func (_u *PaymentAttemptUpdateOne) sqlSave(ctx context.Context) (_node *PaymentA
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, paymentattempt.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpaymentattempt.FieldId)
 		for _, f := range fields {
-			if !paymentattempt.ValidColumn(f) {
+			if !entpaymentattempt.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != paymentattempt.FieldId {
+			if f != entpaymentattempt.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -703,110 +703,110 @@ func (_u *PaymentAttemptUpdateOne) sqlSave(ctx context.Context) (_node *PaymentA
 		}
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(paymentattempt.FieldState, field.TypeInt32, value)
+		_spec.SetField(entpaymentattempt.FieldState, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldState); ok {
-		_spec.SetField(paymentattempt.FieldState, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldState); ok {
+		_spec.SetField(entpaymentattempt.FieldState, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedState(); ok {
-		_spec.AddField(paymentattempt.FieldState, field.TypeInt32, value)
+		_spec.AddField(entpaymentattempt.FieldState, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.Sends(); ok {
-		_spec.SetField(paymentattempt.FieldSends, field.TypeUint32, value)
+		_spec.SetField(entpaymentattempt.FieldSends, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldSends); ok {
-		_spec.SetField(paymentattempt.FieldSends, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldSends); ok {
+		_spec.SetField(entpaymentattempt.FieldSends, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedSends(); ok {
-		_spec.AddField(paymentattempt.FieldSends, field.TypeUint32, value)
+		_spec.AddField(entpaymentattempt.FieldSends, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.DateSent(); ok {
-		_spec.SetField(paymentattempt.FieldDateSent, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateSent, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateSent); ok {
-		_spec.SetField(paymentattempt.FieldDateSent, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateSent); ok {
+		_spec.SetField(entpaymentattempt.FieldDateSent, field.TypeTime, e)
 	}
 	if _u.mutation.DateSentCleared() {
-		_spec.ClearField(paymentattempt.FieldDateSent, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateSent, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Failure(); ok {
-		vv, err := paymentattempt.ValueScanner.Failure.Value(value)
+		vv, err := entpaymentattempt.ValueScanner.Failure.Value(value)
 		if err != nil {
 			return nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, err
 		}
-		_spec.SetField(paymentattempt.FieldFailure, field.TypeJson, vv)
+		_spec.SetField(entpaymentattempt.FieldFailure, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldFailure); ok {
-		_spec.SetField(paymentattempt.FieldFailure, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldFailure); ok {
+		_spec.SetField(entpaymentattempt.FieldFailure, field.TypeJson, e)
 	}
 	if _u.mutation.FailureCleared() {
-		_spec.ClearField(paymentattempt.FieldFailure, field.TypeJson)
+		_spec.ClearField(entpaymentattempt.FieldFailure, field.TypeJson)
 	}
 	if value, ok := _u.mutation.ChannelRef(); ok {
-		_spec.SetField(paymentattempt.FieldChannelRef, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannelRef, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldChannelRef); ok {
-		_spec.SetField(paymentattempt.FieldChannelRef, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldChannelRef); ok {
+		_spec.SetField(entpaymentattempt.FieldChannelRef, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ChannelNumber(); ok {
-		_spec.SetField(paymentattempt.FieldChannelNumber, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannelNumber, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldChannelNumber); ok {
-		_spec.SetField(paymentattempt.FieldChannelNumber, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldChannelNumber); ok {
+		_spec.SetField(entpaymentattempt.FieldChannelNumber, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateResolved(); ok {
-		_spec.SetField(paymentattempt.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateResolved, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateResolved); ok {
-		_spec.SetField(paymentattempt.FieldDateResolved, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateResolved); ok {
+		_spec.SetField(entpaymentattempt.FieldDateResolved, field.TypeTime, e)
 	}
 	if _u.mutation.DateResolvedCleared() {
-		_spec.ClearField(paymentattempt.FieldDateResolved, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateResolved, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DatePaid(); ok {
-		_spec.SetField(paymentattempt.FieldDatePaid, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDatePaid, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDatePaid); ok {
-		_spec.SetField(paymentattempt.FieldDatePaid, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDatePaid); ok {
+		_spec.SetField(entpaymentattempt.FieldDatePaid, field.TypeTime, e)
 	}
 	if _u.mutation.DatePaidCleared() {
-		_spec.ClearField(paymentattempt.FieldDatePaid, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDatePaid, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateTwice(); ok {
-		_spec.SetField(paymentattempt.FieldDateTwice, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateTwice, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateTwice); ok {
-		_spec.SetField(paymentattempt.FieldDateTwice, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateTwice); ok {
+		_spec.SetField(entpaymentattempt.FieldDateTwice, field.TypeTime, e)
 	}
 	if _u.mutation.DateTwiceCleared() {
-		_spec.ClearField(paymentattempt.FieldDateTwice, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateTwice, field.TypeTime)
 	}
 	if _u.mutation.ExtraOfCleared() {
-		_spec.ClearField(paymentattempt.FieldExtraOf, field.TypeString)
+		_spec.ClearField(entpaymentattempt.FieldExtraOf, field.TypeString)
 	}
 	if _u.mutation.RefundsCleared() {
-		_spec.ClearField(paymentattempt.FieldRefunds, field.TypeString)
+		_spec.ClearField(entpaymentattempt.FieldRefunds, field.TypeString)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(paymentattempt.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateUpdated); ok {
-		_spec.SetField(paymentattempt.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateUpdated); ok {
+		_spec.SetField(entpaymentattempt.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(paymentattempt.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(paymentattempt.FieldDateErased); ok {
-		_spec.SetField(paymentattempt.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpaymentattempt.FieldDateErased); ok {
+		_spec.SetField(entpaymentattempt.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(paymentattempt.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(paymentattempt.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpaymentattempt.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &PaymentAttempt{config: _u.config}
@@ -814,7 +814,7 @@ func (_u *PaymentAttemptUpdateOne) sqlSave(ctx context.Context) (_node *PaymentA
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{paymentattempt.Label}
+			err = &NotFoundError{entpaymentattempt.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

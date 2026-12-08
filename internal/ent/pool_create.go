@@ -9,11 +9,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/pool"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	entpool "github.com/lesomnus/levyan/internal/ent/pool"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -284,11 +284,11 @@ func (_c *PoolCreate) sqlSave(ctx context.Context) (*Pool, error) {
 func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Pool{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(pool.Table, sqlgraph.NewFieldSpec(pool.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entpool.Table, sqlgraph.NewFieldSpec(entpool.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Pool{config: _c.config}
-		_spec.Returning = pool.Columns
+		_spec.Returning = entpool.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -303,46 +303,46 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Quantity(); ok {
-		_spec.SetField(pool.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entpool.FieldQuantity, field.TypeInt64, value)
 		_node.Quantity = value
 	}
 	if value, ok := _c.mutation.DateEffective(); ok {
-		_spec.SetField(pool.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(pool.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(pool.FieldReason, field.TypeString, value)
+		_spec.SetField(entpool.FieldReason, field.TypeString, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(pool.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(pool.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(pool.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entpool.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.EndReason(); ok {
-		_spec.SetField(pool.FieldEndReason, field.TypeString, value)
+		_spec.SetField(entpool.FieldEndReason, field.TypeString, value)
 		_node.EndReason = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.TenantTable,
-			Columns: []string{pool.TenantColumn},
+			Table:   entpool.TenantTable,
+			Columns: []string{entpool.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -355,11 +355,11 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.WorkspaceTable,
-			Columns: []string{pool.WorkspaceColumn},
+			Table:   entpool.WorkspaceTable,
+			Columns: []string{entpool.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -372,11 +372,11 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.MeterTable,
-			Columns: []string{pool.MeterColumn},
+			Table:   entpool.MeterTable,
+			Columns: []string{entpool.MeterColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -389,11 +389,11 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.GrantedByTable,
-			Columns: []string{pool.GrantedByColumn},
+			Table:   entpool.GrantedByTable,
+			Columns: []string{entpool.GrantedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -406,11 +406,11 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   pool.EndedByTable,
-			Columns: []string{pool.EndedByColumn},
+			Table:   entpool.EndedByTable,
+			Columns: []string{entpool.EndedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

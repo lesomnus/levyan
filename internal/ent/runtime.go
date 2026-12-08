@@ -4,19 +4,19 @@ package ent
 
 import (
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/access"
-	"github.com/lesomnus/levyan/internal/ent/audit"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/credit"
-	"github.com/lesomnus/levyan/internal/ent/finding"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/notice"
-	"github.com/lesomnus/levyan/internal/ent/paymentattempt"
-	"github.com/lesomnus/levyan/internal/ent/price"
+	entaccess "github.com/lesomnus/levyan/internal/ent/access"
+	entaudit "github.com/lesomnus/levyan/internal/ent/audit"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcredit "github.com/lesomnus/levyan/internal/ent/credit"
+	entfinding "github.com/lesomnus/levyan/internal/ent/finding"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
+	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
+	entprice "github.com/lesomnus/levyan/internal/ent/price"
 	"github.com/lesomnus/levyan/internal/ent/schema"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 
 	"github.com/protobuf-orm/ent/schema/field"
 )
@@ -29,85 +29,85 @@ func init() {
 	_ = accessFields
 	// accessDescDomain is the schema descriptor for domain field.
 	accessDescDomain := accessFields[10].Descriptor()
-	// access.DefaultDomain holds the default value on creation for the domain field.
-	access.DefaultDomain = accessDescDomain.Default.(uint32)
+	// entaccess.DefaultDomain holds the default value on creation for the domain field.
+	entaccess.DefaultDomain = accessDescDomain.Default.(uint32)
 	auditFields := schema.Audit{}.Fields()
 	_ = auditFields
 	// auditDescDomain is the schema descriptor for domain field.
 	auditDescDomain := auditFields[14].Descriptor()
-	// audit.DefaultDomain holds the default value on creation for the domain field.
-	audit.DefaultDomain = auditDescDomain.Default.(uint32)
+	// entaudit.DefaultDomain holds the default value on creation for the domain field.
+	entaudit.DefaultDomain = auditDescDomain.Default.(uint32)
 	billingaccountFields := schema.BillingAccount{}.Fields()
 	_ = billingaccountFields
 	// billingaccountDescBusiness is the schema descriptor for business field.
 	billingaccountDescBusiness := billingaccountFields[9].Descriptor()
-	billingaccount.ValueScanner.Business = billingaccountDescBusiness.ValueScanner.(field.TypeValueScanner[*levyan.BillingBusiness])
+	entbillingaccount.ValueScanner.Business = billingaccountDescBusiness.ValueScanner.(field.TypeValueScanner[*levyan.BillingBusiness])
 	// billingaccountDescCollection is the schema descriptor for collection field.
 	billingaccountDescCollection := billingaccountFields[11].Descriptor()
-	// billingaccount.DefaultCollection holds the default value on creation for the collection field.
-	billingaccount.DefaultCollection = billingaccountDescCollection.Default.(int32)
+	// entbillingaccount.DefaultCollection holds the default value on creation for the collection field.
+	entbillingaccount.DefaultCollection = billingaccountDescCollection.Default.(int32)
 	creditFields := schema.Credit{}.Fields()
 	_ = creditFields
 	// creditDescReason is the schema descriptor for reason field.
 	creditDescReason := creditFields[8].Descriptor()
-	// credit.DefaultReason holds the default value on creation for the reason field.
-	credit.DefaultReason = creditDescReason.Default.(string)
+	// entcredit.DefaultReason holds the default value on creation for the reason field.
+	entcredit.DefaultReason = creditDescReason.Default.(string)
 	findingFields := schema.Finding{}.Fields()
 	_ = findingFields
 	// findingDescRows is the schema descriptor for rows field.
 	findingDescRows := findingFields[7].Descriptor()
-	finding.ValueScanner.Rows = findingDescRows.ValueScanner.(field.TypeValueScanner[*levyan.FindingRows])
+	entfinding.ValueScanner.Rows = findingDescRows.ValueScanner.(field.TypeValueScanner[*levyan.FindingRows])
 	invoiceFields := schema.Invoice{}.Fields()
 	_ = invoiceFields
 	// invoiceDescBillTo is the schema descriptor for bill_to field.
 	invoiceDescBillTo := invoiceFields[20].Descriptor()
-	invoice.ValueScanner.BillTo = invoiceDescBillTo.ValueScanner.(field.TypeValueScanner[*levyan.BillTo])
+	entinvoice.ValueScanner.BillTo = invoiceDescBillTo.ValueScanner.(field.TypeValueScanner[*levyan.BillTo])
 	noticeFields := schema.Notice{}.Fields()
 	_ = noticeFields
 	// noticeDescTransaction is the schema descriptor for transaction field.
 	noticeDescTransaction := noticeFields[10].Descriptor()
-	notice.ValueScanner.Transaction = noticeDescTransaction.ValueScanner.(field.TypeValueScanner[*levyan.NoticeTransaction])
+	entnotice.ValueScanner.Transaction = noticeDescTransaction.ValueScanner.(field.TypeValueScanner[*levyan.NoticeTransaction])
 	paymentattemptFields := schema.PaymentAttempt{}.Fields()
 	_ = paymentattemptFields
 	// paymentattemptDescFailure is the schema descriptor for failure field.
 	paymentattemptDescFailure := paymentattemptFields[9].Descriptor()
-	paymentattempt.ValueScanner.Failure = paymentattemptDescFailure.ValueScanner.(field.TypeValueScanner[*levyan.AttemptFailure])
+	entpaymentattempt.ValueScanner.Failure = paymentattemptDescFailure.ValueScanner.(field.TypeValueScanner[*levyan.AttemptFailure])
 	// paymentattemptDescExtraOf is the schema descriptor for extra_of field.
 	paymentattemptDescExtraOf := paymentattemptFields[17].Descriptor()
-	// paymentattempt.DefaultExtraOf holds the default value on creation for the extra_of field.
-	paymentattempt.DefaultExtraOf = paymentattemptDescExtraOf.Default.(string)
+	// entpaymentattempt.DefaultExtraOf holds the default value on creation for the extra_of field.
+	entpaymentattempt.DefaultExtraOf = paymentattemptDescExtraOf.Default.(string)
 	// paymentattemptDescRefunds is the schema descriptor for refunds field.
 	paymentattemptDescRefunds := paymentattemptFields[18].Descriptor()
-	// paymentattempt.DefaultRefunds holds the default value on creation for the refunds field.
-	paymentattempt.DefaultRefunds = paymentattemptDescRefunds.Default.(string)
+	// entpaymentattempt.DefaultRefunds holds the default value on creation for the refunds field.
+	entpaymentattempt.DefaultRefunds = paymentattemptDescRefunds.Default.(string)
 	priceFields := schema.Price{}.Fields()
 	_ = priceFields
 	// priceDescBands is the schema descriptor for bands field.
 	priceDescBands := priceFields[9].Descriptor()
-	price.ValueScanner.Bands = priceDescBands.ValueScanner.(field.TypeValueScanner[*levyan.PriceBands])
+	entprice.ValueScanner.Bands = priceDescBands.ValueScanner.(field.TypeValueScanner[*levyan.PriceBands])
 	statementFields := schema.Statement{}.Fields()
 	_ = statementFields
 	// statementDescLines is the schema descriptor for lines field.
 	statementDescLines := statementFields[7].Descriptor()
-	statement.ValueScanner.Lines = statementDescLines.ValueScanner.(field.TypeValueScanner[*levyan.StatementLines])
+	entstatement.ValueScanner.Lines = statementDescLines.ValueScanner.(field.TypeValueScanner[*levyan.StatementLines])
 	tenantFields := schema.Tenant{}.Fields()
 	_ = tenantFields
 	// tenantDescZone is the schema descriptor for zone field.
 	tenantDescZone := tenantFields[7].Descriptor()
-	// tenant.DefaultZone holds the default value on creation for the zone field.
-	tenant.DefaultZone = tenantDescZone.Default.(string)
+	// enttenant.DefaultZone holds the default value on creation for the zone field.
+	enttenant.DefaultZone = tenantDescZone.Default.(string)
 	// tenantDescChannel is the schema descriptor for channel field.
 	tenantDescChannel := tenantFields[8].Descriptor()
-	// tenant.DefaultChannel holds the default value on creation for the channel field.
-	tenant.DefaultChannel = tenantDescChannel.Default.(string)
+	// enttenant.DefaultChannel holds the default value on creation for the channel field.
+	enttenant.DefaultChannel = tenantDescChannel.Default.(string)
 	// tenantDescCurrency is the schema descriptor for currency field.
 	tenantDescCurrency := tenantFields[9].Descriptor()
-	// tenant.DefaultCurrency holds the default value on creation for the currency field.
-	tenant.DefaultCurrency = tenantDescCurrency.Default.(string)
+	// enttenant.DefaultCurrency holds the default value on creation for the currency field.
+	enttenant.DefaultCurrency = tenantDescCurrency.Default.(string)
 	workspaceFields := schema.Workspace{}.Fields()
 	_ = workspaceFields
 	// workspaceDescLabel is the schema descriptor for label field.
 	workspaceDescLabel := workspaceFields[2].Descriptor()
-	// workspace.DefaultLabel holds the default value on creation for the label field.
-	workspace.DefaultLabel = workspaceDescLabel.Default.(string)
+	// entworkspace.DefaultLabel holds the default value on creation for the label field.
+	entworkspace.DefaultLabel = workspaceDescLabel.Default.(string)
 }

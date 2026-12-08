@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/reading"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entreading "github.com/lesomnus/levyan/internal/ent/reading"
 )
 
 // ReadingDelete is the builder for deleting a Reading entity.
@@ -40,7 +41,7 @@ func (_d *ReadingDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *ReadingDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(reading.Table, sqlgraph.NewFieldSpec(reading.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entreading.Table, sqlgraph.NewFieldSpec(entreading.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *ReadingDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{reading.Label}
+		return &NotFoundError{entreading.Label}
 	default:
 		return nil
 	}

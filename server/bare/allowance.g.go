@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	allowance "github.com/lesomnus/levyan/internal/ent/allowance"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -23,6 +22,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entAllowance "github.com/lesomnus/levyan/internal/ent/allowance"
 )
 
 type AllowanceServiceServer struct {
@@ -58,7 +61,7 @@ func AllowanceNarrow(ctx context.Context, scope Scope, p predicate.Allowance) (p
 	ps := make([]predicate.Allowance, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, allowance.DateErasedIsNil())
+	ps = append(ps, entAllowance.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func AllowanceNarrow(ctx context.Context, scope Scope, p predicate.Allowance) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return allowance.And(ps...), nil
+		return entAllowance.And(ps...), nil
 	}
 }
 
@@ -376,41 +379,41 @@ func (s AllowanceServiceServer) Get(ctx context.Context, req *levyan.AllowanceGe
 }
 
 func selectAllowanceKey(q *ent.AllowanceQuery) {
-	q.Select(allowance.FieldId)
+	q.Select(entAllowance.FieldId)
 }
 
 func AllowanceSelectedFields(m *levyan.AllowanceSelect) []string {
 	if m.GetAll() {
-		return allowance.Columns
+		return entAllowance.Columns
 	}
 
-	vs := make([]string, 0, len(allowance.Columns))
+	vs := make([]string, 0, len(entAllowance.Columns))
 	{
-		vs = append(vs, allowance.FieldId)
+		vs = append(vs, entAllowance.FieldId)
 	}
 	if m.GetQuantity() {
-		vs = append(vs, allowance.FieldQuantity)
+		vs = append(vs, entAllowance.FieldQuantity)
 	}
 	if m.GetDateEffective() {
-		vs = append(vs, allowance.FieldDateEffective)
+		vs = append(vs, entAllowance.FieldDateEffective)
 	}
 	if m.GetDateExpired() {
-		vs = append(vs, allowance.FieldDateExpired)
+		vs = append(vs, entAllowance.FieldDateExpired)
 	}
 	if m.GetReason() {
-		vs = append(vs, allowance.FieldReason)
+		vs = append(vs, entAllowance.FieldReason)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, allowance.FieldDateUpdated)
+		vs = append(vs, entAllowance.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, allowance.FieldDateErased)
+		vs = append(vs, entAllowance.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, allowance.FieldDateCreated)
+		vs = append(vs, entAllowance.FieldDateCreated)
 	}
 	if m.GetEndReason() {
-		vs = append(vs, allowance.FieldEndReason)
+		vs = append(vs, entAllowance.FieldEndReason)
 	}
 
 	return vs
@@ -572,7 +575,7 @@ func AllowanceGetKey(ctx context.Context, db *ent.Client, ref *levyan.AllowanceR
 var allowanceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_allowance_proto, "Allowance")
 
 var allowancePatchColumns = entpatch.Columns{
-	1: allowance.FieldId, 2: allowance.TenantColumn, 3: allowance.WorkspaceColumn, 8: allowance.MeterColumn, 9: allowance.FieldQuantity, 10: allowance.FieldDateEffective, 11: allowance.FieldDateExpired, 12: allowance.FieldReason, 13: allowance.FieldDateUpdated, 14: allowance.FieldDateErased, 15: allowance.FieldDateCreated, 16: allowance.GrantedByColumn, 17: allowance.EndedByColumn, 18: allowance.FieldEndReason}
+	1: entAllowance.FieldId, 2: entAllowance.TenantColumn, 3: entAllowance.WorkspaceColumn, 8: entAllowance.MeterColumn, 9: entAllowance.FieldQuantity, 10: entAllowance.FieldDateEffective, 11: entAllowance.FieldDateExpired, 12: entAllowance.FieldReason, 13: entAllowance.FieldDateUpdated, 14: entAllowance.FieldDateErased, 15: entAllowance.FieldDateCreated, 16: entAllowance.GrantedByColumn, 17: entAllowance.EndedByColumn, 18: entAllowance.FieldEndReason}
 
 func (s AllowanceServiceServer) apply(ctx context.Context, ref *levyan.AllowanceRef, doc *patchpb.Patch, by string) (*levyan.Allowance, error) {
 	plan := &ormpatch.Plan{Entity: allowanceOrmEntity}
@@ -618,7 +621,7 @@ func (s AllowanceServiceServer) apply(ctx context.Context, ref *levyan.Allowance
 	}
 	at := &levyan.AllowanceRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, allowance.IdEQ(k))
+	p, err := s.narrow(ctx, entAllowance.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -725,7 +728,7 @@ func AllowancePick(req *levyan.AllowanceRef) (predicate.Allowance, error) {
 		return nil, err
 	}
 
-	return allowance.And(allowance.DateErasedIsNil(), p), nil
+	return entAllowance.And(entAllowance.DateErasedIsNil(), p), nil
 }
 
 func pickAllowance(req *levyan.AllowanceRef) (predicate.Allowance, error) {
@@ -734,7 +737,7 @@ func pickAllowance(req *levyan.AllowanceRef) (predicate.Allowance, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return allowance.IdEQ(v), nil
+			return entAllowance.IdEQ(v), nil
 		}
 	case levyan.AllowanceRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Allowance")

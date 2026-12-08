@@ -8,12 +8,12 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/period"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -24,7 +24,7 @@ import (
 type StatementQuery struct {
 	config
 	ctx                *QueryContext
-	order              []statement.OrderOption
+	order              []entstatement.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Statement
 	withTenant         *TenantQuery
@@ -63,7 +63,7 @@ func (_q *StatementQuery) Unique(unique bool) *StatementQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *StatementQuery) Order(o ...statement.OrderOption) *StatementQuery {
+func (_q *StatementQuery) Order(o ...entstatement.OrderOption) *StatementQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -80,9 +80,9 @@ func (_q *StatementQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(statement.Table, statement.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, statement.TenantTable, statement.TenantColumn),
+			sqlgraph.From(entstatement.Table, entstatement.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstatement.TenantTable, entstatement.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -102,9 +102,9 @@ func (_q *StatementQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(statement.Table, statement.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, statement.WorkspaceTable, statement.WorkspaceColumn),
+			sqlgraph.From(entstatement.Table, entstatement.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstatement.WorkspaceTable, entstatement.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -124,9 +124,9 @@ func (_q *StatementQuery) QueryPeriod() *PeriodQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(statement.Table, statement.FieldId, selector),
-			sqlgraph.To(period.Table, period.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, statement.PeriodTable, statement.PeriodColumn),
+			sqlgraph.From(entstatement.Table, entstatement.FieldId, selector),
+			sqlgraph.To(entperiod.Table, entperiod.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstatement.PeriodTable, entstatement.PeriodColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -146,9 +146,9 @@ func (_q *StatementQuery) QueryBillingAccount() *BillingAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(statement.Table, statement.FieldId, selector),
-			sqlgraph.To(billingaccount.Table, billingaccount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, statement.BillingAccountTable, statement.BillingAccountColumn),
+			sqlgraph.From(entstatement.Table, entstatement.FieldId, selector),
+			sqlgraph.To(entbillingaccount.Table, entbillingaccount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstatement.BillingAccountTable, entstatement.BillingAccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -164,7 +164,7 @@ func (_q *StatementQuery) First(ctx context.Context) (*Statement, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{statement.Label}
+		return nil, &NotFoundError{entstatement.Label}
 	}
 	return nodes[0], nil
 }
@@ -186,7 +186,7 @@ func (_q *StatementQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{statement.Label}
+		err = &NotFoundError{entstatement.Label}
 		return
 	}
 	return ids[0], nil
@@ -213,9 +213,9 @@ func (_q *StatementQuery) Only(ctx context.Context) (*Statement, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{statement.Label}
+		return nil, &NotFoundError{entstatement.Label}
 	default:
-		return nil, &NotSingularError{statement.Label}
+		return nil, &NotSingularError{entstatement.Label}
 	}
 }
 
@@ -240,9 +240,9 @@ func (_q *StatementQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{statement.Label}
+		err = &NotFoundError{entstatement.Label}
 	default:
-		err = &NotSingularError{statement.Label}
+		err = &NotSingularError{entstatement.Label}
 	}
 	return
 }
@@ -281,7 +281,7 @@ func (_q *StatementQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(statement.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entstatement.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -345,7 +345,7 @@ func (_q *StatementQuery) Clone() *StatementQuery {
 	return &StatementQuery{
 		config:             _q.config,
 		ctx:                _q.ctx.Clone(),
-		order:              append([]statement.OrderOption{}, _q.order...),
+		order:              append([]entstatement.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Statement{}, _q.predicates...),
 		withTenant:         _q.withTenant.Clone(),
@@ -414,14 +414,14 @@ func (_q *StatementQuery) WithBillingAccount(opts ...func(*BillingAccountQuery))
 //	}
 //
 //	client.Statement.Query().
-//		GroupBy(statement.FieldDateStart).
+//		GroupBy(entstatement.FieldDateStart).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *StatementQuery) GroupBy(field string, fields ...string) *StatementGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &StatementGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = statement.Label
+	grbuild.label = entstatement.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -436,12 +436,12 @@ func (_q *StatementQuery) GroupBy(field string, fields ...string) *StatementGrou
 //	}
 //
 //	client.Statement.Query().
-//		Select(statement.FieldDateStart).
+//		Select(entstatement.FieldDateStart).
 //		Scan(ctx, &v)
 func (_q *StatementQuery) Select(fields ...string) *StatementSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &StatementSelect{StatementQuery: _q}
-	sbuild.label = statement.Label
+	sbuild.label = entstatement.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -463,7 +463,7 @@ func (_q *StatementQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !statement.ValidColumn(f) {
+		if !entstatement.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -549,7 +549,7 @@ func (_q *StatementQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -578,7 +578,7 @@ func (_q *StatementQuery) loadWorkspace(ctx context.Context, query *WorkspaceQue
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -607,7 +607,7 @@ func (_q *StatementQuery) loadPeriod(ctx context.Context, query *PeriodQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(period.IdIn(ids...))
+	query.Where(entperiod.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -636,7 +636,7 @@ func (_q *StatementQuery) loadBillingAccount(ctx context.Context, query *Billing
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(billingaccount.IdIn(ids...))
+	query.Where(entbillingaccount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -666,7 +666,7 @@ func (_q *StatementQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *StatementQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(statement.Table, statement.Columns, sqlgraph.NewFieldSpec(statement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entstatement.Table, entstatement.Columns, sqlgraph.NewFieldSpec(entstatement.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -675,23 +675,23 @@ func (_q *StatementQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, statement.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstatement.FieldId)
 		for i := range fields {
-			if fields[i] != statement.FieldId {
+			if fields[i] != entstatement.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(statement.FieldTenantId)
+			_spec.Node.AddColumnOnce(entstatement.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(statement.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entstatement.FieldWorkspaceId)
 		}
 		if _q.withPeriod != nil {
-			_spec.Node.AddColumnOnce(statement.FieldPeriodId)
+			_spec.Node.AddColumnOnce(entstatement.FieldPeriodId)
 		}
 		if _q.withBillingAccount != nil {
-			_spec.Node.AddColumnOnce(statement.FieldBillingAccountId)
+			_spec.Node.AddColumnOnce(entstatement.FieldBillingAccountId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -719,10 +719,10 @@ func (_q *StatementQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *StatementQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(statement.Table)
+	t1 := builder.Table(entstatement.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = statement.Columns
+		columns = entstatement.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

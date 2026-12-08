@@ -8,12 +8,12 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/pool"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	entpool "github.com/lesomnus/levyan/internal/ent/pool"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -24,7 +24,7 @@ import (
 type PoolQuery struct {
 	config
 	ctx           *QueryContext
-	order         []pool.OrderOption
+	order         []entpool.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.Pool
 	withTenant    *TenantQuery
@@ -64,7 +64,7 @@ func (_q *PoolQuery) Unique(unique bool) *PoolQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PoolQuery) Order(o ...pool.OrderOption) *PoolQuery {
+func (_q *PoolQuery) Order(o ...entpool.OrderOption) *PoolQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -81,9 +81,9 @@ func (_q *PoolQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, pool.TenantTable, pool.TenantColumn),
+			sqlgraph.From(entpool.Table, entpool.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpool.TenantTable, entpool.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -103,9 +103,9 @@ func (_q *PoolQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, pool.WorkspaceTable, pool.WorkspaceColumn),
+			sqlgraph.From(entpool.Table, entpool.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpool.WorkspaceTable, entpool.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -125,9 +125,9 @@ func (_q *PoolQuery) QueryMeter() *MeterQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldId, selector),
-			sqlgraph.To(meter.Table, meter.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, pool.MeterTable, pool.MeterColumn),
+			sqlgraph.From(entpool.Table, entpool.FieldId, selector),
+			sqlgraph.To(entmeter.Table, entmeter.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpool.MeterTable, entpool.MeterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -147,9 +147,9 @@ func (_q *PoolQuery) QueryGrantedBy() *OperatorQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldId, selector),
-			sqlgraph.To(operator.Table, operator.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, pool.GrantedByTable, pool.GrantedByColumn),
+			sqlgraph.From(entpool.Table, entpool.FieldId, selector),
+			sqlgraph.To(entoperator.Table, entoperator.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpool.GrantedByTable, entpool.GrantedByColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -169,9 +169,9 @@ func (_q *PoolQuery) QueryEndedBy() *OperatorQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldId, selector),
-			sqlgraph.To(operator.Table, operator.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, pool.EndedByTable, pool.EndedByColumn),
+			sqlgraph.From(entpool.Table, entpool.FieldId, selector),
+			sqlgraph.To(entoperator.Table, entoperator.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpool.EndedByTable, entpool.EndedByColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -187,7 +187,7 @@ func (_q *PoolQuery) First(ctx context.Context) (*Pool, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{pool.Label}
+		return nil, &NotFoundError{entpool.Label}
 	}
 	return nodes[0], nil
 }
@@ -209,7 +209,7 @@ func (_q *PoolQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{pool.Label}
+		err = &NotFoundError{entpool.Label}
 		return
 	}
 	return ids[0], nil
@@ -236,9 +236,9 @@ func (_q *PoolQuery) Only(ctx context.Context) (*Pool, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{pool.Label}
+		return nil, &NotFoundError{entpool.Label}
 	default:
-		return nil, &NotSingularError{pool.Label}
+		return nil, &NotSingularError{entpool.Label}
 	}
 }
 
@@ -263,9 +263,9 @@ func (_q *PoolQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{pool.Label}
+		err = &NotFoundError{entpool.Label}
 	default:
-		err = &NotSingularError{pool.Label}
+		err = &NotSingularError{entpool.Label}
 	}
 	return
 }
@@ -304,7 +304,7 @@ func (_q *PoolQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(pool.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entpool.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -368,7 +368,7 @@ func (_q *PoolQuery) Clone() *PoolQuery {
 	return &PoolQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]pool.OrderOption{}, _q.order...),
+		order:         append([]entpool.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.Pool{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -449,14 +449,14 @@ func (_q *PoolQuery) WithEndedBy(opts ...func(*OperatorQuery)) *PoolQuery {
 //	}
 //
 //	client.Pool.Query().
-//		GroupBy(pool.FieldQuantity).
+//		GroupBy(entpool.FieldQuantity).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PoolQuery) GroupBy(field string, fields ...string) *PoolGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PoolGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = pool.Label
+	grbuild.label = entpool.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -471,12 +471,12 @@ func (_q *PoolQuery) GroupBy(field string, fields ...string) *PoolGroupBy {
 //	}
 //
 //	client.Pool.Query().
-//		Select(pool.FieldQuantity).
+//		Select(entpool.FieldQuantity).
 //		Scan(ctx, &v)
 func (_q *PoolQuery) Select(fields ...string) *PoolSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PoolSelect{PoolQuery: _q}
-	sbuild.label = pool.Label
+	sbuild.label = entpool.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -498,7 +498,7 @@ func (_q *PoolQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !pool.ValidColumn(f) {
+		if !entpool.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -591,7 +591,7 @@ func (_q *PoolQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes [
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -620,7 +620,7 @@ func (_q *PoolQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -649,7 +649,7 @@ func (_q *PoolQuery) loadMeter(ctx context.Context, query *MeterQuery, nodes []*
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(meter.IdIn(ids...))
+	query.Where(entmeter.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -678,7 +678,7 @@ func (_q *PoolQuery) loadGrantedBy(ctx context.Context, query *OperatorQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(operator.IdIn(ids...))
+	query.Where(entoperator.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -707,7 +707,7 @@ func (_q *PoolQuery) loadEndedBy(ctx context.Context, query *OperatorQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(operator.IdIn(ids...))
+	query.Where(entoperator.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -737,7 +737,7 @@ func (_q *PoolQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PoolQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(pool.Table, pool.Columns, sqlgraph.NewFieldSpec(pool.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entpool.Table, entpool.Columns, sqlgraph.NewFieldSpec(entpool.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -746,26 +746,26 @@ func (_q *PoolQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, pool.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpool.FieldId)
 		for i := range fields {
-			if fields[i] != pool.FieldId {
+			if fields[i] != entpool.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(pool.FieldTenantId)
+			_spec.Node.AddColumnOnce(entpool.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(pool.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entpool.FieldWorkspaceId)
 		}
 		if _q.withMeter != nil {
-			_spec.Node.AddColumnOnce(pool.FieldMeterId)
+			_spec.Node.AddColumnOnce(entpool.FieldMeterId)
 		}
 		if _q.withGrantedBy != nil {
-			_spec.Node.AddColumnOnce(pool.FieldGrantedById)
+			_spec.Node.AddColumnOnce(entpool.FieldGrantedById)
 		}
 		if _q.withEndedBy != nil {
-			_spec.Node.AddColumnOnce(pool.FieldEndedById)
+			_spec.Node.AddColumnOnce(entpool.FieldEndedById)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -793,10 +793,10 @@ func (_q *PoolQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PoolQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(pool.Table)
+	t1 := builder.Table(entpool.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = pool.Columns
+		columns = entpool.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -153,7 +153,7 @@ func (_u *CreditNoteUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(creditnote.Table, creditnote.Columns, sqlgraph.NewFieldSpec(creditnote.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcreditnote.Table, entcreditnote.Columns, sqlgraph.NewFieldSpec(entcreditnote.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -162,45 +162,45 @@ func (_u *CreditNoteUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if _u.mutation.NumberCleared() {
-		_spec.ClearField(creditnote.FieldNumber, field.TypeInt64)
+		_spec.ClearField(entcreditnote.FieldNumber, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.DateIssued(); ok {
-		_spec.SetField(creditnote.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateIssued, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDateIssued); ok {
-		_spec.SetField(creditnote.FieldDateIssued, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDateIssued); ok {
+		_spec.SetField(entcreditnote.FieldDateIssued, field.TypeTime, e)
 	}
 	if _u.mutation.DateIssuedCleared() {
-		_spec.ClearField(creditnote.FieldDateIssued, field.TypeTime)
+		_spec.ClearField(entcreditnote.FieldDateIssued, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Document(); ok {
-		_spec.SetField(creditnote.FieldDocument, field.TypeString, value)
+		_spec.SetField(entcreditnote.FieldDocument, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDocument); ok {
-		_spec.SetField(creditnote.FieldDocument, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDocument); ok {
+		_spec.SetField(entcreditnote.FieldDocument, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(creditnote.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDateUpdated); ok {
-		_spec.SetField(creditnote.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDateUpdated); ok {
+		_spec.SetField(entcreditnote.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(creditnote.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDateErased); ok {
-		_spec.SetField(creditnote.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDateErased); ok {
+		_spec.SetField(entcreditnote.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(creditnote.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcreditnote.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(creditnote.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcreditnote.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{creditnote.Label}
+			err = &NotFoundError{entcreditnote.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -356,7 +356,7 @@ func (_u *CreditNoteUpdateOne) sqlSave(ctx context.Context) (_node *CreditNote, 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(creditnote.Table, creditnote.Columns, sqlgraph.NewFieldSpec(creditnote.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcreditnote.Table, entcreditnote.Columns, sqlgraph.NewFieldSpec(entcreditnote.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "CreditNote.id" for update`)}
@@ -364,12 +364,12 @@ func (_u *CreditNoteUpdateOne) sqlSave(ctx context.Context) (_node *CreditNote, 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, creditnote.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcreditnote.FieldId)
 		for _, f := range fields {
-			if !creditnote.ValidColumn(f) {
+			if !entcreditnote.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != creditnote.FieldId {
+			if f != entcreditnote.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -382,40 +382,40 @@ func (_u *CreditNoteUpdateOne) sqlSave(ctx context.Context) (_node *CreditNote, 
 		}
 	}
 	if _u.mutation.NumberCleared() {
-		_spec.ClearField(creditnote.FieldNumber, field.TypeInt64)
+		_spec.ClearField(entcreditnote.FieldNumber, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.DateIssued(); ok {
-		_spec.SetField(creditnote.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateIssued, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDateIssued); ok {
-		_spec.SetField(creditnote.FieldDateIssued, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDateIssued); ok {
+		_spec.SetField(entcreditnote.FieldDateIssued, field.TypeTime, e)
 	}
 	if _u.mutation.DateIssuedCleared() {
-		_spec.ClearField(creditnote.FieldDateIssued, field.TypeTime)
+		_spec.ClearField(entcreditnote.FieldDateIssued, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Document(); ok {
-		_spec.SetField(creditnote.FieldDocument, field.TypeString, value)
+		_spec.SetField(entcreditnote.FieldDocument, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDocument); ok {
-		_spec.SetField(creditnote.FieldDocument, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDocument); ok {
+		_spec.SetField(entcreditnote.FieldDocument, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(creditnote.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDateUpdated); ok {
-		_spec.SetField(creditnote.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDateUpdated); ok {
+		_spec.SetField(entcreditnote.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(creditnote.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(creditnote.FieldDateErased); ok {
-		_spec.SetField(creditnote.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcreditnote.FieldDateErased); ok {
+		_spec.SetField(entcreditnote.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(creditnote.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcreditnote.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(creditnote.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcreditnote.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &CreditNote{config: _u.config}
@@ -423,7 +423,7 @@ func (_u *CreditNoteUpdateOne) sqlSave(ctx context.Context) (_node *CreditNote, 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{creditnote.Label}
+			err = &NotFoundError{entcreditnote.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

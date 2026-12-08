@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	paymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -22,6 +21,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entPaymentAttempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 )
 
 type PaymentAttemptServiceServer struct {
@@ -57,7 +60,7 @@ func PaymentAttemptNarrow(ctx context.Context, scope Scope, p predicate.PaymentA
 	ps := make([]predicate.PaymentAttempt, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, paymentattempt.DateErasedIsNil())
+	ps = append(ps, entPaymentAttempt.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -77,7 +80,7 @@ func PaymentAttemptNarrow(ctx context.Context, scope Scope, p predicate.PaymentA
 	case 1:
 		return ps[0], nil
 	default:
-		return paymentattempt.And(ps...), nil
+		return entPaymentAttempt.And(ps...), nil
 	}
 }
 
@@ -354,80 +357,80 @@ func (s PaymentAttemptServiceServer) Get(ctx context.Context, req *levyan.Paymen
 }
 
 func selectPaymentAttemptKey(q *ent.PaymentAttemptQuery) {
-	q.Select(paymentattempt.FieldId)
+	q.Select(entPaymentAttempt.FieldId)
 }
 
 func PaymentAttemptSelectedFields(m *levyan.PaymentAttemptSelect) []string {
 	if m.GetAll() {
-		return paymentattempt.Columns
+		return entPaymentAttempt.Columns
 	}
 
-	vs := make([]string, 0, len(paymentattempt.Columns))
+	vs := make([]string, 0, len(entPaymentAttempt.Columns))
 	{
-		vs = append(vs, paymentattempt.FieldId)
+		vs = append(vs, entPaymentAttempt.FieldId)
 	}
 	if m.GetKind() {
-		vs = append(vs, paymentattempt.FieldKind)
+		vs = append(vs, entPaymentAttempt.FieldKind)
 	}
 	if m.GetAttemptKey() {
-		vs = append(vs, paymentattempt.FieldAttemptKey)
+		vs = append(vs, entPaymentAttempt.FieldAttemptKey)
 	}
 	if m.GetChannel() {
-		vs = append(vs, paymentattempt.FieldChannel)
+		vs = append(vs, entPaymentAttempt.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, paymentattempt.FieldCurrency)
+		vs = append(vs, entPaymentAttempt.FieldCurrency)
 	}
 	if m.GetAmount() {
-		vs = append(vs, paymentattempt.FieldAmount)
+		vs = append(vs, entPaymentAttempt.FieldAmount)
 	}
 	if m.GetState() {
-		vs = append(vs, paymentattempt.FieldState)
+		vs = append(vs, entPaymentAttempt.FieldState)
 	}
 	if m.GetSends() {
-		vs = append(vs, paymentattempt.FieldSends)
+		vs = append(vs, entPaymentAttempt.FieldSends)
 	}
 	if m.GetDateSent() {
-		vs = append(vs, paymentattempt.FieldDateSent)
+		vs = append(vs, entPaymentAttempt.FieldDateSent)
 	}
 	if m.GetFailure() {
-		vs = append(vs, paymentattempt.FieldFailure)
+		vs = append(vs, entPaymentAttempt.FieldFailure)
 	}
 	if m.GetChannelRef() {
-		vs = append(vs, paymentattempt.FieldChannelRef)
+		vs = append(vs, entPaymentAttempt.FieldChannelRef)
 	}
 	if m.GetChannelNumber() {
-		vs = append(vs, paymentattempt.FieldChannelNumber)
+		vs = append(vs, entPaymentAttempt.FieldChannelNumber)
 	}
 	if m.GetDateResolved() {
-		vs = append(vs, paymentattempt.FieldDateResolved)
+		vs = append(vs, entPaymentAttempt.FieldDateResolved)
 	}
 	if m.GetDatePaid() {
-		vs = append(vs, paymentattempt.FieldDatePaid)
+		vs = append(vs, entPaymentAttempt.FieldDatePaid)
 	}
 	if m.GetRecorded() {
-		vs = append(vs, paymentattempt.FieldRecorded)
+		vs = append(vs, entPaymentAttempt.FieldRecorded)
 	}
 	if m.GetReference() {
-		vs = append(vs, paymentattempt.FieldReference)
+		vs = append(vs, entPaymentAttempt.FieldReference)
 	}
 	if m.GetDateTwice() {
-		vs = append(vs, paymentattempt.FieldDateTwice)
+		vs = append(vs, entPaymentAttempt.FieldDateTwice)
 	}
 	if m.GetExtraOf() {
-		vs = append(vs, paymentattempt.FieldExtraOf)
+		vs = append(vs, entPaymentAttempt.FieldExtraOf)
 	}
 	if m.GetRefunds() {
-		vs = append(vs, paymentattempt.FieldRefunds)
+		vs = append(vs, entPaymentAttempt.FieldRefunds)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, paymentattempt.FieldDateUpdated)
+		vs = append(vs, entPaymentAttempt.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, paymentattempt.FieldDateErased)
+		vs = append(vs, entPaymentAttempt.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, paymentattempt.FieldDateCreated)
+		vs = append(vs, entPaymentAttempt.FieldDateCreated)
 	}
 
 	return vs
@@ -549,7 +552,7 @@ func PaymentAttemptGetKey(ctx context.Context, db *ent.Client, ref *levyan.Payme
 var paymentAttemptOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_payment_attempt_proto, "PaymentAttempt")
 
 var paymentAttemptPatchColumns = entpatch.Columns{
-	1: paymentattempt.FieldId, 2: paymentattempt.TenantColumn, 8: paymentattempt.InvoiceColumn, 9: paymentattempt.CreditNoteColumn, 10: paymentattempt.FieldKind, 11: paymentattempt.FieldAttemptKey, 12: paymentattempt.FieldChannel, 16: paymentattempt.FieldCurrency, 17: paymentattempt.FieldAmount, 18: paymentattempt.FieldState, 19: paymentattempt.FieldSends, 20: paymentattempt.FieldDateSent, 21: paymentattempt.FieldFailure, 22: paymentattempt.FieldChannelRef, 23: paymentattempt.FieldChannelNumber, 24: paymentattempt.FieldDateResolved, 25: paymentattempt.FieldDatePaid, 26: paymentattempt.FieldRecorded, 27: paymentattempt.FieldReference, 28: paymentattempt.FieldDateTwice, 29: paymentattempt.FieldExtraOf, 30: paymentattempt.FieldRefunds, 13: paymentattempt.FieldDateUpdated, 14: paymentattempt.FieldDateErased, 15: paymentattempt.FieldDateCreated}
+	1: entPaymentAttempt.FieldId, 2: entPaymentAttempt.TenantColumn, 8: entPaymentAttempt.InvoiceColumn, 9: entPaymentAttempt.CreditNoteColumn, 10: entPaymentAttempt.FieldKind, 11: entPaymentAttempt.FieldAttemptKey, 12: entPaymentAttempt.FieldChannel, 16: entPaymentAttempt.FieldCurrency, 17: entPaymentAttempt.FieldAmount, 18: entPaymentAttempt.FieldState, 19: entPaymentAttempt.FieldSends, 20: entPaymentAttempt.FieldDateSent, 21: entPaymentAttempt.FieldFailure, 22: entPaymentAttempt.FieldChannelRef, 23: entPaymentAttempt.FieldChannelNumber, 24: entPaymentAttempt.FieldDateResolved, 25: entPaymentAttempt.FieldDatePaid, 26: entPaymentAttempt.FieldRecorded, 27: entPaymentAttempt.FieldReference, 28: entPaymentAttempt.FieldDateTwice, 29: entPaymentAttempt.FieldExtraOf, 30: entPaymentAttempt.FieldRefunds, 13: entPaymentAttempt.FieldDateUpdated, 14: entPaymentAttempt.FieldDateErased, 15: entPaymentAttempt.FieldDateCreated}
 
 func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.PaymentAttemptRef, doc *patchpb.Patch, by string) (*levyan.PaymentAttempt, error) {
 	plan := &ormpatch.Plan{Entity: paymentAttemptOrmEntity}
@@ -595,7 +598,7 @@ func (s PaymentAttemptServiceServer) apply(ctx context.Context, ref *levyan.Paym
 	}
 	at := &levyan.PaymentAttemptRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, paymentattempt.IdEQ(k))
+	p, err := s.narrow(ctx, entPaymentAttempt.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -702,7 +705,7 @@ func PaymentAttemptPick(req *levyan.PaymentAttemptRef) (predicate.PaymentAttempt
 		return nil, err
 	}
 
-	return paymentattempt.And(paymentattempt.DateErasedIsNil(), p), nil
+	return entPaymentAttempt.And(entPaymentAttempt.DateErasedIsNil(), p), nil
 }
 
 func pickPaymentAttempt(req *levyan.PaymentAttemptRef) (predicate.PaymentAttempt, error) {
@@ -711,13 +714,13 @@ func pickPaymentAttempt(req *levyan.PaymentAttemptRef) (predicate.PaymentAttempt
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return paymentattempt.IdEQ(v), nil
+			return entPaymentAttempt.IdEQ(v), nil
 		}
 	case levyan.PaymentAttemptRef_Once_case:
 		k := req.GetOnce()
 		ps := make([]predicate.PaymentAttempt, 0, 1)
-		ps = append(ps, paymentattempt.AttemptKeyEQ(k.GetAttemptKey()))
-		return paymentattempt.And(ps...), nil
+		ps = append(ps, entPaymentAttempt.AttemptKeyEQ(k.GetAttemptKey()))
+		return entPaymentAttempt.And(ps...), nil
 	case levyan.PaymentAttemptRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: PaymentAttempt")
 	default:

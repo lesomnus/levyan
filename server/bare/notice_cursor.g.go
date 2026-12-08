@@ -7,8 +7,11 @@ import (
 	context "context"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	noticecursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
+)
+
+import (
+	entNoticeCursor "github.com/lesomnus/levyan/internal/ent/noticecursor"
 )
 
 type NoticeCursorServiceServer struct {
@@ -60,7 +63,7 @@ func NoticeCursorNarrow(ctx context.Context, scope Scope, p predicate.NoticeCurs
 	case 1:
 		return ps[0], nil
 	default:
-		return noticecursor.And(ps...), nil
+		return entNoticeCursor.And(ps...), nil
 	}
 }
 

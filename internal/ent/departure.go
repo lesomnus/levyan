@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/departure"
+	entdeparture "github.com/lesomnus/levyan/internal/ent/departure"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -42,11 +42,11 @@ func (*Departure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case departure.FieldReason:
+		case entdeparture.FieldReason:
 			values[i] = new(sql.NullInt64)
-		case departure.FieldDateHeard, departure.FieldDateSettled, departure.FieldDateBack, departure.FieldDateUpdated, departure.FieldDateErased, departure.FieldDateCreated:
+		case entdeparture.FieldDateHeard, entdeparture.FieldDateSettled, entdeparture.FieldDateBack, entdeparture.FieldDateUpdated, entdeparture.FieldDateErased, entdeparture.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case departure.FieldId, departure.FieldAccount:
+		case entdeparture.FieldId, entdeparture.FieldAccount:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -63,58 +63,58 @@ func (_m *Departure) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case departure.FieldId:
+		case entdeparture.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case departure.FieldAccount:
+		case entdeparture.FieldAccount:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field account", values[i])
 			} else if value != nil {
 				_m.Account = *value
 			}
-		case departure.FieldReason:
+		case entdeparture.FieldReason:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = int32(value.Int64)
 			}
-		case departure.FieldDateHeard:
+		case entdeparture.FieldDateHeard:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_heard", values[i])
 			} else if value.Valid {
 				_m.DateHeard = value.Time
 			}
-		case departure.FieldDateSettled:
+		case entdeparture.FieldDateSettled:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_settled", values[i])
 			} else if value.Valid {
 				_m.DateSettled = new(time.Time)
 				*_m.DateSettled = value.Time
 			}
-		case departure.FieldDateBack:
+		case entdeparture.FieldDateBack:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_back", values[i])
 			} else if value.Valid {
 				_m.DateBack = new(time.Time)
 				*_m.DateBack = value.Time
 			}
-		case departure.FieldDateUpdated:
+		case entdeparture.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case departure.FieldDateErased:
+		case entdeparture.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case departure.FieldDateCreated:
+		case entdeparture.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {

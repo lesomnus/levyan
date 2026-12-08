@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -317,11 +317,11 @@ func (_c *CreditNoteCreate) sqlSave(ctx context.Context) (*CreditNote, error) {
 func (_c *CreditNoteCreate) createSpec() (*CreditNote, *sqlgraph.CreateSpec) {
 	var (
 		_node = &CreditNote{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(creditnote.Table, sqlgraph.NewFieldSpec(creditnote.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcreditnote.Table, sqlgraph.NewFieldSpec(entcreditnote.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &CreditNote{config: _c.config}
-		_spec.Returning = creditnote.Columns
+		_spec.Returning = entcreditnote.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -336,78 +336,78 @@ func (_c *CreditNoteCreate) createSpec() (*CreditNote, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(creditnote.FieldReason, field.TypeInt32, value)
+		_spec.SetField(entcreditnote.FieldReason, field.TypeInt32, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.Amount(); ok {
-		_spec.SetField(creditnote.FieldAmount, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldAmount, field.TypeInt64, value)
 		_node.Amount = value
 	}
 	if value, ok := _c.mutation.Tax(); ok {
-		_spec.SetField(creditnote.FieldTax, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldTax, field.TypeInt64, value)
 		_node.Tax = value
 	}
 	if value, ok := _c.mutation.Total(); ok {
-		_spec.SetField(creditnote.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
 	}
 	if value, ok := _c.mutation.Reduced(); ok {
-		_spec.SetField(creditnote.FieldReduced, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldReduced, field.TypeInt64, value)
 		_node.Reduced = value
 	}
 	if value, ok := _c.mutation.Refunded(); ok {
-		_spec.SetField(creditnote.FieldRefunded, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldRefunded, field.TypeInt64, value)
 		_node.Refunded = value
 	}
 	if value, ok := _c.mutation.Credited(); ok {
-		_spec.SetField(creditnote.FieldCredited, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldCredited, field.TypeInt64, value)
 		_node.Credited = value
 	}
 	if value, ok := _c.mutation.Channel(); ok {
-		_spec.SetField(creditnote.FieldChannel, field.TypeString, value)
+		_spec.SetField(entcreditnote.FieldChannel, field.TypeString, value)
 		_node.Channel = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(creditnote.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entcreditnote.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Number(); ok {
-		_spec.SetField(creditnote.FieldNumber, field.TypeInt64, value)
+		_spec.SetField(entcreditnote.FieldNumber, field.TypeInt64, value)
 		_node.Number = &value
 	}
 	if value, ok := _c.mutation.DateIssued(); ok {
-		_spec.SetField(creditnote.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateIssued, field.TypeTime, value)
 		_node.DateIssued = &value
 	}
 	if value, ok := _c.mutation.Document(); ok {
-		_spec.SetField(creditnote.FieldDocument, field.TypeString, value)
+		_spec.SetField(entcreditnote.FieldDocument, field.TypeString, value)
 		_node.Document = value
 	}
 	if value, ok := _c.mutation.Words(); ok {
-		_spec.SetField(creditnote.FieldWords, field.TypeString, value)
+		_spec.SetField(entcreditnote.FieldWords, field.TypeString, value)
 		_node.Words = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(creditnote.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(creditnote.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(creditnote.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcreditnote.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   creditnote.TenantTable,
-			Columns: []string{creditnote.TenantColumn},
+			Table:   entcreditnote.TenantTable,
+			Columns: []string{entcreditnote.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -420,11 +420,11 @@ func (_c *CreditNoteCreate) createSpec() (*CreditNote, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   creditnote.InvoiceTable,
-			Columns: []string{creditnote.InvoiceColumn},
+			Table:   entcreditnote.InvoiceTable,
+			Columns: []string{entcreditnote.InvoiceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -437,11 +437,11 @@ func (_c *CreditNoteCreate) createSpec() (*CreditNote, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   creditnote.BillingAccountTable,
-			Columns: []string{creditnote.BillingAccountColumn},
+			Table:   entcreditnote.BillingAccountTable,
+			Columns: []string{entcreditnote.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

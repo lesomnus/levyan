@@ -8,7 +8,6 @@ import (
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
-	price "github.com/lesomnus/levyan/internal/ent/price"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -18,6 +17,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entPrice "github.com/lesomnus/levyan/internal/ent/price"
 )
 
 type PriceServiceServer struct {
@@ -53,7 +56,7 @@ func PriceNarrow(ctx context.Context, scope Scope, p predicate.Price) (predicate
 	ps := make([]predicate.Price, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, price.DateErasedIsNil())
+	ps = append(ps, entPrice.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -73,7 +76,7 @@ func PriceNarrow(ctx context.Context, scope Scope, p predicate.Price) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return price.And(ps...), nil
+		return entPrice.And(ps...), nil
 	}
 }
 
@@ -308,50 +311,50 @@ func (s PriceServiceServer) Get(ctx context.Context, req *levyan.PriceGetRequest
 }
 
 func selectPriceKey(q *ent.PriceQuery) {
-	q.Select(price.FieldId)
+	q.Select(entPrice.FieldId)
 }
 
 func PriceSelectedFields(m *levyan.PriceSelect) []string {
 	if m.GetAll() {
-		return price.Columns
+		return entPrice.Columns
 	}
 
-	vs := make([]string, 0, len(price.Columns))
+	vs := make([]string, 0, len(entPrice.Columns))
 	{
-		vs = append(vs, price.FieldId)
+		vs = append(vs, entPrice.FieldId)
 	}
 	if m.GetDesc() {
-		vs = append(vs, price.FieldDesc)
+		vs = append(vs, entPrice.FieldDesc)
 	}
 	if m.GetChannel() {
-		vs = append(vs, price.FieldChannel)
+		vs = append(vs, entPrice.FieldChannel)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, price.FieldCurrency)
+		vs = append(vs, entPrice.FieldCurrency)
 	}
 	if m.GetIncluded() {
-		vs = append(vs, price.FieldIncluded)
+		vs = append(vs, entPrice.FieldIncluded)
 	}
 	if m.GetUnitPrice() {
-		vs = append(vs, price.FieldUnitPrice)
+		vs = append(vs, entPrice.FieldUnitPrice)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, price.FieldDateErased)
+		vs = append(vs, entPrice.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, price.FieldDateCreated)
+		vs = append(vs, entPrice.FieldDateCreated)
 	}
 	if m.GetPer() {
-		vs = append(vs, price.FieldPer)
+		vs = append(vs, entPrice.FieldPer)
 	}
 	if m.GetBands() {
-		vs = append(vs, price.FieldBands)
+		vs = append(vs, entPrice.FieldBands)
 	}
 	if m.GetDateEffective() {
-		vs = append(vs, price.FieldDateEffective)
+		vs = append(vs, entPrice.FieldDateEffective)
 	}
 	if m.GetDateExisting() {
-		vs = append(vs, price.FieldDateExisting)
+		vs = append(vs, entPrice.FieldDateExisting)
 	}
 
 	return vs
@@ -423,7 +426,7 @@ func PricePick(req *levyan.PriceRef) (predicate.Price, error) {
 		return nil, err
 	}
 
-	return price.And(price.DateErasedIsNil(), p), nil
+	return entPrice.And(entPrice.DateErasedIsNil(), p), nil
 }
 
 func pickPrice(req *levyan.PriceRef) (predicate.Price, error) {
@@ -432,7 +435,7 @@ func pickPrice(req *levyan.PriceRef) (predicate.Price, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return price.IdEQ(v), nil
+			return entPrice.IdEQ(v), nil
 		}
 	case levyan.PriceRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Price")

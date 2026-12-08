@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -125,8 +125,8 @@ func (_c *WorkspaceCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *WorkspaceCreate) defaults() {
 	if _, ok := _c.mutation.Label(); !ok {
-		if _, ok := _c.mutation.FieldExpr(workspace.FieldLabel); !ok {
-			v := workspace.DefaultLabel
+		if _, ok := _c.mutation.FieldExpr(entworkspace.FieldLabel); !ok {
+			v := entworkspace.DefaultLabel
 			_c.mutation.SetLabel(v)
 		}
 	}
@@ -179,11 +179,11 @@ func (_c *WorkspaceCreate) sqlSave(ctx context.Context) (*Workspace, error) {
 func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Workspace{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(workspace.Table, sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entworkspace.Table, sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Workspace{config: _c.config}
-		_spec.Returning = workspace.Columns
+		_spec.Returning = entworkspace.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -198,30 +198,30 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Key(); ok {
-		_spec.SetField(workspace.FieldKey, field.TypeBytes, value)
+		_spec.SetField(entworkspace.FieldKey, field.TypeBytes, value)
 		_node.Key = value
 	}
 	if value, ok := _c.mutation.Label(); ok {
-		_spec.SetField(workspace.FieldLabel, field.TypeString, value)
+		_spec.SetField(entworkspace.FieldLabel, field.TypeString, value)
 		_node.Label = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(workspace.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkspace.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(workspace.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entworkspace.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workspace.TenantTable,
-			Columns: []string{workspace.TenantColumn},
+			Table:   entworkspace.TenantTable,
+			Columns: []string{entworkspace.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

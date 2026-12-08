@@ -10,7 +10,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -196,8 +196,8 @@ func (_c *BillingAccountCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *BillingAccountCreate) defaults() {
 	if _, ok := _c.mutation.Collection(); !ok {
-		if _, ok := _c.mutation.FieldExpr(billingaccount.FieldCollection); !ok {
-			v := billingaccount.DefaultCollection
+		if _, ok := _c.mutation.FieldExpr(entbillingaccount.FieldCollection); !ok {
+			v := entbillingaccount.DefaultCollection
 			_c.mutation.SetCollection(v)
 		}
 	}
@@ -271,11 +271,11 @@ func (_c *BillingAccountCreate) sqlSave(ctx context.Context) (*BillingAccount, e
 func (_c *BillingAccountCreate) createSpec() (*BillingAccount, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &BillingAccount{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(billingaccount.Table, sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entbillingaccount.Table, sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &BillingAccount{config: _c.config}
-		_spec.Returning = billingaccount.Columns
+		_spec.Returning = entbillingaccount.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -290,70 +290,70 @@ func (_c *BillingAccountCreate) createSpec() (*BillingAccount, *sqlgraph.CreateS
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(billingaccount.FieldName, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Owner(); ok {
-		_spec.SetField(billingaccount.FieldOwner, field.TypeUuid, value)
+		_spec.SetField(entbillingaccount.FieldOwner, field.TypeUuid, value)
 		_node.Owner = value
 	}
 	if value, ok := _c.mutation.Country(); ok {
-		_spec.SetField(billingaccount.FieldCountry, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldCountry, field.TypeString, value)
 		_node.Country = value
 	}
 	if value, ok := _c.mutation.Channel(); ok {
-		_spec.SetField(billingaccount.FieldChannel, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldChannel, field.TypeString, value)
 		_node.Channel = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(billingaccount.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Recipient(); ok {
-		_spec.SetField(billingaccount.FieldRecipient, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldRecipient, field.TypeString, value)
 		_node.Recipient = value
 	}
 	if value, ok := _c.mutation.Email(); ok {
-		_spec.SetField(billingaccount.FieldEmail, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldEmail, field.TypeString, value)
 		_node.Email = value
 	}
 	if value, ok := _c.mutation.Address(); ok {
-		_spec.SetField(billingaccount.FieldAddress, field.TypeString, value)
+		_spec.SetField(entbillingaccount.FieldAddress, field.TypeString, value)
 		_node.Address = value
 	}
 	if value, ok := _c.mutation.Business(); ok {
-		vv, err := billingaccount.ValueScanner.Business.Value(value)
+		vv, err := entbillingaccount.ValueScanner.Business.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(billingaccount.FieldBusiness, field.TypeJson, vv)
+		_spec.SetField(entbillingaccount.FieldBusiness, field.TypeJson, vv)
 		_node.Business = value
 	}
 	if value, ok := _c.mutation.DateForgotten(); ok {
-		_spec.SetField(billingaccount.FieldDateForgotten, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateForgotten, field.TypeTime, value)
 		_node.DateForgotten = &value
 	}
 	if value, ok := _c.mutation.Collection(); ok {
-		_spec.SetField(billingaccount.FieldCollection, field.TypeInt32, value)
+		_spec.SetField(entbillingaccount.FieldCollection, field.TypeInt32, value)
 		_node.Collection = value
 	}
 	if value, ok := _c.mutation.DateCollection(); ok {
-		_spec.SetField(billingaccount.FieldDateCollection, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateCollection, field.TypeTime, value)
 		_node.DateCollection = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(billingaccount.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(billingaccount.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(billingaccount.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entbillingaccount.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec, nil

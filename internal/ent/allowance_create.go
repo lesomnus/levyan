@@ -9,11 +9,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/allowance"
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entallowance "github.com/lesomnus/levyan/internal/ent/allowance"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -284,11 +284,11 @@ func (_c *AllowanceCreate) sqlSave(ctx context.Context) (*Allowance, error) {
 func (_c *AllowanceCreate) createSpec() (*Allowance, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Allowance{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(allowance.Table, sqlgraph.NewFieldSpec(allowance.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entallowance.Table, sqlgraph.NewFieldSpec(entallowance.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Allowance{config: _c.config}
-		_spec.Returning = allowance.Columns
+		_spec.Returning = entallowance.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -303,46 +303,46 @@ func (_c *AllowanceCreate) createSpec() (*Allowance, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Quantity(); ok {
-		_spec.SetField(allowance.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entallowance.FieldQuantity, field.TypeInt64, value)
 		_node.Quantity = value
 	}
 	if value, ok := _c.mutation.DateEffective(); ok {
-		_spec.SetField(allowance.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(entallowance.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(allowance.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entallowance.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = &value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(allowance.FieldReason, field.TypeString, value)
+		_spec.SetField(entallowance.FieldReason, field.TypeString, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(allowance.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entallowance.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(allowance.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entallowance.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(allowance.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entallowance.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.EndReason(); ok {
-		_spec.SetField(allowance.FieldEndReason, field.TypeString, value)
+		_spec.SetField(entallowance.FieldEndReason, field.TypeString, value)
 		_node.EndReason = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allowance.TenantTable,
-			Columns: []string{allowance.TenantColumn},
+			Table:   entallowance.TenantTable,
+			Columns: []string{entallowance.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -355,11 +355,11 @@ func (_c *AllowanceCreate) createSpec() (*Allowance, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allowance.WorkspaceTable,
-			Columns: []string{allowance.WorkspaceColumn},
+			Table:   entallowance.WorkspaceTable,
+			Columns: []string{entallowance.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -372,11 +372,11 @@ func (_c *AllowanceCreate) createSpec() (*Allowance, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allowance.MeterTable,
-			Columns: []string{allowance.MeterColumn},
+			Table:   entallowance.MeterTable,
+			Columns: []string{entallowance.MeterColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(meter.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entmeter.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -389,11 +389,11 @@ func (_c *AllowanceCreate) createSpec() (*Allowance, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allowance.GrantedByTable,
-			Columns: []string{allowance.GrantedByColumn},
+			Table:   entallowance.GrantedByTable,
+			Columns: []string{entallowance.GrantedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -406,11 +406,11 @@ func (_c *AllowanceCreate) createSpec() (*Allowance, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allowance.EndedByTable,
-			Columns: []string{allowance.EndedByColumn},
+			Table:   entallowance.EndedByTable,
+			Columns: []string{entallowance.EndedByColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(operator.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entoperator.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

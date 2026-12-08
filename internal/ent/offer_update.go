@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/offer"
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -157,7 +157,7 @@ func (_u *OfferUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(offer.Table, offer.Columns, sqlgraph.NewFieldSpec(offer.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entoffer.Table, entoffer.Columns, sqlgraph.NewFieldSpec(entoffer.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -166,45 +166,45 @@ func (_u *OfferUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Answer(); ok {
-		_spec.SetField(offer.FieldAnswer, field.TypeInt32, value)
+		_spec.SetField(entoffer.FieldAnswer, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldAnswer); ok {
-		_spec.SetField(offer.FieldAnswer, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldAnswer); ok {
+		_spec.SetField(entoffer.FieldAnswer, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedAnswer(); ok {
-		_spec.AddField(offer.FieldAnswer, field.TypeInt32, value)
+		_spec.AddField(entoffer.FieldAnswer, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateAnswered(); ok {
-		_spec.SetField(offer.FieldDateAnswered, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateAnswered, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldDateAnswered); ok {
-		_spec.SetField(offer.FieldDateAnswered, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldDateAnswered); ok {
+		_spec.SetField(entoffer.FieldDateAnswered, field.TypeTime, e)
 	}
 	if _u.mutation.DateAnsweredCleared() {
-		_spec.ClearField(offer.FieldDateAnswered, field.TypeTime)
+		_spec.ClearField(entoffer.FieldDateAnswered, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(offer.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldDateUpdated); ok {
-		_spec.SetField(offer.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldDateUpdated); ok {
+		_spec.SetField(entoffer.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(offer.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldDateErased); ok {
-		_spec.SetField(offer.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldDateErased); ok {
+		_spec.SetField(entoffer.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(offer.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entoffer.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(offer.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entoffer.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{offer.Label}
+			err = &NotFoundError{entoffer.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -364,7 +364,7 @@ func (_u *OfferUpdateOne) sqlSave(ctx context.Context) (_node *Offer, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(offer.Table, offer.Columns, sqlgraph.NewFieldSpec(offer.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entoffer.Table, entoffer.Columns, sqlgraph.NewFieldSpec(entoffer.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Offer.id" for update`)}
@@ -372,12 +372,12 @@ func (_u *OfferUpdateOne) sqlSave(ctx context.Context) (_node *Offer, err error)
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, offer.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entoffer.FieldId)
 		for _, f := range fields {
-			if !offer.ValidColumn(f) {
+			if !entoffer.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != offer.FieldId {
+			if f != entoffer.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -390,40 +390,40 @@ func (_u *OfferUpdateOne) sqlSave(ctx context.Context) (_node *Offer, err error)
 		}
 	}
 	if value, ok := _u.mutation.Answer(); ok {
-		_spec.SetField(offer.FieldAnswer, field.TypeInt32, value)
+		_spec.SetField(entoffer.FieldAnswer, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldAnswer); ok {
-		_spec.SetField(offer.FieldAnswer, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldAnswer); ok {
+		_spec.SetField(entoffer.FieldAnswer, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedAnswer(); ok {
-		_spec.AddField(offer.FieldAnswer, field.TypeInt32, value)
+		_spec.AddField(entoffer.FieldAnswer, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateAnswered(); ok {
-		_spec.SetField(offer.FieldDateAnswered, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateAnswered, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldDateAnswered); ok {
-		_spec.SetField(offer.FieldDateAnswered, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldDateAnswered); ok {
+		_spec.SetField(entoffer.FieldDateAnswered, field.TypeTime, e)
 	}
 	if _u.mutation.DateAnsweredCleared() {
-		_spec.ClearField(offer.FieldDateAnswered, field.TypeTime)
+		_spec.ClearField(entoffer.FieldDateAnswered, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(offer.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldDateUpdated); ok {
-		_spec.SetField(offer.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldDateUpdated); ok {
+		_spec.SetField(entoffer.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(offer.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entoffer.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(offer.FieldDateErased); ok {
-		_spec.SetField(offer.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoffer.FieldDateErased); ok {
+		_spec.SetField(entoffer.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(offer.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entoffer.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(offer.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entoffer.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Offer{config: _u.config}
@@ -431,7 +431,7 @@ func (_u *OfferUpdateOne) sqlSave(ctx context.Context) (_node *Offer, err error)
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{offer.Label}
+			err = &NotFoundError{entoffer.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

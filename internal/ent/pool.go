@@ -8,11 +8,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/meter"
-	"github.com/lesomnus/levyan/internal/ent/operator"
-	"github.com/lesomnus/levyan/internal/ent/pool"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entmeter "github.com/lesomnus/levyan/internal/ent/meter"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
+	entpool "github.com/lesomnus/levyan/internal/ent/pool"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -77,7 +77,7 @@ func (e PoolEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -88,7 +88,7 @@ func (e PoolEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -99,7 +99,7 @@ func (e PoolEdges) MeterOrErr() (*Meter, error) {
 	if e.Meter != nil {
 		return e.Meter, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: meter.Label}
+		return nil, &NotFoundError{label: entmeter.Label}
 	}
 	return nil, &NotLoadedError{edge: "meter"}
 }
@@ -110,7 +110,7 @@ func (e PoolEdges) GrantedByOrErr() (*Operator, error) {
 	if e.GrantedBy != nil {
 		return e.GrantedBy, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: operator.Label}
+		return nil, &NotFoundError{label: entoperator.Label}
 	}
 	return nil, &NotLoadedError{edge: "granted_by"}
 }
@@ -121,7 +121,7 @@ func (e PoolEdges) EndedByOrErr() (*Operator, error) {
 	if e.EndedBy != nil {
 		return e.EndedBy, nil
 	} else if e.loadedTypes[4] {
-		return nil, &NotFoundError{label: operator.Label}
+		return nil, &NotFoundError{label: entoperator.Label}
 	}
 	return nil, &NotLoadedError{edge: "ended_by"}
 }
@@ -131,15 +131,15 @@ func (*Pool) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case pool.FieldQuantity:
+		case entpool.FieldQuantity:
 			values[i] = new(sql.NullInt64)
-		case pool.FieldReason, pool.FieldEndReason:
+		case entpool.FieldReason, entpool.FieldEndReason:
 			values[i] = new(sql.NullString)
-		case pool.FieldDateEffective, pool.FieldDateExpired, pool.FieldDateUpdated, pool.FieldDateErased, pool.FieldDateCreated:
+		case entpool.FieldDateEffective, entpool.FieldDateExpired, entpool.FieldDateUpdated, entpool.FieldDateErased, entpool.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case pool.FieldGrantedById, pool.FieldEndedById:
+		case entpool.FieldGrantedById, entpool.FieldEndedById:
 			values[i] = new(sql.Null[uuid.UUID])
-		case pool.FieldId, pool.FieldTenantId, pool.FieldWorkspaceId, pool.FieldMeterId:
+		case entpool.FieldId, entpool.FieldTenantId, entpool.FieldWorkspaceId, entpool.FieldMeterId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -156,86 +156,86 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case pool.FieldId:
+		case entpool.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case pool.FieldQuantity:
+		case entpool.FieldQuantity:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field quantity", values[i])
 			} else if value.Valid {
 				_m.Quantity = value.Int64
 			}
-		case pool.FieldDateEffective:
+		case entpool.FieldDateEffective:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_effective", values[i])
 			} else if value.Valid {
 				_m.DateEffective = value.Time
 			}
-		case pool.FieldDateExpired:
+		case entpool.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = value.Time
 			}
-		case pool.FieldReason:
+		case entpool.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = value.String
 			}
-		case pool.FieldDateUpdated:
+		case entpool.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case pool.FieldDateErased:
+		case entpool.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case pool.FieldDateCreated:
+		case entpool.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case pool.FieldEndReason:
+		case entpool.FieldEndReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field end_reason", values[i])
 			} else if value.Valid {
 				_m.EndReason = value.String
 			}
-		case pool.FieldTenantId:
+		case entpool.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case pool.FieldWorkspaceId:
+		case entpool.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {
 				_m.WorkspaceId = *value
 			}
-		case pool.FieldMeterId:
+		case entpool.FieldMeterId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field meter_id", values[i])
 			} else if value != nil {
 				_m.MeterId = *value
 			}
-		case pool.FieldGrantedById:
+		case entpool.FieldGrantedById:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field granted_by_id", values[i])
 			} else if value.Valid {
 				_m.GrantedById = value.V
 			}
-		case pool.FieldEndedById:
+		case entpool.FieldEndedById:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field ended_by_id", values[i])
 			} else if value.Valid {

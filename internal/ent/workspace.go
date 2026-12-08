@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -50,7 +50,7 @@ func (e WorkspaceEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -60,13 +60,13 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case workspace.FieldKey:
+		case entworkspace.FieldKey:
 			values[i] = new([]byte)
-		case workspace.FieldLabel:
+		case entworkspace.FieldLabel:
 			values[i] = new(sql.NullString)
-		case workspace.FieldDateErased, workspace.FieldDateCreated:
+		case entworkspace.FieldDateErased, entworkspace.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case workspace.FieldId, workspace.FieldTenantId:
+		case entworkspace.FieldId, entworkspace.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -83,13 +83,13 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case workspace.FieldId:
+		case entworkspace.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case workspace.FieldKey:
+		case entworkspace.FieldKey:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field key", values[i])
 			} else if value != nil {
@@ -98,26 +98,26 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 					_m.Key = []byte{}
 				}
 			}
-		case workspace.FieldLabel:
+		case entworkspace.FieldLabel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field label", values[i])
 			} else if value.Valid {
 				_m.Label = value.String
 			}
-		case workspace.FieldDateErased:
+		case entworkspace.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case workspace.FieldDateCreated:
+		case entworkspace.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case workspace.FieldTenantId:
+		case entworkspace.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {

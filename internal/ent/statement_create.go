@@ -10,11 +10,11 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -307,11 +307,11 @@ func (_c *StatementCreate) sqlSave(ctx context.Context) (*Statement, error) {
 func (_c *StatementCreate) createSpec() (*Statement, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &Statement{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(statement.Table, sqlgraph.NewFieldSpec(statement.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entstatement.Table, sqlgraph.NewFieldSpec(entstatement.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Statement{config: _c.config}
-		_spec.Returning = statement.Columns
+		_spec.Returning = entstatement.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -326,69 +326,69 @@ func (_c *StatementCreate) createSpec() (*Statement, *sqlgraph.CreateSpec, error
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(statement.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entstatement.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(statement.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entstatement.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.Channel(); ok {
-		_spec.SetField(statement.FieldChannel, field.TypeString, value)
+		_spec.SetField(entstatement.FieldChannel, field.TypeString, value)
 		_node.Channel = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(statement.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entstatement.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(statement.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entstatement.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(statement.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entstatement.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Lines(); ok {
-		vv, err := statement.ValueScanner.Lines.Value(value)
+		vv, err := entstatement.ValueScanner.Lines.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(statement.FieldLines, field.TypeJson, vv)
+		_spec.SetField(entstatement.FieldLines, field.TypeJson, vv)
 		_node.Lines = value
 	}
 	if value, ok := _c.mutation.Total(); ok {
-		_spec.SetField(statement.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entstatement.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
 	}
 	if value, ok := _c.mutation.Exact(); ok {
-		_spec.SetField(statement.FieldExact, field.TypeString, value)
+		_spec.SetField(entstatement.FieldExact, field.TypeString, value)
 		_node.Exact = value
 	}
 	if value, ok := _c.mutation.Rating(); ok {
-		_spec.SetField(statement.FieldRating, field.TypeUint32, value)
+		_spec.SetField(entstatement.FieldRating, field.TypeUint32, value)
 		_node.Rating = value
 	}
 	if value, ok := _c.mutation.Payer(); ok {
-		_spec.SetField(statement.FieldPayer, field.TypeUuid, value)
+		_spec.SetField(entstatement.FieldPayer, field.TypeUuid, value)
 		_node.Payer = &value
 	}
 	if value, ok := _c.mutation.FirstUnit(); ok {
-		_spec.SetField(statement.FieldFirstUnit, field.TypeBool, value)
+		_spec.SetField(entstatement.FieldFirstUnit, field.TypeBool, value)
 		_node.FirstUnit = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   statement.TenantTable,
-			Columns: []string{statement.TenantColumn},
+			Table:   entstatement.TenantTable,
+			Columns: []string{entstatement.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -401,11 +401,11 @@ func (_c *StatementCreate) createSpec() (*Statement, *sqlgraph.CreateSpec, error
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   statement.WorkspaceTable,
-			Columns: []string{statement.WorkspaceColumn},
+			Table:   entstatement.WorkspaceTable,
+			Columns: []string{entstatement.WorkspaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(workspace.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entworkspace.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -418,11 +418,11 @@ func (_c *StatementCreate) createSpec() (*Statement, *sqlgraph.CreateSpec, error
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   statement.PeriodTable,
-			Columns: []string{statement.PeriodColumn},
+			Table:   entstatement.PeriodTable,
+			Columns: []string{entstatement.PeriodColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(period.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entperiod.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -435,11 +435,11 @@ func (_c *StatementCreate) createSpec() (*Statement, *sqlgraph.CreateSpec, error
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   statement.BillingAccountTable,
-			Columns: []string{statement.BillingAccountColumn},
+			Table:   entstatement.BillingAccountTable,
+			Columns: []string{entstatement.BillingAccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(billingaccount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entbillingaccount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

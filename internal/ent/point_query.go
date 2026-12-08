@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/point"
+	entpoint "github.com/lesomnus/levyan/internal/ent/point"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/series"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entseries "github.com/lesomnus/levyan/internal/ent/series"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type PointQuery struct {
 	config
 	ctx           *QueryContext
-	order         []point.OrderOption
+	order         []entpoint.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.Point
 	withTenant    *TenantQuery
@@ -61,7 +61,7 @@ func (_q *PointQuery) Unique(unique bool) *PointQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PointQuery) Order(o ...point.OrderOption) *PointQuery {
+func (_q *PointQuery) Order(o ...entpoint.OrderOption) *PointQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *PointQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(point.Table, point.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, point.TenantTable, point.TenantColumn),
+			sqlgraph.From(entpoint.Table, entpoint.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpoint.TenantTable, entpoint.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *PointQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(point.Table, point.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, point.WorkspaceTable, point.WorkspaceColumn),
+			sqlgraph.From(entpoint.Table, entpoint.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpoint.WorkspaceTable, entpoint.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *PointQuery) QuerySeries() *SeriesQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(point.Table, point.FieldId, selector),
-			sqlgraph.To(series.Table, series.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, point.SeriesTable, point.SeriesColumn),
+			sqlgraph.From(entpoint.Table, entpoint.FieldId, selector),
+			sqlgraph.To(entseries.Table, entseries.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpoint.SeriesTable, entpoint.SeriesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *PointQuery) First(ctx context.Context) (*Point, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{point.Label}
+		return nil, &NotFoundError{entpoint.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *PointQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{point.Label}
+		err = &NotFoundError{entpoint.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *PointQuery) Only(ctx context.Context) (*Point, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{point.Label}
+		return nil, &NotFoundError{entpoint.Label}
 	default:
-		return nil, &NotSingularError{point.Label}
+		return nil, &NotSingularError{entpoint.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *PointQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{point.Label}
+		err = &NotFoundError{entpoint.Label}
 	default:
-		err = &NotSingularError{point.Label}
+		err = &NotSingularError{entpoint.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *PointQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(point.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entpoint.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *PointQuery) Clone() *PointQuery {
 	return &PointQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]point.OrderOption{}, _q.order...),
+		order:         append([]entpoint.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.Point{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *PointQuery) WithSeries(opts ...func(*SeriesQuery)) *PointQuery {
 //	}
 //
 //	client.Point.Query().
-//		GroupBy(point.FieldDateStarted).
+//		GroupBy(entpoint.FieldDateStarted).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PointQuery) GroupBy(field string, fields ...string) *PointGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PointGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = point.Label
+	grbuild.label = entpoint.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *PointQuery) GroupBy(field string, fields ...string) *PointGroupBy {
 //	}
 //
 //	client.Point.Query().
-//		Select(point.FieldDateStarted).
+//		Select(entpoint.FieldDateStarted).
 //		Scan(ctx, &v)
 func (_q *PointQuery) Select(fields ...string) *PointSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PointSelect{PointQuery: _q}
-	sbuild.label = point.Label
+	sbuild.label = entpoint.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *PointQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !point.ValidColumn(f) {
+		if !entpoint.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *PointQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *PointQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *PointQuery) loadSeries(ctx context.Context, query *SeriesQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(series.IdIn(ids...))
+	query.Where(entseries.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *PointQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PointQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(point.Table, point.Columns, sqlgraph.NewFieldSpec(point.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entpoint.Table, entpoint.Columns, sqlgraph.NewFieldSpec(entpoint.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *PointQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, point.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpoint.FieldId)
 		for i := range fields {
-			if fields[i] != point.FieldId {
+			if fields[i] != entpoint.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(point.FieldTenantId)
+			_spec.Node.AddColumnOnce(entpoint.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(point.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entpoint.FieldWorkspaceId)
 		}
 		if _q.withSeries != nil {
-			_spec.Node.AddColumnOnce(point.FieldSeriesId)
+			_spec.Node.AddColumnOnce(entpoint.FieldSeriesId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *PointQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PointQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(point.Table)
+	t1 := builder.Table(entpoint.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = point.Columns
+		columns = entpoint.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

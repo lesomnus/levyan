@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/offer"
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type OfferQuery struct {
 	config
 	ctx           *QueryContext
-	order         []offer.OrderOption
+	order         []entoffer.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.Offer
 	withTenant    *TenantQuery
@@ -59,7 +59,7 @@ func (_q *OfferQuery) Unique(unique bool) *OfferQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *OfferQuery) Order(o ...offer.OrderOption) *OfferQuery {
+func (_q *OfferQuery) Order(o ...entoffer.OrderOption) *OfferQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *OfferQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(offer.Table, offer.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, offer.TenantTable, offer.TenantColumn),
+			sqlgraph.From(entoffer.Table, entoffer.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entoffer.TenantTable, entoffer.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *OfferQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(offer.Table, offer.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, offer.WorkspaceTable, offer.WorkspaceColumn),
+			sqlgraph.From(entoffer.Table, entoffer.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entoffer.WorkspaceTable, entoffer.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *OfferQuery) First(ctx context.Context) (*Offer, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{offer.Label}
+		return nil, &NotFoundError{entoffer.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *OfferQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{offer.Label}
+		err = &NotFoundError{entoffer.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *OfferQuery) Only(ctx context.Context) (*Offer, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{offer.Label}
+		return nil, &NotFoundError{entoffer.Label}
 	default:
-		return nil, &NotSingularError{offer.Label}
+		return nil, &NotSingularError{entoffer.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *OfferQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{offer.Label}
+		err = &NotFoundError{entoffer.Label}
 	default:
-		err = &NotSingularError{offer.Label}
+		err = &NotSingularError{entoffer.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *OfferQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(offer.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entoffer.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *OfferQuery) Clone() *OfferQuery {
 	return &OfferQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]offer.OrderOption{}, _q.order...),
+		order:         append([]entoffer.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.Offer{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *OfferQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *OfferQuery {
 //	}
 //
 //	client.Offer.Query().
-//		GroupBy(offer.FieldAccount).
+//		GroupBy(entoffer.FieldAccount).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *OfferQuery) GroupBy(field string, fields ...string) *OfferGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &OfferGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = offer.Label
+	grbuild.label = entoffer.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *OfferQuery) GroupBy(field string, fields ...string) *OfferGroupBy {
 //	}
 //
 //	client.Offer.Query().
-//		Select(offer.FieldAccount).
+//		Select(entoffer.FieldAccount).
 //		Scan(ctx, &v)
 func (_q *OfferQuery) Select(fields ...string) *OfferSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &OfferSelect{OfferQuery: _q}
-	sbuild.label = offer.Label
+	sbuild.label = entoffer.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *OfferQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !offer.ValidColumn(f) {
+		if !entoffer.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *OfferQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *OfferQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *OfferQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *OfferQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(offer.Table, offer.Columns, sqlgraph.NewFieldSpec(offer.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entoffer.Table, entoffer.Columns, sqlgraph.NewFieldSpec(entoffer.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *OfferQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, offer.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entoffer.FieldId)
 		for i := range fields {
-			if fields[i] != offer.FieldId {
+			if fields[i] != entoffer.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(offer.FieldTenantId)
+			_spec.Node.AddColumnOnce(entoffer.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(offer.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entoffer.FieldWorkspaceId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *OfferQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *OfferQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(offer.Table)
+	t1 := builder.Table(entoffer.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = offer.Columns
+		columns = entoffer.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

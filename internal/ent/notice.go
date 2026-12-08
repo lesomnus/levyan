@@ -9,10 +9,10 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/notice"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -85,7 +85,7 @@ func (e NoticeEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -96,7 +96,7 @@ func (e NoticeEdges) SubscriptionOrErr() (*Subscription, error) {
 	if e.Subscription != nil {
 		return e.Subscription, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: subscription.Label}
+		return nil, &NotFoundError{label: entsubscription.Label}
 	}
 	return nil, &NotLoadedError{edge: "subscription"}
 }
@@ -107,7 +107,7 @@ func (e NoticeEdges) CheckoutOrErr() (*Checkout, error) {
 	if e.Checkout != nil {
 		return e.Checkout, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: checkout.Label}
+		return nil, &NotFoundError{label: entcheckout.Label}
 	}
 	return nil, &NotLoadedError{edge: "checkout"}
 }
@@ -117,18 +117,18 @@ func (*Notice) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case notice.FieldKind, notice.FieldVia, notice.FieldOutcome, notice.FieldTries:
+		case entnotice.FieldKind, entnotice.FieldVia, entnotice.FieldOutcome, entnotice.FieldTries:
 			values[i] = new(sql.NullInt64)
-		case notice.FieldMor, notice.FieldMorEvent, notice.FieldType, notice.FieldMorTransaction, notice.FieldMorSubscription, notice.FieldMorAdjustment, notice.FieldError:
+		case entnotice.FieldMor, entnotice.FieldMorEvent, entnotice.FieldType, entnotice.FieldMorTransaction, entnotice.FieldMorSubscription, entnotice.FieldMorAdjustment, entnotice.FieldError:
 			values[i] = new(sql.NullString)
-		case notice.FieldDateOccurred, notice.FieldDateRetried, notice.FieldDateDone, notice.FieldDateCreated:
+		case entnotice.FieldDateOccurred, entnotice.FieldDateRetried, entnotice.FieldDateDone, entnotice.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case notice.FieldBillingAccountId, notice.FieldSubscriptionId, notice.FieldCheckoutId:
+		case entnotice.FieldBillingAccountId, entnotice.FieldSubscriptionId, entnotice.FieldCheckoutId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case notice.FieldId:
+		case entnotice.FieldId:
 			values[i] = new(uuid.UUID)
-		case notice.FieldTransaction:
-			values[i] = notice.ValueScanner.Transaction.ScanValue()
+		case entnotice.FieldTransaction:
+			values[i] = entnotice.ValueScanner.Transaction.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -144,124 +144,124 @@ func (_m *Notice) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case notice.FieldId:
+		case entnotice.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case notice.FieldMor:
+		case entnotice.FieldMor:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor", values[i])
 			} else if value.Valid {
 				_m.Mor = value.String
 			}
-		case notice.FieldMorEvent:
+		case entnotice.FieldMorEvent:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_event", values[i])
 			} else if value.Valid {
 				_m.MorEvent = value.String
 			}
-		case notice.FieldType:
+		case entnotice.FieldType:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field type", values[i])
 			} else if value.Valid {
 				_m.Type = value.String
 			}
-		case notice.FieldKind:
+		case entnotice.FieldKind:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = int32(value.Int64)
 			}
-		case notice.FieldVia:
+		case entnotice.FieldVia:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field via", values[i])
 			} else if value.Valid {
 				_m.Via = int32(value.Int64)
 			}
-		case notice.FieldMorTransaction:
+		case entnotice.FieldMorTransaction:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_transaction", values[i])
 			} else if value.Valid {
 				_m.MorTransaction = value.String
 			}
-		case notice.FieldMorSubscription:
+		case entnotice.FieldMorSubscription:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_subscription", values[i])
 			} else if value.Valid {
 				_m.MorSubscription = value.String
 			}
-		case notice.FieldMorAdjustment:
+		case entnotice.FieldMorAdjustment:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_adjustment", values[i])
 			} else if value.Valid {
 				_m.MorAdjustment = value.String
 			}
-		case notice.FieldDateOccurred:
+		case entnotice.FieldDateOccurred:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_occurred", values[i])
 			} else if value.Valid {
 				_m.DateOccurred = new(time.Time)
 				*_m.DateOccurred = value.Time
 			}
-		case notice.FieldTransaction:
-			if value, err := notice.ValueScanner.Transaction.FromValue(values[i]); err != nil {
+		case entnotice.FieldTransaction:
+			if value, err := entnotice.ValueScanner.Transaction.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Transaction = value
 			}
-		case notice.FieldOutcome:
+		case entnotice.FieldOutcome:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field outcome", values[i])
 			} else if value.Valid {
 				_m.Outcome = int32(value.Int64)
 			}
-		case notice.FieldTries:
+		case entnotice.FieldTries:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field tries", values[i])
 			} else if value.Valid {
 				_m.Tries = int32(value.Int64)
 			}
-		case notice.FieldError:
+		case entnotice.FieldError:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field error", values[i])
 			} else if value.Valid {
 				_m.Error = value.String
 			}
-		case notice.FieldDateRetried:
+		case entnotice.FieldDateRetried:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_retried", values[i])
 			} else if value.Valid {
 				_m.DateRetried = new(time.Time)
 				*_m.DateRetried = value.Time
 			}
-		case notice.FieldDateDone:
+		case entnotice.FieldDateDone:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_done", values[i])
 			} else if value.Valid {
 				_m.DateDone = new(time.Time)
 				*_m.DateDone = value.Time
 			}
-		case notice.FieldDateCreated:
+		case entnotice.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case notice.FieldBillingAccountId:
+		case entnotice.FieldBillingAccountId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value.Valid {
 				_m.BillingAccountId = value.V
 			}
-		case notice.FieldSubscriptionId:
+		case entnotice.FieldSubscriptionId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field subscription_id", values[i])
 			} else if value.Valid {
 				_m.SubscriptionId = value.V
 			}
-		case notice.FieldCheckoutId:
+		case entnotice.FieldCheckoutId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field checkout_id", values[i])
 			} else if value.Valid {

@@ -9,10 +9,10 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/paymentattempt"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -95,7 +95,7 @@ func (e PaymentAttemptEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -106,7 +106,7 @@ func (e PaymentAttemptEdges) InvoiceOrErr() (*Invoice, error) {
 	if e.Invoice != nil {
 		return e.Invoice, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: invoice.Label}
+		return nil, &NotFoundError{label: entinvoice.Label}
 	}
 	return nil, &NotLoadedError{edge: "invoice"}
 }
@@ -117,7 +117,7 @@ func (e PaymentAttemptEdges) CreditNoteOrErr() (*CreditNote, error) {
 	if e.CreditNote != nil {
 		return e.CreditNote, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: creditnote.Label}
+		return nil, &NotFoundError{label: entcreditnote.Label}
 	}
 	return nil, &NotLoadedError{edge: "credit_note"}
 }
@@ -127,20 +127,20 @@ func (*PaymentAttempt) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case paymentattempt.FieldRecorded:
+		case entpaymentattempt.FieldRecorded:
 			values[i] = new(sql.NullBool)
-		case paymentattempt.FieldKind, paymentattempt.FieldAmount, paymentattempt.FieldState, paymentattempt.FieldSends:
+		case entpaymentattempt.FieldKind, entpaymentattempt.FieldAmount, entpaymentattempt.FieldState, entpaymentattempt.FieldSends:
 			values[i] = new(sql.NullInt64)
-		case paymentattempt.FieldAttemptKey, paymentattempt.FieldChannel, paymentattempt.FieldCurrency, paymentattempt.FieldChannelRef, paymentattempt.FieldChannelNumber, paymentattempt.FieldReference, paymentattempt.FieldExtraOf, paymentattempt.FieldRefunds:
+		case entpaymentattempt.FieldAttemptKey, entpaymentattempt.FieldChannel, entpaymentattempt.FieldCurrency, entpaymentattempt.FieldChannelRef, entpaymentattempt.FieldChannelNumber, entpaymentattempt.FieldReference, entpaymentattempt.FieldExtraOf, entpaymentattempt.FieldRefunds:
 			values[i] = new(sql.NullString)
-		case paymentattempt.FieldDateSent, paymentattempt.FieldDateResolved, paymentattempt.FieldDatePaid, paymentattempt.FieldDateTwice, paymentattempt.FieldDateUpdated, paymentattempt.FieldDateErased, paymentattempt.FieldDateCreated:
+		case entpaymentattempt.FieldDateSent, entpaymentattempt.FieldDateResolved, entpaymentattempt.FieldDatePaid, entpaymentattempt.FieldDateTwice, entpaymentattempt.FieldDateUpdated, entpaymentattempt.FieldDateErased, entpaymentattempt.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case paymentattempt.FieldCreditNoteId:
+		case entpaymentattempt.FieldCreditNoteId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case paymentattempt.FieldId, paymentattempt.FieldTenantId, paymentattempt.FieldInvoiceId:
+		case entpaymentattempt.FieldId, entpaymentattempt.FieldTenantId, entpaymentattempt.FieldInvoiceId:
 			values[i] = new(uuid.UUID)
-		case paymentattempt.FieldFailure:
-			values[i] = paymentattempt.ValueScanner.Failure.ScanValue()
+		case entpaymentattempt.FieldFailure:
+			values[i] = entpaymentattempt.ValueScanner.Failure.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -156,156 +156,156 @@ func (_m *PaymentAttempt) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case paymentattempt.FieldId:
+		case entpaymentattempt.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case paymentattempt.FieldKind:
+		case entpaymentattempt.FieldKind:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = int32(value.Int64)
 			}
-		case paymentattempt.FieldAttemptKey:
+		case entpaymentattempt.FieldAttemptKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field attempt_key", values[i])
 			} else if value.Valid {
 				_m.AttemptKey = value.String
 			}
-		case paymentattempt.FieldChannel:
+		case entpaymentattempt.FieldChannel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = value.String
 			}
-		case paymentattempt.FieldCurrency:
+		case entpaymentattempt.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case paymentattempt.FieldAmount:
+		case entpaymentattempt.FieldAmount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field amount", values[i])
 			} else if value.Valid {
 				_m.Amount = value.Int64
 			}
-		case paymentattempt.FieldState:
+		case entpaymentattempt.FieldState:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
 				_m.State = int32(value.Int64)
 			}
-		case paymentattempt.FieldSends:
+		case entpaymentattempt.FieldSends:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field sends", values[i])
 			} else if value.Valid {
 				_m.Sends = uint32(value.Int64)
 			}
-		case paymentattempt.FieldDateSent:
+		case entpaymentattempt.FieldDateSent:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_sent", values[i])
 			} else if value.Valid {
 				_m.DateSent = new(time.Time)
 				*_m.DateSent = value.Time
 			}
-		case paymentattempt.FieldFailure:
-			if value, err := paymentattempt.ValueScanner.Failure.FromValue(values[i]); err != nil {
+		case entpaymentattempt.FieldFailure:
+			if value, err := entpaymentattempt.ValueScanner.Failure.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Failure = value
 			}
-		case paymentattempt.FieldChannelRef:
+		case entpaymentattempt.FieldChannelRef:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel_ref", values[i])
 			} else if value.Valid {
 				_m.ChannelRef = value.String
 			}
-		case paymentattempt.FieldChannelNumber:
+		case entpaymentattempt.FieldChannelNumber:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel_number", values[i])
 			} else if value.Valid {
 				_m.ChannelNumber = value.String
 			}
-		case paymentattempt.FieldDateResolved:
+		case entpaymentattempt.FieldDateResolved:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_resolved", values[i])
 			} else if value.Valid {
 				_m.DateResolved = new(time.Time)
 				*_m.DateResolved = value.Time
 			}
-		case paymentattempt.FieldDatePaid:
+		case entpaymentattempt.FieldDatePaid:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_paid", values[i])
 			} else if value.Valid {
 				_m.DatePaid = new(time.Time)
 				*_m.DatePaid = value.Time
 			}
-		case paymentattempt.FieldRecorded:
+		case entpaymentattempt.FieldRecorded:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field recorded", values[i])
 			} else if value.Valid {
 				_m.Recorded = value.Bool
 			}
-		case paymentattempt.FieldReference:
+		case entpaymentattempt.FieldReference:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reference", values[i])
 			} else if value.Valid {
 				_m.Reference = value.String
 			}
-		case paymentattempt.FieldDateTwice:
+		case entpaymentattempt.FieldDateTwice:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_twice", values[i])
 			} else if value.Valid {
 				_m.DateTwice = new(time.Time)
 				*_m.DateTwice = value.Time
 			}
-		case paymentattempt.FieldExtraOf:
+		case entpaymentattempt.FieldExtraOf:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field extra_of", values[i])
 			} else if value.Valid {
 				_m.ExtraOf = value.String
 			}
-		case paymentattempt.FieldRefunds:
+		case entpaymentattempt.FieldRefunds:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field refunds", values[i])
 			} else if value.Valid {
 				_m.Refunds = value.String
 			}
-		case paymentattempt.FieldDateUpdated:
+		case entpaymentattempt.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case paymentattempt.FieldDateErased:
+		case entpaymentattempt.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case paymentattempt.FieldDateCreated:
+		case entpaymentattempt.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case paymentattempt.FieldTenantId:
+		case entpaymentattempt.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case paymentattempt.FieldInvoiceId:
+		case entpaymentattempt.FieldInvoiceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field invoice_id", values[i])
 			} else if value != nil {
 				_m.InvoiceId = *value
 			}
-		case paymentattempt.FieldCreditNoteId:
+		case entpaymentattempt.FieldCreditNoteId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field credit_note_id", values[i])
 			} else if value.Valid {

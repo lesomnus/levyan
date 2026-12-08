@@ -8,7 +8,7 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/departure"
+	entdeparture "github.com/lesomnus/levyan/internal/ent/departure"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -20,7 +20,7 @@ import (
 type DepartureQuery struct {
 	config
 	ctx        *QueryContext
-	order      []departure.OrderOption
+	order      []entdeparture.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Departure
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *DepartureQuery) Unique(unique bool) *DepartureQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *DepartureQuery) Order(o ...departure.OrderOption) *DepartureQuery {
+func (_q *DepartureQuery) Order(o ...entdeparture.OrderOption) *DepartureQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *DepartureQuery) First(ctx context.Context) (*Departure, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{departure.Label}
+		return nil, &NotFoundError{entdeparture.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *DepartureQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{departure.Label}
+		err = &NotFoundError{entdeparture.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *DepartureQuery) Only(ctx context.Context) (*Departure, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{departure.Label}
+		return nil, &NotFoundError{entdeparture.Label}
 	default:
-		return nil, &NotSingularError{departure.Label}
+		return nil, &NotSingularError{entdeparture.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *DepartureQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{departure.Label}
+		err = &NotFoundError{entdeparture.Label}
 	default:
-		err = &NotSingularError{departure.Label}
+		err = &NotSingularError{entdeparture.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *DepartureQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(departure.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entdeparture.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *DepartureQuery) Clone() *DepartureQuery {
 	return &DepartureQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]departure.OrderOption{}, _q.order...),
+		order:      append([]entdeparture.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Departure{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *DepartureQuery) Clone() *DepartureQuery {
 //	}
 //
 //	client.Departure.Query().
-//		GroupBy(departure.FieldAccount).
+//		GroupBy(entdeparture.FieldAccount).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *DepartureQuery) GroupBy(field string, fields ...string) *DepartureGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &DepartureGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = departure.Label
+	grbuild.label = entdeparture.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *DepartureQuery) GroupBy(field string, fields ...string) *DepartureGrou
 //	}
 //
 //	client.Departure.Query().
-//		Select(departure.FieldAccount).
+//		Select(entdeparture.FieldAccount).
 //		Scan(ctx, &v)
 func (_q *DepartureQuery) Select(fields ...string) *DepartureSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &DepartureSelect{DepartureQuery: _q}
-	sbuild.label = departure.Label
+	sbuild.label = entdeparture.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *DepartureQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !departure.ValidColumn(f) {
+		if !entdeparture.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *DepartureQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *DepartureQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(departure.Table, departure.Columns, sqlgraph.NewFieldSpec(departure.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entdeparture.Table, entdeparture.Columns, sqlgraph.NewFieldSpec(entdeparture.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *DepartureQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, departure.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entdeparture.FieldId)
 		for i := range fields {
-			if fields[i] != departure.FieldId {
+			if fields[i] != entdeparture.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *DepartureQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *DepartureQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(departure.Table)
+	t1 := builder.Table(entdeparture.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = departure.Columns
+		columns = entdeparture.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

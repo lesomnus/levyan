@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/credit"
+	entcredit "github.com/lesomnus/levyan/internal/ent/credit"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -99,7 +99,7 @@ func (_u *CreditUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(credit.Table, credit.Columns, sqlgraph.NewFieldSpec(credit.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcredit.Table, entcredit.Columns, sqlgraph.NewFieldSpec(entcredit.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -108,30 +108,30 @@ func (_u *CreditUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(credit.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcredit.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(credit.FieldDateErased); ok {
-		_spec.SetField(credit.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcredit.FieldDateErased); ok {
+		_spec.SetField(entcredit.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(credit.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcredit.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(credit.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcredit.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.LotCleared() {
-		_spec.ClearField(credit.FieldLot, field.TypeUuid)
+		_spec.ClearField(entcredit.FieldLot, field.TypeUuid)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(credit.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entcredit.FieldDateExpired, field.TypeTime)
 	}
 	if _u.mutation.ReasonCleared() {
-		_spec.ClearField(credit.FieldReason, field.TypeString)
+		_spec.ClearField(entcredit.FieldReason, field.TypeString)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{credit.Label}
+			err = &NotFoundError{entcredit.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -233,7 +233,7 @@ func (_u *CreditUpdateOne) sqlSave(ctx context.Context) (_node *Credit, err erro
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(credit.Table, credit.Columns, sqlgraph.NewFieldSpec(credit.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcredit.Table, entcredit.Columns, sqlgraph.NewFieldSpec(entcredit.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Credit.id" for update`)}
@@ -241,12 +241,12 @@ func (_u *CreditUpdateOne) sqlSave(ctx context.Context) (_node *Credit, err erro
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, credit.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcredit.FieldId)
 		for _, f := range fields {
-			if !credit.ValidColumn(f) {
+			if !entcredit.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != credit.FieldId {
+			if f != entcredit.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -259,25 +259,25 @@ func (_u *CreditUpdateOne) sqlSave(ctx context.Context) (_node *Credit, err erro
 		}
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(credit.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcredit.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(credit.FieldDateErased); ok {
-		_spec.SetField(credit.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcredit.FieldDateErased); ok {
+		_spec.SetField(entcredit.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(credit.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcredit.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(credit.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcredit.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.LotCleared() {
-		_spec.ClearField(credit.FieldLot, field.TypeUuid)
+		_spec.ClearField(entcredit.FieldLot, field.TypeUuid)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(credit.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entcredit.FieldDateExpired, field.TypeTime)
 	}
 	if _u.mutation.ReasonCleared() {
-		_spec.ClearField(credit.FieldReason, field.TypeString)
+		_spec.ClearField(entcredit.FieldReason, field.TypeString)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Credit{config: _u.config}
@@ -285,7 +285,7 @@ func (_u *CreditUpdateOne) sqlSave(ctx context.Context) (_node *Credit, err erro
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{credit.Label}
+			err = &NotFoundError{entcredit.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

@@ -8,7 +8,6 @@ import (
 	errors "errors"
 	levyan "github.com/lesomnus/levyan"
 	ent "github.com/lesomnus/levyan/internal/ent"
-	finding "github.com/lesomnus/levyan/internal/ent/finding"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -23,6 +22,10 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entFinding "github.com/lesomnus/levyan/internal/ent/finding"
 )
 
 type FindingServiceServer struct {
@@ -58,7 +61,7 @@ func FindingNarrow(ctx context.Context, scope Scope, p predicate.Finding) (predi
 	ps := make([]predicate.Finding, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, finding.DateErasedIsNil())
+	ps = append(ps, entFinding.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func FindingNarrow(ctx context.Context, scope Scope, p predicate.Finding) (predi
 	case 1:
 		return ps[0], nil
 	default:
-		return finding.And(ps...), nil
+		return entFinding.And(ps...), nil
 	}
 }
 
@@ -319,68 +322,68 @@ func (s FindingServiceServer) Get(ctx context.Context, req *levyan.FindingGetReq
 }
 
 func selectFindingKey(q *ent.FindingQuery) {
-	q.Select(finding.FieldId)
+	q.Select(entFinding.FieldId)
 }
 
 func FindingSelectedFields(m *levyan.FindingSelect) []string {
 	if m.GetAll() {
-		return finding.Columns
+		return entFinding.Columns
 	}
 
-	vs := make([]string, 0, len(finding.Columns))
+	vs := make([]string, 0, len(entFinding.Columns))
 	{
-		vs = append(vs, finding.FieldId)
+		vs = append(vs, entFinding.FieldId)
 	}
 	if m.GetKind() {
-		vs = append(vs, finding.FieldKind)
+		vs = append(vs, entFinding.FieldKind)
 	}
 	if m.GetSubject() {
-		vs = append(vs, finding.FieldSubject)
+		vs = append(vs, entFinding.FieldSubject)
 	}
 	if m.GetSeverity() {
-		vs = append(vs, finding.FieldSeverity)
+		vs = append(vs, entFinding.FieldSeverity)
 	}
 	if m.GetState() {
-		vs = append(vs, finding.FieldState)
+		vs = append(vs, entFinding.FieldState)
 	}
 	if m.GetSummary() {
-		vs = append(vs, finding.FieldSummary)
+		vs = append(vs, entFinding.FieldSummary)
 	}
 	if m.GetFacts() {
-		vs = append(vs, finding.FieldFacts)
+		vs = append(vs, entFinding.FieldFacts)
 	}
 	if m.GetRows() {
-		vs = append(vs, finding.FieldRows)
+		vs = append(vs, entFinding.FieldRows)
 	}
 	if m.GetAmount() {
-		vs = append(vs, finding.FieldAmount)
+		vs = append(vs, entFinding.FieldAmount)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, finding.FieldCurrency)
+		vs = append(vs, entFinding.FieldCurrency)
 	}
 	if m.GetCorrection() {
-		vs = append(vs, finding.FieldCorrection)
+		vs = append(vs, entFinding.FieldCorrection)
 	}
 	if m.GetDateResolved() {
-		vs = append(vs, finding.FieldDateResolved)
+		vs = append(vs, entFinding.FieldDateResolved)
 	}
 	if m.GetResolution() {
-		vs = append(vs, finding.FieldResolution)
+		vs = append(vs, entFinding.FieldResolution)
 	}
 	if m.GetReason() {
-		vs = append(vs, finding.FieldReason)
+		vs = append(vs, entFinding.FieldReason)
 	}
 	if m.GetDateAccepted() {
-		vs = append(vs, finding.FieldDateAccepted)
+		vs = append(vs, entFinding.FieldDateAccepted)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, finding.FieldDateUpdated)
+		vs = append(vs, entFinding.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, finding.FieldDateErased)
+		vs = append(vs, entFinding.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, finding.FieldDateCreated)
+		vs = append(vs, entFinding.FieldDateCreated)
 	}
 
 	return vs
@@ -497,7 +500,7 @@ func FindingGetKey(ctx context.Context, db *ent.Client, ref *levyan.FindingRef) 
 var findingOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_finding_proto, "Finding")
 
 var findingPatchColumns = entpatch.Columns{
-	1: finding.FieldId, 8: finding.ProductColumn, 9: finding.FieldKind, 10: finding.FieldSubject, 11: finding.FieldSeverity, 12: finding.FieldState, 16: finding.FieldSummary, 17: finding.FieldFacts, 18: finding.FieldRows, 19: finding.FieldAmount, 20: finding.FieldCurrency, 21: finding.FieldCorrection, 22: finding.FieldDateResolved, 23: finding.FieldResolution, 24: finding.FieldReason, 25: finding.FieldDateAccepted, 26: finding.AcceptedByColumn, 13: finding.FieldDateUpdated, 14: finding.FieldDateErased, 15: finding.FieldDateCreated}
+	1: entFinding.FieldId, 8: entFinding.ProductColumn, 9: entFinding.FieldKind, 10: entFinding.FieldSubject, 11: entFinding.FieldSeverity, 12: entFinding.FieldState, 16: entFinding.FieldSummary, 17: entFinding.FieldFacts, 18: entFinding.FieldRows, 19: entFinding.FieldAmount, 20: entFinding.FieldCurrency, 21: entFinding.FieldCorrection, 22: entFinding.FieldDateResolved, 23: entFinding.FieldResolution, 24: entFinding.FieldReason, 25: entFinding.FieldDateAccepted, 26: entFinding.AcceptedByColumn, 13: entFinding.FieldDateUpdated, 14: entFinding.FieldDateErased, 15: entFinding.FieldDateCreated}
 
 func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef, doc *patchpb.Patch, by string) (*levyan.Finding, error) {
 	plan := &ormpatch.Plan{Entity: findingOrmEntity}
@@ -543,7 +546,7 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 	}
 	at := &levyan.FindingRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, finding.IdEQ(k))
+	p, err := s.narrow(ctx, entFinding.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -650,7 +653,7 @@ func FindingPick(req *levyan.FindingRef) (predicate.Finding, error) {
 		return nil, err
 	}
 
-	return finding.And(finding.DateErasedIsNil(), p), nil
+	return entFinding.And(entFinding.DateErasedIsNil(), p), nil
 }
 
 func pickFinding(req *levyan.FindingRef) (predicate.Finding, error) {
@@ -659,14 +662,14 @@ func pickFinding(req *levyan.FindingRef) (predicate.Finding, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return finding.IdEQ(v), nil
+			return entFinding.IdEQ(v), nil
 		}
 	case levyan.FindingRef_Once_case:
 		k := req.GetOnce()
 		ps := make([]predicate.Finding, 0, 2)
-		ps = append(ps, finding.KindEQ(k.GetKind()))
-		ps = append(ps, finding.SubjectEQ(k.GetSubject()))
-		return finding.And(ps...), nil
+		ps = append(ps, entFinding.KindEQ(k.GetKind()))
+		ps = append(ps, entFinding.SubjectEQ(k.GetSubject()))
+		return entFinding.And(ps...), nil
 	case levyan.FindingRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Finding")
 	default:

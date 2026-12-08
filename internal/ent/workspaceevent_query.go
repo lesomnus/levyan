@@ -9,9 +9,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
-	"github.com/lesomnus/levyan/internal/ent/workspaceevent"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
+	entworkspaceevent "github.com/lesomnus/levyan/internal/ent/workspaceevent"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type WorkspaceEventQuery struct {
 	config
 	ctx           *QueryContext
-	order         []workspaceevent.OrderOption
+	order         []entworkspaceevent.OrderOption
 	inters        []Interceptor
 	predicates    []predicate.WorkspaceEvent
 	withTenant    *TenantQuery
@@ -59,7 +59,7 @@ func (_q *WorkspaceEventQuery) Unique(unique bool) *WorkspaceEventQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *WorkspaceEventQuery) Order(o ...workspaceevent.OrderOption) *WorkspaceEventQuery {
+func (_q *WorkspaceEventQuery) Order(o ...entworkspaceevent.OrderOption) *WorkspaceEventQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *WorkspaceEventQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(workspaceevent.Table, workspaceevent.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, workspaceevent.TenantTable, workspaceevent.TenantColumn),
+			sqlgraph.From(entworkspaceevent.Table, entworkspaceevent.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkspaceevent.TenantTable, entworkspaceevent.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *WorkspaceEventQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(workspaceevent.Table, workspaceevent.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, workspaceevent.WorkspaceTable, workspaceevent.WorkspaceColumn),
+			sqlgraph.From(entworkspaceevent.Table, entworkspaceevent.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkspaceevent.WorkspaceTable, entworkspaceevent.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *WorkspaceEventQuery) First(ctx context.Context) (*WorkspaceEvent, erro
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{workspaceevent.Label}
+		return nil, &NotFoundError{entworkspaceevent.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *WorkspaceEventQuery) FirstId(ctx context.Context) (id uuid.UUID, err e
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{workspaceevent.Label}
+		err = &NotFoundError{entworkspaceevent.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *WorkspaceEventQuery) Only(ctx context.Context) (*WorkspaceEvent, error
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{workspaceevent.Label}
+		return nil, &NotFoundError{entworkspaceevent.Label}
 	default:
-		return nil, &NotSingularError{workspaceevent.Label}
+		return nil, &NotSingularError{entworkspaceevent.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *WorkspaceEventQuery) OnlyId(ctx context.Context) (id uuid.UUID, err er
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{workspaceevent.Label}
+		err = &NotFoundError{entworkspaceevent.Label}
 	default:
-		err = &NotSingularError{workspaceevent.Label}
+		err = &NotSingularError{entworkspaceevent.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *WorkspaceEventQuery) Ids(ctx context.Context) (ids []uuid.UUID, err er
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(workspaceevent.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entworkspaceevent.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *WorkspaceEventQuery) Clone() *WorkspaceEventQuery {
 	return &WorkspaceEventQuery{
 		config:        _q.config,
 		ctx:           _q.ctx.Clone(),
-		order:         append([]workspaceevent.OrderOption{}, _q.order...),
+		order:         append([]entworkspaceevent.OrderOption{}, _q.order...),
 		inters:        append([]Interceptor{}, _q.inters...),
 		predicates:    append([]predicate.WorkspaceEvent{}, _q.predicates...),
 		withTenant:    _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *WorkspaceEventQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *Wor
 //	}
 //
 //	client.WorkspaceEvent.Query().
-//		GroupBy(workspaceevent.FieldKind).
+//		GroupBy(entworkspaceevent.FieldKind).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *WorkspaceEventQuery) GroupBy(field string, fields ...string) *WorkspaceEventGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &WorkspaceEventGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = workspaceevent.Label
+	grbuild.label = entworkspaceevent.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *WorkspaceEventQuery) GroupBy(field string, fields ...string) *Workspac
 //	}
 //
 //	client.WorkspaceEvent.Query().
-//		Select(workspaceevent.FieldKind).
+//		Select(entworkspaceevent.FieldKind).
 //		Scan(ctx, &v)
 func (_q *WorkspaceEventQuery) Select(fields ...string) *WorkspaceEventSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &WorkspaceEventSelect{WorkspaceEventQuery: _q}
-	sbuild.label = workspaceevent.Label
+	sbuild.label = entworkspaceevent.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *WorkspaceEventQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !workspaceevent.ValidColumn(f) {
+		if !entworkspaceevent.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *WorkspaceEventQuery) loadTenant(ctx context.Context, query *TenantQuer
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *WorkspaceEventQuery) loadWorkspace(ctx context.Context, query *Workspa
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *WorkspaceEventQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *WorkspaceEventQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(workspaceevent.Table, workspaceevent.Columns, sqlgraph.NewFieldSpec(workspaceevent.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entworkspaceevent.Table, entworkspaceevent.Columns, sqlgraph.NewFieldSpec(entworkspaceevent.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *WorkspaceEventQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, workspaceevent.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entworkspaceevent.FieldId)
 		for i := range fields {
-			if fields[i] != workspaceevent.FieldId {
+			if fields[i] != entworkspaceevent.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(workspaceevent.FieldTenantId)
+			_spec.Node.AddColumnOnce(entworkspaceevent.FieldTenantId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(workspaceevent.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entworkspaceevent.FieldWorkspaceId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *WorkspaceEventQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *WorkspaceEventQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(workspaceevent.Table)
+	t1 := builder.Table(entworkspaceevent.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = workspaceevent.Columns
+		columns = entworkspaceevent.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/levyan/internal/ent/point"
+	entpoint "github.com/lesomnus/levyan/internal/ent/point"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -105,7 +105,7 @@ func (_u *PointUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(point.Table, point.Columns, sqlgraph.NewFieldSpec(point.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpoint.Table, entpoint.Columns, sqlgraph.NewFieldSpec(entpoint.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -114,27 +114,27 @@ func (_u *PointUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.DateStartedCleared() {
-		_spec.ClearField(point.FieldDateStarted, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateStarted, field.TypeTime)
 	}
 	if _u.mutation.DateCountedCleared() {
-		_spec.ClearField(point.FieldDateCounted, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateCounted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(point.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpoint.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(point.FieldDateErased); ok {
-		_spec.SetField(point.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpoint.FieldDateErased); ok {
+		_spec.SetField(entpoint.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(point.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(point.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{point.Label}
+			err = &NotFoundError{entpoint.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -242,7 +242,7 @@ func (_u *PointUpdateOne) sqlSave(ctx context.Context) (_node *Point, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(point.Table, point.Columns, sqlgraph.NewFieldSpec(point.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpoint.Table, entpoint.Columns, sqlgraph.NewFieldSpec(entpoint.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Point.id" for update`)}
@@ -250,12 +250,12 @@ func (_u *PointUpdateOne) sqlSave(ctx context.Context) (_node *Point, err error)
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, point.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpoint.FieldId)
 		for _, f := range fields {
-			if !point.ValidColumn(f) {
+			if !entpoint.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != point.FieldId {
+			if f != entpoint.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -268,22 +268,22 @@ func (_u *PointUpdateOne) sqlSave(ctx context.Context) (_node *Point, err error)
 		}
 	}
 	if _u.mutation.DateStartedCleared() {
-		_spec.ClearField(point.FieldDateStarted, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateStarted, field.TypeTime)
 	}
 	if _u.mutation.DateCountedCleared() {
-		_spec.ClearField(point.FieldDateCounted, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateCounted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(point.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpoint.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(point.FieldDateErased); ok {
-		_spec.SetField(point.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpoint.FieldDateErased); ok {
+		_spec.SetField(entpoint.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(point.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(point.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpoint.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Point{config: _u.config}
@@ -291,7 +291,7 @@ func (_u *PointUpdateOne) sqlSave(ctx context.Context) (_node *Point, err error)
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{point.Label}
+			err = &NotFoundError{entpoint.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

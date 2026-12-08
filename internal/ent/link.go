@@ -8,11 +8,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/link"
-	"github.com/lesomnus/levyan/internal/ent/offer"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entlink "github.com/lesomnus/levyan/internal/ent/link"
+	entoffer "github.com/lesomnus/levyan/internal/ent/offer"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -73,7 +73,7 @@ func (e LinkEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -84,7 +84,7 @@ func (e LinkEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -95,7 +95,7 @@ func (e LinkEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -106,7 +106,7 @@ func (e LinkEdges) OfferOrErr() (*Offer, error) {
 	if e.Offer != nil {
 		return e.Offer, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: offer.Label}
+		return nil, &NotFoundError{label: entoffer.Label}
 	}
 	return nil, &NotLoadedError{edge: "offer"}
 }
@@ -116,13 +116,13 @@ func (*Link) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case link.FieldBegan, link.FieldEnded:
+		case entlink.FieldBegan, entlink.FieldEnded:
 			values[i] = new(sql.NullInt64)
-		case link.FieldDateStart, link.FieldDateEnd, link.FieldDateUpdated, link.FieldDateErased, link.FieldDateCreated:
+		case entlink.FieldDateStart, entlink.FieldDateEnd, entlink.FieldDateUpdated, entlink.FieldDateErased, entlink.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case link.FieldBillingAccountId, link.FieldOfferId:
+		case entlink.FieldBillingAccountId, entlink.FieldOfferId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case link.FieldId, link.FieldPayer, link.FieldTenantId, link.FieldWorkspaceId:
+		case entlink.FieldId, entlink.FieldPayer, entlink.FieldTenantId, entlink.FieldWorkspaceId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -139,81 +139,81 @@ func (_m *Link) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case link.FieldId:
+		case entlink.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case link.FieldPayer:
+		case entlink.FieldPayer:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field payer", values[i])
 			} else if value != nil {
 				_m.Payer = *value
 			}
-		case link.FieldDateStart:
+		case entlink.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case link.FieldDateEnd:
+		case entlink.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = new(time.Time)
 				*_m.DateEnd = value.Time
 			}
-		case link.FieldBegan:
+		case entlink.FieldBegan:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field began", values[i])
 			} else if value.Valid {
 				_m.Began = int32(value.Int64)
 			}
-		case link.FieldEnded:
+		case entlink.FieldEnded:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field ended", values[i])
 			} else if value.Valid {
 				_m.Ended = int32(value.Int64)
 			}
-		case link.FieldDateUpdated:
+		case entlink.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case link.FieldDateErased:
+		case entlink.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case link.FieldDateCreated:
+		case entlink.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case link.FieldTenantId:
+		case entlink.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case link.FieldWorkspaceId:
+		case entlink.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {
 				_m.WorkspaceId = *value
 			}
-		case link.FieldBillingAccountId:
+		case entlink.FieldBillingAccountId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value.Valid {
 				_m.BillingAccountId = value.V
 			}
-		case link.FieldOfferId:
+		case entlink.FieldOfferId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field offer_id", values[i])
 			} else if value.Valid {

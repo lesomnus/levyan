@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/checkout"
-	"github.com/lesomnus/levyan/internal/ent/subscription"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcheckout "github.com/lesomnus/levyan/internal/ent/checkout"
+	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -63,7 +63,7 @@ func (e CheckoutEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -74,7 +74,7 @@ func (e CheckoutEdges) SubscriptionOrErr() (*Subscription, error) {
 	if e.Subscription != nil {
 		return e.Subscription, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: subscription.Label}
+		return nil, &NotFoundError{label: entsubscription.Label}
 	}
 	return nil, &NotLoadedError{edge: "subscription"}
 }
@@ -84,15 +84,15 @@ func (*Checkout) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case checkout.FieldState:
+		case entcheckout.FieldState:
 			values[i] = new(sql.NullInt64)
-		case checkout.FieldMor, checkout.FieldMorTransaction:
+		case entcheckout.FieldMor, entcheckout.FieldMorTransaction:
 			values[i] = new(sql.NullString)
-		case checkout.FieldDateDone, checkout.FieldDateUpdated, checkout.FieldDateErased, checkout.FieldDateCreated:
+		case entcheckout.FieldDateDone, entcheckout.FieldDateUpdated, entcheckout.FieldDateErased, entcheckout.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case checkout.FieldSubscriptionId:
+		case entcheckout.FieldSubscriptionId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case checkout.FieldId, checkout.FieldAccount, checkout.FieldBillingAccountId:
+		case entcheckout.FieldId, entcheckout.FieldAccount, entcheckout.FieldBillingAccountId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -109,69 +109,69 @@ func (_m *Checkout) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case checkout.FieldId:
+		case entcheckout.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case checkout.FieldAccount:
+		case entcheckout.FieldAccount:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field account", values[i])
 			} else if value != nil {
 				_m.Account = *value
 			}
-		case checkout.FieldMor:
+		case entcheckout.FieldMor:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor", values[i])
 			} else if value.Valid {
 				_m.Mor = value.String
 			}
-		case checkout.FieldMorTransaction:
+		case entcheckout.FieldMorTransaction:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mor_transaction", values[i])
 			} else if value.Valid {
 				_m.MorTransaction = value.String
 			}
-		case checkout.FieldState:
+		case entcheckout.FieldState:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
 				_m.State = int32(value.Int64)
 			}
-		case checkout.FieldDateDone:
+		case entcheckout.FieldDateDone:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_done", values[i])
 			} else if value.Valid {
 				_m.DateDone = new(time.Time)
 				*_m.DateDone = value.Time
 			}
-		case checkout.FieldDateUpdated:
+		case entcheckout.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case checkout.FieldDateErased:
+		case entcheckout.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case checkout.FieldDateCreated:
+		case entcheckout.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case checkout.FieldBillingAccountId:
+		case entcheckout.FieldBillingAccountId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value != nil {
 				_m.BillingAccountId = *value
 			}
-		case checkout.FieldSubscriptionId:
+		case entcheckout.FieldSubscriptionId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field subscription_id", values[i])
 			} else if value.Valid {

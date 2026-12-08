@@ -9,11 +9,11 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/period"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -82,7 +82,7 @@ func (e StatementEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -93,7 +93,7 @@ func (e StatementEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -104,7 +104,7 @@ func (e StatementEdges) PeriodOrErr() (*Period, error) {
 	if e.Period != nil {
 		return e.Period, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: period.Label}
+		return nil, &NotFoundError{label: entperiod.Label}
 	}
 	return nil, &NotLoadedError{edge: "period"}
 }
@@ -115,7 +115,7 @@ func (e StatementEdges) BillingAccountOrErr() (*BillingAccount, error) {
 	if e.BillingAccount != nil {
 		return e.BillingAccount, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: billingaccount.Label}
+		return nil, &NotFoundError{label: entbillingaccount.Label}
 	}
 	return nil, &NotLoadedError{edge: "billing_account"}
 }
@@ -125,20 +125,20 @@ func (*Statement) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case statement.FieldFirstUnit:
+		case entstatement.FieldFirstUnit:
 			values[i] = new(sql.NullBool)
-		case statement.FieldTotal, statement.FieldRating:
+		case entstatement.FieldTotal, entstatement.FieldRating:
 			values[i] = new(sql.NullInt64)
-		case statement.FieldChannel, statement.FieldCurrency, statement.FieldExact:
+		case entstatement.FieldChannel, entstatement.FieldCurrency, entstatement.FieldExact:
 			values[i] = new(sql.NullString)
-		case statement.FieldDateStart, statement.FieldDateEnd, statement.FieldDateErased, statement.FieldDateCreated:
+		case entstatement.FieldDateStart, entstatement.FieldDateEnd, entstatement.FieldDateErased, entstatement.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case statement.FieldPayer, statement.FieldBillingAccountId:
+		case entstatement.FieldPayer, entstatement.FieldBillingAccountId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case statement.FieldId, statement.FieldTenantId, statement.FieldWorkspaceId, statement.FieldPeriodId:
+		case entstatement.FieldId, entstatement.FieldTenantId, entstatement.FieldWorkspaceId, entstatement.FieldPeriodId:
 			values[i] = new(uuid.UUID)
-		case statement.FieldLines:
-			values[i] = statement.ValueScanner.Lines.ScanValue()
+		case entstatement.FieldLines:
+			values[i] = entstatement.ValueScanner.Lines.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -154,105 +154,105 @@ func (_m *Statement) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case statement.FieldId:
+		case entstatement.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case statement.FieldDateStart:
+		case entstatement.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case statement.FieldDateEnd:
+		case entstatement.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case statement.FieldChannel:
+		case entstatement.FieldChannel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field channel", values[i])
 			} else if value.Valid {
 				_m.Channel = value.String
 			}
-		case statement.FieldCurrency:
+		case entstatement.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case statement.FieldDateErased:
+		case entstatement.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case statement.FieldDateCreated:
+		case entstatement.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case statement.FieldLines:
-			if value, err := statement.ValueScanner.Lines.FromValue(values[i]); err != nil {
+		case entstatement.FieldLines:
+			if value, err := entstatement.ValueScanner.Lines.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Lines = value
 			}
-		case statement.FieldTotal:
+		case entstatement.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
 			} else if value.Valid {
 				_m.Total = value.Int64
 			}
-		case statement.FieldExact:
+		case entstatement.FieldExact:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field exact", values[i])
 			} else if value.Valid {
 				_m.Exact = value.String
 			}
-		case statement.FieldRating:
+		case entstatement.FieldRating:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field rating", values[i])
 			} else if value.Valid {
 				_m.Rating = uint32(value.Int64)
 			}
-		case statement.FieldPayer:
+		case entstatement.FieldPayer:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field payer", values[i])
 			} else if value.Valid {
 				_m.Payer = new(uuid.UUID)
 				*_m.Payer = value.V
 			}
-		case statement.FieldFirstUnit:
+		case entstatement.FieldFirstUnit:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field first_unit", values[i])
 			} else if value.Valid {
 				_m.FirstUnit = value.Bool
 			}
-		case statement.FieldTenantId:
+		case entstatement.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case statement.FieldWorkspaceId:
+		case entstatement.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {
 				_m.WorkspaceId = *value
 			}
-		case statement.FieldPeriodId:
+		case entstatement.FieldPeriodId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field period_id", values[i])
 			} else if value != nil {
 				_m.PeriodId = *value
 			}
-		case statement.FieldBillingAccountId:
+		case entstatement.FieldBillingAccountId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field billing_account_id", values[i])
 			} else if value.Valid {

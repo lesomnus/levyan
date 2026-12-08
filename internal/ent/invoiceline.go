@@ -8,11 +8,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/invoiceline"
-	"github.com/lesomnus/levyan/internal/ent/statement"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entinvoiceline "github.com/lesomnus/levyan/internal/ent/invoiceline"
+	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -69,7 +69,7 @@ func (e InvoiceLineEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -80,7 +80,7 @@ func (e InvoiceLineEdges) WorkspaceOrErr() (*Workspace, error) {
 	if e.Workspace != nil {
 		return e.Workspace, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: workspace.Label}
+		return nil, &NotFoundError{label: entworkspace.Label}
 	}
 	return nil, &NotLoadedError{edge: "workspace"}
 }
@@ -91,7 +91,7 @@ func (e InvoiceLineEdges) InvoiceOrErr() (*Invoice, error) {
 	if e.Invoice != nil {
 		return e.Invoice, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: invoice.Label}
+		return nil, &NotFoundError{label: entinvoice.Label}
 	}
 	return nil, &NotLoadedError{edge: "invoice"}
 }
@@ -102,7 +102,7 @@ func (e InvoiceLineEdges) StatementOrErr() (*Statement, error) {
 	if e.Statement != nil {
 		return e.Statement, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: statement.Label}
+		return nil, &NotFoundError{label: entstatement.Label}
 	}
 	return nil, &NotLoadedError{edge: "statement"}
 }
@@ -112,13 +112,13 @@ func (*InvoiceLine) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case invoiceline.FieldTotal:
+		case entinvoiceline.FieldTotal:
 			values[i] = new(sql.NullInt64)
-		case invoiceline.FieldLabel:
+		case entinvoiceline.FieldLabel:
 			values[i] = new(sql.NullString)
-		case invoiceline.FieldDateStart, invoiceline.FieldDateEnd, invoiceline.FieldDateErased, invoiceline.FieldDateCreated:
+		case entinvoiceline.FieldDateStart, entinvoiceline.FieldDateEnd, entinvoiceline.FieldDateErased, entinvoiceline.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case invoiceline.FieldId, invoiceline.FieldTenantId, invoiceline.FieldWorkspaceId, invoiceline.FieldInvoiceId, invoiceline.FieldStatementId:
+		case entinvoiceline.FieldId, entinvoiceline.FieldTenantId, entinvoiceline.FieldWorkspaceId, entinvoiceline.FieldInvoiceId, entinvoiceline.FieldStatementId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -135,68 +135,68 @@ func (_m *InvoiceLine) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case invoiceline.FieldId:
+		case entinvoiceline.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case invoiceline.FieldLabel:
+		case entinvoiceline.FieldLabel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field label", values[i])
 			} else if value.Valid {
 				_m.Label = value.String
 			}
-		case invoiceline.FieldDateStart:
+		case entinvoiceline.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case invoiceline.FieldDateEnd:
+		case entinvoiceline.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case invoiceline.FieldDateErased:
+		case entinvoiceline.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case invoiceline.FieldDateCreated:
+		case entinvoiceline.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case invoiceline.FieldTotal:
+		case entinvoiceline.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
 			} else if value.Valid {
 				_m.Total = value.Int64
 			}
-		case invoiceline.FieldTenantId:
+		case entinvoiceline.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case invoiceline.FieldWorkspaceId:
+		case entinvoiceline.FieldWorkspaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value != nil {
 				_m.WorkspaceId = *value
 			}
-		case invoiceline.FieldInvoiceId:
+		case entinvoiceline.FieldInvoiceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field invoice_id", values[i])
 			} else if value != nil {
 				_m.InvoiceId = *value
 			}
-		case invoiceline.FieldStatementId:
+		case entinvoiceline.FieldStatementId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field statement_id", values[i])
 			} else if value != nil {

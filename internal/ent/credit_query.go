@@ -8,14 +8,14 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/levyan/internal/ent/billingaccount"
-	"github.com/lesomnus/levyan/internal/ent/credit"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/operator"
+	entbillingaccount "github.com/lesomnus/levyan/internal/ent/billingaccount"
+	entcredit "github.com/lesomnus/levyan/internal/ent/credit"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entoperator "github.com/lesomnus/levyan/internal/ent/operator"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
-	"github.com/lesomnus/levyan/internal/ent/workspace"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -26,7 +26,7 @@ import (
 type CreditQuery struct {
 	config
 	ctx                *QueryContext
-	order              []credit.OrderOption
+	order              []entcredit.OrderOption
 	inters             []Interceptor
 	predicates         []predicate.Credit
 	withTenant         *TenantQuery
@@ -67,7 +67,7 @@ func (_q *CreditQuery) Unique(unique bool) *CreditQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *CreditQuery) Order(o ...credit.OrderOption) *CreditQuery {
+func (_q *CreditQuery) Order(o ...entcredit.OrderOption) *CreditQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -84,9 +84,9 @@ func (_q *CreditQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(credit.Table, credit.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, credit.TenantTable, credit.TenantColumn),
+			sqlgraph.From(entcredit.Table, entcredit.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcredit.TenantTable, entcredit.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -106,9 +106,9 @@ func (_q *CreditQuery) QueryBillingAccount() *BillingAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(credit.Table, credit.FieldId, selector),
-			sqlgraph.To(billingaccount.Table, billingaccount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, credit.BillingAccountTable, credit.BillingAccountColumn),
+			sqlgraph.From(entcredit.Table, entcredit.FieldId, selector),
+			sqlgraph.To(entbillingaccount.Table, entbillingaccount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcredit.BillingAccountTable, entcredit.BillingAccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -128,9 +128,9 @@ func (_q *CreditQuery) QueryInvoice() *InvoiceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(credit.Table, credit.FieldId, selector),
-			sqlgraph.To(invoice.Table, invoice.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, credit.InvoiceTable, credit.InvoiceColumn),
+			sqlgraph.From(entcredit.Table, entcredit.FieldId, selector),
+			sqlgraph.To(entinvoice.Table, entinvoice.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcredit.InvoiceTable, entcredit.InvoiceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -150,9 +150,9 @@ func (_q *CreditQuery) QueryCreditNote() *CreditNoteQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(credit.Table, credit.FieldId, selector),
-			sqlgraph.To(creditnote.Table, creditnote.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, credit.CreditNoteTable, credit.CreditNoteColumn),
+			sqlgraph.From(entcredit.Table, entcredit.FieldId, selector),
+			sqlgraph.To(entcreditnote.Table, entcreditnote.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcredit.CreditNoteTable, entcredit.CreditNoteColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -172,9 +172,9 @@ func (_q *CreditQuery) QueryWorkspace() *WorkspaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(credit.Table, credit.FieldId, selector),
-			sqlgraph.To(workspace.Table, workspace.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, credit.WorkspaceTable, credit.WorkspaceColumn),
+			sqlgraph.From(entcredit.Table, entcredit.FieldId, selector),
+			sqlgraph.To(entworkspace.Table, entworkspace.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcredit.WorkspaceTable, entcredit.WorkspaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -194,9 +194,9 @@ func (_q *CreditQuery) QueryOperator() *OperatorQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(credit.Table, credit.FieldId, selector),
-			sqlgraph.To(operator.Table, operator.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, credit.OperatorTable, credit.OperatorColumn),
+			sqlgraph.From(entcredit.Table, entcredit.FieldId, selector),
+			sqlgraph.To(entoperator.Table, entoperator.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcredit.OperatorTable, entcredit.OperatorColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -212,7 +212,7 @@ func (_q *CreditQuery) First(ctx context.Context) (*Credit, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{credit.Label}
+		return nil, &NotFoundError{entcredit.Label}
 	}
 	return nodes[0], nil
 }
@@ -234,7 +234,7 @@ func (_q *CreditQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{credit.Label}
+		err = &NotFoundError{entcredit.Label}
 		return
 	}
 	return ids[0], nil
@@ -261,9 +261,9 @@ func (_q *CreditQuery) Only(ctx context.Context) (*Credit, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{credit.Label}
+		return nil, &NotFoundError{entcredit.Label}
 	default:
-		return nil, &NotSingularError{credit.Label}
+		return nil, &NotSingularError{entcredit.Label}
 	}
 }
 
@@ -288,9 +288,9 @@ func (_q *CreditQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{credit.Label}
+		err = &NotFoundError{entcredit.Label}
 	default:
-		err = &NotSingularError{credit.Label}
+		err = &NotSingularError{entcredit.Label}
 	}
 	return
 }
@@ -329,7 +329,7 @@ func (_q *CreditQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(credit.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entcredit.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -393,7 +393,7 @@ func (_q *CreditQuery) Clone() *CreditQuery {
 	return &CreditQuery{
 		config:             _q.config,
 		ctx:                _q.ctx.Clone(),
-		order:              append([]credit.OrderOption{}, _q.order...),
+		order:              append([]entcredit.OrderOption{}, _q.order...),
 		inters:             append([]Interceptor{}, _q.inters...),
 		predicates:         append([]predicate.Credit{}, _q.predicates...),
 		withTenant:         _q.withTenant.Clone(),
@@ -486,14 +486,14 @@ func (_q *CreditQuery) WithOperator(opts ...func(*OperatorQuery)) *CreditQuery {
 //	}
 //
 //	client.Credit.Query().
-//		GroupBy(credit.FieldAmount).
+//		GroupBy(entcredit.FieldAmount).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *CreditQuery) GroupBy(field string, fields ...string) *CreditGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &CreditGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = credit.Label
+	grbuild.label = entcredit.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -508,12 +508,12 @@ func (_q *CreditQuery) GroupBy(field string, fields ...string) *CreditGroupBy {
 //	}
 //
 //	client.Credit.Query().
-//		Select(credit.FieldAmount).
+//		Select(entcredit.FieldAmount).
 //		Scan(ctx, &v)
 func (_q *CreditQuery) Select(fields ...string) *CreditSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &CreditSelect{CreditQuery: _q}
-	sbuild.label = credit.Label
+	sbuild.label = entcredit.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -535,7 +535,7 @@ func (_q *CreditQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !credit.ValidColumn(f) {
+		if !entcredit.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -635,7 +635,7 @@ func (_q *CreditQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -664,7 +664,7 @@ func (_q *CreditQuery) loadBillingAccount(ctx context.Context, query *BillingAcc
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(billingaccount.IdIn(ids...))
+	query.Where(entbillingaccount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -693,7 +693,7 @@ func (_q *CreditQuery) loadInvoice(ctx context.Context, query *InvoiceQuery, nod
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(invoice.IdIn(ids...))
+	query.Where(entinvoice.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -722,7 +722,7 @@ func (_q *CreditQuery) loadCreditNote(ctx context.Context, query *CreditNoteQuer
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(creditnote.IdIn(ids...))
+	query.Where(entcreditnote.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -751,7 +751,7 @@ func (_q *CreditQuery) loadWorkspace(ctx context.Context, query *WorkspaceQuery,
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(workspace.IdIn(ids...))
+	query.Where(entworkspace.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -780,7 +780,7 @@ func (_q *CreditQuery) loadOperator(ctx context.Context, query *OperatorQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(operator.IdIn(ids...))
+	query.Where(entoperator.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -810,7 +810,7 @@ func (_q *CreditQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *CreditQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(credit.Table, credit.Columns, sqlgraph.NewFieldSpec(credit.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entcredit.Table, entcredit.Columns, sqlgraph.NewFieldSpec(entcredit.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -819,29 +819,29 @@ func (_q *CreditQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, credit.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcredit.FieldId)
 		for i := range fields {
-			if fields[i] != credit.FieldId {
+			if fields[i] != entcredit.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(credit.FieldTenantId)
+			_spec.Node.AddColumnOnce(entcredit.FieldTenantId)
 		}
 		if _q.withBillingAccount != nil {
-			_spec.Node.AddColumnOnce(credit.FieldBillingAccountId)
+			_spec.Node.AddColumnOnce(entcredit.FieldBillingAccountId)
 		}
 		if _q.withInvoice != nil {
-			_spec.Node.AddColumnOnce(credit.FieldInvoiceId)
+			_spec.Node.AddColumnOnce(entcredit.FieldInvoiceId)
 		}
 		if _q.withCreditNote != nil {
-			_spec.Node.AddColumnOnce(credit.FieldCreditNoteId)
+			_spec.Node.AddColumnOnce(entcredit.FieldCreditNoteId)
 		}
 		if _q.withWorkspace != nil {
-			_spec.Node.AddColumnOnce(credit.FieldWorkspaceId)
+			_spec.Node.AddColumnOnce(entcredit.FieldWorkspaceId)
 		}
 		if _q.withOperator != nil {
-			_spec.Node.AddColumnOnce(credit.FieldOperatorId)
+			_spec.Node.AddColumnOnce(entcredit.FieldOperatorId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -869,10 +869,10 @@ func (_q *CreditQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *CreditQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(credit.Table)
+	t1 := builder.Table(entcredit.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = credit.Columns
+		columns = entcredit.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

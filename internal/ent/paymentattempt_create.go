@@ -10,10 +10,10 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/levyan"
-	"github.com/lesomnus/levyan/internal/ent/creditnote"
-	"github.com/lesomnus/levyan/internal/ent/invoice"
-	"github.com/lesomnus/levyan/internal/ent/paymentattempt"
-	"github.com/lesomnus/levyan/internal/ent/tenant"
+	entcreditnote "github.com/lesomnus/levyan/internal/ent/creditnote"
+	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
+	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
+	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -300,11 +300,11 @@ func (_c *PaymentAttemptCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *PaymentAttemptCreate) defaults() {
 	if _, ok := _c.mutation.ExtraOf(); !ok {
-		v := paymentattempt.DefaultExtraOf
+		v := entpaymentattempt.DefaultExtraOf
 		_c.mutation.SetExtraOf(v)
 	}
 	if _, ok := _c.mutation.Refunds(); !ok {
-		v := paymentattempt.DefaultRefunds
+		v := entpaymentattempt.DefaultRefunds
 		_c.mutation.SetRefunds(v)
 	}
 }
@@ -398,11 +398,11 @@ func (_c *PaymentAttemptCreate) sqlSave(ctx context.Context) (*PaymentAttempt, e
 func (_c *PaymentAttemptCreate) createSpec() (*PaymentAttempt, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &PaymentAttempt{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(paymentattempt.Table, sqlgraph.NewFieldSpec(paymentattempt.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entpaymentattempt.Table, sqlgraph.NewFieldSpec(entpaymentattempt.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &PaymentAttempt{config: _c.config}
-		_spec.Returning = paymentattempt.Columns
+		_spec.Returning = entpaymentattempt.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -417,105 +417,105 @@ func (_c *PaymentAttemptCreate) createSpec() (*PaymentAttempt, *sqlgraph.CreateS
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(paymentattempt.FieldKind, field.TypeInt32, value)
+		_spec.SetField(entpaymentattempt.FieldKind, field.TypeInt32, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.AttemptKey(); ok {
-		_spec.SetField(paymentattempt.FieldAttemptKey, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldAttemptKey, field.TypeString, value)
 		_node.AttemptKey = value
 	}
 	if value, ok := _c.mutation.Channel(); ok {
-		_spec.SetField(paymentattempt.FieldChannel, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannel, field.TypeString, value)
 		_node.Channel = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(paymentattempt.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Amount(); ok {
-		_spec.SetField(paymentattempt.FieldAmount, field.TypeInt64, value)
+		_spec.SetField(entpaymentattempt.FieldAmount, field.TypeInt64, value)
 		_node.Amount = value
 	}
 	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(paymentattempt.FieldState, field.TypeInt32, value)
+		_spec.SetField(entpaymentattempt.FieldState, field.TypeInt32, value)
 		_node.State = value
 	}
 	if value, ok := _c.mutation.Sends(); ok {
-		_spec.SetField(paymentattempt.FieldSends, field.TypeUint32, value)
+		_spec.SetField(entpaymentattempt.FieldSends, field.TypeUint32, value)
 		_node.Sends = value
 	}
 	if value, ok := _c.mutation.DateSent(); ok {
-		_spec.SetField(paymentattempt.FieldDateSent, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateSent, field.TypeTime, value)
 		_node.DateSent = &value
 	}
 	if value, ok := _c.mutation.Failure(); ok {
-		vv, err := paymentattempt.ValueScanner.Failure.Value(value)
+		vv, err := entpaymentattempt.ValueScanner.Failure.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(paymentattempt.FieldFailure, field.TypeJson, vv)
+		_spec.SetField(entpaymentattempt.FieldFailure, field.TypeJson, vv)
 		_node.Failure = value
 	}
 	if value, ok := _c.mutation.ChannelRef(); ok {
-		_spec.SetField(paymentattempt.FieldChannelRef, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannelRef, field.TypeString, value)
 		_node.ChannelRef = value
 	}
 	if value, ok := _c.mutation.ChannelNumber(); ok {
-		_spec.SetField(paymentattempt.FieldChannelNumber, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldChannelNumber, field.TypeString, value)
 		_node.ChannelNumber = value
 	}
 	if value, ok := _c.mutation.DateResolved(); ok {
-		_spec.SetField(paymentattempt.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateResolved, field.TypeTime, value)
 		_node.DateResolved = &value
 	}
 	if value, ok := _c.mutation.DatePaid(); ok {
-		_spec.SetField(paymentattempt.FieldDatePaid, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDatePaid, field.TypeTime, value)
 		_node.DatePaid = &value
 	}
 	if value, ok := _c.mutation.Recorded(); ok {
-		_spec.SetField(paymentattempt.FieldRecorded, field.TypeBool, value)
+		_spec.SetField(entpaymentattempt.FieldRecorded, field.TypeBool, value)
 		_node.Recorded = value
 	}
 	if value, ok := _c.mutation.Reference(); ok {
-		_spec.SetField(paymentattempt.FieldReference, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldReference, field.TypeString, value)
 		_node.Reference = value
 	}
 	if value, ok := _c.mutation.DateTwice(); ok {
-		_spec.SetField(paymentattempt.FieldDateTwice, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateTwice, field.TypeTime, value)
 		_node.DateTwice = &value
 	}
 	if value, ok := _c.mutation.ExtraOf(); ok {
-		_spec.SetField(paymentattempt.FieldExtraOf, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldExtraOf, field.TypeString, value)
 		_node.ExtraOf = value
 	}
 	if value, ok := _c.mutation.Refunds(); ok {
-		_spec.SetField(paymentattempt.FieldRefunds, field.TypeString, value)
+		_spec.SetField(entpaymentattempt.FieldRefunds, field.TypeString, value)
 		_node.Refunds = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(paymentattempt.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(paymentattempt.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(paymentattempt.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entpaymentattempt.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   paymentattempt.TenantTable,
-			Columns: []string{paymentattempt.TenantColumn},
+			Table:   entpaymentattempt.TenantTable,
+			Columns: []string{entpaymentattempt.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -528,11 +528,11 @@ func (_c *PaymentAttemptCreate) createSpec() (*PaymentAttempt, *sqlgraph.CreateS
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   paymentattempt.InvoiceTable,
-			Columns: []string{paymentattempt.InvoiceColumn},
+			Table:   entpaymentattempt.InvoiceTable,
+			Columns: []string{entpaymentattempt.InvoiceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(invoice.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entinvoice.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -545,11 +545,11 @@ func (_c *PaymentAttemptCreate) createSpec() (*PaymentAttempt, *sqlgraph.CreateS
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   paymentattempt.CreditNoteTable,
-			Columns: []string{paymentattempt.CreditNoteColumn},
+			Table:   entpaymentattempt.CreditNoteTable,
+			Columns: []string{entpaymentattempt.CreditNoteColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(creditnote.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcreditnote.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

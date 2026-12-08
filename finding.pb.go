@@ -736,9 +736,9 @@ type Finding_builder struct {
 	// What drifted, and what of: the row it is about, as its kind names it
 	// (`PaymentAttempt/<id>`, `paddle.transaction/txn_…`,
 	// `loft/loft.assets.active`). The two keep it once. The kind is a
-	// `FindingKind` by its name (`FINDING_KIND_TWICE`) and not the enum, as a
-	// product's channel is: protobuf-orm's lookup by a unique index does not
-	// take an enum's value.
+	// `FindingKind` by its name (`FINDING_KIND_TWICE`) and not the enum. An
+	// enum may be a part of a unique index, and moving to it is a change of
+	// the schema of its own.
 	Kind     string
 	Subject  string
 	Severity FindingSeverity

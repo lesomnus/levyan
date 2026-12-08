@@ -255,8 +255,7 @@ type Tenant_builder struct {
 	// for yet, whose periods are not closed.
 	//
 	// A name and not the enum, because the enum is the price's, in a file
-	// that imports this one, and the service contracts protobuf-orm generates
-	// do not import an enum declared in another file than their entity's.
+	// that imports this one, which this one cannot import back.
 	Channel string
 	// What its statements are priced in on that channel, ISO 4217: KRW.
 	Currency string

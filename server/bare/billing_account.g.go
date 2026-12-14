@@ -108,7 +108,11 @@ func (s BillingAccountServiceServer) image(v *levyan.BillingAccount) *levyan.Bil
 func (s BillingAccountServiceServer) stamp(ctx context.Context, p predicate.BillingAccount) (time.Time, error) {
 	q := s.Db.BillingAccount.Query().Where(p).Select(entBillingAccount.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

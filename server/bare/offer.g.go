@@ -138,7 +138,11 @@ func (s OfferServiceServer) image(v *levyan.Offer) *levyan.Offer {
 func (s OfferServiceServer) stamp(ctx context.Context, p predicate.Offer) (time.Time, error) {
 	q := s.Db.Offer.Query().Where(p).Select(entOffer.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

@@ -124,7 +124,11 @@ func (s SubscriptionServiceServer) image(v *levyan.Subscription) *levyan.Subscri
 func (s SubscriptionServiceServer) stamp(ctx context.Context, p predicate.Subscription) (time.Time, error) {
 	q := s.Db.Subscription.Query().Where(p).Select(entSubscription.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

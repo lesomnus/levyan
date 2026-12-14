@@ -108,7 +108,11 @@ func (s DepartureServiceServer) image(v *levyan.Departure) *levyan.Departure {
 func (s DepartureServiceServer) stamp(ctx context.Context, p predicate.Departure) (time.Time, error) {
 	q := s.Db.Departure.Query().Where(p).Select(entDeparture.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

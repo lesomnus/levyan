@@ -138,7 +138,11 @@ func (s GrantServiceServer) image(v *levyan.Grant) *levyan.Grant {
 func (s GrantServiceServer) stamp(ctx context.Context, p predicate.Grant) (time.Time, error) {
 	q := s.Db.Grant.Query().Where(p).Select(entGrant.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

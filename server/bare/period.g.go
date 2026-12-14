@@ -124,7 +124,11 @@ func (s PeriodServiceServer) image(v *levyan.Period) *levyan.Period {
 func (s PeriodServiceServer) stamp(ctx context.Context, p predicate.Period) (time.Time, error) {
 	q := s.Db.Period.Query().Where(p).Select(entPeriod.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

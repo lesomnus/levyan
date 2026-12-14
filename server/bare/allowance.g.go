@@ -181,7 +181,11 @@ func (s AllowanceServiceServer) image(v *levyan.Allowance) *levyan.Allowance {
 func (s AllowanceServiceServer) stamp(ctx context.Context, p predicate.Allowance) (time.Time, error) {
 	q := s.Db.Allowance.Query().Where(p).Select(entAllowance.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

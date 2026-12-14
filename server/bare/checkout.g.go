@@ -139,7 +139,11 @@ func (s CheckoutServiceServer) image(v *levyan.Checkout) *levyan.Checkout {
 func (s CheckoutServiceServer) stamp(ctx context.Context, p predicate.Checkout) (time.Time, error) {
 	q := s.Db.Checkout.Query().Where(p).Select(entCheckout.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

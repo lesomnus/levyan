@@ -139,7 +139,11 @@ func (s FindingServiceServer) image(v *levyan.Finding) *levyan.Finding {
 func (s FindingServiceServer) stamp(ctx context.Context, p predicate.Finding) (time.Time, error) {
 	q := s.Db.Finding.Query().Where(p).Select(entFinding.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

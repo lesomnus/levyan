@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -147,6 +148,22 @@ func (s CreditNoteServiceServer) image(v *levyan.CreditNote) *levyan.CreditNote 
 		}
 	}
 	return out
+}
+func (s CreditNoteServiceServer) stamp(ctx context.Context, p predicate.CreditNote) (time.Time, error) {
+	q := s.Db.CreditNote.Query().Where(p).Select(entCreditNote.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -311,11 +328,7 @@ func (s creditNoteAddRuled) Add(ctx context.Context, req *levyan.CreditNoteAddRe
 }
 
 func (s CreditNoteServiceServer) Get(ctx context.Context, req *levyan.CreditNoteGetRequest) (*levyan.CreditNote, error) {
-	p, err := CreditNotePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CreditNotePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -518,6 +531,25 @@ var creditNoteOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_credit_note_p
 var creditNotePatchColumns = entpatch.Columns{
 	1: entCreditNote.FieldId, 2: entCreditNote.TenantColumn, 8: entCreditNote.InvoiceColumn, 9: entCreditNote.BillingAccountColumn, 10: entCreditNote.FieldReason, 11: entCreditNote.FieldAmount, 12: entCreditNote.FieldTax, 16: entCreditNote.FieldTotal, 17: entCreditNote.FieldReduced, 18: entCreditNote.FieldRefunded, 19: entCreditNote.FieldCredited, 20: entCreditNote.FieldChannel, 21: entCreditNote.FieldCurrency, 22: entCreditNote.FieldNumber, 23: entCreditNote.FieldDateIssued, 24: entCreditNote.FieldDocument, 25: entCreditNote.FieldWords, 13: entCreditNote.FieldDateUpdated, 14: entCreditNote.FieldDateErased, 15: entCreditNote.FieldDateCreated}
 
+func (s CreditNoteServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.CreditNoteRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return CreditNoteGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := CreditNotePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.CreditNote.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "CreditNote not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNoteRef, doc *patchpb.Patch, by string) (*levyan.CreditNote, error) {
 	plan := &ormpatch.Plan{Entity: creditNoteOrmEntity}
 	if doc != nil {
@@ -556,7 +588,7 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 	st := s
 	st.Db = tx.Db
 
-	k, err := CreditNoteGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -603,7 +635,11 @@ func (s CreditNoteServiceServer) apply(ctx context.Context, ref *levyan.CreditNo
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -690,4 +726,16 @@ func pickCreditNote(req *levyan.CreditNoteRef) (predicate.CreditNote, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CreditNotePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a CreditNote is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CreditNotePickWithin(ctx context.Context, scope Scope, req *levyan.CreditNoteRef) (predicate.CreditNote, error) {
+	p, err := CreditNotePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CreditNoteNarrow(ctx, scope, p)
 }

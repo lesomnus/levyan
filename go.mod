@@ -30,9 +30,9 @@ require (
 	github.com/lesomnus/levyan/api v0.0.0-00010101000000-000000000000
 	github.com/lesomnus/mkot/otlp v0.0.0-20261130071542-6644580dec1f
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155
-	github.com/lesomnus/payday v0.0.0-20261208155814-876dcbd0034d
+	github.com/lesomnus/payday v0.0.0-20261213210609-7eeb8aaf478f
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da
-	github.com/lesomnus/roster v0.1.2-0.20261208165614-b365270ab4f4
+	github.com/lesomnus/roster v0.1.2-0.20261214015446-e03ea301a33a
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
 	github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598
 	github.com/protobuf-orm/ent v0.0.0-20261203085750-c79547f25d0a
@@ -56,9 +56,9 @@ require (
 	ariga.io/atlas v1.3.0 // indirect
 	cel.dev/cel-go v0.33.4 // indirect
 	cel.dev/expr v0.26.0 // indirect
-	connectrpc.com/connect v1.20.0 // indirect
+	connectrpc.com/connect/v2 v2.0.0 // indirect
 	connectrpc.com/cors v0.1.0 // indirect
-	connectrpc.com/vanguard v0.4.0 // indirect
+	connectrpc.com/vanguard v0.6.0 // indirect
 	filippo.io/age v1.3.2 // indirect
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/agext/levenshtein v1.2.3 // indirect
@@ -84,7 +84,7 @@ require (
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgx/v5 v5.10.0 // indirect
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
-	github.com/lesomnus/flob v0.0.0-20261010120939-21f89e60609e // indirect
+	github.com/lesomnus/flob v0.0.0-20261212203925-69abd1e40043 // indirect
 	github.com/lesomnus/mkot v0.0.0-20261123040533-bc00e93169b7 // indirect
 	github.com/lesomnus/mkot/mkotx v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/mkot/pretty v0.0.0-20261013182918-46d8b05a79b3 // indirect
@@ -101,7 +101,7 @@ require (
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/petermattis/goid v0.0.0-20260716134002-a9b348f0a2b9 // indirect
 	github.com/protobuf-orm/protobuf-merge v0.0.0-20261125032619-9acf880182c7 // indirect
-	github.com/protobuf-orm/protoc-gen-orm-ent v0.0.0-20261203111959-99cb018e6524 // indirect
+	github.com/protobuf-orm/protoc-gen-orm-ent v0.0.0-20261213143016-d9c87bb622ec // indirect
 	github.com/protobuf-orm/protoc-gen-orm-go v0.0.0-20261202191629-165acd237828 // indirect
 	github.com/protobuf-orm/protoc-gen-orm-service v0.0.0-20261203111537-fbd22dfecfd7 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect

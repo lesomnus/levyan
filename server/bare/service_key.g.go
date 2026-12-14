@@ -255,11 +255,7 @@ func (s serviceKeyAddRuled) Add(ctx context.Context, req *levyan.ServiceKeyAddRe
 }
 
 func (s ServiceKeyServiceServer) Get(ctx context.Context, req *levyan.ServiceKeyGetRequest) (*levyan.ServiceKey, error) {
-	p, err := ServiceKeyPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ServiceKeyPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -402,6 +398,25 @@ var serviceKeyOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_service_key_p
 var serviceKeyPatchColumns = entpatch.Columns{
 	1: entServiceKey.FieldId, 2: entServiceKey.TenantColumn, 4: entServiceKey.FieldAlias, 6: entServiceKey.FieldDesc, 8: entServiceKey.FieldSecret, 9: entServiceKey.FieldDateExpired, 14: entServiceKey.FieldDateErased, 15: entServiceKey.FieldDateCreated}
 
+func (s ServiceKeyServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.ServiceKeyRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return ServiceKeyGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := ServiceKeyPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.ServiceKey.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "ServiceKey not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceKeyRef, doc *patchpb.Patch, by string) (*levyan.ServiceKey, error) {
 	plan := &ormpatch.Plan{Entity: serviceKeyOrmEntity}
 	if doc != nil {
@@ -440,7 +455,7 @@ func (s ServiceKeyServiceServer) apply(ctx context.Context, ref *levyan.ServiceK
 	st := s
 	st.Db = tx.Db
 
-	k, err := ServiceKeyGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -539,11 +554,7 @@ func (s ServiceKeyServiceServer) Erase(ctx context.Context, req *levyan.ServiceK
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := ServiceKeyPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ServiceKeyPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -651,4 +662,28 @@ func pickServiceKey(req *levyan.ServiceKeyRef) (predicate.ServiceKey, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// ServiceKeyPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a ServiceKey is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func ServiceKeyPickWithin(ctx context.Context, scope Scope, req *levyan.ServiceKeyRef) (predicate.ServiceKey, error) {
+	p, err := ServiceKeyPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.ServiceKeyRef_Slug_case:
+		k := req.GetSlug()
+		ps := []predicate.ServiceKey{}
+		ps = append(ps, entServiceKey.AliasEQ(k.GetAlias()))
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entServiceKey.HasTenantWith(p))
+		}
+		p = entServiceKey.And(ps...)
+	}
+	return ServiceKeyNarrow(ctx, scope, p)
 }

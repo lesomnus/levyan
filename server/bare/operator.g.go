@@ -226,11 +226,7 @@ func (s operatorAddRuled) Add(ctx context.Context, req *levyan.OperatorAddReques
 }
 
 func (s OperatorServiceServer) Get(ctx context.Context, req *levyan.OperatorGetRequest) (*levyan.Operator, error) {
-	p, err := OperatorPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := OperatorPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -349,6 +345,25 @@ var operatorOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_operator_proto,
 var operatorPatchColumns = entpatch.Columns{
 	1: entOperator.FieldId, 4: entOperator.FieldAlias, 14: entOperator.FieldDateErased, 15: entOperator.FieldDateCreated}
 
+func (s OperatorServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.OperatorRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return OperatorGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := OperatorPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Operator.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Operator not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRef, doc *patchpb.Patch, by string) (*levyan.Operator, error) {
 	plan := &ormpatch.Plan{Entity: operatorOrmEntity}
 	if doc != nil {
@@ -387,7 +402,7 @@ func (s OperatorServiceServer) apply(ctx context.Context, ref *levyan.OperatorRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := OperatorGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -486,11 +501,7 @@ func (s OperatorServiceServer) Erase(ctx context.Context, req *levyan.OperatorRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := OperatorPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := OperatorPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -591,4 +602,16 @@ func pickOperator(req *levyan.OperatorRef) (predicate.Operator, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// OperatorPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Operator is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func OperatorPickWithin(ctx context.Context, scope Scope, req *levyan.OperatorRef) (predicate.Operator, error) {
+	p, err := OperatorPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return OperatorNarrow(ctx, scope, p)
 }

@@ -785,7 +785,7 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 // ([subscriptions.WebhookPath]) when they are received, which reach no server
 // stack -- the endpoint keeps each in the inbox and answers.
 func (s *Server) Http(ctx context.Context, c Config, g *grpc.Server) (http.Handler, error) {
-	h, err := web.New(c.Server.Http, g)
+	h, err := web.New(c.Server, g)
 	if err != nil {
 		return nil, err
 	}

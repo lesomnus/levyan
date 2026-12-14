@@ -276,11 +276,7 @@ func (s workspaceEventAddRuled) Add(ctx context.Context, req *levyan.WorkspaceEv
 }
 
 func (s WorkspaceEventServiceServer) Get(ctx context.Context, req *levyan.WorkspaceEventGetRequest) (*levyan.WorkspaceEvent, error) {
-	p, err := WorkspaceEventPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := WorkspaceEventPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -429,4 +425,33 @@ func pickWorkspaceEvent(req *levyan.WorkspaceEventRef) (predicate.WorkspaceEvent
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// WorkspaceEventPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a WorkspaceEvent is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func WorkspaceEventPickWithin(ctx context.Context, scope Scope, req *levyan.WorkspaceEventRef) (predicate.WorkspaceEvent, error) {
+	p, err := WorkspaceEventPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.WorkspaceEventRef_Happened_case:
+		k := req.GetHappened()
+		ps := []predicate.WorkspaceEvent{}
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entWorkspaceEvent.HasTenantWith(p))
+		}
+		if p, err := WorkspacePickWithin(ctx, scope, k.GetWorkspace()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entWorkspaceEvent.HasWorkspaceWith(p))
+		}
+		ps = append(ps, entWorkspaceEvent.DateOccurredEQ(k.GetDateOccurred().AsTime()))
+		p = entWorkspaceEvent.And(ps...)
+	}
+	return WorkspaceEventNarrow(ctx, scope, p)
 }

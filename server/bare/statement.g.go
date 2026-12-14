@@ -343,11 +343,7 @@ func (s statementAddRuled) Add(ctx context.Context, req *levyan.StatementAddRequ
 }
 
 func (s StatementServiceServer) Get(ctx context.Context, req *levyan.StatementGetRequest) (*levyan.Statement, error) {
-	p, err := StatementPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StatementPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -553,6 +549,25 @@ var statementOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_statement_prot
 var statementPatchColumns = entpatch.Columns{
 	1: entStatement.FieldId, 2: entStatement.TenantColumn, 3: entStatement.WorkspaceColumn, 8: entStatement.PeriodColumn, 9: entStatement.FieldDateStart, 10: entStatement.FieldDateEnd, 11: entStatement.FieldChannel, 12: entStatement.FieldCurrency, 14: entStatement.FieldDateErased, 15: entStatement.FieldDateCreated, 16: entStatement.FieldLines, 17: entStatement.FieldTotal, 18: entStatement.FieldExact, 19: entStatement.FieldRating, 20: entStatement.FieldPayer, 21: entStatement.BillingAccountColumn, 22: entStatement.FieldFirstUnit}
 
+func (s StatementServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.StatementRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return StatementGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := StatementPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Statement.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Statement not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.StatementRef, doc *patchpb.Patch, by string) (*levyan.Statement, error) {
 	plan := &ormpatch.Plan{Entity: statementOrmEntity}
 	if doc != nil {
@@ -591,7 +606,7 @@ func (s StatementServiceServer) apply(ctx context.Context, ref *levyan.Statement
 	st := s
 	st.Db = tx.Db
 
-	k, err := StatementGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -736,4 +751,37 @@ func pickStatement(req *levyan.StatementRef) (predicate.Statement, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// StatementPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Statement is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func StatementPickWithin(ctx context.Context, scope Scope, req *levyan.StatementRef) (predicate.Statement, error) {
+	p, err := StatementPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.StatementRef_Closed_case:
+		k := req.GetClosed()
+		ps := []predicate.Statement{}
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entStatement.HasTenantWith(p))
+		}
+		if p, err := WorkspacePickWithin(ctx, scope, k.GetWorkspace()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entStatement.HasWorkspaceWith(p))
+		}
+		if p, err := PeriodPickWithin(ctx, scope, k.GetPeriod()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entStatement.HasPeriodWith(p))
+		}
+		p = entStatement.And(ps...)
+	}
+	return StatementNarrow(ctx, scope, p)
 }

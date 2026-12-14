@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -176,6 +177,22 @@ func (s AllowanceServiceServer) image(v *levyan.Allowance) *levyan.Allowance {
 		}
 	}
 	return out
+}
+func (s AllowanceServiceServer) stamp(ctx context.Context, p predicate.Allowance) (time.Time, error) {
+	q := s.Db.Allowance.Query().Where(p).Select(entAllowance.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -354,11 +371,7 @@ func (s allowanceAddRuled) Add(ctx context.Context, req *levyan.AllowanceAddRequ
 }
 
 func (s AllowanceServiceServer) Get(ctx context.Context, req *levyan.AllowanceGetRequest) (*levyan.Allowance, error) {
-	p, err := AllowancePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AllowancePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -577,6 +590,25 @@ var allowanceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_allowance_prot
 var allowancePatchColumns = entpatch.Columns{
 	1: entAllowance.FieldId, 2: entAllowance.TenantColumn, 3: entAllowance.WorkspaceColumn, 8: entAllowance.MeterColumn, 9: entAllowance.FieldQuantity, 10: entAllowance.FieldDateEffective, 11: entAllowance.FieldDateExpired, 12: entAllowance.FieldReason, 13: entAllowance.FieldDateUpdated, 14: entAllowance.FieldDateErased, 15: entAllowance.FieldDateCreated, 16: entAllowance.GrantedByColumn, 17: entAllowance.EndedByColumn, 18: entAllowance.FieldEndReason}
 
+func (s AllowanceServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.AllowanceRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return AllowanceGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := AllowancePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Allowance.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Allowance not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s AllowanceServiceServer) apply(ctx context.Context, ref *levyan.AllowanceRef, doc *patchpb.Patch, by string) (*levyan.Allowance, error) {
 	plan := &ormpatch.Plan{Entity: allowanceOrmEntity}
 	if doc != nil {
@@ -615,7 +647,7 @@ func (s AllowanceServiceServer) apply(ctx context.Context, ref *levyan.Allowance
 	st := s
 	st.Db = tx.Db
 
-	k, err := AllowanceGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -662,7 +694,11 @@ func (s AllowanceServiceServer) apply(ctx context.Context, ref *levyan.Allowance
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -744,4 +780,16 @@ func pickAllowance(req *levyan.AllowanceRef) (predicate.Allowance, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// AllowancePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Allowance is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func AllowancePickWithin(ctx context.Context, scope Scope, req *levyan.AllowanceRef) (predicate.Allowance, error) {
+	p, err := AllowancePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return AllowanceNarrow(ctx, scope, p)
 }

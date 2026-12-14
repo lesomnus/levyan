@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -119,6 +120,22 @@ func (s PeriodServiceServer) image(v *levyan.Period) *levyan.Period {
 		}
 	}
 	return out
+}
+func (s PeriodServiceServer) stamp(ctx context.Context, p predicate.Period) (time.Time, error) {
+	q := s.Db.Period.Query().Where(p).Select(entPeriod.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -264,11 +281,7 @@ func (s periodAddRuled) Add(ctx context.Context, req *levyan.PeriodAddRequest) (
 }
 
 func (s PeriodServiceServer) Get(ctx context.Context, req *levyan.PeriodGetRequest) (*levyan.Period, error) {
-	p, err := PeriodPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PeriodPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -414,6 +427,25 @@ var periodOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_period_proto, "Pe
 var periodPatchColumns = entpatch.Columns{
 	1: entPeriod.FieldId, 2: entPeriod.TenantColumn, 8: entPeriod.FieldDateStart, 9: entPeriod.FieldDateEnd, 10: entPeriod.FieldZone, 11: entPeriod.FieldDateClosed, 13: entPeriod.FieldDateUpdated, 14: entPeriod.FieldDateErased, 15: entPeriod.FieldDateCreated}
 
+func (s PeriodServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.PeriodRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return PeriodGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := PeriodPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Period.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Period not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, doc *patchpb.Patch, by string) (*levyan.Period, error) {
 	plan := &ormpatch.Plan{Entity: periodOrmEntity}
 	if doc != nil {
@@ -452,7 +484,7 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 	st := s
 	st.Db = tx.Db
 
-	k, err := PeriodGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -499,7 +531,11 @@ func (s PeriodServiceServer) apply(ctx context.Context, ref *levyan.PeriodRef, d
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -591,4 +627,28 @@ func pickPeriod(req *levyan.PeriodRef) (predicate.Period, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PeriodPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Period is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PeriodPickWithin(ctx context.Context, scope Scope, req *levyan.PeriodRef) (predicate.Period, error) {
+	p, err := PeriodPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.PeriodRef_Begins_case:
+		k := req.GetBegins()
+		ps := []predicate.Period{}
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entPeriod.HasTenantWith(p))
+		}
+		ps = append(ps, entPeriod.DateStartEQ(k.GetDateStart().AsTime()))
+		p = entPeriod.And(ps...)
+	}
+	return PeriodNarrow(ctx, scope, p)
 }

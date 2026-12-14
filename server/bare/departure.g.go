@@ -19,6 +19,7 @@ import (
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
+	time "time"
 	uuid "uuid"
 )
 
@@ -103,6 +104,22 @@ func (s DepartureServiceServer) image(v *levyan.Departure) *levyan.Departure {
 	}
 	out := proto.Clone(v).(*levyan.Departure)
 	return out
+}
+func (s DepartureServiceServer) stamp(ctx context.Context, p predicate.Departure) (time.Time, error) {
+	q := s.Db.Departure.Query().Where(p).Select(entDeparture.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -243,11 +260,7 @@ func (s departureAddRuled) Add(ctx context.Context, req *levyan.DepartureAddRequ
 }
 
 func (s DepartureServiceServer) Get(ctx context.Context, req *levyan.DepartureGetRequest) (*levyan.Departure, error) {
-	p, err := DeparturePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := DeparturePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -381,6 +394,25 @@ var departureOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_departure_prot
 var departurePatchColumns = entpatch.Columns{
 	1: entDeparture.FieldId, 8: entDeparture.FieldAccount, 9: entDeparture.FieldReason, 10: entDeparture.FieldDateHeard, 11: entDeparture.FieldDateSettled, 12: entDeparture.FieldDateBack, 13: entDeparture.FieldDateUpdated, 14: entDeparture.FieldDateErased, 15: entDeparture.FieldDateCreated}
 
+func (s DepartureServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.DepartureRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return DepartureGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := DeparturePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Departure.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Departure not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.DepartureRef, doc *patchpb.Patch, by string) (*levyan.Departure, error) {
 	plan := &ormpatch.Plan{Entity: departureOrmEntity}
 	if doc != nil {
@@ -419,7 +451,7 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 	st := s
 	st.Db = tx.Db
 
-	k, err := DepartureGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -466,7 +498,11 @@ func (s DepartureServiceServer) apply(ctx context.Context, ref *levyan.Departure
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -557,4 +593,16 @@ func pickDeparture(req *levyan.DepartureRef) (predicate.Departure, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// DeparturePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Departure is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func DeparturePickWithin(ctx context.Context, scope Scope, req *levyan.DepartureRef) (predicate.Departure, error) {
+	p, err := DeparturePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return DepartureNarrow(ctx, scope, p)
 }

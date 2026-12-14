@@ -255,11 +255,7 @@ func (s workspaceAddRuled) Add(ctx context.Context, req *levyan.WorkspaceAddRequ
 }
 
 func (s WorkspaceServiceServer) Get(ctx context.Context, req *levyan.WorkspaceGetRequest) (*levyan.Workspace, error) {
-	p, err := WorkspacePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := WorkspacePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -396,6 +392,25 @@ var workspaceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_workspace_prot
 var workspacePatchColumns = entpatch.Columns{
 	1: entWorkspace.FieldId, 2: entWorkspace.TenantColumn, 8: entWorkspace.FieldKey, 9: entWorkspace.FieldLabel, 14: entWorkspace.FieldDateErased, 15: entWorkspace.FieldDateCreated}
 
+func (s WorkspaceServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.WorkspaceRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return WorkspaceGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := WorkspacePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Workspace.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Workspace not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.WorkspaceRef, doc *patchpb.Patch, by string) (*levyan.Workspace, error) {
 	plan := &ormpatch.Plan{Entity: workspaceOrmEntity}
 	if doc != nil {
@@ -434,7 +449,7 @@ func (s WorkspaceServiceServer) apply(ctx context.Context, ref *levyan.Workspace
 	st := s
 	st.Db = tx.Db
 
-	k, err := WorkspaceGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -570,4 +585,28 @@ func pickWorkspace(req *levyan.WorkspaceRef) (predicate.Workspace, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// WorkspacePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Workspace is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func WorkspacePickWithin(ctx context.Context, scope Scope, req *levyan.WorkspaceRef) (predicate.Workspace, error) {
+	p, err := WorkspacePick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.WorkspaceRef_Keyed_case:
+		k := req.GetKeyed()
+		ps := []predicate.Workspace{}
+		ps = append(ps, entWorkspace.KeyEQ(k.GetKey()))
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entWorkspace.HasTenantWith(p))
+		}
+		p = entWorkspace.And(ps...)
+	}
+	return WorkspaceNarrow(ctx, scope, p)
 }

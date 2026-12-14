@@ -424,11 +424,7 @@ func (s readingAddRuled) AddMany(ctx context.Context, req *levyan.ReadingAddMany
 }
 
 func (s ReadingServiceServer) Get(ctx context.Context, req *levyan.ReadingGetRequest) (*levyan.Reading, error) {
-	p, err := ReadingPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ReadingPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -597,4 +593,38 @@ func pickReading(req *levyan.ReadingRef) (predicate.Reading, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// ReadingPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Reading is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func ReadingPickWithin(ctx context.Context, scope Scope, req *levyan.ReadingRef) (predicate.Reading, error) {
+	p, err := ReadingPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.ReadingRef_Measured_case:
+		k := req.GetMeasured()
+		ps := []predicate.Reading{}
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entReading.HasTenantWith(p))
+		}
+		if p, err := WorkspacePickWithin(ctx, scope, k.GetWorkspace()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entReading.HasWorkspaceWith(p))
+		}
+		if p, err := MeterPickWithin(ctx, scope, k.GetMeter()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entReading.HasMeterWith(p))
+		}
+		ps = append(ps, entReading.DateMeasuredEQ(k.GetDateMeasured().AsTime()))
+		p = entReading.And(ps...)
+	}
+	return ReadingNarrow(ctx, scope, p)
 }

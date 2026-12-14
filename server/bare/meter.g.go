@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -119,6 +120,22 @@ func (s MeterServiceServer) image(v *levyan.Meter) *levyan.Meter {
 		}
 	}
 	return out
+}
+func (s MeterServiceServer) stamp(ctx context.Context, p predicate.Meter) (time.Time, error) {
+	q := s.Db.Meter.Query().Where(p).Select(entMeter.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -257,11 +274,7 @@ func (s meterAddRuled) Add(ctx context.Context, req *levyan.MeterAddRequest) (*l
 }
 
 func (s MeterServiceServer) Get(ctx context.Context, req *levyan.MeterGetRequest) (*levyan.Meter, error) {
-	p, err := MeterPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := MeterPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -416,6 +429,25 @@ var meterOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_meter_proto, "Mete
 var meterPatchColumns = entpatch.Columns{
 	1: entMeter.FieldId, 2: entMeter.TenantColumn, 5: entMeter.FieldName, 6: entMeter.FieldDesc, 8: entMeter.FieldKey, 9: entMeter.FieldUnit, 10: entMeter.FieldKind, 11: entMeter.FieldAggregation, 12: entMeter.FieldUnboundedZero, 13: entMeter.FieldDateUpdated, 14: entMeter.FieldDateErased, 15: entMeter.FieldDateCreated}
 
+func (s MeterServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.MeterRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return MeterGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := MeterPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Meter.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Meter not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc *patchpb.Patch, by string) (*levyan.Meter, error) {
 	plan := &ormpatch.Plan{Entity: meterOrmEntity}
 	if doc != nil {
@@ -454,7 +486,7 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 	st := s
 	st.Db = tx.Db
 
-	k, err := MeterGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -501,7 +533,11 @@ func (s MeterServiceServer) apply(ctx context.Context, ref *levyan.MeterRef, doc
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -593,4 +629,28 @@ func pickMeter(req *levyan.MeterRef) (predicate.Meter, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// MeterPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Meter is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func MeterPickWithin(ctx context.Context, scope Scope, req *levyan.MeterRef) (predicate.Meter, error) {
+	p, err := MeterPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.MeterRef_Keyed_case:
+		k := req.GetKeyed()
+		ps := []predicate.Meter{}
+		ps = append(ps, entMeter.KeyEQ(k.GetKey()))
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entMeter.HasTenantWith(p))
+		}
+		p = entMeter.And(ps...)
+	}
+	return MeterNarrow(ctx, scope, p)
 }

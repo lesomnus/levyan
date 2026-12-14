@@ -286,11 +286,7 @@ func (s priceAddRuled) Add(ctx context.Context, req *levyan.PriceAddRequest) (*l
 }
 
 func (s PriceServiceServer) Get(ctx context.Context, req *levyan.PriceGetRequest) (*levyan.Price, error) {
-	p, err := PricePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PricePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -442,4 +438,16 @@ func pickPrice(req *levyan.PriceRef) (predicate.Price, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PricePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Price is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PricePickWithin(ctx context.Context, scope Scope, req *levyan.PriceRef) (predicate.Price, error) {
+	p, err := PricePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return PriceNarrow(ctx, scope, p)
 }

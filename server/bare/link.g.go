@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -161,6 +162,22 @@ func (s LinkServiceServer) image(v *levyan.Link) *levyan.Link {
 		}
 	}
 	return out
+}
+func (s LinkServiceServer) stamp(ctx context.Context, p predicate.Link) (time.Time, error) {
+	q := s.Db.Link.Query().Where(p).Select(entLink.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -335,11 +352,7 @@ func (s linkAddRuled) Add(ctx context.Context, req *levyan.LinkAddRequest) (*lev
 }
 
 func (s LinkServiceServer) Get(ctx context.Context, req *levyan.LinkGetRequest) (*levyan.Link, error) {
-	p, err := LinkPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LinkPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -533,6 +546,25 @@ var linkOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_link_proto, "Link")
 var linkPatchColumns = entpatch.Columns{
 	1: entLink.FieldId, 2: entLink.TenantColumn, 3: entLink.WorkspaceColumn, 8: entLink.FieldPayer, 9: entLink.BillingAccountColumn, 10: entLink.FieldDateStart, 11: entLink.FieldDateEnd, 12: entLink.FieldBegan, 16: entLink.FieldEnded, 17: entLink.OfferColumn, 13: entLink.FieldDateUpdated, 14: entLink.FieldDateErased, 15: entLink.FieldDateCreated}
 
+func (s LinkServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.LinkRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return LinkGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := LinkPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Link.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Link not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *patchpb.Patch, by string) (*levyan.Link, error) {
 	plan := &ormpatch.Plan{Entity: linkOrmEntity}
 	if doc != nil {
@@ -571,7 +603,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := LinkGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -618,7 +650,11 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *levyan.LinkRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -700,4 +736,16 @@ func pickLink(req *levyan.LinkRef) (predicate.Link, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// LinkPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Link is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func LinkPickWithin(ctx context.Context, scope Scope, req *levyan.LinkRef) (predicate.Link, error) {
+	p, err := LinkPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return LinkNarrow(ctx, scope, p)
 }

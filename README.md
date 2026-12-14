@@ -255,7 +255,7 @@ payers:
 
 지불자는 자기 결제 계정의 청구서와 정정 청구를 같은 방식으로 읽는다(`ListInvoices`, `GetInvoice`, `ListCreditNotes`). 대신 부르는 제품의 청구서만 보이고, 확정한 것만 보인다. 제품은 `Arrive`의 `label`로 워크스페이스의 이름을 알려 준다. 청구서의 줄이 그 이름으로 워크스페이스를 부른다. 줄마다의 내역(미터마다 사용량, 무료량, 사용량 크레딧, 금액)도 지불자로서 읽는다(`ListStatements`, `GetStatement`, #47). 그 결제 계정이 그 기간에 낸 워크스페이스의 내역이라서, 지불자가 바뀌기 전의 기간은 그때 내던 지불자에게만 보인다.
 
-levyan의 role에는 roster `standing.Methods`(`HolderService/Get`, `SyncService/Watch`, `EmailService/List`, `EmailService/Get`)가 있어야 한다(roster `docs/relying-app.md`). roster 운영자는 계정이 있는 tenant(위의 `directory`)에 levyan을 이렇게 설치한다(roster `docs/apps.md`, "Installing one"). levyan은 roster에서 제공하는 메서드가 없으므로 `--serves`가 없다.
+levyan의 role에는 levyan이 부르는 roster `standing.Methods`의 네 메서드(`HolderService/Get`, `SyncService/Watch`, `EmailService/List`, `EmailService/Get`)가 있어야 한다(roster `docs/relying-app.md`). `standing.Methods`의 다섯째 `HolderService/Portrait`는 앱의 화면이 사람의 사진을 그릴 때 부르는 것이라, 화면이 없는 levyan에는 필요 없다. roster 운영자는 계정이 있는 tenant(위의 `directory`)에 levyan을 이렇게 설치한다(roster `docs/apps.md`, "Installing one"). levyan은 roster에서 제공하는 메서드가 없으므로 `--serves`가 없다.
 
 ```sh
 roster --as admin app install --tenant loft \

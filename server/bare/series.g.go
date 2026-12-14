@@ -295,11 +295,7 @@ func (s seriesAddRuled) Add(ctx context.Context, req *levyan.SeriesAddRequest) (
 }
 
 func (s SeriesServiceServer) Get(ctx context.Context, req *levyan.SeriesGetRequest) (*levyan.Series, error) {
-	p, err := SeriesPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := SeriesPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -466,6 +462,25 @@ var seriesOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_series_proto, "Se
 var seriesPatchColumns = entpatch.Columns{
 	1: entSeries.FieldId, 2: entSeries.TenantColumn, 3: entSeries.WorkspaceColumn, 8: entSeries.MeterColumn, 9: entSeries.FieldDigest, 10: entSeries.FieldSource, 14: entSeries.FieldDateErased, 15: entSeries.FieldDateCreated}
 
+func (s SeriesServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.SeriesRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return SeriesGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := SeriesPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Series.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Series not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, doc *patchpb.Patch, by string) (*levyan.Series, error) {
 	plan := &ormpatch.Plan{Entity: seriesOrmEntity}
 	if doc != nil {
@@ -504,7 +519,7 @@ func (s SeriesServiceServer) apply(ctx context.Context, ref *levyan.SeriesRef, d
 	st := s
 	st.Db = tx.Db
 
-	k, err := SeriesGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -640,4 +655,28 @@ func pickSeries(req *levyan.SeriesRef) (predicate.Series, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// SeriesPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Series is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func SeriesPickWithin(ctx context.Context, scope Scope, req *levyan.SeriesRef) (predicate.Series, error) {
+	p, err := SeriesPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.SeriesRef_Stream_case:
+		k := req.GetStream()
+		ps := []predicate.Series{}
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entSeries.HasTenantWith(p))
+		}
+		ps = append(ps, entSeries.DigestEQ(k.GetDigest()))
+		p = entSeries.And(ps...)
+	}
+	return SeriesNarrow(ctx, scope, p)
 }

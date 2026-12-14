@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -134,6 +135,22 @@ func (s FindingServiceServer) image(v *levyan.Finding) *levyan.Finding {
 		}
 	}
 	return out
+}
+func (s FindingServiceServer) stamp(ctx context.Context, p predicate.Finding) (time.Time, error) {
+	q := s.Db.Finding.Query().Where(p).Select(entFinding.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -297,11 +314,7 @@ func (s findingAddRuled) Add(ctx context.Context, req *levyan.FindingAddRequest)
 }
 
 func (s FindingServiceServer) Get(ctx context.Context, req *levyan.FindingGetRequest) (*levyan.Finding, error) {
-	p, err := FindingPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := FindingPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -502,6 +515,25 @@ var findingOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_finding_proto, "
 var findingPatchColumns = entpatch.Columns{
 	1: entFinding.FieldId, 8: entFinding.ProductColumn, 9: entFinding.FieldKind, 10: entFinding.FieldSubject, 11: entFinding.FieldSeverity, 12: entFinding.FieldState, 16: entFinding.FieldSummary, 17: entFinding.FieldFacts, 18: entFinding.FieldRows, 19: entFinding.FieldAmount, 20: entFinding.FieldCurrency, 21: entFinding.FieldCorrection, 22: entFinding.FieldDateResolved, 23: entFinding.FieldResolution, 24: entFinding.FieldReason, 25: entFinding.FieldDateAccepted, 26: entFinding.AcceptedByColumn, 13: entFinding.FieldDateUpdated, 14: entFinding.FieldDateErased, 15: entFinding.FieldDateCreated}
 
+func (s FindingServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.FindingRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return FindingGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := FindingPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Finding.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Finding not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef, doc *patchpb.Patch, by string) (*levyan.Finding, error) {
 	plan := &ormpatch.Plan{Entity: findingOrmEntity}
 	if doc != nil {
@@ -540,7 +572,7 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 	st := s
 	st.Db = tx.Db
 
-	k, err := FindingGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -587,7 +619,11 @@ func (s FindingServiceServer) apply(ctx context.Context, ref *levyan.FindingRef,
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -675,4 +711,16 @@ func pickFinding(req *levyan.FindingRef) (predicate.Finding, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// FindingPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Finding is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func FindingPickWithin(ctx context.Context, scope Scope, req *levyan.FindingRef) (predicate.Finding, error) {
+	p, err := FindingPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return FindingNarrow(ctx, scope, p)
 }

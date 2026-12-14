@@ -383,11 +383,7 @@ func (s creditAddRuled) Add(ctx context.Context, req *levyan.CreditAddRequest) (
 }
 
 func (s CreditServiceServer) Get(ctx context.Context, req *levyan.CreditGetRequest) (*levyan.Credit, error) {
-	p, err := CreditPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CreditPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -590,4 +586,16 @@ func pickCredit(req *levyan.CreditRef) (predicate.Credit, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CreditPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Credit is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CreditPickWithin(ctx context.Context, scope Scope, req *levyan.CreditRef) (predicate.Credit, error) {
+	p, err := CreditPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CreditNarrow(ctx, scope, p)
 }

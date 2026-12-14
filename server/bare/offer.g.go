@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -133,6 +134,22 @@ func (s OfferServiceServer) image(v *levyan.Offer) *levyan.Offer {
 		}
 	}
 	return out
+}
+func (s OfferServiceServer) stamp(ctx context.Context, p predicate.Offer) (time.Time, error) {
+	q := s.Db.Offer.Query().Where(p).Select(entOffer.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -281,11 +298,7 @@ func (s offerAddRuled) Add(ctx context.Context, req *levyan.OfferAddRequest) (*l
 }
 
 func (s OfferServiceServer) Get(ctx context.Context, req *levyan.OfferGetRequest) (*levyan.Offer, error) {
-	p, err := OfferPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := OfferPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -443,6 +456,25 @@ var offerOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_offer_proto, "Offe
 var offerPatchColumns = entpatch.Columns{
 	1: entOffer.FieldId, 2: entOffer.TenantColumn, 3: entOffer.WorkspaceColumn, 8: entOffer.FieldAccount, 9: entOffer.FieldAnswer, 10: entOffer.FieldDateAnswered, 13: entOffer.FieldDateUpdated, 14: entOffer.FieldDateErased, 15: entOffer.FieldDateCreated}
 
+func (s OfferServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.OfferRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return OfferGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := OfferPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Offer.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Offer not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s OfferServiceServer) apply(ctx context.Context, ref *levyan.OfferRef, doc *patchpb.Patch, by string) (*levyan.Offer, error) {
 	plan := &ormpatch.Plan{Entity: offerOrmEntity}
 	if doc != nil {
@@ -481,7 +513,7 @@ func (s OfferServiceServer) apply(ctx context.Context, ref *levyan.OfferRef, doc
 	st := s
 	st.Db = tx.Db
 
-	k, err := OfferGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -528,7 +560,11 @@ func (s OfferServiceServer) apply(ctx context.Context, ref *levyan.OfferRef, doc
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -610,4 +646,16 @@ func pickOffer(req *levyan.OfferRef) (predicate.Offer, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// OfferPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Offer is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func OfferPickWithin(ctx context.Context, scope Scope, req *levyan.OfferRef) (predicate.Offer, error) {
+	p, err := OfferPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return OfferNarrow(ctx, scope, p)
 }

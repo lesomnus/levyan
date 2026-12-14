@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -176,6 +177,22 @@ func (s PoolServiceServer) image(v *levyan.Pool) *levyan.Pool {
 		}
 	}
 	return out
+}
+func (s PoolServiceServer) stamp(ctx context.Context, p predicate.Pool) (time.Time, error) {
+	q := s.Db.Pool.Query().Where(p).Select(entPool.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -356,11 +373,7 @@ func (s poolAddRuled) Add(ctx context.Context, req *levyan.PoolAddRequest) (*lev
 }
 
 func (s PoolServiceServer) Get(ctx context.Context, req *levyan.PoolGetRequest) (*levyan.Pool, error) {
-	p, err := PoolPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PoolPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -579,6 +592,25 @@ var poolOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_pool_proto, "Pool")
 var poolPatchColumns = entpatch.Columns{
 	1: entPool.FieldId, 2: entPool.TenantColumn, 3: entPool.WorkspaceColumn, 8: entPool.MeterColumn, 9: entPool.FieldQuantity, 10: entPool.FieldDateEffective, 11: entPool.FieldDateExpired, 12: entPool.FieldReason, 13: entPool.FieldDateUpdated, 14: entPool.FieldDateErased, 15: entPool.FieldDateCreated, 16: entPool.GrantedByColumn, 17: entPool.EndedByColumn, 18: entPool.FieldEndReason}
 
+func (s PoolServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.PoolRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return PoolGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := PoolPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Pool.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Pool not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *patchpb.Patch, by string) (*levyan.Pool, error) {
 	plan := &ormpatch.Plan{Entity: poolOrmEntity}
 	if doc != nil {
@@ -617,7 +649,7 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := PoolGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -664,7 +696,11 @@ func (s PoolServiceServer) apply(ctx context.Context, ref *levyan.PoolRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -746,4 +782,16 @@ func pickPool(req *levyan.PoolRef) (predicate.Pool, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PoolPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Pool is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PoolPickWithin(ctx context.Context, scope Scope, req *levyan.PoolRef) (predicate.Pool, error) {
+	p, err := PoolPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return PoolNarrow(ctx, scope, p)
 }

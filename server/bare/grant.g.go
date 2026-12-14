@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -133,6 +134,22 @@ func (s GrantServiceServer) image(v *levyan.Grant) *levyan.Grant {
 		}
 	}
 	return out
+}
+func (s GrantServiceServer) stamp(ctx context.Context, p predicate.Grant) (time.Time, error) {
+	q := s.Db.Grant.Query().Where(p).Select(entGrant.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -290,11 +307,7 @@ func (s grantAddRuled) Add(ctx context.Context, req *levyan.GrantAddRequest) (*l
 }
 
 func (s GrantServiceServer) Get(ctx context.Context, req *levyan.GrantGetRequest) (*levyan.Grant, error) {
-	p, err := GrantPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := GrantPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -473,6 +486,25 @@ var grantOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_grant_proto, "Gran
 var grantPatchColumns = entpatch.Columns{
 	1: entGrant.FieldId, 2: entGrant.TenantColumn, 3: entGrant.WorkspaceColumn, 6: entGrant.FieldDesc, 8: entGrant.FieldKey, 9: entGrant.FieldValue, 10: entGrant.FieldLimit, 11: entGrant.FieldDateEffective, 12: entGrant.FieldDateExpired, 13: entGrant.FieldDateUpdated, 14: entGrant.FieldDateErased, 15: entGrant.FieldDateCreated, 16: entGrant.FieldVersion, 17: entGrant.FieldSource, 18: entGrant.FieldRule, 19: entGrant.FieldRenews}
 
+func (s GrantServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.GrantRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return GrantGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := GrantPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Grant.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Grant not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc *patchpb.Patch, by string) (*levyan.Grant, error) {
 	plan := &ormpatch.Plan{Entity: grantOrmEntity}
 	if doc != nil {
@@ -511,7 +543,7 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 	st := s
 	st.Db = tx.Db
 
-	k, err := GrantGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -558,7 +590,11 @@ func (s GrantServiceServer) apply(ctx context.Context, ref *levyan.GrantRef, doc
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -613,16 +649,12 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := GrantPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := GrantPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -656,10 +688,14 @@ func (s GrantServiceServer) Erase(ctx context.Context, req *levyan.GrantRef) (*l
 		p = entGrant.And(p, entGrant.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Grant.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -714,4 +750,16 @@ func pickGrant(req *levyan.GrantRef) (predicate.Grant, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// GrantPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Grant is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func GrantPickWithin(ctx context.Context, scope Scope, req *levyan.GrantRef) (predicate.Grant, error) {
+	p, err := GrantPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return GrantNarrow(ctx, scope, p)
 }

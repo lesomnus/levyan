@@ -323,11 +323,7 @@ func (s invoiceLineAddRuled) Add(ctx context.Context, req *levyan.InvoiceLineAdd
 }
 
 func (s InvoiceLineServiceServer) Get(ctx context.Context, req *levyan.InvoiceLineGetRequest) (*levyan.InvoiceLine, error) {
-	p, err := InvoiceLinePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := InvoiceLinePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -503,4 +499,27 @@ func pickInvoiceLine(req *levyan.InvoiceLineRef) (predicate.InvoiceLine, error) 
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// InvoiceLinePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a InvoiceLine is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func InvoiceLinePickWithin(ctx context.Context, scope Scope, req *levyan.InvoiceLineRef) (predicate.InvoiceLine, error) {
+	p, err := InvoiceLinePick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.InvoiceLineRef_Statement_case:
+		k := req.GetStatement()
+		ps := []predicate.InvoiceLine{}
+		if p, err := StatementPickWithin(ctx, scope, k.GetStatement()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entInvoiceLine.HasStatementWith(p))
+		}
+		p = entInvoiceLine.And(ps...)
+	}
+	return InvoiceLineNarrow(ctx, scope, p)
 }

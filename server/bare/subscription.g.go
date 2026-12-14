@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -119,6 +120,22 @@ func (s SubscriptionServiceServer) image(v *levyan.Subscription) *levyan.Subscri
 		}
 	}
 	return out
+}
+func (s SubscriptionServiceServer) stamp(ctx context.Context, p predicate.Subscription) (time.Time, error) {
+	q := s.Db.Subscription.Query().Where(p).Select(entSubscription.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -287,11 +304,7 @@ func (s subscriptionAddRuled) Add(ctx context.Context, req *levyan.SubscriptionA
 }
 
 func (s SubscriptionServiceServer) Get(ctx context.Context, req *levyan.SubscriptionGetRequest) (*levyan.Subscription, error) {
-	p, err := SubscriptionPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := SubscriptionPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -482,6 +495,25 @@ var subscriptionOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_subscriptio
 var subscriptionPatchColumns = entpatch.Columns{
 	1: entSubscription.FieldId, 8: entSubscription.BillingAccountColumn, 9: entSubscription.FieldMor, 10: entSubscription.FieldMorSubscription, 11: entSubscription.FieldMorCustomer, 12: entSubscription.FieldStatus, 16: entSubscription.FieldCurrency, 17: entSubscription.FieldDatePeriodStart, 18: entSubscription.FieldDatePeriodEnd, 19: entSubscription.FieldDateNextBilled, 20: entSubscription.FieldChange, 21: entSubscription.FieldDateChanged, 22: entSubscription.FieldDateCanceled, 23: entSubscription.FieldMethodType, 24: entSubscription.FieldMethodBrand, 25: entSubscription.FieldMethodLast4, 26: entSubscription.FieldLastTransaction, 27: entSubscription.FieldLastProgress, 28: entSubscription.FieldAwaitingPayer, 29: entSubscription.FieldDateMorUpdated, 30: entSubscription.FieldDateChecked, 13: entSubscription.FieldDateUpdated, 14: entSubscription.FieldDateErased, 15: entSubscription.FieldDateCreated}
 
+func (s SubscriptionServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.SubscriptionRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return SubscriptionGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := SubscriptionPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Subscription.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Subscription not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.SubscriptionRef, doc *patchpb.Patch, by string) (*levyan.Subscription, error) {
 	plan := &ormpatch.Plan{Entity: subscriptionOrmEntity}
 	if doc != nil {
@@ -520,7 +552,7 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 	st := s
 	st.Db = tx.Db
 
-	k, err := SubscriptionGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -567,7 +599,11 @@ func (s SubscriptionServiceServer) apply(ctx context.Context, ref *levyan.Subscr
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -655,4 +691,16 @@ func pickSubscription(req *levyan.SubscriptionRef) (predicate.Subscription, erro
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// SubscriptionPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Subscription is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func SubscriptionPickWithin(ctx context.Context, scope Scope, req *levyan.SubscriptionRef) (predicate.Subscription, error) {
+	p, err := SubscriptionPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return SubscriptionNarrow(ctx, scope, p)
 }

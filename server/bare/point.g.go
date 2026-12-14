@@ -429,11 +429,7 @@ func (s pointAddRuled) AddMany(ctx context.Context, req *levyan.PointAddManyRequ
 }
 
 func (s PointServiceServer) Get(ctx context.Context, req *levyan.PointGetRequest) (*levyan.Point, error) {
-	p, err := PointPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PointPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -596,4 +592,29 @@ func pickPoint(req *levyan.PointRef) (predicate.Point, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PointPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Point is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PointPickWithin(ctx context.Context, scope Scope, req *levyan.PointRef) (predicate.Point, error) {
+	p, err := PointPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case levyan.PointRef_Counted_case:
+		k := req.GetCounted()
+		ps := []predicate.Point{}
+		if p, err := SeriesPickWithin(ctx, scope, k.GetSeries()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entPoint.HasSeriesWith(p))
+		}
+		ps = append(ps, entPoint.DateStartedEQ(k.GetDateStarted().AsTime()))
+		ps = append(ps, entPoint.DateCountedEQ(k.GetDateCounted().AsTime()))
+		p = entPoint.And(ps...)
+	}
+	return PointNarrow(ctx, scope, p)
 }

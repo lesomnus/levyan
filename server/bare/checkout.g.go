@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -134,6 +135,22 @@ func (s CheckoutServiceServer) image(v *levyan.Checkout) *levyan.Checkout {
 		}
 	}
 	return out
+}
+func (s CheckoutServiceServer) stamp(ctx context.Context, p predicate.Checkout) (time.Time, error) {
+	q := s.Db.Checkout.Query().Where(p).Select(entCheckout.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -286,11 +303,7 @@ func (s checkoutAddRuled) Add(ctx context.Context, req *levyan.CheckoutAddReques
 }
 
 func (s CheckoutServiceServer) Get(ctx context.Context, req *levyan.CheckoutGetRequest) (*levyan.Checkout, error) {
-	p, err := CheckoutPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CheckoutPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -464,6 +477,25 @@ var checkoutOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_checkout_proto,
 var checkoutPatchColumns = entpatch.Columns{
 	1: entCheckout.FieldId, 8: entCheckout.FieldAccount, 9: entCheckout.BillingAccountColumn, 10: entCheckout.FieldMor, 11: entCheckout.FieldMorTransaction, 12: entCheckout.FieldState, 16: entCheckout.SubscriptionColumn, 17: entCheckout.FieldDateDone, 13: entCheckout.FieldDateUpdated, 14: entCheckout.FieldDateErased, 15: entCheckout.FieldDateCreated}
 
+func (s CheckoutServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.CheckoutRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return CheckoutGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := CheckoutPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Checkout.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Checkout not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRef, doc *patchpb.Patch, by string) (*levyan.Checkout, error) {
 	plan := &ormpatch.Plan{Entity: checkoutOrmEntity}
 	if doc != nil {
@@ -502,7 +534,7 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := CheckoutGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -549,7 +581,11 @@ func (s CheckoutServiceServer) apply(ctx context.Context, ref *levyan.CheckoutRe
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -637,4 +673,16 @@ func pickCheckout(req *levyan.CheckoutRef) (predicate.Checkout, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CheckoutPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Checkout is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CheckoutPickWithin(ctx context.Context, scope Scope, req *levyan.CheckoutRef) (predicate.Checkout, error) {
+	p, err := CheckoutPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CheckoutNarrow(ctx, scope, p)
 }

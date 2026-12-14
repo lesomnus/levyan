@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -147,6 +148,22 @@ func (s InvoiceServiceServer) image(v *levyan.Invoice) *levyan.Invoice {
 		}
 	}
 	return out
+}
+func (s InvoiceServiceServer) stamp(ctx context.Context, p predicate.Invoice) (time.Time, error) {
+	q := s.Db.Invoice.Query().Where(p).Select(entInvoice.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -341,11 +358,7 @@ func (s invoiceAddRuled) Add(ctx context.Context, req *levyan.InvoiceAddRequest)
 }
 
 func (s InvoiceServiceServer) Get(ctx context.Context, req *levyan.InvoiceGetRequest) (*levyan.Invoice, error) {
-	p, err := InvoicePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := InvoicePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -584,6 +597,25 @@ var invoiceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_invoice_proto, "
 var invoicePatchColumns = entpatch.Columns{
 	1: entInvoice.FieldId, 2: entInvoice.TenantColumn, 8: entInvoice.BillingAccountColumn, 9: entInvoice.PeriodColumn, 10: entInvoice.FieldDateStart, 11: entInvoice.FieldDateEnd, 12: entInvoice.FieldChannel, 16: entInvoice.FieldCurrency, 17: entInvoice.FieldState, 18: entInvoice.FieldSubtotal, 19: entInvoice.FieldTax, 20: entInvoice.FieldTaxRate, 21: entInvoice.FieldTotal, 22: entInvoice.FieldCredited, 23: entInvoice.FieldDue, 24: entInvoice.FieldPaid, 25: entInvoice.FieldReduced, 26: entInvoice.FieldNumber, 27: entInvoice.FieldDateFinalized, 28: entInvoice.FieldDateIssued, 29: entInvoice.FieldDocument, 30: entInvoice.FieldDateDue, 31: entInvoice.FieldDateSettled, 32: entInvoice.FieldBillTo, 33: entInvoice.FieldChannelRef, 34: entInvoice.FieldChannelNumber, 35: entInvoice.FieldCarried, 36: entInvoice.FieldReason, 37: entInvoice.FieldDateCarried, 13: entInvoice.FieldDateUpdated, 14: entInvoice.FieldDateErased, 15: entInvoice.FieldDateCreated}
 
+func (s InvoiceServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.InvoiceRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return InvoiceGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := InvoicePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Invoice.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Invoice not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef, doc *patchpb.Patch, by string) (*levyan.Invoice, error) {
 	plan := &ormpatch.Plan{Entity: invoiceOrmEntity}
 	if doc != nil {
@@ -622,7 +654,7 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 	st := s
 	st.Db = tx.Db
 
-	k, err := InvoiceGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -669,7 +701,11 @@ func (s InvoiceServiceServer) apply(ctx context.Context, ref *levyan.InvoiceRef,
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -756,4 +792,16 @@ func pickInvoice(req *levyan.InvoiceRef) (predicate.Invoice, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// InvoicePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Invoice is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func InvoicePickWithin(ctx context.Context, scope Scope, req *levyan.InvoiceRef) (predicate.Invoice, error) {
+	p, err := InvoicePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return InvoiceNarrow(ctx, scope, p)
 }

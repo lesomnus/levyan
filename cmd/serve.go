@@ -376,8 +376,10 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// behind the gate, so that what they read of a row is what the gate has
 	// already let the caller name; `pd.Gate` is outermost, so nothing behind
 	// it asks again. A key's verifier is cleared on the way out of both
-	// (`pd.Secret`), so that nothing answers with it.
-	stacked, err := levyan.Build(walled.WithWatch(w), pd.AuditBuild(), pd.SecretBuild(), book.Build(clock), grants.Build(clock), payers.Build(channels), invoices.Build(), reconcile.Build(), benefits.Build(clock), pd.GateBuild())
+	// (`pd.Secret`), so that nothing answers with it: here by the gate, which
+	// stacks that layer directly beneath itself, and on the stack below, which
+	// has no gate, by naming it.
+	stacked, err := levyan.Build(walled.WithWatch(w), pd.AuditBuild(), book.Build(clock), grants.Build(clock), payers.Build(channels), invoices.Build(), reconcile.Build(), benefits.Build(clock), pd.GateBuild())
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -785,7 +787,7 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 // ([subscriptions.WebhookPath]) when they are received, which reach no server
 // stack -- the endpoint keeps each in the inbox and answers.
 func (s *Server) Http(ctx context.Context, c Config, g *grpc.Server) (http.Handler, error) {
-	h, err := web.New(c.Server.Http, g)
+	h, err := web.New(c.Server, g)
 	if err != nil {
 		return nil, err
 	}

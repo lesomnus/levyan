@@ -5,9 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"uuid"
 
+	"github.com/lesomnus/payday/frame"
+	"github.com/lesomnus/payday/pdid"
 	"github.com/stretchr/testify/require"
 
+	levyan "github.com/lesomnus/levyan"
 	"github.com/lesomnus/levyan/cmd"
 	"github.com/lesomnus/levyan/internal/keyring"
 	"github.com/lesomnus/levyan/internal/levyantest"
@@ -58,4 +62,35 @@ func TestBillingKeysAreOpenedWhereTheProcessComesUp(t *testing.T) {
 	k, err := pg.OpenBillingKey(w.S.BillingKeys, sealed, "a-row")
 	require.NoError(t, err)
 	require.Equal(t, "a-billing-key", k.Reveal())
+}
+
+// A key's verifier is answered by neither stack, though each row keeps it:
+// the walled one by its gate, which stacks payday's Secret layer directly
+// beneath itself, and the one with no wall by naming that layer, since it has
+// no gate to stack it.
+func TestAKeysVerifierIsAnsweredByNeitherStack(t *testing.T) {
+	w := levyantest.New(t)
+	ctx := t.Context()
+
+	p := w.Product("loft")
+	_, k := w.Key(p, "backend", nil)
+	w.X.Empty(k.GetSecret(), "as it is issued")
+
+	stored, err := w.S.Ent.ServiceKey.Get(ctx, uuid.UUID(k.GetId()))
+	w.X.NoError(err)
+	w.X.NotEmpty(stored.Secret, "the row keeps it")
+
+	// The key itself, seeing its product.
+	id, err := pdid.From(k.GetId())
+	w.X.NoError(err)
+	tenant, err := pdid.From(p.GetId())
+	w.X.NoError(err)
+	as := frame.Into(ctx, frame.New(id, tenant, frame.Whole()).WithScope(frame.Only(tenant)))
+
+	for name, s := range map[string]levyan.Server{"Walled": w.S.Walled, "Ungated": w.S.Ungated} {
+		v, err := s.ServiceKey().Get(as, levyan.ServiceKeyGetById(k.GetId()))
+		w.X.NoError(err, name)
+		w.X.Equal(k.GetId(), v.GetId(), name)
+		w.X.Empty(v.GetSecret(), name)
+	}
 }

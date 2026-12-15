@@ -619,8 +619,8 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 	}
 
 	chain := grpcx.Serving(ctx, grpcx.WithDeadline(c.Server.CallTimeout())).
-		WithUnary(auth.InterceptorUnary(s.Auth, resolver, s.Public)).
-		WithStream(auth.InterceptorStream(s.Auth, resolver, s.Public)).
+		WithUnary(auth.InterceptorUnary(pd.App, s.Auth, resolver, s.Public)).
+		WithStream(auth.InterceptorStream(pd.App, s.Auth, resolver, s.Public)).
 		WithUnary(grpcx.LimitUnary(c.Server.Limiter(), gate.ByTenant(), pd.Cost)).
 		With(s.accessed().Interceptor()).
 		With(gate.Interceptor(s.Policy)).

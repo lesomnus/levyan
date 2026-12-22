@@ -103,7 +103,7 @@ ctx = metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+key)
 ms, err := books.ListMeters(ctx, &levyanv1.ListMetersRequest{})
 ```
 
-curl로 보려면 HTTP 리스너를 연다(`server.http.addr`, `server.http.allow_web: true`). 같은 서버, 같은 interceptor, 같은 wall이다.
+curl로 보려면 HTTP 리스너를 연다(`server.http.addr`, `server.http.allow_web: true`). 같은 서버, 같은 interceptor, 같은 wall이다. `server.tls`를 적은 배포에서는 이 포트도 `https://`다.
 
 ```sh
 curl -sX POST http://localhost:8080/levyan.v1.PriceBookService/ListMeters \
@@ -342,7 +342,7 @@ invoices:
 
 - **키.** API 키에는 transactions, subscriptions, adjustments의 읽기·쓰기와 notifications의 읽기(이벤트 목록, `notification.read`) 권한이 있어야 한다. 키와 웹훅 비밀은 파일로 마운트하고 `${file:…}`로 가리킨다. `levyan config`는 참조만 출력한다.
 - **플랜.** `payers.channels`가 MoR로 파는 통화마다 플랜이 있어야 한다. 기본값이면 KRW와 USD다. 없으면 levyan은 뜨지 않는다.
-- **웹훅.** 두 번째 리스너(`server.http.addr`)의 `POST /webhooks/mor/paddle`이다. Paddle의 알림 대상(notification destination)을 이 주소로 만들고 `transaction.*`, `subscription.*`, `adjustment.*` 이벤트를 고른다. 그 대상의 비밀이 `webhook_secret`이다. 서명이 맞지 않으면 400, levyan이 담지 못하면 503이고 Paddle이 다시 보낸다.
+- **웹훅.** 두 번째 리스너(`server.http.addr`)의 `POST /webhooks/mor/paddle`이다. Paddle의 알림 대상(notification destination)을 이 주소로 만들고 `transaction.*`, `subscription.*`, `adjustment.*` 이벤트를 고른다. 그 대상의 비밀이 `webhook_secret`이다. 이 리스너에도 `server.tls`가 걸린다(아래 "배포"). 서명이 맞지 않으면 400, levyan이 담지 못하면 503이고 Paddle이 다시 보낸다.
 - **이벤트 끌어오기.** levyan은 Paddle의 이벤트 목록(`GET /events`)을 1분마다 읽어 같은 inbox에 담는다(같은 이벤트는 한 번). 그래서 웹훅이 닿지 않는 배포(인터넷에서 닿지 않는 스테이징)도 Paddle의 소식을 받는다. 웹훅 비밀을 적지 않으면 웹훅 없이 이것만 한다.
 - **수금.** `levyan.invoices.collect`가 MoR 채널의 청구서를 확정하고, 지불자의 구독에 일회성 청구로 보낸다. 정정 청구의 환불은 그 청구가 든 거래에서 돌려준다. 라이브의 환불은 대부분 Paddle의 승인을 기다린다. 결과는 다음 순회의 조회로 정산하고, inbox가 받은 웹훅과 이벤트로도 바로 정산한다. 같은 결제를 두 번 정산하는 일은 없다.
 - **수금 시작(`invoices.mor.live_from`).** 이때부터 끝나는 기간을 확정하고 청구한다. 그 전에 끝난 기간의 초안(그림자 청구)은 그림자로 닫고 청구하지 않는다. `mor`이 있는데 이것이 없으면 levyan은 뜨지 않는다. RFC 3339로 오프셋과 함께 적는다. 지금이나 그 뒤의 때로 둔다. 그 전으로 두면, 이미 모은 초안 가운데 그때 뒤의 몫도 그림자가 되어 청구되지 않는다(`docs/design.md` 17장 96번).
@@ -441,6 +441,20 @@ LEVYAN_DB_DRIVER=pgx LEVYAN_DB_DSN='postgres://…' levyan migrate
 ```
 
 여러 프로세스로 띄우면 `spin.lease: postgres`와 `watch.broker: postgres`를 쓴다. 이미지 안에는 설정 파일이 없다. 모든 것은 `LEVYAN_*` 환경 변수나 `--config`로 받는다. 비밀(운영자 키, trail의 키)은 파일로 마운트하고 `${file:…}`로 가리킨다. 로그에는 남지 않는다.
+
+**TLS.** `server.tls`는 두 리스너, gRPC(`server.addr`)와 HTTP(`server.http.addr`)에 함께 걸린다.
+
+```yaml
+server:
+  tls:
+    cert: ${file:/run/secrets/levyan-tls/tls.crt}
+    key: ${file:/run/secrets/levyan-tls/tls.key}
+```
+
+- 인증서를 적으면 두 포트 모두 TLS만 받는다. HTTP 포트도 `https://`로 부르고, 평문 요청은 400이다. 적지 않으면 둘 다 평문이다(앞에 TLS를 끝내는 프록시가 있을 때, 또는 개발할 때).
+- 인증서를 읽지 못하면 levyan은 뜨지 않는다. 인증서를 바꾸면 다시 띄운다.
+- `client_ca`를 적으면 두 포트 모두 클라이언트 인증서를 요구한다. Paddle은 웹훅에 그런 인증서를 내지 못한다. 웹훅을 받는 배포는 `client_cert_optional: true`를 함께 적거나, 웹훅을 끝내고 자기 인증서로 다시 부르는 프록시를 앞에 둔다.
+- 운영자의 문(`levyan-admin serve`, `admin.addr`)에는 걸리지 않는다. 그 문은 평문이고, 기본 주소는 loopback이다.
 
 ## 개발
 

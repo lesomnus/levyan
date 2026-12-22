@@ -6,6 +6,6 @@ package levyan
 // schema it was generated against. `pd doctor`, in an app that links this
 // package, reads them to say whether it fits the payday that app links.
 const (
-	paydayGenerated = "v0.0.0-20261214203857-fe85c6c5eab9"
+	paydayGenerated = "v0.0.0-20261221080701-c7a0147c523e"
 	paydaySchema    = 1
 )

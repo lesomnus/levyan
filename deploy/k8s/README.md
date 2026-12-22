@@ -106,6 +106,8 @@ Kubernetes가 파드를 내리며 보내는 `SIGTERM`을 `levyan`과 `levyan-adm
 
 모두 더해 **길어야 9.5초**입니다. `docker stop`은 10초, Kubernetes는 30초(`terminationGracePeriodSeconds`의 기본값)를 기다린 뒤 강제로 끝내므로 매니페스트에는 따로 적지 않았습니다. 오버레이에서 줄인다면 10초보다 짧게 하지 않습니다. 끊을 것이 없으면 답을 마치는 대로 끝납니다.
 
+예외가 하나 있습니다. 로그를 모아 보내지 않게 했고(`otel`의 exporter에 `sending_queue: {enabled: false}`) 수집기가 답하지 않으면, 멈추며 남기는 로그 한 줄마다 exporter의 `timeout`(기본 10초)만큼 더 걸립니다. 기본값은 모아 보내는 것이고, 그때는 위의 5번이 전부입니다.
+
 루프(기간 닫기, 수금, 대조 등)는 신호를 받는 순간 멈추고 리스를 돌려줍니다. 위의 1~3과 나란히 진행되므로 시간이 더해지지 않습니다. 끝내지 못한 일은 다음에 리스를 쥔 프로세스가 이어서 합니다. 청구는 보내기 전에 기록하므로, 보내고 답을 듣지 못한 시도는 채널에 물어본 뒤에만 다시 보냅니다. 계량 값은 모아 두지 않고 호출마다 DB에 쓰므로, 받았다고 답한 값은 멈춰도 남습니다.
 
 로그에는 멈추기 시작할 때 `stopping: what is being answered is waited for`가, 5초가 지나 끊은 것이 있으면 `stopping: the grace ran out, and what was still open was cut`이 한 번씩 남습니다. 앞의 것만 있으면 모두 답한 것입니다.

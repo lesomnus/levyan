@@ -845,7 +845,15 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 		}
 	}()
 
-	err = g.Serve(l)
+	// Beside this and not in it: once a stop has begun, gRPC's `Serve` returns
+	// when its `Stop` has. That closes every connection in turn, and one over
+	// TLS is given five seconds to be told so.
+	fell := make(chan error, 1)
+	go func() { fell <- g.Serve(l) }()
+	select {
+	case err = <-fell:
+	case <-serving.Done():
+	}
 	asked := ctx.Err() != nil
 	end()
 
@@ -1014,13 +1022,31 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 
 	log.From(ctx).InfoContext(ctx, "http", slog.String("addr", l.Addr().String()))
 
-	return func(grace context.Context) bool {
-		if err := srv.Shutdown(grace); err != nil {
-			srv.Close()
-			return false
+	return func(grace context.Context) bool { return drainHttp(grace, srv) }, nil
+}
+
+// drainHttp lets the calls `srv` is answering end, and cuts what is still open
+// when `grace` is over. It answers whether there was nothing left to cut.
+//
+// Neither half is waited for past the grace: both close connections one after
+// another, looking at no context as they do, and one over TLS is given five
+// seconds to be told so. What a cut call was doing is `g`'s to wait for
+// ([stopGrpc]).
+func drainHttp(grace context.Context, srv *http.Server) bool {
+	done := make(chan error, 1)
+	go func() { done <- srv.Shutdown(grace) }()
+
+	select {
+	case err := <-done:
+		if err == nil {
+			return true
 		}
-		return true
-	}, nil
+	case <-grace.Done():
+	}
+
+	go srv.Close()
+
+	return false
 }
 
 // Http is what the second listener answers: `g` for a caller that speaks

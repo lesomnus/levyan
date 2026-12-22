@@ -102,6 +102,8 @@ providers:
     exporters: [otlp]
   tracer:
     exporters: [otlp]
+  meter:
+    exporters: [otlp]
 `), &c.Otel))
 
 	return c
@@ -158,6 +160,9 @@ func TestACollectorThatDoesNotAnswerHoldsNoStop(t *testing.T) {
 	log.From(ctx).InfoContext(ctx, "nobody is listening")
 	_, span := otx.From(ctx).Tracer().Start(ctx, "nobody is listening")
 	span.End()
+	n, err := otx.From(ctx).Meter().Int64Counter("nobody.is.listening")
+	x.NoError(err)
+	n.Add(ctx, 1)
 	conn, err := l.Accept()
 	x.NoError(err)
 	defer conn.Close()

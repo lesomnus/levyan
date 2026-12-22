@@ -120,11 +120,45 @@ const (
 	saidStopping = "stopping: what is being answered"
 	saidCut      = "stopping: the grace ran out"
 	saidLost     = "access: the record waiting to be written was lost"
+	saidLoop     = "stopping: a loop has not ended"
 )
 
+// stuck is a listener whose connections do not close until `free` is, and which
+// is a moment in saying that it was closed itself.
+//
+// The first is a TLS connection to a client that has stopped reading, for good
+// where that is five seconds each: closing one says goodbye first. The second is
+// only the scheduler's, and here so that it is not left to it: gRPC's `Serve`
+// waits for its `Stop` where the stop had begun by the time it looks.
+type stuck struct {
+	net.Listener
+	free <-chan struct{}
+}
+
+type stuckConn struct {
+	net.Conn
+	free <-chan struct{}
+}
+
+func (l stuck) Accept() (net.Conn, error) {
+	c, err := l.Listener.Accept()
+	if err != nil {
+		time.Sleep(100 * time.Millisecond)
+		return nil, err
+	}
+
+	return stuckConn{c, l.free}, nil
+}
+
+func (c stuckConn) Close() error {
+	<-c.free
+	return c.Conn.Close()
+}
+
 // serveToStop serves a levyan until its `stop` is called. `deaf` is a held call
-// that does not look at its context, which nothing can end.
-func serveToStop(t *testing.T, deaf bool) *stopping {
+// that does not look at its context, which nothing can end. `on` is what the
+// gRPC listener is put behind.
+func serveToStop(t *testing.T, deaf bool, on ...func(net.Listener) net.Listener) *stopping {
 	t.Helper()
 	x := require.New(t)
 	w := levyantest.New(t)
@@ -161,6 +195,9 @@ func serveToStop(t *testing.T, deaf bool) *stopping {
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	x.NoError(err)
 	v.grpcAt = l.Addr().String()
+	for _, f := range on {
+		l = f(l)
+	}
 
 	// A context of its own: ending it is the stop, and no client's call is
 	// made with it.
@@ -475,7 +512,7 @@ func (v *stopping) asks(ctx context.Context) error {
 // open that would keep it for good.
 //
 // Each of these takes the whole grace, which is what it is about, so they are
-// run beside each other: the longest of them for the five. Each is brought up
+// run beside each other: the longest of them for the six. Each is brought up
 // before it steps aside, because two migrations in one process share what ent
 // generated of the tables, and write to it.
 func TestAStopEndsWhateverIsOpen(t *testing.T) {
@@ -584,6 +621,17 @@ func TestAStopEndsWhateverIsOpen(t *testing.T) {
 		x.Equal(1, v.said.about(saidLost), "the record was lost and the log does not say so")
 	})
 
+	t.Run("a connection that does not close", func(t *testing.T) {
+		free := make(chan struct{})
+		t.Cleanup(func() { close(free) })
+		v := serveToStop(t, false, func(l net.Listener) net.Listener { return stuck{l, free} })
+		t.Parallel()
+
+		watch(t, v)
+		v.stop()
+		v.ended(t, true)
+	})
+
 	// gRPC waits for one of these before it looks at anything else, in its
 	// hard stop too, so the stream beside it is what would be left open.
 	t.Run("a connection that never said anything", func(t *testing.T) {
@@ -634,7 +682,30 @@ func TestALoopThatDoesNotEndHoldsNoStop(t *testing.T) {
 	case <-time.After(cmd.ShutdownLimit + stopSlack):
 		x.FailNow("the stop waits on a loop that does not end")
 	}
-	x.Equal(1, said.about("stopping: a loop has not ended"), "it was left, and the log does not say so")
+	x.Equal(1, said.about(saidLoop), "it was left, and the log does not say so")
+}
+
+// TestALoopThatEndsIsWaitedFor: what a loop does once it is told is done before
+// the process goes on to close what it does it with.
+func TestALoopThatEndsIsWaitedFor(t *testing.T) {
+	x := require.New(t)
+
+	said := &stopLog{}
+	ctx, stop := context.WithCancel(log.Into(context.Background(), slog.New(said)))
+	stop()
+
+	given := false
+	x.NoError(cmd.Beside(ctx,
+		func(ctx context.Context) error {
+			<-ctx.Done()
+			time.Sleep(100 * time.Millisecond)
+			given = true
+			return nil
+		},
+		func(ctx context.Context) error { <-ctx.Done(); return nil },
+	))
+	x.True(given, "the loop was left in the middle of giving its lease back")
+	x.Zero(said.about(saidLoop), "it ended, and the log says it did not")
 }
 
 // TestTheServerAndItsLoopsStopEachOther: whichever ends first, and with its

@@ -26,8 +26,8 @@ spin:
 # The roster whose accounts pay (#4): every call an account makes, relayed by
 # a product, is held to what roster says of it now, and with no roster named
 # none is served. The key is levyan's at roster, in the Secret
-# `levyan-roster`, which the base mounts where this names it (README.md); its
-# role holds roster's `standing.Methods`.
+# `levyan-roster`, which the base mounts where this names it (README.md),
+# made from deploy/roster/app.yaml.
 #
 # auth:
 #   roster:

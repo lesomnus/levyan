@@ -138,8 +138,8 @@ spin:
 # relays a call for is in good standing, and heard saying when one is
 # suspended or erased. With none, no call an account makes is served. The key
 # is a secret: a deployment key (`rk_`, with the directory its accounts are
-# in) or a tenant key of the directory (`rt_`), whose role holds roster's
-# `standing.Methods` (roster's docs/relying-app.md).
+# in, by alias or identifier) or a tenant key of the directory (`rt_`), made
+# as README.md says from deploy/roster/app.yaml.
 #
 # auth:
 #   roster:

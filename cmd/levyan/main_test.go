@@ -68,3 +68,19 @@ func TestTheBinariesLinkNoTestsChannel(t *testing.T) {
 		}
 	}
 }
+
+// Of roster, a binary links the client and the packages an app calls it
+// through, and nothing of its server: that is what `rostertest` is made of,
+// which the tests stand a roster up with, and it is linked into them alone.
+func TestTheBinariesLinkRostersClientAlone(t *testing.T) {
+	const roster = "github.com/lesomnus/roster/"
+	for _, dir := range []string{".", "../levyan-admin"} {
+		var linked []string
+		for _, pkg := range deps(t, dir) {
+			if v, ok := strings.CutPrefix(pkg, roster); ok {
+				linked = append(linked, v)
+			}
+		}
+		require.ElementsMatch(t, []string{"rstr", "rstr/wire", "standing", "tenancy"}, linked, dir)
+	}
+}

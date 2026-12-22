@@ -2,18 +2,20 @@ package cli_test
 
 import (
 	"context"
+	"net"
 	"testing"
 	"time"
 
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
-	"github.com/lesomnus/roster/standing"
+	"github.com/lesomnus/roster/rostertest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	levyan "github.com/lesomnus/levyan"
 	levyanv1 "github.com/lesomnus/levyan/api/levyan/v1"
+	"github.com/lesomnus/levyan/cmd"
 	entaudit "github.com/lesomnus/levyan/internal/ent/audit"
 	"github.com/lesomnus/levyan/internal/levyantest"
 )
@@ -141,38 +143,81 @@ func TestAProductsUserAnswersAsItself(t *testing.T) {
 	x.True(since.Add(60*24*time.Hour).Equal(left.GetPayer().GetDateReadonly().AsTime()), "and read-only sixty days after")
 }
 
-// An account is served only as roster says it may be now: refused when
-// roster says it is not in good standing, told to come back when roster
-// cannot be asked, and refused everything while no roster is configured --
-// never served on nobody's word.
+// An account is served only as roster says it may be now, whichever key
+// levyan holds there: refused when roster says it is suspended or erased, or
+// has nobody by it; told to come back when roster cannot be asked, for which
+// levyan comes up all the same; and refused everything while no roster is
+// configured -- never served on nobody's word.
 func TestAnAccountIsHeldToRostersWordOnIt(t *testing.T) {
-	w := levyantest.New(t)
-	x := pdtest.NewX(t)
-	loft := w.Product("loft")
-	key, _ := w.Key(loft, "loft-prod", nil)
-	roster := &levyantest.Standing{}
-	w.S.Standing = roster
-	payers := levyanv1.NewPayerServiceClient(w.Serve())
+	e := rostertest.NewExternal(t, rostertest.App("levyan"), rostertest.Allow(cmd.RosterMethods...))
 
-	good, suspended, away := levyantest.Account(), levyantest.Account(), levyantest.Account()
-	roster.Refuse(suspended, standing.ErrRefused)
-	roster.Refuse(away, standing.ErrUnreachable)
+	asked := func(t *testing.T, with ...func(*cmd.Config)) (*levyantest.World, func(pdid.Id) error) {
+		w := levyantest.New(t, with...)
+		key, _ := w.Key(w.Product("loft"), "loft-prod", nil)
+		payers := levyanv1.NewPayerServiceClient(w.Serve())
 
-	ask := func(a pdid.Id) error {
-		_, err := payers.ListBillingAccounts(levyantest.AsAccount(context.Background(), key, a), &levyanv1.ListBillingAccountsRequest{})
-		return err
+		return w, func(a pdid.Id) error {
+			_, err := payers.ListBillingAccounts(levyantest.AsAccount(t.Context(), key, a), &levyanv1.ListBillingAccountsRequest{})
+			return err
+		}
 	}
-	x.NoError(ask(good))
-	x.Equal(codes.PermissionDenied, status.Code(ask(suspended)))
-	x.Equal(codes.Unavailable, status.Code(ask(away)))
 
-	// No roster at all.
-	none := levyantest.New(t)
-	p := none.Product("loft")
-	k, _ := none.Key(p, "loft-prod", nil)
-	none.S.Standing = nil
-	_, err := levyanv1.NewPayerServiceClient(none.Serve()).ListBillingAccounts(levyantest.AsAccount(context.Background(), k, good), &levyanv1.ListBillingAccountsRequest{})
-	x.Equal(codes.FailedPrecondition, status.Code(err))
+	for name, with := range map[string]func(*cmd.Config){
+		"with a deployment key":        levyantest.Roster(e.Addr, e.Key, "acme"),
+		"with the directory's own key": levyantest.Roster(e.Addr, e.TenantKey, ""),
+	} {
+		t.Run(name, func(t *testing.T) {
+			x := pdtest.NewX(t)
+			w, ask := asked(t, with)
+			who := e.Person(t, e.Acme, "p-"+levyantest.Account().String())
+
+			x.NoError(ask(who))
+			e.Suspend(t, who)
+			// The stream's loop is not running here, so what is known is
+			// dropped by hand.
+			w.S.Roster.Recheck(who)
+			x.Equal(codes.PermissionDenied, status.Code(ask(who)))
+			e.Reinstate(t, who)
+			w.S.Roster.Recheck(who)
+			x.NoError(ask(who))
+			e.Erase(t, who)
+			w.S.Roster.Recheck(who)
+			x.Equal(codes.PermissionDenied, status.Code(ask(who)))
+			x.Equal(codes.PermissionDenied, status.Code(ask(levyantest.Account())), "nobody")
+		})
+	}
+
+	// levyan is somebody of the directory, so a closed one answers it as it
+	// answers everybody of it: nothing.
+	t.Run("in a directory closed", func(t *testing.T) {
+		x := pdtest.NewX(t)
+		w, ask := asked(t, levyantest.Roster(e.Addr, e.Key, "acme"))
+		x.NoError(ask(e.Kim))
+		e.Close(t, e.Acme)
+		w.S.Roster.Recheck(e.Kim)
+		x.Equal(codes.Unavailable, status.Code(ask(e.Kim)))
+		e.Reopen(t, e.Acme)
+		w.S.Roster.Recheck(e.Kim)
+		x.NoError(ask(e.Kim))
+	})
+
+	t.Run("away", func(t *testing.T) {
+		x := pdtest.NewX(t)
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		x.NoError(err)
+		x.NoError(l.Close())
+		_, ask := asked(t, levyantest.Roster(l.Addr().String(), e.Key, "acme"))
+		x.Equal(codes.Unavailable, status.Code(ask(e.Kim)))
+	})
+
+	t.Run("none", func(t *testing.T) {
+		x := pdtest.NewX(t)
+		w := levyantest.New(t)
+		key, _ := w.Key(w.Product("loft"), "loft-prod", nil)
+		w.S.Standing = nil
+		_, err := levyanv1.NewPayerServiceClient(w.Serve()).ListBillingAccounts(levyantest.AsAccount(t.Context(), key, e.Kim), &levyanv1.ListBillingAccountsRequest{})
+		x.Equal(codes.FailedPrecondition, status.Code(err))
+	})
 }
 
 // An account relayed by a product calls what an account calls and nothing

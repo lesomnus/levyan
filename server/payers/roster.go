@@ -29,23 +29,14 @@ import (
 
 // Standing is what roster says of an account, asked as a call comes: whether
 // a call made as it now is served. roster's `standing.Accounts` is one --
-// what roster says, believed for `standing.HeldTtl` -- and a test's is
-// another.
+// what roster says, believed for `standing.HeldTtl` -- and it is an interface
+// so that a deployment with no roster has none (`relay.Resolver`), and a test
+// that is about something else has one that refuses nobody.
 type Standing interface {
 	Held(ctx context.Context, account pdid.Id, began time.Time) error
 }
 
-// Roster is what levyan asks roster again, and of everybody now and then:
-// roster's `standing.Accounts`, or a test's.
-type Roster interface {
-	Settle(ctx context.Context, marked []pdid.Id, gone func(ctx context.Context, account pdid.Id) error, back func(ctx context.Context, v standing.Standing) error) error
-	Reconcile(ctx context.Context, accounts []pdid.Id, marked func(pdid.Id) bool) (*standing.Reconciled, error)
-}
-
-var (
-	_ Standing = (*standing.Accounts)(nil)
-	_ Roster   = (*standing.Accounts)(nil)
-)
+var _ Standing = (*standing.Accounts)(nil)
 
 // The loops of roster's word: its stream, in every process (it drops what
 // each process knows), and the marks settled, and everybody asked about, in
@@ -249,7 +240,7 @@ func later(ls []*ent.Link, t time.Time) bool {
 // settled: one it has nobody by any more is forgotten here ([Payers.Forget]),
 // and one it has again is taken back ([Payers.Back]). What roster cannot
 // answer for is asked again next time.
-func (p Payers) Settle(ctx context.Context, r Roster) error {
+func (p Payers) Settle(ctx context.Context, r *standing.Accounts) error {
 	ds, err := p.db().Departure.Query().
 		Where(
 			entdeparture.Reason(int32(levyan.DepartureReason_DEPARTURE_REASON_ERASED)),
@@ -348,7 +339,7 @@ func (p Payers) Forget(ctx context.Context, account pdid.Id) error {
 // stream missed: one roster has nobody by that is not marked is marked as
 // erased, and one marked that roster has again is taken back. A roster that
 // has none of them is not believed (`standing.NobodyError`).
-func (p Payers) Reconcile(ctx context.Context, r Roster) error {
+func (p Payers) Reconcile(ctx context.Context, r *standing.Accounts) error {
 	seen := map[pdid.Id]bool{}
 	var accounts []pdid.Id
 	keep := func(id uuid.UUID) {
@@ -406,7 +397,7 @@ func (p Payers) Reconcile(ctx context.Context, r Roster) error {
 
 // Settles is the loop [SettleLoop]: [Payers.Settle] every `every`, in one
 // process. A pass that fails is said in the log, and the next one asks again.
-func Settles(p *Payers, r Roster, every time.Duration) spin.Spinner {
+func Settles(p *Payers, r *standing.Accounts, every time.Duration) spin.Spinner {
 	return spin.Called(SettleLoop, spin.Every(every, func(ctx context.Context) error {
 		if err := p.Settle(ctx, r); err != nil {
 			log.From(ctx).WarnContext(ctx, "payers: settling roster's marks", slog.Any("err", err))
@@ -417,7 +408,7 @@ func Settles(p *Payers, r Roster, every time.Duration) spin.Spinner {
 
 // Reconciles is the loop [ReconcileLoop]: [Payers.Reconcile] every `every`,
 // in one process.
-func Reconciles(p *Payers, r Roster, every time.Duration) spin.Spinner {
+func Reconciles(p *Payers, r *standing.Accounts, every time.Duration) spin.Spinner {
 	return spin.Called(ReconcileLoop, spin.Every(every, func(ctx context.Context) error {
 		if err := p.Reconcile(ctx, r); err != nil {
 			log.From(ctx).WarnContext(ctx, "payers: asking roster about everybody", slog.Any("err", err))

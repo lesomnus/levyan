@@ -76,6 +76,9 @@ type stopLog struct {
 
 	mu    sync.Mutex
 	lines []string
+
+	// What the line that a stop began waits for, where it is not nil.
+	collector func()
 }
 
 func (h *stopLog) Enabled(context.Context, slog.Level) bool { return true }
@@ -89,7 +92,11 @@ func (h *stopLog) Handle(ctx context.Context, r slog.Record) error {
 
 	h.mu.Lock()
 	h.lines = append(h.lines, r.Message)
+	wait := h.collector
 	h.mu.Unlock()
+	if wait != nil && strings.HasPrefix(r.Message, saidStopping) {
+		wait()
+	}
 	if r.Message == "http" && h.at != nil {
 		r.Attrs(func(a slog.Attr) bool {
 			if a.Key == "addr" {
@@ -519,6 +526,51 @@ func TestACallTheHttpListenerHadTakenIsAnswered(t *testing.T) {
 
 	v.stop()
 	refuses(t, v.httpAt, "the stop never began")
+
+	_, err = io.WriteString(c, "}")
+	x.NoError(err)
+	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	res, err := http.ReadResponse(bufio.NewReader(c), nil)
+	x.NoError(err, "the call was cut")
+	defer res.Body.Close()
+	said, err := io.ReadAll(res.Body)
+	x.NoError(err)
+	x.Equal(http.StatusOK, res.StatusCode, "%s", said)
+	v.ended(t, false)
+}
+
+// TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered: the line that says a
+// stop began may have to wait on its collector, for longer than the whole grace,
+// and what is being answered has its grace all the same.
+//
+// The call is finished a moment after the line has returned and not at once: a
+// grace that the line had used up would have cut it by then.
+func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
+	x := require.New(t)
+	v := serveToStop(t, false)
+	t.Parallel()
+
+	returned := make(chan struct{})
+	v.said.mu.Lock()
+	v.said.collector = func() {
+		defer close(returned)
+		time.Sleep(cmd.ShutdownGrace + 200*time.Millisecond)
+	}
+	v.said.mu.Unlock()
+
+	c, err := net.Dial("tcp", v.httpAt)
+	x.NoError(err)
+	defer c.Close()
+	_, err = fmt.Fprintf(c, "POST %s HTTP/1.1\r\nHost: levyan\r\nAuthorization: Bearer %s\r\n"+
+		"Content-Type: application/json\r\nConnect-Protocol-Version: 1\r\nContent-Length: 2\r\n\r\n{",
+		levyanv1.PriceBookService_GetProduct_FullMethodName, v.token)
+	x.NoError(err)
+	// Taken before the stop, as in the test above.
+	x.NoError(v.asks(t.Context()))
+
+	v.stop()
+	<-returned
+	time.Sleep(500 * time.Millisecond)
 
 	_, err = io.WriteString(c, "}")
 	x.NoError(err)

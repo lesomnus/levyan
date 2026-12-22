@@ -461,7 +461,9 @@ the payer starts in the MoR's checkout (docs/design.md §12, "연결"):
   channel's signature check and **never a server stack** -- it is the
   public's to reach. It answers within `subscriptions.Answer`, with no
   request of its own to the MoR; with no `mor.webhook_secret` it is not
-  served at all.
+  served at all. The listener is under `server.tls` as the gRPC one is
+  (`serveHttp`), so a `client_ca` there asks the MoR for a certificate it
+  has not got, unless `client_cert_optional`.
 - **The pull** reads past nothing newer than `subscriptions.Overlap`, so a
   notice the MoR lists late is not passed over; the inbox keeps each once.
 - **Collecting an invoice is not done here** but by the MoR's

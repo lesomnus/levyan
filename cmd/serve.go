@@ -751,7 +751,9 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 // and levyan's names none: what calls it is a product's backend.
 //
 // It is the **same** `g`: through the interceptors a gRPC client goes through,
-// behind the same wall.
+// behind the same wall, and under the same `server.tls` -- the client
+// certificates it asks for included. With none it is plaintext, as the gRPC
+// listener is.
 func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(), error) {
 	if !c.Server.Http.Serves() {
 		if s.Webhooks {
@@ -765,14 +767,29 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 		return nil, err
 	}
 
+	// Before the port is opened: a certificate that cannot be read is a
+	// process that does not come up, and never a port served without it.
+	tlsConfig, err := c.Server.Tls.Server()
+	if err != nil {
+		return nil, err
+	}
+
 	l, err := net.Listen("tcp", c.Server.Http.Addr)
 	if err != nil {
 		return nil, err
 	}
 
-	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Handler: h, TLSConfig: tlsConfig, ReadHeaderTimeout: 10 * time.Second}
 	go func() {
-		if err := srv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		var err error
+		if tlsConfig != nil {
+			// The pair is in TLSConfig already, so no file is named; ServeTLS
+			// also offers HTTP/2, which native gRPC on this port needs.
+			err = srv.ServeTLS(l, "", "")
+		} else {
+			err = srv.Serve(l)
+		}
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.From(ctx).ErrorContext(ctx, "http", slog.Any("err", err))
 		}
 	}()

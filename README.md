@@ -50,6 +50,8 @@ go run ./cmd/levyan-admin serve &       # 운영자의 문, 127.0.0.1:8081
 go run ./cmd/levyan serve &             # 제품이 부르는 곳, :50051
 ```
 
+둘 다 Ctrl-C나 `SIGTERM`(`docker stop`, Kubernetes)을 받으면 답하던 호출을 마치고 끝난다. 열린 스트림이 있으면 5초를 기다렸다가 끊고, 길어야 9.5초 안에 끝난다. 순서와 이유는 [deploy/k8s/README.md](deploy/k8s/README.md)의 "멈출 때"에 있다.
+
 ### 가격표 다루기
 
 운영자의 명령은 설정을 읽지 않는다. 문의 주소(`--url`, `LEVYAN_ADMIN_URL`)와 자기 키(`--key`, `LEVYAN_ADMIN_KEY`)만 있으면 된다. 바꾸는 명령은 `--yes`를 받아야 한다. 플래그는 인자보다 앞에 둔다.

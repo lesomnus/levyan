@@ -74,6 +74,9 @@ spec:
       # called `levyan` makes them `LEVYAN_PORT`, `LEVYAN_SERVICE_HOST`: the
       # prefix this reads its configuration from.
       enableServiceLinks: false
+      # No `terminationGracePeriodSeconds`: Kubernetes' thirty seconds are more
+      # than the nine and a half a stop takes at the worst (`cmd.StopLimit`,
+      # README.md), which `go test ./cmd` holds this file to.
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

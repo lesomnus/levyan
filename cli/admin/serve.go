@@ -48,9 +48,14 @@ func serve(ctx context.Context, s *cmd.Server, h http.Handler, l net.Listener) e
 		defer close(stopped)
 		<-serving.Done()
 
+		// Said before the grace begins, and not inside it: a line that has to
+		// wait on its collector, as each does with the telemetry's queue off,
+		// takes nothing from what is being answered.
+		cmd.SayStopping(after)
+
+		// One grace for everything there is to stop, counted from here.
 		grace, cancel := context.WithTimeout(after, cmd.ShutdownGrace)
 		defer cancel()
-		cmd.SayStopping(after)
 		if cmd.DrainHttp(grace, srv) {
 			return
 		}

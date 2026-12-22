@@ -41,6 +41,9 @@ const operatorKey = "alice-has-a-key-of-thirty-two-characters-or-more"
 type lines struct {
 	mu sync.Mutex
 	vs []string
+
+	// What the line that a stop began waits for, where it is not nil.
+	collector func()
 }
 
 func (h *lines) Enabled(context.Context, slog.Level) bool { return true }
@@ -51,8 +54,12 @@ func (h *lines) Handle(ctx context.Context, r slog.Record) error {
 		return err
 	}
 	h.mu.Lock()
-	defer h.mu.Unlock()
 	h.vs = append(h.vs, r.Message)
+	wait := h.collector
+	h.mu.Unlock()
+	if wait != nil && strings.HasPrefix(r.Message, "stopping: what is being answered") {
+		wait()
+	}
 	return nil
 }
 
@@ -203,6 +210,41 @@ func TestWhatAnOperatorAskedForIsDoneWhenTheDoorStops(t *testing.T) {
 	n, err := v.S.Ent.Tenant.Query().Where(enttenant.Alias("loft")).Count(t.Context())
 	x.NoError(err)
 	x.Equal(1, n)
+}
+
+// TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered: as `cmd`'s test of the
+// same name asks of [cmd.Server.Serve]. The line that says a stop began waits
+// for longer than the whole grace, and what the door is answering has its grace
+// all the same. It is finished a moment after the line has returned and not at
+// once: a grace that the line had used up would have cut it by then.
+func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
+	x := require.New(t)
+	v := serveToStop(t, nil)
+	t.Parallel()
+
+	returned := make(chan struct{})
+	v.said.mu.Lock()
+	v.said.collector = func() {
+		defer close(returned)
+		time.Sleep(cmd.ShutdownGrace + 200*time.Millisecond)
+	}
+	v.said.mu.Unlock()
+
+	c, r, body := v.putUp(t, "loft")
+	v.stop()
+	<-returned
+	time.Sleep(500 * time.Millisecond)
+
+	_, err := io.WriteString(c, body)
+	x.NoError(err)
+	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	res, err := http.ReadResponse(r, nil)
+	x.NoError(err, "the request was cut")
+	defer res.Body.Close()
+	said, err := io.ReadAll(res.Body)
+	x.NoError(err)
+	x.Equal(http.StatusOK, res.StatusCode, "%s", said)
+	v.ended(t, false)
 }
 
 // TestWhatTheDoorAnswersWhileItStopsIsOnTheAccessRecord: what a request puts on

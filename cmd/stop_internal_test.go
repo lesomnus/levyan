@@ -14,6 +14,9 @@ import (
 	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/pdtest"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/grpc/tap"
 )
 
 // TestWhatIsNotGivenBackHoldsNoStop: what the server was built on is given
@@ -64,6 +67,32 @@ func TestWhatIsNotGivenBackHoldsNoStop(t *testing.T) {
 			x.Contains(said.String(), tc.said)
 		})
 	}
+}
+
+// TestTheTapRefusesOnlyWhatNoListenerHadTaken: asked by itself, because which
+// calls gRPC asks it of is gRPC's to change, and did in 1.86.
+func TestTheTapRefusesOnlyWhatNoListenerHadTaken(t *testing.T) {
+	x := require.New(t)
+
+	serving, end := context.WithCancel(t.Context())
+	defer end()
+	asked := refuseOnceStopped(serving)
+	own := t.Context()
+	// As net/http marks the context of every request it serves.
+	taken := context.WithValue(t.Context(), http.ServerContextKey, &http.Server{})
+
+	for _, ctx := range []context.Context{own, taken} {
+		got, err := asked(ctx, &tap.Info{})
+		x.NoError(err, "refused before the stop")
+		x.Equal(ctx, got)
+	}
+
+	end()
+	_, err := asked(own, &tap.Info{})
+	x.Equal(codes.Unavailable, status.Code(err), "a new call was taken by a server that is stopping")
+	got, err := asked(taken, &tap.Info{})
+	x.NoError(err, "a call the HTTP listener had taken was refused")
+	x.Equal(taken, got)
 }
 
 // goodbye is a listener whose connections do not close until `free` is: one over

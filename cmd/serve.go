@@ -796,19 +796,8 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 	after := context.WithoutCancel(ctx)
 
 	g, err := s.Grpc(ctx, c,
-		// A connection that is open when the stop begins could go on making
-		// calls until the gRPC server itself is stopped, which is after the
-		// HTTP listener has drained. This refuses them, and only them.
-		//
-		// gRPC asks a tap of a call the HTTP listener hands it as well (since
-		// 1.86), and such a call goes through: that listener had taken it
-		// before it stopped taking any, and answers what it took.
-		grpc.InTapHandle(func(ctx context.Context, _ *tap.Info) (context.Context, error) {
-			if serving.Err() != nil && ctx.Value(http.ServerContextKey) == nil {
-				return nil, status.Error(codes.Unavailable, "the server is stopping")
-			}
-			return ctx, nil
-		}),
+		// No new call once a stop has begun, on a connection that was open.
+		grpc.InTapHandle(refuseOnceStopped(serving)),
 		// And a connection that has said nothing yet is waited for by both of
 		// gRPC's stops, for two minutes where nothing says otherwise. One
 		// accepted before the stop has said something, or is closed, by the
@@ -871,6 +860,25 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 	}
 
 	return err
+}
+
+// refuseOnceStopped refuses a new call on a gRPC connection once `serving` has
+// ended. A connection that is open when the stop begins could go on making them
+// until the gRPC server itself is stopped, which is after the HTTP listener has
+// drained.
+//
+// A call an [http.Server] is serving goes through: that listener had taken it
+// before it stopped taking any, and answers what it took. gRPC asks a tap of
+// such a call since 1.86, and before that asked it only of a call on a
+// connection of its own.
+func refuseOnceStopped(serving context.Context) tap.ServerInHandle {
+	return func(ctx context.Context, _ *tap.Info) (context.Context, error) {
+		if serving.Err() != nil && ctx.Value(http.ServerContextKey) == nil {
+			return nil, status.Error(codes.Unavailable, "the server is stopping")
+		}
+
+		return ctx, nil
+	}
 }
 
 // SayStopping is the log's line that a stop has begun, which every stop says

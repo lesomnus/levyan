@@ -813,7 +813,7 @@ MoR 수금기(15장의 "MoR 수금기")가 이 연결에서 쓴 것이다.
   - 내역은 제품의 기본값 대신 결제 계정의 채널과 통화로 매긴다(#6이 `billing.Terms`를 이것을 위해 남겼다). `Rater.Since`는 연결된 날이 된다.
 - **지불자의 호출**은 payday의 계정 frame으로 한다.
   - v1에서 지불자의 화면은 앱이 그린다. 앱은 제품 키에 자기가 보증하는 계정을 `levyan-account` 헤더로 붙여 대신 부른다.
-  - levyan은 그 계정의 상태를 roster의 `standing` 패키지(`Accounts`, `StandingOf`, `Held`, `Follower`)로 확인한다. 연결과 `As`는 roster의 `tenancy` 패키지가 levyan의 설정(`auth.roster`)으로 만든다(`cmd/roster.go`). 디렉터리는 하나다. levyan을 지명한 모든 tenant를 받는 모양(디렉터리 없는 `rk_`)은 거부한다. **roster가 설정되지 않으면 지불자 호출을 거부한다.** 조용히 대신 답하지 않는다. 시험용으로 `Standing` 인터페이스를 둔다.
+  - levyan은 그 계정의 상태를 roster의 `standing` 패키지(`Accounts`, `StandingOf`, `Held`, `Follower`)로 확인한다. 연결과 `As`는 roster의 `tenancy` 패키지가 levyan의 설정(`auth.roster`)으로 만든다(`cmd/roster.go`). 디렉터리는 하나다. levyan을 지명한 모든 tenant를 받는 모양(디렉터리 없는 `rk_`)은 거부한다. **roster가 설정되지 않으면 지불자 호출을 거부한다.** 조용히 대신 답하지 않는다. roster가 무엇이라고 하는지에 대한 시험은 roster 자신(`rostertest`)에게 묻고, 다른 것에 대한 시험만 `Standing`에 모두가 좋은 상태인 것을 둔다.
   - **삭제와 정지.** follower가 roster에서 지워지거나 정지된 계정을 들으면 그 계정의 연결을 지불자 없는 것으로 바꾼다. 개인정보는 가명 처리하고, 세법상의 기록은 남긴다.
   - 믿음의 경계를 문서로 남긴다. 제품이 계정을 보증한다. levyan에 직접 OIDC로 들어오는 것은 나중 단계다.
   - 지불자 메서드는 `(payday.method).account`로 표시하고, 읽는 것은 `pd.AccountReads`로 선언한다.
@@ -848,7 +848,7 @@ MoR 수금기(15장의 "MoR 수금기")가 이 연결에서 쓴 것이다.
   - 스키마에 같은 이름의 `levyan.PayerService`를 선언하고 메서드마다 `(payday.method) = {account: {}}`를 달았다(`proto/levyan/payer.proto`). 이것은 선언이고 서빙하지 않는다. API의 메서드는 같은 이름의 스키마 메서드로 서빙된다(`grpcx.AsMethod`). 시험이 두 목록을 서로 맞춘다.
   - 결제 계정은 계정 frame으로 wall이 있는 스택을 거쳐 읽고 쓴다. 읽는 것은 자기 결제 계정뿐이라고 선언한다(`pd.AccountReads`). trail의 actor는 그 계정이다.
   - 제품 tenant 안에 쓰는 것(연결, 제안의 답)은 ent로 그 제품과 그 계정의 것만 읽어 확인한 뒤, 그 제품 tenant 안의 deployment로서 wall이 있는 스택으로 쓴다(payday 계정 가이드의 "What it writes").
-- **대신 부르기**(`server/relay`): 제품 키 + `levyan-account` → 계정 frame. frame의 행은 대신 보낸 키다. 그래서 어느 제품의 워크스페이스인지는 그 키의 제품이다. 매 호출마다 roster에 계정의 상태를 묻는다(`standing.Accounts.Held`, 30초 동안 믿는다). 정지·삭제·닫힌 디렉터리는 PermissionDenied, roster에 물을 수 없으면 Unavailable, roster가 설정되지 않았으면 FailedPrecondition이다. 지불자 메서드가 아닌 것은 PermissionDenied다. 로그에 어느 키가 어느 계정을 대신했는지 남긴다. 운영자 바이너리는 이 패키지를 링크하지 않는다.
+- **대신 부르기**(`server/relay`): 제품 키 + `levyan-account` → 계정 frame. frame의 행은 대신 보낸 키다. 그래서 어느 제품의 워크스페이스인지는 그 키의 제품이다. 매 호출마다 roster에 계정의 상태를 묻는다(`standing.Accounts.Held`, 30초 동안 믿는다). 정지·삭제는 PermissionDenied, roster에 물을 수 없으면 Unavailable(닫힌 디렉터리도 그렇다: 그 안의 holder인 levyan에게도 roster가 답하지 않는다), roster가 설정되지 않았으면 FailedPrecondition이다. 지불자 메서드가 아닌 것은 PermissionDenied다. 로그에 어느 키가 어느 계정을 대신했는지 남긴다. 운영자 바이너리는 이 패키지를 링크하지 않는다.
 - **roster의 말**
   - `levyan.roster-stream`(모든 프로세스): 지워짐·정지(닫힌 디렉터리는 정지로 친다) → 표시(`Departure`)를 남기고, 그 계정의 연결을 각 제품의 기간 끝에서 끝내고(ERASED, SUSPENDED), 그 계정에게 한 제안을 거둔다. 좋은 상태 → 표시를 거두고, 그 계정이 내던 워크스페이스를 다른 사람이 내지 않으면 멈춘 곳(또는 다음 기간 경계)부터 다시 낸다(RESUMED).
   - `levyan.payers.settle`(`payers.settle`, 기본 1시간): 지워졌다고 표시한 계정을 roster에 다시 묻는다(`standing.Accounts.Settle`). roster에 그 사람이 더 없으면 결제 계정의 개인정보를 지우고(`date_forgotten`) 표시를 마친다.

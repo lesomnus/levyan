@@ -564,6 +564,12 @@ the account's own); a `Link` says who pays for a workspace from when to when.
   `deploy/roster/app.yaml`, which an operator installs levyan from (from
   launch, as a release of its own at the end), and in README.md's `rt_` key.
   `go test ./cmd` holds the three together, and each method to being needed.
+- **A test of what roster answers asks roster** (`rostertest.NewExternal`,
+  `levyantest.Roster`), never a double that says it: the double of
+  `Settle` that was here did nothing about an account roster still has, where
+  `standing` has its mark taken back. `levyantest.Standing`, everybody in good standing, is for a test about
+  something else. `rostertest` links roster's server, into tests alone
+  (`cmd/levyan`'s test).
 - **A workspace with no payer** is restricted as the dunning table's row
   of it says (`dunning.kinds.payerless`: thirty days, by default, as
   `payers.grace` was) by the grants' rule `payers.grace`

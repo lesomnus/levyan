@@ -2,13 +2,14 @@ package payers_test
 
 import (
 	"context"
-	"errors"
+	"net"
 	"testing"
 	"time"
 	"uuid"
 
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
+	"github.com/lesomnus/roster/rostertest"
 	"github.com/lesomnus/roster/standing"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -42,8 +43,8 @@ type world struct {
 	p    pdid.Id
 }
 
-func setup(t *testing.T) world {
-	w := levyantest.New(t)
+func setup(t *testing.T, with ...func(*cmd.Config)) world {
+	w := levyantest.New(t, with...)
 	w.At(on(1, 15))
 	loft := w.Product("loft")
 	p, err := pdid.From(loft.GetId())
@@ -513,14 +514,16 @@ func TestABillingAccountKeepsWhatItWasMadeOn(t *testing.T) {
 
 // roster says an account is gone: each link it pays by ends at the end of
 // its period, and what was offered to it is withdrawn. Said back before then,
-// it goes on paying from where it would have stopped. Asked again once
-// roster has nobody by an erased one, what says who they were is replaced --
-// the business it billed is kept -- and their mark is settled.
+// it goes on paying from where it would have stopped. Asked again about an
+// erased one, a roster that has them takes the mark back; and once it has
+// nobody by them, what says who they were is replaced -- the business it
+// billed is kept -- and their mark is settled.
 func TestRosterSaysAnAccountIsGone(t *testing.T) {
-	w := setup(t)
+	e := newRoster(t)
+	w := setup(t, levyantest.Roster(e.Addr, e.Key, "acme"))
 	x := pdtest.NewX(t)
 
-	a, b := levyantest.Account(), levyantest.Account()
+	a, b := e.Kim, levyantest.Account()
 	ba := w.account(a, "KR")
 	ws, other := levyantest.Tenant(), levyantest.Tenant()
 	_, err := w.payers().Arrive(w.ctx, w.p, ws, a, on(1, 3))
@@ -558,15 +561,19 @@ func TestRosterSaysAnAccountIsGone(t *testing.T) {
 	x.Equal(on(3, 1), w.state(ws).Current.DateEnd.UTC())
 	x.NoError(w.payers().Heard(w.ctx, standing.Standing{Holder: a, Erased: on(2, 11)}))
 
-	r := &roster{gone: map[pdid.Id]bool{}}
-	x.NoError(w.payers().Settle(w.ctx, r))
+	x.NoError(w.payers().Settle(w.ctx, w.S.Roster))
 	v, err := w.S.Ent.BillingAccount.Get(w.ctx, ba.Uuid())
 	x.NoError(err)
 	x.Nil(v.DateForgotten, "roster still has them")
 	x.Equal("김수민", v.Recipient)
+	st = w.state(ws)
+	x.Equal(a, payer(st.Next), "so the mark was wrong, and it pays on")
+	x.Equal(on(3, 1), st.Next.DateStart.UTC())
 
-	r.gone[a] = true
-	x.NoError(w.payers().Settle(w.ctx, r))
+	e.Erase(t, a)
+	x.NoError(w.payers().Heard(w.ctx, standing.Standing{Holder: a, Erased: on(2, 11)}))
+	x.Nil(w.state(ws).Next)
+	x.NoError(w.payers().Settle(w.ctx, w.S.Roster))
 	v, err = w.S.Ent.BillingAccount.Get(w.ctx, ba.Uuid())
 	x.NoError(err)
 	x.NotNil(v.DateForgotten)
@@ -584,59 +591,63 @@ func TestRosterSaysAnAccountIsGone(t *testing.T) {
 	x.Nil(w.state(ws).Next)
 }
 
-// What the stream missed is found by asking about everybody: an account
-// roster has nobody by is marked as erased.
+// What the stream missed is found by asking about everybody -- who pays for
+// a workspace, and who holds a billing account: an account roster has nobody
+// by is marked as erased, and one it has is not. A roster that has none of
+// them at all is not believed, and one that cannot be asked decides nothing.
 func TestWhatTheStreamMissedIsFound(t *testing.T) {
-	w := setup(t)
+	e := newRoster(t)
+	w := setup(t, levyantest.Roster(e.Addr, e.TenantKey, ""))
 	x := pdtest.NewX(t)
 
-	a, b := levyantest.Account(), levyantest.Account()
+	a, b := e.Kim, e.Person(t, e.Acme, "lee")
 	ws := levyantest.Tenant()
 	_, err := w.payers().Arrive(w.ctx, w.p, ws, a, on(1, 3))
 	x.NoError(err)
 	w.account(b, "KR")
+	marked := func() []pdid.Id {
+		t.Helper()
+		ds, err := w.S.Ent.Departure.Query().All(w.ctx)
+		x.NoError(err)
+		var out []pdid.Id
+		for _, d := range ds {
+			x.Equal(int32(levyan.DepartureReason_DEPARTURE_REASON_ERASED), d.Reason)
+			out = append(out, pdid.Id(d.Account))
+		}
+		return out
+	}
 
-	r := &roster{gone: map[pdid.Id]bool{a: true}}
-	x.NoError(w.payers().Reconcile(w.ctx, r))
-	x.ElementsMatch([]pdid.Id{a, b}, r.asked)
+	x.NoError(w.payers().Reconcile(w.ctx, w.S.Roster))
+	x.Empty(marked(), "roster has them both")
+
+	e.Erase(t, a)
+	e.Erase(t, b)
+	var nobody *standing.NobodyError
+	x.ErrorAs(w.payers().Reconcile(w.ctx, w.S.Roster), &nobody)
+	x.Empty(marked(), "none of them at all is the wrong directory, more likely")
+
+	c := e.Person(t, e.Acme, "park")
+	w.account(c, "KR")
+
+	// The same levyan, and a roster that is not there.
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	x.NoError(err)
+	x.NoError(l.Close())
+	away := w.Again(levyantest.Roster(l.Addr().String(), e.TenantKey, ""))
+	x.ErrorIs(w.payers().Reconcile(w.ctx, away.Roster), standing.ErrUnreachable)
+	x.Empty(marked())
+
+	x.NoError(w.payers().Reconcile(w.ctx, w.S.Roster))
+	x.ElementsMatch([]pdid.Id{a, b}, marked())
 	st := w.state(ws)
 	x.Equal(int32(levyan.LinkEnded_LINK_ENDED_ERASED), st.Current.Ended)
 	x.Equal(on(2, 1), st.Current.DateEnd.UTC())
-
-	r = &roster{gone: map[pdid.Id]bool{}, fail: errors.New("roster is away")}
-	x.Error(w.payers().Reconcile(w.ctx, r))
 }
 
-// roster is a roster that has nobody by the accounts in `gone`.
-type roster struct {
-	gone  map[pdid.Id]bool
-	fail  error
-	asked []pdid.Id
-}
-
-func (r *roster) Settle(ctx context.Context, marked []pdid.Id, gone func(context.Context, pdid.Id) error, back func(context.Context, standing.Standing) error) error {
-	for _, v := range marked {
-		if r.gone[v] {
-			if err := gone(ctx, v); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-func (r *roster) Reconcile(ctx context.Context, accounts []pdid.Id, marked func(pdid.Id) bool) (*standing.Reconciled, error) {
-	if r.fail != nil {
-		return nil, r.fail
-	}
-	out := &standing.Reconciled{}
-	for _, v := range accounts {
-		r.asked = append(r.asked, v)
-		if r.gone[v] && !marked(v) {
-			out.Gone = append(out.Gone, v)
-		}
-	}
-	return out, nil
+// newRoster is roster itself, with levyan installed in acme.
+func newRoster(t *testing.T) *rostertest.External {
+	t.Helper()
+	return rostertest.NewExternal(t, rostertest.App("levyan"), rostertest.Allow(cmd.RosterMethods...))
 }
 
 // A workspace destroyed is nobody's to pay for (#14): every link that would

@@ -10,7 +10,6 @@ package levyantest
 
 import (
 	"context"
-	"sync"
 	"testing"
 	"time"
 
@@ -63,11 +62,10 @@ func New(t *testing.T, with ...func(*cmd.Config)) *World {
 	x.NoError(cli.Migrate(t.Context(), s))
 
 	// roster, as a test that is not about it has it: every account in good
-	// standing but those it is told otherwise of. A test that is names one
-	// ([Roster]). Serve with it nil to
+	// standing. A test that is names one ([Roster]). Serve with it nil to
 	// have none configured.
 	if !c.Auth.Roster.Configured() {
-		s.Standing = &Standing{}
+		s.Standing = Standing{}
 	}
 
 	return &World{X: x, C: c, S: s, t: t}
@@ -94,33 +92,13 @@ func (w *World) Again(with ...func(*cmd.Config)) *cmd.Server {
 	return s
 }
 
-// Standing is roster's word on accounts, as a test says it: good for every
-// account but those Refuse has been told of.
-type Standing struct {
-	mu      sync.Mutex
-	refused map[pdid.Id]error
-}
+// Standing is a roster with every account in good standing, for a test that
+// is about something else. It says nothing else: what roster refuses, and
+// what it answers when it cannot be asked, is roster's to say, and a test of
+// that names one ([Roster]).
+type Standing struct{}
 
-// Refuse has `account` answered with `err` -- `standing.ErrRefused`,
-// `standing.ErrUnreachable` -- or good again with nil.
-func (s *Standing) Refuse(account pdid.Id, err error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.refused == nil {
-		s.refused = map[pdid.Id]error{}
-	}
-	if err == nil {
-		delete(s.refused, account)
-		return
-	}
-	s.refused[account] = err
-}
-
-func (s *Standing) Held(_ context.Context, account pdid.Id, _ time.Time) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.refused[account]
-}
+func (Standing) Held(context.Context, pdid.Id, time.Time) error { return nil }
 
 // Roster is a levyan's configuration naming the roster at `addr`, in
 // plaintext, with the key levyan holds there and, beside a deployment key,

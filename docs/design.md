@@ -813,7 +813,7 @@ MoR 수금기(15장의 "MoR 수금기")가 이 연결에서 쓴 것이다.
   - 내역은 제품의 기본값 대신 결제 계정의 채널과 통화로 매긴다(#6이 `billing.Terms`를 이것을 위해 남겼다). `Rater.Since`는 연결된 날이 된다.
 - **지불자의 호출**은 payday의 계정 frame으로 한다.
   - v1에서 지불자의 화면은 앱이 그린다. 앱은 제품 키에 자기가 보증하는 계정을 `levyan-account` 헤더로 붙여 대신 부른다.
-  - levyan은 그 계정의 상태를 roster의 `standing` 패키지(`Accounts`, `StandingOf`, `Held`, `Follower`)로 확인한다. 연결과 `As`는 levyan의 설정(`auth.roster`)에서 온다. **roster가 설정되지 않으면 지불자 호출을 거부한다.** 조용히 대신 답하지 않는다. 시험용으로 `Standing` 인터페이스를 둔다.
+  - levyan은 그 계정의 상태를 roster의 `standing` 패키지(`Accounts`, `StandingOf`, `Held`, `Follower`)로 확인한다. 연결과 `As`는 roster의 `tenancy` 패키지가 levyan의 설정(`auth.roster`)으로 만든다(`cmd/roster.go`). 디렉터리는 하나다. levyan을 지명한 모든 tenant를 받는 모양(디렉터리 없는 `rk_`)은 거부한다. **roster가 설정되지 않으면 지불자 호출을 거부한다.** 조용히 대신 답하지 않는다. 시험용으로 `Standing` 인터페이스를 둔다.
   - **삭제와 정지.** follower가 roster에서 지워지거나 정지된 계정을 들으면 그 계정의 연결을 지불자 없는 것으로 바꾼다. 개인정보는 가명 처리하고, 세법상의 기록은 남긴다.
   - 믿음의 경계를 문서로 남긴다. 제품이 계정을 보증한다. levyan에 직접 OIDC로 들어오는 것은 나중 단계다.
   - 지불자 메서드는 `(payday.method).account`로 표시하고, 읽는 것은 `pd.AccountReads`로 선언한다.

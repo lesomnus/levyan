@@ -255,20 +255,28 @@ payers:
 
 지불자는 자기 결제 계정의 청구서와 정정 청구를 같은 방식으로 읽는다(`ListInvoices`, `GetInvoice`, `ListCreditNotes`). 대신 부르는 제품의 청구서만 보이고, 확정한 것만 보인다. 제품은 `Arrive`의 `label`로 워크스페이스의 이름을 알려 준다. 청구서의 줄이 그 이름으로 워크스페이스를 부른다. 줄마다의 내역(미터마다 사용량, 무료량, 사용량 크레딧, 금액)도 지불자로서 읽는다(`ListStatements`, `GetStatement`, #47). 그 결제 계정이 그 기간에 낸 워크스페이스의 내역이라서, 지불자가 바뀌기 전의 기간은 그때 내던 지불자에게만 보인다.
 
-levyan의 role에는 levyan이 부르는 roster `standing.Methods`의 네 메서드(`HolderService/Get`, `SyncService/Watch`, `EmailService/List`, `EmailService/Get`)가 있어야 한다(roster `docs/relying-app.md`). `standing.Methods`의 다섯째 `HolderService/Portrait`는 앱의 화면이 사람의 사진을 그릴 때 부르는 것이라, 화면이 없는 levyan에는 필요 없다. roster 운영자는 계정이 있는 tenant(위의 `directory`)에 levyan을 이렇게 설치한다(roster `docs/apps.md`, "Installing one"). levyan은 roster에서 제공하는 메서드가 없으므로 `--serves`가 없다.
+levyan이 roster에서 무엇을 부르는지는 [deploy/roster/app.yaml](deploy/roster/app.yaml)에 있다. levyan의 설정이 아니라 roster가 읽는 문서다(roster `docs/apps.md`, "Installing one"). roster 운영자는 이 파일을 roster가 있는 곳에 두고, 계정이 있는 tenant(위의 `directory`)에 levyan을 설치한다. `--dry-run`을 붙이면 쓸 것을 말하기만 한다.
 
 ```sh
-roster --as admin app install --tenant loft \
-  --allow '/roster.HolderService/Get,/roster.SyncService/Watch,/roster.EmailService/List,/roster.EmailService/Get' \
-  levyan
+roster --as admin app install --tenant loft --file app.yaml
 ```
 
-키는 설치가 만들지 않는다. 배포 키(`rk_…`, `directory`와 함께)는 `roster --as admin control key add --narrowed levyan`이다. 그 tenant의 이름으로 답하는 호출이라 키에 메서드 목록이 없어도 된다. 디렉터리의 키(`rt_…`)는 설치가 만든 holder에 만들고, 키가 자기 메서드 목록을 가지므로 같은 네 메서드를 적어야 한다. 빠뜨리면 roster가 그 메서드를 거부한다.
+키는 설치가 만들지 않는다. 둘 중 하나를 만든다. 배포 키(`rk_…`)는 `directory`와 함께 쓴다. 그 tenant가 levyan으로 답하는 호출이라 키에 메서드 목록이 없다.
+
+```sh
+roster --as admin control key add --narrowed levyan
+```
+
+디렉터리의 키(`rt_…`)는 설치가 만든 holder에 만들고, `directory`를 적지 않는다. 이 키는 자기 메서드 목록을 가지므로 문서의 `allow`를 모두 적는다.
 
 ```sh
 roster --as admin key add --tenant loft --holder levyan --name levyan \
-  --allow '/roster.HolderService/Get,/roster.SyncService/Watch,/roster.EmailService/List,/roster.EmailService/Get'
+  --allow '/roster.HolderService/Get,/roster.SyncService/Watch,/roster.TenantService/Get,/roster.MeService/Get'
 ```
+
+메서드가 모자라면 levyan은 뜨지만 지불자의 호출은 Unavailable이고, 로그가 roster가 거부한 메서드를 말한다. 설치를 다시 돌리면 모자란 키마다 무엇이 없는지와 새로 만드는 명령을 말한다. levyan의 다음 버전이 메서드를 더 부르면 `app.yaml`에 release가 하나 늘어난다. 새 파일로 같은 설치를 한 번 더 돌리면 role에 그 메서드가 더해진다. 배포 키는 그대로 쓰고, `rt_…`는 설치가 말하는 명령으로 새로 만들어 바꾼다.
+
+`directory`는 tenant의 alias나 id다. levyan은 처음 부를 때 어느 tenant인지 한 번 읽고 그 뒤로는 id로 부른다. 그래서 roster에서 alias를 바꿔도 떠 있는 levyan은 그대로이고, 다음에 뜨기 전에 `directory`를 고친다. id로 적었거나 `rt_…`를 쓰면 고칠 것이 없다. roster가 꺼져 있어도 levyan은 뜬다. 그동안 지불자의 호출은 Unavailable이고, roster가 돌아오면 저절로 다시 답한다. `insecure`와 `ca_file`은 함께 쓰지 않는다.
 
 levyan이 roster의 동기화 스트림을 잡은 연결은 30초마다 ping을 보내고 10초 기다린다(roster `docs/operating.md`, "A stream held open"). roster의 `server.keepalive.min_time`을 30초보다 길게 올린 배포에서는 roster가 그 연결을 끊는다. roster가 계정이 정지되거나 지워졌다고 하면 그 계정이 내던 워크스페이스는 기간 끝부터 지불자가 없다. 지워진 계정은 roster에 그 사람이 더 없을 때 결제 계정의 개인정보를 지운다. 사업자 정보 중 세금계산서에 필요한 것은 남긴다.
 

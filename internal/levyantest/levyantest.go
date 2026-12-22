@@ -17,6 +17,7 @@ import (
 	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
+	"github.com/lesomnus/xli/cfg"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -61,9 +62,13 @@ func New(t *testing.T, with ...func(*cmd.Config)) *World {
 	t.Cleanup(func() { s.Close() })
 	x.NoError(cli.Migrate(t.Context(), s))
 
-	// roster, as a test has it: every account in good standing but those
-	// it is told otherwise of. Serve with it nil to have none configured.
-	s.Standing = &Standing{}
+	// roster, as a test that is not about it has it: every account in good
+	// standing but those it is told otherwise of. A test that is names one
+	// ([Roster]). Serve with it nil to
+	// have none configured.
+	if !c.Auth.Roster.Configured() {
+		s.Standing = &Standing{}
+	}
 
 	return &World{X: x, C: c, S: s, t: t}
 }
@@ -116,6 +121,19 @@ func (s *Standing) Held(_ context.Context, account pdid.Id, _ time.Time) error {
 	defer s.mu.Unlock()
 	return s.refused[account]
 }
+
+// Roster is a levyan's configuration naming the roster at `addr`, in
+// plaintext, with the key levyan holds there and, beside a deployment key,
+// the directory its accounts are in: `rostertest.NewExternal`'s, as a rule.
+// The loops that follow it run only where a test runs them.
+func Roster(addr, key, directory string) func(*cmd.Config) {
+	return func(c *cmd.Config) {
+		c.Auth.Roster = cmd.RosterConfig{Addr: addr, Key: Secret(key), Directory: directory, Insecure: true}
+	}
+}
+
+// Secret is a secret of a configuration's made in code.
+func Secret(v string) cfg.Secret { return paddletest.Secret(v) }
 
 // Account is an account of roster's, new.
 func Account() pdid.Id { return pdid.New(pd.HolderDomain) }

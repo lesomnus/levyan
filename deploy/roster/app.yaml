@@ -1,0 +1,21 @@
+# What levyan needs of roster: the document a roster operator installs it
+# from, in the tenant whose accounts pay (README.md, "지불자"):
+#
+#   roster --as admin app install --tenant loft --file app.yaml
+#
+# It is roster's kind of file and not levyan's configuration, which is
+# levyan.yaml. `allow` is what levyan calls, for a deployment key and for a
+# tenant key alike, and is held to the code (`cmd.RosterMethods`); levyan
+# serves roster's tenants no method of its own and ships no role.
+#
+# A release is what it added, and is not written again: once levyan has
+# launched, one that calls another method is another entry at the end, and
+# the same command run again gives the tenant that and nothing else.
+kind: App
+name: levyan
+releases:
+  - allow:
+      - /roster.HolderService/Get
+      - /roster.SyncService/Watch
+      - /roster.TenantService/Get
+      - /roster.MeService/Get

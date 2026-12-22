@@ -515,18 +515,21 @@ type RosterConfig struct {
 	Addr string `yaml:"addr"`
 
 	// Key is what levyan calls roster with, a secret (`${file:/run/…}`):
-	// a deployment key, `rk_…`, which every call names the directory beside
-	// (`roster-at`), or a tenant key, `rt_…`, of the directory itself (roster's
-	// `docs/apps.md`). Its role holds `standing.Methods`.
+	// a deployment key, `rk_…`, beside which Directory is named, or a tenant
+	// key, `rt_…`, of the directory itself (roster's `docs/apps.md`). What it
+	// is made with is what deploy/roster/app.yaml allows ([RosterMethods]).
 	Key cfg.Secret `yaml:"key"`
 
-	// Directory is the roster tenant the accounts are in, by its alias: one
-	// for the whole deployment. Required with a deployment key; a tenant key
-	// is its own tenant's, and names none.
+	// Directory is the roster tenant the accounts are in, by its alias or its
+	// identifier: one for the whole deployment. Required with a deployment
+	// key; a tenant key is its own tenant's, and names none. An alias is read
+	// once, at the first call: a tenant renamed at roster is the same one to
+	// a process that is up, and is named anew before the next one starts.
 	Directory string `yaml:"directory"`
 
 	// Insecure dials roster in plaintext, for a lab; CaFile pins the CA its
-	// certificate chains to, and empty is the system's.
+	// certificate chains to, and empty is the system's. Both is refused:
+	// plaintext holds roster to no certificate.
 	Insecure bool   `yaml:"insecure"`
 	CaFile   string `yaml:"ca_file"`
 }

@@ -38,6 +38,13 @@ leaves the epoch where it is, and `upgrade` holds it to that. The epoch,
 and that `buf breaking` follows it too, are Claude's: a break meant before
 launch is said by moving the epoch.
 
+Epoch 5 is levyan at roster through roster's `tenancy` (Claude): a levyan of
+epoch 4 was configured with a key whose role -- and for an `rt_`, whose own
+list -- names neither `TenantService/Get` nor `MeService/Get`, which this
+build asks first, so with that key no account is served and roster's stream
+is not opened. levyan is installed again from `deploy/roster/app.yaml`.
+Nothing stored and nothing of the API changed.
+
 From launch the epoch stays where it is, and the rules below that keep an
 earlier build's data or callers working apply, each saying so: the API's
 fields, a field added to an entity that has shipped, a grants rule's name,
@@ -550,6 +557,13 @@ the account's own); a `Link` says who pays for a workspace from when to when.
   replaced only once roster, asked again, has nobody by the account
   (`levyan.payers.settle`, roster's rule that a mark is acted on only after
   asking again); `levyan.payers.reconcile` finds what the stream missed.
+- **levyan at roster** is `cmd/roster.go`: roster's `tenancy` dials, reads the
+  key and says whom a call is made as, and nothing of that is written here. It
+  asks roster nothing as it starts. What levyan calls there is one list,
+  `cmd.RosterMethods`; a call that needs another method adds it there and in
+  `deploy/roster/app.yaml`, which an operator installs levyan from (from
+  launch, as a release of its own at the end), and in README.md's `rt_` key.
+  `go test ./cmd` holds the three together, and each method to being needed.
 - **A workspace with no payer** is restricted as the dunning table's row
   of it says (`dunning.kinds.payerless`: thirty days, by default, as
   `payers.grace` was) by the grants' rule `payers.grace`

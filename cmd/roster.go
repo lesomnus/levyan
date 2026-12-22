@@ -2,41 +2,44 @@ package cmd
 
 import (
 	"context"
-	"crypto/tls"
-	"crypto/x509"
 	"errors"
 	"fmt"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/lesomnus/otx/log"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
-	"google.golang.org/grpc/keepalive"
-	"google.golang.org/grpc/metadata"
-
-	"github.com/lesomnus/payday/auth"
+	"github.com/lesomnus/roster/rstr"
 	"github.com/lesomnus/roster/standing"
+	"github.com/lesomnus/roster/tenancy"
 )
 
-// rosterAt is the header a deployment key's call names the directory it is
-// about in, and how a directory is written there (roster's `front.HeaderAt`,
-// `front.TenantMark`).
-const (
-	rosterAt   = "roster-at"
-	rosterMark = "@"
-)
-
-// rosterKeepalive is how levyan's connection to roster asks whether it is
-// still there: a ping every thirty seconds of quiet, and ten seconds' wait.
-var rosterKeepalive = keepalive.ClientParameters{Time: 30 * time.Second, Timeout: 10 * time.Second}
+// RosterMethods is every method levyan calls at roster, in either shape of
+// key, and none it does not: whether an account is in good standing and
+// roster's stream of who is not (of `standing.Methods`, the two levyan calls
+// -- it draws nobody's picture and reads nobody's addresses), and what
+// `tenancy` asks to name the directory (`tenancy.MethodsOf`) -- which one it
+// is for a deployment key, and for a tenant key whose it is first.
+//
+// It is one list for both keys, since levyan is installed at roster before
+// anybody says which it is given. deploy/roster/app.yaml, which it is
+// installed from, and the documents that name a method are held to it
+// (`TestWhatLevyanIsInstalledWithIsWhatItCalls`): a method added here is a
+// release added there.
+var RosterMethods = []string{
+	rstr.HolderService_Get_FullMethodName,
+	rstr.SyncService_Watch_FullMethodName,
+	rstr.TenantService_Get_FullMethodName,
+	rstr.MeService_Get_FullMethodName,
+}
 
 // Roster is the roster `c` names, as roster's `standing` asks it: dialed --
 // lazily, so that a roster down is not a levyan that will not start -- with
 // the key levyan holds there, and the directory its accounts are in. Nil, and
 // nothing to close, when `c` names no roster.
+//
+// The connection and what a call goes out with are roster's `tenancy`. It
+// serves one directory: a deployment key with none named, which `tenancy`
+// reads as every tenant that nominated levyan, is refused.
 func Roster(ctx context.Context, c RosterConfig) (*standing.Accounts, func() error, error) {
 	if !c.Configured() {
 		return nil, func() error { return nil }, nil
@@ -47,70 +50,65 @@ func Roster(ctx context.Context, c RosterConfig) (*standing.Accounts, func() err
 		return nil, nil, fmt.Errorf("auth.roster.key: %w", err)
 	}
 	key = strings.TrimSpace(key)
+	directory := strings.TrimPrefix(c.Directory, rstr.TenantMark)
 
-	var as func(ctx context.Context) (context.Context, error)
+	shape := "a tenant key, of its own directory"
 	switch {
-	case strings.HasPrefix(key, "rk_"):
-		if c.Directory == "" {
+	case key == "":
+		return nil, nil, errors.New("auth.roster.key: none, and roster answers nobody without one")
+	case strings.HasPrefix(key, rstr.PrefixDeployment):
+		if directory == "" {
 			return nil, nil, errors.New("auth.roster.directory: a deployment key names the directory its accounts are in on every call, and this one names none")
 		}
-		at := rosterMark + strings.TrimPrefix(c.Directory, rosterMark)
-		as = func(ctx context.Context) (context.Context, error) {
-			return metadata.AppendToOutgoingContext(auth.BearerProvider(key).Provide(ctx), rosterAt, at), nil
-		}
-	case strings.HasPrefix(key, "rt_"):
-		if c.Directory != "" {
+		shape = "a deployment key, in " + rstr.AtTenant(directory)
+	case strings.HasPrefix(key, rstr.PrefixTenant):
+		if directory != "" {
 			return nil, nil, errors.New("auth.roster.directory: a tenant key is its own directory's, and names no other")
 		}
-		as = func(ctx context.Context) (context.Context, error) {
-			return auth.BearerProvider(key).Provide(ctx), nil
-		}
-	default:
-		return nil, nil, errors.New("auth.roster.key: neither rk_ nor rt_, which is how roster says what a key is")
 	}
 
-	var creds credentials.TransportCredentials
-	switch {
-	case c.Insecure:
-		creds = insecure.NewCredentials()
-	case c.CaFile != "":
-		pem, err := os.ReadFile(c.CaFile)
-		if err != nil {
+	d := tenancy.Dialing{Insecure: c.Insecure}
+	if c.CaFile != "" {
+		if d.Ca, err = os.ReadFile(c.CaFile); err != nil {
 			return nil, nil, fmt.Errorf("auth.roster.ca_file: %w", err)
 		}
-		pool := x509.NewCertPool()
-		if !pool.AppendCertsFromPEM(pem) {
-			return nil, nil, fmt.Errorf("auth.roster.ca_file: %s holds no certificate", c.CaFile)
-		}
-		creds = credentials.NewTLS(&tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12})
-	default:
-		creds = credentials.NewTLS(&tls.Config{MinVersion: tls.VersionTLS12})
+	}
+	conn, err := tenancy.Dial(c.Addr, d)
+	if err != nil {
+		return nil, nil, fmt.Errorf("auth.roster: addr %q, ca_file %q: %w", c.Addr, c.CaFile, err)
 	}
 
-	// The connection holds roster's sync stream (`levyan.roster-stream`), on
-	// which roster sends nothing while nothing happens: without a ping a path
-	// that goes dark is not noticed, and the follower hears nothing more with
-	// nothing to say so. With one it is noticed within forty seconds, the
-	// stream is opened again, and the follower says both in the log. The
-	// numbers are what roster tells a follower to dial with (roster's
-	// `docs/relying-app.md` and `docs/operating.md`, "A stream held open"):
-	// above its `server.keepalive.min_time`, twenty seconds by default, or
-	// roster hangs up on the client.
-	conn, err := grpc.NewClient(c.Addr, grpc.WithTransportCredentials(creds), grpc.WithKeepaliveParams(rosterKeepalive))
+	t, err := tenancy.New(tenancy.Config{Conn: conn, Key: key, Tenant: directory})
 	if err != nil {
-		return nil, nil, fmt.Errorf("auth.roster.addr: %w", err)
+		conn.Close()
+		return nil, nil, fmt.Errorf("auth.roster.key: %w", err)
 	}
-	accounts, err := standing.New(standing.Config{Conn: conn, As: as})
+	accounts, err := standing.New(standing.Config{Conn: conn, As: asItsOne(t, shape)})
 	if err != nil {
 		conn.Close()
 		return nil, nil, err
 	}
 
-	shape := "a tenant key, of its own directory"
-	if strings.HasPrefix(key, "rk_") {
-		shape = "a deployment key, in @" + strings.TrimPrefix(c.Directory, rosterMark)
-	}
 	log.From(ctx).InfoContext(ctx, "roster", "addr", c.Addr, "key", shape)
 
 	return accounts, conn.Close, nil
+}
+
+// asItsOne is levyan at roster in the one directory `t` serves. Which that is
+// roster says, at the first call and not before ([Roster] asks it nothing):
+// until it has, a call is one roster could not be asked for, and what is
+// logged of it says as whom, by `shape`, since roster refuses a directory it
+// does not have in the words it refuses a key.
+func asItsOne(t *tenancy.Tenancy, shape string) func(ctx context.Context) (context.Context, error) {
+	return func(ctx context.Context) (context.Context, error) {
+		served, err := t.Serves(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("auth.roster: as %s: %w", shape, err)
+		}
+		if len(served) != 1 {
+			return nil, fmt.Errorf("auth.roster: as %s: %d directories are served, and the accounts are in one: %w", shape, len(served), tenancy.ErrNotServed)
+		}
+
+		return t.Roster(ctx, served[0].Id)
+	}
 }

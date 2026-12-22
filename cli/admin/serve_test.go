@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/otx/log"
+	"github.com/lesomnus/xli/cfg"
 	"github.com/stretchr/testify/require"
 
 	"github.com/lesomnus/payday/access"
@@ -27,7 +28,6 @@ import (
 	"github.com/lesomnus/levyan/internal/levyantest"
 	"github.com/lesomnus/levyan/server/admin"
 	"github.com/lesomnus/levyan/server/pd"
-	"github.com/lesomnus/xli/cfg"
 )
 
 // What a stop is at the operator's door: what [serve] does once its context is
@@ -222,6 +222,8 @@ func TestWhatTheDoorAnswersWhileItStopsIsOnTheAccessRecord(t *testing.T) {
 				select {
 				case <-leave:
 				case <-r.Context().Done():
+					// It is a moment before what was cut has said so.
+					time.Sleep(cmd.CutGrace / 4)
 				}
 				v.S.Access.Queue(access.Records(r.Context(), "/admin/held", access.Read, "ok", []access.Subject{{Id: pdid.New(pd.BillingAccountDomain)}}, nil, time.Now())...)
 			}))

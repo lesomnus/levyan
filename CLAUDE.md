@@ -42,8 +42,8 @@ Epoch 5 is levyan at roster through roster's `tenancy` (Claude): a levyan of
 epoch 4 was configured with a key whose role -- and for an `rt_`, whose own
 list -- names neither `TenantService/Get` nor `MeService/Get`, which this
 build asks first, so with that key no account is served and roster's stream
-is not opened. levyan is installed again from `deploy/roster/app.yaml`.
-Nothing stored and nothing of the API changed.
+is not opened. Nothing is kept for such an install, and nothing stored and
+nothing of the API changed.
 
 From launch the epoch stays where it is, and the rules below that keep an
 earlier build's data or callers working apply, each saying so: the API's
@@ -582,9 +582,9 @@ the account's own); a `Link` says who pays for a workspace from when to when.
 - **A test of what roster answers asks roster** (`rostertest.NewExternal`,
   `levyantest.Roster`), never a double that says it: the double of
   `Settle` that was here did nothing about an account roster still has, where
-  `standing` has its mark taken back. `levyantest.Standing`, everybody in good standing, is for a test about
-  something else. `rostertest` links roster's server, into tests alone
-  (`cmd/levyan`'s test).
+  `standing` has its mark taken back. `levyantest.Standing`, everybody in
+  good standing, is for a test about something else. `rostertest` links
+  roster's server, into tests alone (`cmd/levyan`'s test).
 - **A workspace with no payer** is restricted as the dunning table's row
   of it says (`dunning.kinds.payerless`: thirty days, by default, as
   `payers.grace` was) by the grants' rule `payers.grace`

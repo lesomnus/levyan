@@ -9,13 +9,18 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"syscall"
 
 	admincli "github.com/lesomnus/levyan/cli/admin"
 	"github.com/lesomnus/levyan/cmd"
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Both of the signals a process is asked to stop with. Ctrl-C is the first;
+	// `docker stop` and every orchestrator send the second, and Go ends a
+	// process that does not take it on the spot, with status 143: nothing in
+	// `levyan-admin serve` about stopping is run where levyan is deployed.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	var c cmd.Config

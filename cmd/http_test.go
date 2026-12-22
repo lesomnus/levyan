@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"bytes"
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/tls"
@@ -114,7 +115,7 @@ func TestTheHttpListenerIsNotOpenedWithoutItsCertificate(t *testing.T) {
 			Tls: c, Http: config.HttpConfig{Addr: "127.0.0.1:0"},
 		}}, g)
 		if stop != nil {
-			stop()
+			stop(t.Context())
 		}
 		g.Stop()
 		require.Error(t, err, name)
@@ -137,7 +138,12 @@ func serveHealth(t *testing.T, c config.TlsConfig) string {
 		Tls: c, Http: config.HttpConfig{Addr: "127.0.0.1:0", AllowWeb: true},
 	}}, g)
 	x.NoError(err)
-	t.Cleanup(stop)
+	t.Cleanup(func() {
+		// Cut, and not drained: what this is about is over.
+		done, cancel := context.WithCancel(context.Background())
+		cancel()
+		stop(done)
+	})
 
 	var line struct{ Addr string }
 	x.NoError(json.Unmarshal(said.Bytes(), &line))

@@ -32,7 +32,6 @@ import (
 	"github.com/lesomnus/xli/cfg"
 	"github.com/lesomnus/xli/flg"
 	entschema "github.com/protobuf-orm/ent/dialect/sql/schema"
-	"golang.org/x/sync/errgroup"
 
 	"github.com/lesomnus/payday/pdcmd"
 	"github.com/lesomnus/payday/spin"
@@ -114,7 +113,7 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.Close()
+			defer s.CloseWithin(ctx)
 
 			// The database is what this build says, or nothing is written to
 			// it: migrating is `levyan migrate`'s, and this binary alters no
@@ -137,31 +136,13 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			}
 			log.From(ctx).InfoContext(ctx, "admin", slog.String("addr", l.Addr().String()), slog.Int("operators", len(ops)))
 
-			srv := &http.Server{
-				Handler:           routes.Handler(),
-				ReadHeaderTimeout: 10 * time.Second,
-				IdleTimeout:       2 * time.Minute,
-				BaseContext:       func(net.Listener) context.Context { return ctx },
-			}
-
 			// The one loop this process runs is its own: the access record's
-			// writer (`payday.access`), for what it read. The deployment's
-			// loops are `levyan serve`'s, under its lease.
-			g, ctx := errgroup.WithContext(ctx)
-			g.Go(func() error { return spin.Run(ctx, slices.Values([]any{s.Access})) })
-			g.Go(func() error {
-				go func() {
-					<-ctx.Done()
-					shut, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-					defer cancel()
-					_ = srv.Shutdown(shut)
-				}()
-				if err := srv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
-					return err
-				}
-				return nil
-			})
-			if err := g.Wait(); err != nil {
+			// writer (`payday.access`). The deployment's loops are `levyan
+			// serve`'s, under its lease.
+			if err := cmd.Beside(ctx,
+				func(ctx context.Context) error { return spin.Run(ctx, slices.Values([]any{s.Access})) },
+				func(ctx context.Context) error { return serve(ctx, s, routes.Handler(), l) },
+			); err != nil {
 				return err
 			}
 

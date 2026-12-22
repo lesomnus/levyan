@@ -90,9 +90,22 @@ scripts/api.sh --breaking origin/main
 ## Upgrading payday
 
 ```sh
-go tool pd upgrade --payday <commit>   # go get, tidy, its floors, and its pd gen
+go get github.com/lesomnus/roster@<the roster generated with that payday>
+go tool pd upgrade --payday <commit>   # go get, buf.lock, tidy, its floors, and its pd gen
 go tool pd gen --check .
+go tool pd doctor .                    # whether roster's client fits the payday linked
 ```
+
+roster first. levyan links roster's client and nothing of its server --
+`standing`, and the `rstr` and `rstr/wire` it stands on -- and calls it over
+gRPC, so no build is refused when it starts for a roster of another payday, as
+one that runs roster in its process is (loft). But the client is code payday
+generated: it fits a payday at the number of payday's schema it was generated
+against, and `pd doctor` names roster as what moves first when that is not the
+one linked. And roster's go.mod requires the payday it was generated with, so
+a roster that moves later may move payday again, past the commit `pd upgrade`
+generated this with. Moved first, one `pd gen` is the last word on both. The
+roster a deployment *runs* is its own to upgrade.
 
 A commit, not `latest`: payday tags no versions. `pd upgrade` commits nothing:
 read `git diff`. The generators are pinned at the versions payday's own go.mod

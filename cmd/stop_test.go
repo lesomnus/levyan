@@ -1,6 +1,7 @@
 package cmd_test
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/binary"
@@ -492,6 +493,43 @@ func TestAServerThatIsStoppingTakesNoNewCall(t *testing.T) {
 			v.ended(t, false)
 		})
 	}
+}
+
+// TestACallTheHttpListenerHadTakenIsAnswered: a request that is on its way in
+// when the stop begins -- its headers here, its body not -- is one the HTTP
+// listener waits for, and the gRPC server behind it answers it though it takes
+// no new call of its own. The two meet once the body is here: gRPC asks its tap
+// of such a call too since 1.86, and a tap that did not tell the two apart
+// refused it.
+func TestACallTheHttpListenerHadTakenIsAnswered(t *testing.T) {
+	x := require.New(t)
+	v := serveToStop(t, false)
+
+	c, err := net.Dial("tcp", v.httpAt)
+	x.NoError(err)
+	defer c.Close()
+	_, err = fmt.Fprintf(c, "POST %s HTTP/1.1\r\nHost: levyan\r\nAuthorization: Bearer %s\r\n"+
+		"Content-Type: application/json\r\nConnect-Protocol-Version: 1\r\nContent-Length: 2\r\n\r\n{",
+		levyanv1.PriceBookService_GetProduct_FullMethodName, v.token)
+	x.NoError(err)
+
+	// Taken by the listener before the stop, which nothing on it can say: a
+	// connection made after it is answered, and they are taken in turn.
+	x.NoError(v.asks(t.Context()))
+
+	v.stop()
+	refuses(t, v.httpAt, "the stop never began")
+
+	_, err = io.WriteString(c, "}")
+	x.NoError(err)
+	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	res, err := http.ReadResponse(bufio.NewReader(c), nil)
+	x.NoError(err, "the call was cut")
+	defer res.Body.Close()
+	said, err := io.ReadAll(res.Body)
+	x.NoError(err)
+	x.Equal(http.StatusOK, res.StatusCode, "%s", said)
+	v.ended(t, false)
 }
 
 // asks is a call through the HTTP listener that nothing holds.

@@ -51,12 +51,11 @@ func serve(ctx context.Context, s *cmd.Server, h http.Handler, l net.Listener) e
 		grace, cancel := context.WithTimeout(after, cmd.ShutdownGrace)
 		defer cancel()
 		cmd.SayStopping(after)
-		if err := srv.Shutdown(grace); err == nil {
+		if cmd.DrainHttp(grace, srv) {
 			return
 		}
 
 		cut()
-		srv.Close()
 		ended := make(chan struct{})
 		go func() {
 			defer close(ended)

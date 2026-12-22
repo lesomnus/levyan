@@ -135,7 +135,7 @@ func TestAConnectionThatDoesNotCloseHoldsNoDrain(t *testing.T) {
 			grace, cancel := context.WithTimeout(t.Context(), patience)
 			defer cancel()
 			answered := make(chan bool, 1)
-			go func() { answered <- drainHttp(grace, srv) }()
+			go func() { answered <- DrainHttp(grace, srv) }()
 			select {
 			case v := <-answered:
 				x.False(v, "it was left open, and that is not said")
@@ -177,7 +177,7 @@ func TestWhatTheDrainLeavesIsCut(t *testing.T) {
 
 	grace, done := context.WithTimeout(t.Context(), 100*time.Millisecond)
 	defer done()
-	x.False(drainHttp(grace, srv), "it was cut, and that is not said")
+	x.False(DrainHttp(grace, srv), "it was cut, and that is not said")
 	select {
 	case <-cut:
 	case <-time.After(2 * time.Second):

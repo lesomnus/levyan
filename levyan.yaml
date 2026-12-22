@@ -19,6 +19,19 @@ server:
   # http:
   #   addr: ":8080"
   #   allow_web: true
+  #
+  # TLS, for both listeners: with a certificate neither answers plaintext, and
+  # with none both are plaintext, for a proxy in front or a machine of one's
+  # own. Each is the PEM, by reference; a restart reads a new one. With
+  # `client_ca` a caller presents a certificate it vouches for, on both ports
+  # too -- which Paddle's webhooks cannot (`mor` below): `client_cert_optional`
+  # lets in a caller with none, and the service key still says who is calling.
+  #
+  # tls:
+  #   cert: "${file:/run/secrets/levyan-tls/tls.crt}"
+  #   key: "${file:/run/secrets/levyan-tls/tls.key}"
+  #   client_ca: "${file:/run/secrets/levyan-tls/ca.crt}"
+  #   client_cert_optional: true
 
 watch:
   # Named rather than defaulted, and it is the one field this app is refused for

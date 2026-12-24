@@ -1482,10 +1482,14 @@ func (b0 PoolListResponse_builder) Build() *PoolListResponse {
 	return m0
 }
 
+// PoolFilter is one thing a list of Pools is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PoolFilter struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref       *PoolRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Workspace *WorkspaceRef          `protobuf:"bytes,2,opt,name=workspace"`
+	xxx_hidden_Workspace *WorkspaceRef          `protobuf:"bytes,3,opt,name=workspace"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1643,7 +1647,7 @@ const file_levyan_pool_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"PoolFilter\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.levyan.PoolRefR\x03ref\x122\n" +
-	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\xd3\x01\n" +
+	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\xd3\x01\n" +
 	"\vPoolService\x12+\n" +
 	"\x03Add\x12\x16.levyan.PoolAddRequest\x1a\f.levyan.Pool\x12+\n" +
 	"\x03Get\x12\x16.levyan.PoolGetRequest\x1a\f.levyan.Pool\x12/\n" +

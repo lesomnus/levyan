@@ -1628,11 +1628,15 @@ func (b0 StatementListResponse_builder) Build() *StatementListResponse {
 	return m0
 }
 
+// StatementFilter is one thing a list of Statements is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type StatementFilter struct {
 	state                     protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref            *StatementRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Workspace      *WorkspaceRef          `protobuf:"bytes,2,opt,name=workspace"`
-	xxx_hidden_BillingAccount *BillingAccountRef     `protobuf:"bytes,3,opt,name=billing_account,json=billingAccount"`
+	xxx_hidden_Workspace      *WorkspaceRef          `protobuf:"bytes,3,opt,name=workspace"`
+	xxx_hidden_BillingAccount *BillingAccountRef     `protobuf:"bytes,21,opt,name=billing_account,json=billingAccount"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -1817,8 +1821,8 @@ const file_levyan_statement_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb1\x01\n" +
 	"\x0fStatementFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.StatementRefR\x03ref\x122\n" +
-	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12B\n" +
-	"\x0fbilling_account\x18\x03 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\x80\x02\n" +
+	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace\x12B\n" +
+	"\x0fbilling_account\x18\x15 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\x80\x02\n" +
 	"\x10StatementService\x125\n" +
 	"\x03Add\x12\x1b.levyan.StatementAddRequest\x1a\x11.levyan.Statement\x125\n" +
 	"\x03Get\x12\x1b.levyan.StatementGetRequest\x1a\x11.levyan.Statement\x129\n" +

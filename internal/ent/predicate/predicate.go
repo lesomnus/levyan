@@ -179,6 +179,9 @@ func StatementOrErr(p Statement, err error) Statement {
 	}
 }
 
+// StoreMark is the predicate function for storemark builders.
+type StoreMark func(*sql.Selector)
+
 // Subscription is the predicate function for subscription builders.
 type Subscription func(*sql.Selector)
 

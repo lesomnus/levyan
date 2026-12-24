@@ -58,6 +58,7 @@ import (
 	entSeries "github.com/lesomnus/levyan/internal/ent/series"
 	entServiceKey "github.com/lesomnus/levyan/internal/ent/servicekey"
 	entStatement "github.com/lesomnus/levyan/internal/ent/statement"
+	entStoreMark "github.com/lesomnus/levyan/internal/ent/storemark"
 	entSubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 	entTenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	entWorkspace "github.com/lesomnus/levyan/internal/ent/workspace"
@@ -597,6 +598,8 @@ func WithAdmission(check Admission, entities ...string) Option {
 		a.methods["/levyan.OwedService"] = "levyan.Owed"
 		a.types["RowSeal"] = "levyan.RowSeal"
 		a.methods["/levyan.RowSealService"] = "levyan.RowSeal"
+		a.types["StoreMark"] = "levyan.StoreMark"
+		a.methods["/levyan.StoreMarkService"] = "levyan.StoreMark"
 		a.types["PaymentAttempt"] = "levyan.PaymentAttempt"
 		a.methods["/levyan.PaymentAttemptService"] = "levyan.PaymentAttempt"
 		a.types["Series"] = "levyan.Series"
@@ -785,6 +788,7 @@ type Scope interface {
 	OutboxScope(ctx context.Context) (predicate.Outbox, error)
 	OwedScope(ctx context.Context) (predicate.Owed, error)
 	RowSealScope(ctx context.Context) (predicate.RowSeal, error)
+	StoreMarkScope(ctx context.Context) (predicate.StoreMark, error)
 	PaymentAttemptScope(ctx context.Context) (predicate.PaymentAttempt, error)
 	SeriesScope(ctx context.Context) (predicate.Series, error)
 	PointScope(ctx context.Context) (predicate.Point, error)
@@ -889,6 +893,9 @@ func (Unscoped) OwedScope(_ context.Context) (predicate.Owed, error) {
 	return nil, nil
 }
 func (Unscoped) RowSealScope(_ context.Context) (predicate.RowSeal, error) {
+	return nil, nil
+}
+func (Unscoped) StoreMarkScope(_ context.Context) (predicate.StoreMark, error) {
 	return nil, nil
 }
 func (Unscoped) PaymentAttemptScope(_ context.Context) (predicate.PaymentAttempt, error) {
@@ -1495,6 +1502,26 @@ func (ss Scopes) RowSealScope(ctx context.Context) (predicate.RowSeal, error) {
 	return entRowSeal.And(ps...), nil
 }
 
+func (ss Scopes) StoreMarkScope(ctx context.Context) (predicate.StoreMark, error) {
+	ps := make([]predicate.StoreMark, 0, len(ss))
+	for _, s := range ss {
+		p, err := s.StoreMarkScope(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if p == nil {
+			continue
+		}
+
+		ps = append(ps, p)
+	}
+	if len(ps) == 0 {
+		return nil, nil
+	}
+
+	return entStoreMark.And(ps...), nil
+}
+
 func (ss Scopes) PaymentAttemptScope(ctx context.Context) (predicate.PaymentAttempt, error) {
 	ps := make([]predicate.PaymentAttempt, 0, len(ss))
 	for _, s := range ss {
@@ -1942,6 +1969,9 @@ func (s Server) Holder() levyan.HolderServiceServer     { return HolderServiceSe
 func (s Server) Outbox() levyan.OutboxServiceServer     { return OutboxServiceServer{Store: s.Store} }
 func (s Server) Owed() levyan.OwedServiceServer         { return OwedServiceServer{Store: s.Store} }
 func (s Server) RowSeal() levyan.RowSealServiceServer   { return RowSealServiceServer{Store: s.Store} }
+func (s Server) StoreMark() levyan.StoreMarkServiceServer {
+	return StoreMarkServiceServer{Store: s.Store}
+}
 func (s Server) PaymentAttempt() levyan.PaymentAttemptServiceServer {
 	return PaymentAttemptServiceServer{Store: s.Store}
 }

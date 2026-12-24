@@ -691,7 +691,7 @@ var File_levyan_subscription_proto protoreflect.FileDescriptor
 
 const file_levyan_subscription_proto_rawDesc = "" +
 	"\n" +
-	"\x19levyan/subscription.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xda\f\n" +
+	"\x19levyan/subscription.proto\x12\x06levyan\x1a\x1clevyan/billing_account.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xdc\f\n" +
 	"\fSubscription\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12G\n" +
 	"\x0fbilling_account\x18\b \x01(\v2\x16.levyan.BillingAccountB\x06\xf2\x82\x16\x02@\x01R\x0ebillingAccount\x12\x1e\n" +
@@ -719,7 +719,7 @@ const file_levyan_subscription_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\xec\x01\xca\xfc\x15\xa4\x01\x12\t\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x1a \x12\x04page\x1a\x10\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\xee\x01\xca\xfc\x15\xa4\x01\x12\t\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x1a \x12\x04page\x1a\x10\n" +
 	"\fdate_created\x10\x0f\x1a\x06\n" +
 	"\x02id\x10\x01\x1a@\x12\x0fbilling_account\x1a\x13\n" +
 	"\x0fbilling_account\x10\b\x1a\x10\n" +
@@ -727,7 +727,7 @@ const file_levyan_subscription_proto_rawDesc = "" +
 	"\x02id\x10\x01\x1a3\x12\x10mor_subscription\x1a\a\n" +
 	"\x03mor\x10\t\x1a\x14\n" +
 	"\x10mor_subscription\x10\n" +
-	"0\x01\x8a\xbb\x16?\b)29\n" +
+	"0\x01\x8a\xbb\x16A\b)29\n" +
 	"\x10\n" +
 	"\x0e\n" +
 	"\fdate_created\n" +
@@ -735,7 +735,8 @@ const file_levyan_subscription_proto_rawDesc = "" +
 	"\x04\n" +
 	"\x02id\x1a\x05\n" +
 	"\x03ref\x1a\x11\n" +
-	"\x0fbilling_account 2(\xc8\x01*\x00*\xdf\x01\n" +
+	"\x0fbilling_account 2(\xc8\x01*\x02\n" +
+	"\x00*\xdf\x01\n" +
 	"\x12SubscriptionStatus\x12#\n" +
 	"\x1fSUBSCRIPTION_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSUBSCRIPTION_STATUS_ACTIVE\x10\x01\x12 \n" +

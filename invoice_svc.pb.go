@@ -3226,10 +3226,14 @@ func (b0 InvoiceListResponse_builder) Build() *InvoiceListResponse {
 	return m0
 }
 
+// InvoiceFilter is one thing a list of Invoices is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type InvoiceFilter struct {
 	state                     protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref            *InvoiceRef            `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_BillingAccount *BillingAccountRef     `protobuf:"bytes,2,opt,name=billing_account,json=billingAccount"`
+	xxx_hidden_BillingAccount *BillingAccountRef     `protobuf:"bytes,8,opt,name=billing_account,json=billingAccount"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -3456,7 +3460,7 @@ const file_levyan_invoice_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"y\n" +
 	"\rInvoiceFilter\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.levyan.InvoiceRefR\x03ref\x12B\n" +
-	"\x0fbilling_account\x18\x02 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xee\x01\n" +
+	"\x0fbilling_account\x18\b \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xee\x01\n" +
 	"\x0eInvoiceService\x121\n" +
 	"\x03Add\x12\x19.levyan.InvoiceAddRequest\x1a\x0f.levyan.Invoice\x121\n" +
 	"\x03Get\x12\x19.levyan.InvoiceGetRequest\x1a\x0f.levyan.Invoice\x125\n" +

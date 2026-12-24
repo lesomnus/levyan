@@ -1319,10 +1319,14 @@ func (b0 CreditListResponse_builder) Build() *CreditListResponse {
 	return m0
 }
 
+// CreditFilter is one thing a list of Credits is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type CreditFilter struct {
 	state                     protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref            *CreditRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_BillingAccount *BillingAccountRef     `protobuf:"bytes,2,opt,name=billing_account,json=billingAccount"`
+	xxx_hidden_BillingAccount *BillingAccountRef     `protobuf:"bytes,8,opt,name=billing_account,json=billingAccount"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -1470,7 +1474,7 @@ const file_levyan_credit_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"w\n" +
 	"\fCreditFilter\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.levyan.CreditRefR\x03ref\x12B\n" +
-	"\x0fbilling_account\x18\x02 \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xb0\x01\n" +
+	"\x0fbilling_account\x18\b \x01(\v2\x19.levyan.BillingAccountRefR\x0ebillingAccount2\xb0\x01\n" +
 	"\rCreditService\x12/\n" +
 	"\x03Add\x12\x18.levyan.CreditAddRequest\x1a\x0e.levyan.Credit\x12/\n" +
 	"\x03Get\x12\x18.levyan.CreditGetRequest\x1a\x0e.levyan.Credit\x12=\n" +

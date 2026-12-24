@@ -170,7 +170,10 @@ message Subscription {
   };
   option (payday.entity) = {
     domain: 41
-    global: {}
+    // What an account's checkout started is mirrored through the walled
+    // stack, as it is completed (`levyan.v1.PayerService/CompleteCheckout`).
+    // The generated writes stay nobody's to call (`server/policy`).
+    global: {writes: {}}
     list: {
       order: [
         {field: {name: "date_created"}},

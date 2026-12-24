@@ -1796,10 +1796,14 @@ func (b0 BillingAccountListResponse_builder) Build() *BillingAccountListResponse
 	return m0
 }
 
+// BillingAccountFilter is one thing a list of BillingAccounts is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type BillingAccountFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *BillingAccountRef     `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Owner       []byte                 `protobuf:"bytes,2,opt,name=owner"`
+	xxx_hidden_Owner       []byte                 `protobuf:"bytes,8,opt,name=owner"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1978,7 +1982,7 @@ const file_levyan_billing_account_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"a\n" +
 	"\x14BillingAccountFilter\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x19.levyan.BillingAccountRefR\x03ref\x12\x1c\n" +
-	"\x05owner\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05owner2\xad\x02\n" +
+	"\x05owner\x18\b \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05owner2\xad\x02\n" +
 	"\x15BillingAccountService\x12?\n" +
 	"\x03Add\x12 .levyan.BillingAccountAddRequest\x1a\x16.levyan.BillingAccount\x12?\n" +
 	"\x03Get\x12 .levyan.BillingAccountGetRequest\x1a\x16.levyan.BillingAccount\x12C\n" +

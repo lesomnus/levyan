@@ -32,6 +32,7 @@ import (
 	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdpb"
+	"github.com/lesomnus/payday/serve"
 
 	levyan "github.com/lesomnus/levyan"
 	levyanv1 "github.com/lesomnus/levyan/api/levyan/v1"
@@ -253,7 +254,7 @@ func (v *stopping) ended(t *testing.T, cut bool) {
 	select {
 	case err := <-v.served:
 		require.NoError(t, err, "a stop that was asked for is not a failure")
-	case <-time.After(cmd.ShutdownLimit + stopSlack):
+	case <-time.After(cmd.Stop.Limit() + stopSlack):
 		require.FailNow(t, "the server was told to stop, and takes longer than it says it does")
 	}
 
@@ -361,7 +362,7 @@ func refuses(t *testing.T, addr string, why string) {
 		c.Close()
 
 		return false
-	}, cmd.ShutdownGrace/2, 5*time.Millisecond, why)
+	}, serve.ShutdownGrace/2, 5*time.Millisecond, why)
 }
 
 // TestEverythingAStopTakesFitsWhatStopsIt: `docker stop` kills ten seconds
@@ -375,9 +376,7 @@ func refuses(t *testing.T, addr string, why string) {
 func TestEverythingAStopTakesFitsWhatStopsIt(t *testing.T) {
 	x := require.New(t)
 
-	x.Equal(cmd.ShutdownGrace+cmd.CutGrace+cmd.LastWrite, cmd.ShutdownLimit, "a part of what Serve does is not in the sum")
-	x.Equal(cmd.ShutdownLimit+cmd.CloseGrace+cmd.TelemetryGrace, cmd.StopLimit, "a part of the stop is not in the sum")
-	x.Less(cmd.StopLimit, 10*time.Second, "docker stop kills first")
+	x.Less(cmd.Stop.Total(), 10*time.Second, "docker stop kills first")
 
 	b, err := os.ReadFile("../deploy/k8s/levyan.yaml")
 	x.NoError(err)
@@ -405,7 +404,7 @@ func TestEverythingAStopTakesFitsWhatStopsIt(t *testing.T) {
 		if n := v.Spec.Template.Spec.TerminationGracePeriodSeconds; n != nil {
 			given = time.Duration(*n) * time.Second
 		}
-		x.Greater(given, cmd.StopLimit, "Kubernetes kills first")
+		x.Greater(given, cmd.Stop.Total(), "Kubernetes kills first")
 		return
 	}
 }
@@ -484,7 +483,7 @@ func TestAServerThatIsStoppingTakesNoNewCall(t *testing.T) {
 				"Content-Type: application/json\r\nConnect-Protocol-Version: 1\r\nContent-Length: 2\r\n\r\n{}",
 				levyanv1.PriceBookService_GetProduct_FullMethodName, v.token)
 			x.NoError(err)
-			x.NoError(quiet.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+			x.NoError(quiet.SetReadDeadline(time.Now().Add(serve.ShutdownGrace)))
 			said, _ := io.ReadAll(quiet)
 			x.Empty(string(said), "a connection that had said nothing made a new call")
 
@@ -529,7 +528,7 @@ func TestACallTheHttpListenerHadTakenIsAnswered(t *testing.T) {
 
 	_, err = io.WriteString(c, "}")
 	x.NoError(err)
-	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	x.NoError(c.SetReadDeadline(time.Now().Add(serve.ShutdownGrace)))
 	res, err := http.ReadResponse(bufio.NewReader(c), nil)
 	x.NoError(err, "the call was cut")
 	defer res.Body.Close()
@@ -554,7 +553,7 @@ func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
 	v.said.mu.Lock()
 	v.said.collector = func() {
 		defer close(returned)
-		time.Sleep(cmd.ShutdownGrace + 200*time.Millisecond)
+		time.Sleep(serve.ShutdownGrace + 200*time.Millisecond)
 	}
 	v.said.mu.Unlock()
 
@@ -574,7 +573,7 @@ func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
 
 	_, err = io.WriteString(c, "}")
 	x.NoError(err)
-	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	x.NoError(c.SetReadDeadline(time.Now().Add(serve.ShutdownGrace)))
 	res, err := http.ReadResponse(bufio.NewReader(c), nil)
 	x.NoError(err, "the call was cut")
 	defer res.Body.Close()
@@ -634,7 +633,7 @@ func TestAStopEndsWhateverIsOpen(t *testing.T) {
 
 		select {
 		case <-cut:
-		case <-time.After(cmd.ShutdownGrace):
+		case <-time.After(serve.ShutdownGrace):
 			require.FailNow(t, "the server returned and left the stream open")
 		}
 	}
@@ -759,7 +758,7 @@ func TestALoopThatDoesNotEndHoldsNoStop(t *testing.T) {
 
 	ended := make(chan error, 1)
 	go func() {
-		ended <- cmd.Beside(ctx,
+		ended <- cmd.Stop.Beside(ctx,
 			func(context.Context) error { <-never; return nil },
 			func(ctx context.Context) error { <-ctx.Done(); return nil },
 		)
@@ -769,7 +768,7 @@ func TestALoopThatDoesNotEndHoldsNoStop(t *testing.T) {
 	select {
 	case err := <-ended:
 		x.NoError(err)
-	case <-time.After(cmd.ShutdownLimit + stopSlack):
+	case <-time.After(cmd.Stop.Limit() + stopSlack):
 		x.FailNow("the stop waits on a loop that does not end")
 	}
 	x.Equal(1, said.about(saidLoop), "it was left, and the log does not say so")
@@ -785,7 +784,7 @@ func TestALoopThatEndsIsWaitedFor(t *testing.T) {
 	stop()
 
 	given := false
-	x.NoError(cmd.Beside(ctx,
+	x.NoError(cmd.Stop.Beside(ctx,
 		func(ctx context.Context) error {
 			<-ctx.Done()
 			time.Sleep(100 * time.Millisecond)
@@ -805,6 +804,6 @@ func TestTheServerAndItsLoopsStopEachOther(t *testing.T) {
 	falls := func(context.Context) error { return fell }
 	runs := func(ctx context.Context) error { <-ctx.Done(); return nil }
 
-	require.ErrorIs(t, cmd.Beside(t.Context(), falls, runs), fell)
-	require.ErrorIs(t, cmd.Beside(t.Context(), runs, falls), fell)
+	require.ErrorIs(t, cmd.Stop.Beside(t.Context(), falls, runs), fell)
+	require.ErrorIs(t, cmd.Stop.Beside(t.Context(), runs, falls), fell)
 }

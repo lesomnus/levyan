@@ -1600,10 +1600,14 @@ func (b0 GrantListResponse_builder) Build() *GrantListResponse {
 	return m0
 }
 
+// GrantFilter is one thing a list of Grants is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type GrantFilter struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref       *GrantRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Workspace *WorkspaceRef          `protobuf:"bytes,2,opt,name=workspace"`
+	xxx_hidden_Workspace *WorkspaceRef          `protobuf:"bytes,3,opt,name=workspace"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1759,7 +1763,7 @@ const file_levyan_grant_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"e\n" +
 	"\vGrantFilter\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.GrantRefR\x03ref\x122\n" +
-	"\tworkspace\x18\x02 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\x93\x02\n" +
+	"\tworkspace\x18\x03 \x01(\v2\x14.levyan.WorkspaceRefR\tworkspace2\x93\x02\n" +
 	"\fGrantService\x12-\n" +
 	"\x03Add\x12\x17.levyan.GrantAddRequest\x1a\r.levyan.Grant\x12-\n" +
 	"\x03Get\x12\x17.levyan.GrantGetRequest\x1a\r.levyan.Grant\x121\n" +

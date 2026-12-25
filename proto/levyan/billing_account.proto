@@ -151,7 +151,10 @@ message BillingAccount {
   };
   option (payday.entity) = {
     domain: 19
-    global: {}
+    // An account makes and names its own through the walled stack
+    // (`levyan.v1.PayerService`), and a checkout says how it is collected.
+    // The generated writes stay nobody's to call (`server/policy`).
+    global: {writes: {}}
     list: {
       order: [
         {field: {name: "date_created"}},

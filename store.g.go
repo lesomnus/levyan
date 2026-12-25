@@ -54,6 +54,7 @@ type Server interface {
 	Outbox() OutboxServiceServer
 	Owed() OwedServiceServer
 	RowSeal() RowSealServiceServer
+	StoreMark() StoreMarkServiceServer
 	PaymentAttempt() PaymentAttemptServiceServer
 	Series() SeriesServiceServer
 	Point() PointServiceServer
@@ -97,6 +98,7 @@ func RegisterServer(g grpc.ServiceRegistrar, s Server) {
 	RegisterOutboxServiceServer(g, s.Outbox())
 	RegisterOwedServiceServer(g, s.Owed())
 	RegisterRowSealServiceServer(g, s.RowSeal())
+	RegisterStoreMarkServiceServer(g, s.StoreMark())
 	RegisterPaymentAttemptServiceServer(g, s.PaymentAttempt())
 	RegisterSeriesServiceServer(g, s.Series())
 	RegisterPointServiceServer(g, s.Point())
@@ -136,6 +138,7 @@ type UnimplementedServer struct {
 	OutboxServer         OutboxServiceServer
 	OwedServer           OwedServiceServer
 	RowSealServer        RowSealServiceServer
+	StoreMarkServer      StoreMarkServiceServer
 	PaymentAttemptServer PaymentAttemptServiceServer
 	SeriesServer         SeriesServiceServer
 	PointServer          PointServiceServer
@@ -198,6 +201,9 @@ func (UnimplementedServer) Holder() HolderServiceServer   { return Unimplemented
 func (UnimplementedServer) Outbox() OutboxServiceServer   { return UnimplementedOutboxServiceServer{} }
 func (UnimplementedServer) Owed() OwedServiceServer       { return UnimplementedOwedServiceServer{} }
 func (UnimplementedServer) RowSeal() RowSealServiceServer { return UnimplementedRowSealServiceServer{} }
+func (UnimplementedServer) StoreMark() StoreMarkServiceServer {
+	return UnimplementedStoreMarkServiceServer{}
+}
 func (UnimplementedServer) PaymentAttempt() PaymentAttemptServiceServer {
 	return UnimplementedPaymentAttemptServiceServer{}
 }
@@ -242,6 +248,7 @@ type StaticServer struct {
 	OutboxServer         OutboxServiceServer
 	OwedServer           OwedServiceServer
 	RowSealServer        RowSealServiceServer
+	StoreMarkServer      StoreMarkServiceServer
 	PaymentAttemptServer PaymentAttemptServiceServer
 	SeriesServer         SeriesServiceServer
 	PointServer          PointServiceServer
@@ -280,6 +287,7 @@ func (s StaticServer) Holder() HolderServiceServer                 { return s.Ho
 func (s StaticServer) Outbox() OutboxServiceServer                 { return s.OutboxServer }
 func (s StaticServer) Owed() OwedServiceServer                     { return s.OwedServer }
 func (s StaticServer) RowSeal() RowSealServiceServer               { return s.RowSealServer }
+func (s StaticServer) StoreMark() StoreMarkServiceServer           { return s.StoreMarkServer }
 func (s StaticServer) PaymentAttempt() PaymentAttemptServiceServer { return s.PaymentAttemptServer }
 func (s StaticServer) Series() SeriesServiceServer                 { return s.SeriesServer }
 func (s StaticServer) Point() PointServiceServer                   { return s.PointServer }
@@ -318,6 +326,7 @@ type Client interface {
 	Outbox() OutboxServiceClient
 	Owed() OwedServiceClient
 	RowSeal() RowSealServiceClient
+	StoreMark() StoreMarkServiceClient
 	PaymentAttempt() PaymentAttemptServiceClient
 	Series() SeriesServiceClient
 	Point() PointServiceClient
@@ -358,6 +367,7 @@ func NewClient(c *grpc.ClientConn) Client {
 		_Outbox:         NewOutboxServiceClient(c),
 		_Owed:           NewOwedServiceClient(c),
 		_RowSeal:        NewRowSealServiceClient(c),
+		_StoreMark:      NewStoreMarkServiceClient(c),
 		_PaymentAttempt: NewPaymentAttemptServiceClient(c),
 		_Series:         NewSeriesServiceClient(c),
 		_Point:          NewPointServiceClient(c),
@@ -398,6 +408,7 @@ type client struct {
 	_Outbox         OutboxServiceClient
 	_Owed           OwedServiceClient
 	_RowSeal        RowSealServiceClient
+	_StoreMark      StoreMarkServiceClient
 	_PaymentAttempt PaymentAttemptServiceClient
 	_Series         SeriesServiceClient
 	_Point          PointServiceClient
@@ -436,6 +447,7 @@ func (c *client) Holder() HolderServiceClient                 { return c._Holder
 func (c *client) Outbox() OutboxServiceClient                 { return c._Outbox }
 func (c *client) Owed() OwedServiceClient                     { return c._Owed }
 func (c *client) RowSeal() RowSealServiceClient               { return c._RowSeal }
+func (c *client) StoreMark() StoreMarkServiceClient           { return c._StoreMark }
 func (c *client) PaymentAttempt() PaymentAttemptServiceClient { return c._PaymentAttempt }
 func (c *client) Series() SeriesServiceClient                 { return c._Series }
 func (c *client) Point() PointServiceClient                   { return c._Point }

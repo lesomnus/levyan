@@ -29,13 +29,14 @@ import (
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 
 	"github.com/lesomnus/payday/config"
+	"github.com/lesomnus/payday/serve"
 )
 
 // The second listener is served under `server.tls` as the gRPC one is: with a
 // certificate it answers TLS and refuses plaintext, and asks for the client
 // certificates the gRPC port asks for; with an empty block it is plaintext.
 //
-// Asked of the listener serveHttp opens itself, since a test server that adds
+// Asked of the listener listenHttp opens itself, since a test server that adds
 // TLS of its own would pass over a port that has none.
 func TestTheHttpListenerServesTheServersTls(t *testing.T) {
 	own := issue(t)
@@ -111,43 +112,43 @@ func TestTheHttpListenerIsNotOpenedWithoutItsCertificate(t *testing.T) {
 		"client certificates, alone": {ClientCA: missing},
 	} {
 		g := grpc.NewServer()
-		stop, err := (&Server{}).serveHttp(t.Context(), Config{Server: config.ServerConfig{
+		h, err := (&Server{}).listenHttp(t.Context(), Config{Server: config.ServerConfig{
 			Tls: c, Http: config.HttpConfig{Addr: "127.0.0.1:0"},
 		}}, g)
-		if stop != nil {
-			stop(t.Context())
-		}
 		g.Stop()
 		require.Error(t, err, name)
+		require.Empty(t, h, name)
 	}
 }
 
-// serveHealth is serveHttp's listener with a health service behind it, and
+// serveHealth is listenHttp's listener with a health service behind it, and
 // where it listens, which it says in the log.
 func serveHealth(t *testing.T, c config.TlsConfig) string {
 	t.Helper()
 	x := require.New(t)
 
-	g := grpc.NewServer()
+	g := Stop.NewServer()
 	healthpb.RegisterHealthServer(g, health.NewServer())
-	t.Cleanup(g.Stop)
 
 	var said bytes.Buffer
 	ctx := log.Into(t.Context(), slog.New(slog.NewJSONHandler(&said, nil)))
-	stop, err := (&Server{}).serveHttp(ctx, Config{Server: config.ServerConfig{
+	h, err := (&Server{}).listenHttp(ctx, Config{Server: config.ServerConfig{
 		Tls: c, Http: config.HttpConfig{Addr: "127.0.0.1:0", AllowWeb: true},
 	}}, g)
 	x.NoError(err)
-	t.Cleanup(func() {
-		// Cut, and not drained: what this is about is over.
-		done, cancel := context.WithCancel(context.Background())
-		cancel()
-		stop(done)
-	})
 
 	var line struct{ Addr string }
 	x.NoError(json.Unmarshal(said.Bytes(), &line))
 	x.NotEmpty(line.Addr)
+
+	serving, stop := context.WithCancel(t.Context())
+	served := make(chan error, 1)
+	go func() { served <- Stop.Serve(serving, serve.Plane{Grpc: g, Http: h}) }()
+	t.Cleanup(func() {
+		stop()
+		require.NoError(t, <-served)
+	})
+
 	return line.Addr
 }
 

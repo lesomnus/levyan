@@ -13,11 +13,7 @@ import (
 	"github.com/lesomnus/otx/log"
 	"github.com/protobuf-orm/ent/dialect"
 	entsql "github.com/protobuf-orm/ent/dialect/sql"
-	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-	"google.golang.org/grpc/tap"
 
 	"github.com/lesomnus/payday/access"
 	"github.com/lesomnus/payday/auth"
@@ -26,6 +22,7 @@ import (
 	"github.com/lesomnus/payday/grpcx"
 	"github.com/lesomnus/payday/pdpb"
 	"github.com/lesomnus/payday/resource"
+	"github.com/lesomnus/payday/serve"
 	"github.com/lesomnus/payday/trail"
 	"github.com/lesomnus/payday/watch"
 	"github.com/lesomnus/payday/web"
@@ -600,25 +597,6 @@ func (s *Server) Close() error {
 	return err
 }
 
-// CloseWithin is [Server.Close] for a process on its way out: for [CloseGrace]
-// at most, after which what has not been given back is the process's exit to
-// take.
-func (s *Server) CloseWithin(ctx context.Context) {
-	done := make(chan error, 1)
-	go func() { done <- s.Close() }()
-
-	// The stop has ended `ctx`, and what is said here is said all the same.
-	after := context.WithoutCancel(ctx)
-	select {
-	case err := <-done:
-		if err != nil {
-			log.From(after).WarnContext(after, "stopping: what the server was built on was not all given back", slog.Any("err", err))
-		}
-	case <-time.After(CloseGrace):
-		log.From(after).WarnContext(after, "stopping: what the server was built on is not given back yet, and is not waited for", slog.Duration("within", CloseGrace))
-	}
-}
-
 // Grpc builds the server every call arrives at, with the door the binary put
 // on it ([Server.Auth], [Server.Policy]).
 //
@@ -641,10 +619,14 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 		resolver = keys.Resolver(s.Ungated, s.Clock)
 	}
 
+	// One limiter for both halves, so that a caller's calls and the streams it
+	// opens are one count: each call of `Limiter` makes another.
+	limiter := c.Server.Limiter()
 	chain := grpcx.Serving(ctx, grpcx.WithDeadline(c.Server.CallTimeout())).
 		WithUnary(auth.InterceptorUnary(pd.App, s.Auth, resolver, s.Public)).
 		WithStream(auth.InterceptorStream(pd.App, s.Auth, resolver, s.Public)).
-		WithUnary(grpcx.LimitUnary(c.Server.Limiter(), gate.ByTenant(), pd.Cost)).
+		WithUnary(grpcx.LimitUnary(limiter, gate.ByTenant(), pd.Cost)).
+		WithStream(grpcx.LimitStream(limiter, gate.ByTenant())).
 		With(s.accessed().Interceptor()).
 		With(gate.Interceptor(s.Policy)).
 		With(s.Watch.Interceptor()).
@@ -658,7 +640,9 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 
 	os = append(os, vs...)
 
-	g := grpc.NewServer(os...)
+	// gRPC's own `NewServer` with what a stop needs built in: [Stop] refuses to
+	// serve one made without it.
+	g := Stop.NewServer(os...)
 	levyan.RegisterServer(g, s.Walled)
 	for _, r := range s.Register {
 		r(g)
@@ -730,257 +714,31 @@ func (s *Server) accessed() access.Config {
 	}
 }
 
-// ShutdownGrace is how long a stop waits, from the moment the server is told
-// to, for the calls it is already answering: at the products' listeners
-// ([Server.Serve]) and at the operator's (`levyan-admin serve`) alike.
-//
-// There has to be one because a stream never ends on its own: a product's
-// follower of its grants (`payday.GrantService/Watch`) runs until it hangs up,
-// so a server that waited for every call would wait on one open stream until
-// whoever stopped it killed it, and what it had left to do on its way out would
-// not be done.
-//
-// Five seconds, and a constant rather than a setting, because the number that
-// decides it is somebody else's: `docker stop` waits ten and kills, and
-// Kubernetes thirty. A longer one is a grace nothing lives to use.
-//
-// It is the first of five parts, and `docker stop`'s ten are for all of them:
-// a process that is killed part way does not get to say what it lost. So
-// raising one is taking it from another, or from what is left over.
-const (
-	ShutdownGrace = 5 * time.Second
+// Stop is how both binaries stop: `payday/serve`'s times, which come to nine
+// and a half seconds ([serve.Stop.Total]) where `docker stop` waits ten before
+// it kills. A part said here (`serve.Stop{ShutdownGrace: ...}`) is that part of
+// `levyan serve`'s stop everywhere; the operator's door, which has no gRPC
+// server, drains itself within payday's own (`cli/admin`).
+var Stop serve.Stop
 
-	// CutGrace is how long what was cut has to end. Whatever looks at its
-	// context has at once, and puts what a stream last read on the access
-	// record as it goes; what does not is not waited for any longer than this.
-	CutGrace = time.Second
-
-	// LastWrite is how long the access record's last write may take, which is
-	// a statement or two where the database answers, and all of it where the
-	// database does not.
-	LastWrite = 2 * time.Second
-
-	// ShutdownLimit is the longest [Server.Serve] takes to return once it is
-	// told to stop, with everything open that can be and a database that
-	// answers nothing. The loops, which are told at the same moment, have as
-	// long ([Beside]).
-	ShutdownLimit = ShutdownGrace + CutGrace + LastWrite
-
-	// CloseGrace is how long giving back what the server was built on may take
-	// ([Server.CloseWithin]): the broker's connections, the pool's and
-	// roster's. Where the other end answers it is a few round trips; where it
-	// does not, the broker alone waits five seconds to say goodbye, and by then
-	// there is nothing left to write.
-	CloseGrace = 500 * time.Millisecond
-
-	// StopLimit is the longest a process takes to be gone once it is told to
-	// stop, `levyan serve` and `levyan-admin serve` alike: all of the above,
-	// and the telemetry's last batch ([TelemetryGrace]). What stops a levyan
-	// waits longer than this before it kills.
-	StopLimit = ShutdownLimit + CloseGrace + TelemetryGrace
-)
-
-// Serve answers on `l` until the context is done, and lets what it is
-// answering end before it returns, for [ShutdownGrace] and no longer. It has
-// returned within [ShutdownLimit] of being told to stop, whatever is open. A
-// stop asked for is no failure, and is answered nil.
+// Serve answers on `l`, and on the HTTP listener when the configuration names
+// one, until the context is done. It lets what it is answering end before it
+// returns, for [serve.Stop.Limit] at most, whatever is open.
 func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
-	// Ended by the stop that was asked for, or below by a listener that failed:
-	// both stop the same way.
-	serving, end := context.WithCancel(ctx)
-	defer end()
-
-	// And what is done once it has begun is done under a context the stop did
-	// not end, what is logged too: an exporter that sends a record as it is
-	// made, and not in a batch, refuses one it is handed with a done context.
-	after := context.WithoutCancel(ctx)
-
-	g, err := s.Grpc(ctx, c,
-		// No new call once a stop has begun, on a connection that was open.
-		grpc.InTapHandle(refuseOnceStopped(serving)),
-		// And a connection that has said nothing yet is waited for by both of
-		// gRPC's stops, for two minutes where nothing says otherwise. One
-		// accepted before the stop has said something, or is closed, by the
-		// time the grace is over. It holds all the while the server is up: a
-		// client has this long to finish connecting, its TLS handshake with it.
-		grpc.ConnectionTimeout(ShutdownGrace),
-	)
+	g, err := s.Grpc(ctx, c)
 	if err != nil {
 		return err
 	}
 
-	stopHttp, err := s.serveHttp(ctx, c, g)
+	h, err := s.listenHttp(ctx, c, g)
 	if err != nil {
 		return err
 	}
 
-	stopped := make(chan struct{})
-	go func() {
-		defer close(stopped)
-		<-serving.Done()
-
-		// Said before the grace begins, and not inside it: a line that has to
-		// wait on its collector, as each does with the telemetry's queue off,
-		// takes nothing from what is being answered.
-		SayStopping(after)
-
-		// One grace for everything there is to stop, counted from here.
-		grace, cancel := context.WithTimeout(after, ShutdownGrace)
-		defer cancel()
-
-		// No new connection on either listener. The HTTP one is drained first,
-		// because a call it took is answered by `g` and `GracefulStop` cuts such
-		// a call at once, where it lets one made over gRPC finish.
-		l.Close()
-		answered := stopHttp(grace)
-		answered = stopGrpc(grace, g) && answered
-		if !answered {
-			SayCut(after)
-		}
-	}()
-
-	// Beside this and not in it: once a stop has begun, gRPC's `Serve` returns
-	// when its `Stop` has. That closes every connection in turn, and one over
-	// TLS is given five seconds to be told so.
-	fell := make(chan error, 1)
-	go func() { fell <- g.Serve(l) }()
-	select {
-	case err = <-fell:
-	case <-serving.Done():
-	}
-	asked := ctx.Err() != nil
-	end()
-
-	// What was being answered ends first, and what it read is written after
-	// it -- the access record's own last write, as its loop stops, is too early
-	// for a call that answers while the server drains.
-	<-stopped
-	s.WriteLast(after)
-
-	if asked {
-		// What `g.Serve` said is that its listener was closed, which is the
-		// stop itself.
-		return nil
-	}
-
-	return err
+	return Stop.Serve(ctx, serve.Plane{Grpc: g, On: []net.Listener{l}, Http: h, Access: s.Access})
 }
 
-// refuseOnceStopped refuses a new call on a gRPC connection once `serving` has
-// ended. A connection that is open when the stop begins could go on making them
-// until the gRPC server itself is stopped, which is after the HTTP listener has
-// drained.
-//
-// A call an [http.Server] is serving goes through: that listener had taken it
-// before it stopped taking any, and answers what it took. gRPC asks a tap of
-// such a call since 1.86, and before that asked it only of a call on a
-// connection of its own.
-func refuseOnceStopped(serving context.Context) tap.ServerInHandle {
-	return func(ctx context.Context, _ *tap.Info) (context.Context, error) {
-		if serving.Err() != nil && ctx.Value(http.ServerContextKey) == nil {
-			return nil, status.Error(codes.Unavailable, "the server is stopping")
-		}
-
-		return ctx, nil
-	}
-}
-
-// SayStopping is the log's line that a stop has begun, which every stop says
-// once, in the same words at either binary's door.
-func SayStopping(ctx context.Context) {
-	log.From(ctx).InfoContext(ctx, "stopping: what is being answered is waited for", slog.Duration("grace", ShutdownGrace))
-}
-
-// SayCut is its line that the grace ran out on something. With none, everything
-// was answered.
-//
-// No warning: it cannot tell a stream that was always going to be cut, which a
-// product's follower of its grants is at every stop, from a call that should
-// have been answered, and a warning that is written every time is one nobody
-// reads.
-func SayCut(ctx context.Context) {
-	log.From(ctx).InfoContext(ctx, "stopping: the grace ran out, and what was still open was cut", slog.Duration("grace", ShutdownGrace))
-}
-
-// WriteLast writes what waits on the access record, for [LastWrite] at most:
-// the last thing a server does once it has stopped answering. `ctx` is one the
-// stop did not end.
-func (s *Server) WriteLast(ctx context.Context) {
-	last, cancel := context.WithTimeout(ctx, LastWrite)
-	defer cancel()
-	if err := s.Access.Flush(last); err != nil {
-		log.From(ctx).ErrorContext(ctx, "access: the record waiting to be written was lost as the server stopped", "rows", s.Access.Pending(), "err", err)
-	}
-}
-
-// Beside runs a deployment's loops beside what answers its callers, and
-// whichever stops first stops the other. A loop that keeps running under a
-// server that is going down is a process that will not exit, and a server that
-// goes on answering after its outbox drain has died is one that accepts writes
-// it will never publish.
-//
-// Both are told to stop at the same moment. A pass of a loop ends with its
-// context, and whatever it had not finished the next pass finds, in this
-// process or another: a charge is written down before it is sent, a period's
-// close goes on where it stopped, and what the outbox holds is committed. Then
-// it gives its lease back, which a database that does not answer holds for
-// seconds; so the loops have [ShutdownLimit] from the stop, as [Server.Serve]
-// has, and one that has not ended by then is said and not waited for.
-func Beside(ctx context.Context, loops, serve func(ctx context.Context) error) error {
-	g, ctx := errgroup.WithContext(ctx)
-	g.Go(func() error { return serve(ctx) })
-	g.Go(func() error {
-		done := make(chan error, 1)
-		go func() { done <- loops(ctx) }()
-
-		select {
-		case err := <-done:
-			return err
-		case <-ctx.Done():
-		}
-		select {
-		case err := <-done:
-			return err
-		case <-time.After(ShutdownLimit):
-			after := context.WithoutCancel(ctx)
-			log.From(after).WarnContext(after, "stopping: a loop has not ended, and is not waited for", slog.Duration("within", ShutdownLimit))
-			return nil
-		}
-	})
-
-	return g.Wait()
-}
-
-// stopGrpc lets the calls `g` is answering end, and cuts what is still open
-// when `grace` is over. It answers whether there was nothing left to cut.
-//
-// What is cut is waited for [CutGrace] longer, because it has something to say
-// on its way out: a stream's last reads are put on the access record as it
-// ends. No longer than that, because a handler that does not look at its
-// context is one nothing can end, and the process is about to.
-func stopGrpc(grace context.Context, g *grpc.Server) bool {
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		g.GracefulStop()
-	}()
-
-	select {
-	case <-done:
-		return true
-	case <-grace.Done():
-	}
-
-	go g.Stop()
-	select {
-	case <-done:
-	case <-time.After(CutGrace):
-	}
-
-	return false
-}
-
-// serveHttp is the second listener, for a caller that speaks Connect or
+// listenHttp is the second listener, for a caller that speaks Connect or
 // gRPC-Web rather than gRPC -- a shell with curl, an app in a language with no
 // gRPC of its own. Nothing is opened unless the configuration named an address,
 // and levyan's names none: what calls it is a product's backend.
@@ -989,16 +747,12 @@ func stopGrpc(grace context.Context, g *grpc.Server) bool {
 // behind the same wall, and under the same `server.tls` -- the client
 // certificates it asks for included. With none it is plaintext, as the gRPC
 // listener is.
-//
-// What it answers with stops the listener: no new connection is taken, what it
-// is answering is answered, and what is still open when the context it is given
-// is done is cut. That answers whether there was nothing left to cut.
-func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(context.Context) bool, error) {
+func (s *Server) listenHttp(ctx context.Context, c Config, g *grpc.Server) ([]serve.Http, error) {
 	if !c.Server.Http.Serves() {
 		if s.Webhooks {
 			log.From(ctx).WarnContext(ctx, "mor: server.http names no address, so no webhook of the merchant's is received; its events are pulled")
 		}
-		return func(context.Context) bool { return true }, nil
+		return nil, nil
 	}
 
 	h, err := s.Http(ctx, c, g)
@@ -1018,48 +772,12 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 		return nil, err
 	}
 
-	srv := &http.Server{Handler: h, TLSConfig: tlsConfig, ReadHeaderTimeout: 10 * time.Second}
-	go func() {
-		var err error
-		if tlsConfig != nil {
-			// The pair is in TLSConfig already, so no file is named; ServeTLS
-			// also offers HTTP/2, which native gRPC on this port needs.
-			err = srv.ServeTLS(l, "", "")
-		} else {
-			err = srv.Serve(l)
-		}
-		if err != nil && !errors.Is(err, http.ErrServerClosed) {
-			log.From(ctx).ErrorContext(ctx, "http", slog.Any("err", err))
-		}
-	}()
-
 	log.From(ctx).InfoContext(ctx, "http", slog.String("addr", l.Addr().String()))
 
-	return func(grace context.Context) bool { return DrainHttp(grace, srv) }, nil
-}
-
-// DrainHttp lets the calls `srv` is answering end, and cuts what is still open
-// when `grace` is over. It answers whether there was nothing left to cut.
-//
-// Neither half is waited for past the grace: both close connections one after
-// another, looking at no context as they do, and one over TLS is given five
-// seconds to be told so. What a cut call was doing is for whoever answers it to
-// wait for: `g` here ([stopGrpc]), and the operator's door for its own.
-func DrainHttp(grace context.Context, srv *http.Server) bool {
-	done := make(chan error, 1)
-	go func() { done <- srv.Shutdown(grace) }()
-
-	select {
-	case err := <-done:
-		if err == nil {
-			return true
-		}
-	case <-grace.Done():
-	}
-
-	go srv.Close()
-
-	return false
+	return []serve.Http{{
+		Server: &http.Server{Handler: h, TLSConfig: tlsConfig, ReadHeaderTimeout: 10 * time.Second},
+		On:     []net.Listener{l},
+	}}, nil
 }
 
 // Http is what the second listener answers: `g` for a caller that speaks

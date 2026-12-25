@@ -1444,6 +1444,10 @@ func (b0 MeterListResponse_builder) Build() *MeterListResponse {
 	return m0
 }
 
+// MeterFilter is one thing a list of Meters is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type MeterFilter struct {
 	state          protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref *MeterRef              `protobuf:"bytes,1,opt,name=ref"`

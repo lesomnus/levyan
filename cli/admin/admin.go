@@ -35,12 +35,14 @@ import (
 
 	"github.com/lesomnus/payday/pdcmd"
 	"github.com/lesomnus/payday/spin"
+	"github.com/lesomnus/payday/valid"
 
 	"github.com/lesomnus/levyan/cmd"
 	entmigrate "github.com/lesomnus/levyan/internal/ent/migrate"
 	"github.com/lesomnus/levyan/internal/money"
 	"github.com/lesomnus/levyan/server/admin"
 	"github.com/lesomnus/levyan/server/ledger"
+	"github.com/lesomnus/levyan/server/pd"
 )
 
 // Cmd is the root of `levyan-admin`.
@@ -113,11 +115,14 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.CloseWithin(ctx)
+			defer cmd.Stop.Close(ctx, s.Close)
 
 			// The database is what this build says, or nothing is written to
 			// it: migrating is `levyan migrate`'s, and this binary alters no
 			// table.
+			if err := valid.Store(ctx, s.Db, s.Dialect, pd.App); err != nil {
+				return err
+			}
 			if err := entschema.Check(ctx, s.Db, s.Dialect, entmigrate.Tables); err != nil {
 				return err
 			}
@@ -139,7 +144,7 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			// The one loop this process runs is its own: the access record's
 			// writer (`payday.access`). The deployment's loops are `levyan
 			// serve`'s, under its lease.
-			if err := cmd.Beside(ctx,
+			if err := cmd.Stop.Beside(ctx,
 				func(ctx context.Context) error { return spin.Run(ctx, slices.Values([]any{s.Access})) },
 				func(ctx context.Context) error { return serve(ctx, s, routes.Handler(), l) },
 			); err != nil {

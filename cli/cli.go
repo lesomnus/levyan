@@ -100,7 +100,16 @@ func Cmd(c *cmd.Config) *xli.Command {
 // read by nothing from then on. So is a column an earlier build declared and
 // this one does not, where it takes no row without a value: left where it is,
 // it refuses every row written to its table after (payday#228). See `valid`.
+//
+// All of it is what [valid.Migrate] runs, so that a store of another app's or a
+// newer payday's is refused before anything is moved, and one that is migrated
+// says which payday did it: what `levyan serve` and `levyan-admin serve` ask
+// (`valid.Store`) before they serve on it.
 func Migrate(ctx context.Context, s *cmd.Server) error {
+	return valid.Migrate(ctx, s.Db, s.Dialect, pd.App, func(ctx context.Context) error { return migrate(ctx, s) })
+}
+
+func migrate(ctx context.Context, s *cmd.Server) error {
 	if err := rename.Tables(ctx, s.Db, s.Dialect, pd.TableRenames); err != nil {
 		return err
 	}

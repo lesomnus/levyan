@@ -76,6 +76,8 @@ type Tx struct {
 	ServiceKey *ServiceKeyClient
 	// Statement is the client for interacting with the Statement builders.
 	Statement *StatementClient
+	// StoreMark is the client for interacting with the StoreMark builders.
+	StoreMark *StoreMarkClient
 	// Subscription is the client for interacting with the Subscription builders.
 	Subscription *SubscriptionClient
 	// Tenant is the client for interacting with the Tenant builders.
@@ -247,6 +249,7 @@ func (tx *Tx) init() {
 	tx.Series = NewSeriesClient(tx.config)
 	tx.ServiceKey = NewServiceKeyClient(tx.config)
 	tx.Statement = NewStatementClient(tx.config)
+	tx.StoreMark = NewStoreMarkClient(tx.config)
 	tx.Subscription = NewSubscriptionClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)

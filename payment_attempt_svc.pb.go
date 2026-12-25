@@ -2453,10 +2453,14 @@ func (b0 PaymentAttemptListResponse_builder) Build() *PaymentAttemptListResponse
 	return m0
 }
 
+// PaymentAttemptFilter is one thing a list of PaymentAttempts is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PaymentAttemptFilter struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref     *PaymentAttemptRef     `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Invoice *InvoiceRef            `protobuf:"bytes,2,opt,name=invoice"`
+	xxx_hidden_Invoice *InvoiceRef            `protobuf:"bytes,8,opt,name=invoice"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -2653,7 +2657,7 @@ const file_levyan_payment_attempt_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"q\n" +
 	"\x14PaymentAttemptFilter\x12+\n" +
 	"\x03ref\x18\x01 \x01(\v2\x19.levyan.PaymentAttemptRefR\x03ref\x12,\n" +
-	"\ainvoice\x18\x02 \x01(\v2\x12.levyan.InvoiceRefR\ainvoice2\xad\x02\n" +
+	"\ainvoice\x18\b \x01(\v2\x12.levyan.InvoiceRefR\ainvoice2\xad\x02\n" +
 	"\x15PaymentAttemptService\x12?\n" +
 	"\x03Add\x12 .levyan.PaymentAttemptAddRequest\x1a\x16.levyan.PaymentAttempt\x12?\n" +
 	"\x03Get\x12 .levyan.PaymentAttemptGetRequest\x1a\x16.levyan.PaymentAttempt\x12C\n" +

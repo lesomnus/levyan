@@ -21,6 +21,7 @@ import (
 
 	"github.com/lesomnus/payday/access"
 	"github.com/lesomnus/payday/pdid"
+	pdserve "github.com/lesomnus/payday/serve"
 	"github.com/lesomnus/payday/spin"
 
 	"github.com/lesomnus/levyan/cmd"
@@ -116,7 +117,7 @@ func (v *stopping) ended(t *testing.T, cut bool) {
 	select {
 	case err := <-v.served:
 		require.NoError(t, err, "a stop that was asked for is not a failure")
-	case <-time.After(cmd.ShutdownLimit + 2*time.Second):
+	case <-time.After(cmd.Stop.Limit() + 2*time.Second):
 		require.FailNow(t, "the door was told to stop, and takes longer than it says it does")
 	}
 	require.Equal(t, 1, v.said.about("stopping: what is being answered"), "the log does not say once that a stop began")
@@ -140,7 +141,7 @@ func (v *stopping) putUp(t *testing.T, alias string) (net.Conn, *bufio.Reader, s
 	_, err = fmt.Fprintf(c, "POST /admin/products HTTP/1.1\r\nHost: levyan\r\nAuthorization: Bearer %s\r\n"+
 		"Content-Type: application/json\r\nContent-Length: %d\r\nExpect: 100-continue\r\n\r\n", operatorKey, len(body))
 	x.NoError(err)
-	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownLimit)))
+	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.Stop.Limit())))
 	r := bufio.NewReader(c)
 	line, err := r.ReadString('\n')
 	x.NoError(err)
@@ -160,7 +161,7 @@ func (v *stopping) refuses(t *testing.T) {
 		}
 		c.Close()
 		return false
-	}, cmd.ShutdownGrace/2, 5*time.Millisecond, "the door goes on taking connections")
+	}, pdserve.ShutdownGrace/2, 5*time.Millisecond, "the door goes on taking connections")
 }
 
 // TestWhatAnOperatorAskedForIsDoneWhenTheDoorStops: what the door was
@@ -226,7 +227,7 @@ func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
 	v.said.mu.Lock()
 	v.said.collector = func() {
 		defer close(returned)
-		time.Sleep(cmd.ShutdownGrace + 200*time.Millisecond)
+		time.Sleep(pdserve.ShutdownGrace + 200*time.Millisecond)
 	}
 	v.said.mu.Unlock()
 
@@ -237,7 +238,7 @@ func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
 
 	_, err := io.WriteString(c, body)
 	x.NoError(err)
-	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	x.NoError(c.SetReadDeadline(time.Now().Add(pdserve.ShutdownGrace)))
 	res, err := http.ReadResponse(r, nil)
 	x.NoError(err, "the request was cut")
 	defer res.Body.Close()
@@ -265,7 +266,7 @@ func TestWhatTheDoorAnswersWhileItStopsIsOnTheAccessRecord(t *testing.T) {
 				case <-leave:
 				case <-r.Context().Done():
 					// It is a moment before what was cut has said so.
-					time.Sleep(cmd.CutGrace / 4)
+					time.Sleep(pdserve.CutGrace / 4)
 				}
 				v.S.Access.Queue(access.Records(r.Context(), "/admin/held", access.Read, "ok", []access.Subject{{Id: pdid.New(pd.BillingAccountDomain)}}, nil, time.Now())...)
 			}))
@@ -312,7 +313,7 @@ func TestTheDoorStopsWhateverIsOpen(t *testing.T) {
 		v.stop()
 		v.ended(t, true)
 
-		require.NoError(t, c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+		require.NoError(t, c.SetReadDeadline(time.Now().Add(pdserve.ShutdownGrace)))
 		_, err := io.Copy(io.Discard, r)
 		var late net.Error
 		require.False(t, errors.As(err, &late) && late.Timeout(), "the door returned and left the request open")

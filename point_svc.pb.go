@@ -1334,6 +1334,10 @@ func (b0 PointListResponse_builder) Build() *PointListResponse {
 	return m0
 }
 
+// PointFilter is one thing a list of Points is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PointFilter struct {
 	state          protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref *PointRef              `protobuf:"bytes,1,opt,name=ref"`

@@ -78,7 +78,7 @@ func TestABinaryStopsWhenItIsToldTo(t *testing.T) {
 				select {
 				case err := <-ended:
 					x.NoError(err, "it did not end by its own path: %s", said)
-				case <-time.After(cmd.StopLimit + 2*time.Second):
+				case <-time.After(cmd.Stop.Total() + 2*time.Second):
 					x.FailNow("it takes longer to stop than it says it does")
 				}
 				x.Contains(said.String(), "stopping: what is being answered")

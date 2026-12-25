@@ -1235,10 +1235,14 @@ func (b0 PriceListResponse_builder) Build() *PriceListResponse {
 	return m0
 }
 
+// PriceFilter is one thing a list of Prices is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PriceFilter struct {
 	state            protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref   *PriceRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Meter *MeterRef              `protobuf:"bytes,2,opt,name=meter"`
+	xxx_hidden_Meter *MeterRef              `protobuf:"bytes,8,opt,name=meter"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1384,7 +1388,7 @@ const file_levyan_price_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"Y\n" +
 	"\vPriceFilter\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.levyan.PriceRefR\x03ref\x12&\n" +
-	"\x05meter\x18\x02 \x01(\v2\x10.levyan.MeterRefR\x05meter2\xa9\x01\n" +
+	"\x05meter\x18\b \x01(\v2\x10.levyan.MeterRefR\x05meter2\xa9\x01\n" +
 	"\fPriceService\x12-\n" +
 	"\x03Add\x12\x17.levyan.PriceAddRequest\x1a\r.levyan.Price\x12-\n" +
 	"\x03Get\x12\x17.levyan.PriceGetRequest\x1a\r.levyan.Price\x12;\n" +

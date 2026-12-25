@@ -124,7 +124,10 @@ message Checkout {
   };
   option (payday.entity) = {
     domain: 40
-    global: {}
+    // An account begins and completes its own through the walled stack
+    // (`levyan.v1.PayerService`).
+    // The generated writes stay nobody's to call (`server/policy`).
+    global: {writes: {}}
   };
 }
 

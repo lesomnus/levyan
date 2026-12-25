@@ -77,6 +77,8 @@ import (
 
 	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
 
+	entstoremark "github.com/lesomnus/levyan/internal/ent/storemark"
+
 	entsubscription "github.com/lesomnus/levyan/internal/ent/subscription"
 
 	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
@@ -176,6 +178,7 @@ func checkColumn(t, c string) error {
 			entseries.Table:         entseries.ValidColumn,
 			entservicekey.Table:     entservicekey.ValidColumn,
 			entstatement.Table:      entstatement.ValidColumn,
+			entstoremark.Table:      entstoremark.ValidColumn,
 			entsubscription.Table:   entsubscription.ValidColumn,
 			enttenant.Table:         enttenant.ValidColumn,
 			entworkspace.Table:      entworkspace.ValidColumn,

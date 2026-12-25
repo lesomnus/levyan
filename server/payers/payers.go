@@ -424,10 +424,15 @@ func (p Payers) Arrive(ctx context.Context, product, key, creator pdid.Id, creat
 		return State{}, status.Errorf(codes.InvalidArgument, "date_created: %s is ahead of now", created.Format(time.RFC3339))
 	}
 
-	// A creator's link says when it was made; with none, the row does.
+	// A creator's link says when it was made; with none, the row does -- and
+	// is heard of no later than now, whatever a product's clock ahead of
+	// levyan's says.
 	var heard time.Time
 	if creator.IsZero() {
 		heard = created
+		if heard.After(now) {
+			heard = now
+		}
 	}
 	ws, err := p.workspace(ctx, product, key, heard)
 	if err != nil {

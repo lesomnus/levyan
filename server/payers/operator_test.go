@@ -185,3 +185,16 @@ func TestAnAcceptedOfferIsNotWhenAWorkspaceNobodyMadeBegan(t *testing.T) {
 	x.NoError(err)
 	x.Nil(w.state(ws).Next)
 }
+
+// A product whose clock is a little ahead says a workspace was made a little
+// from now: levyan heard of it no later than now, so nothing takes it for one
+// that is not there yet.
+func TestAWorkspaceIsNotHeardOfAheadOfNow(t *testing.T) {
+	w := setup(t)
+	x := pdtest.NewX(t)
+	ws := levyantest.Tenant()
+	now := w.S.Clock()
+	_, err := w.payers().Arrive(w.ctx, w.p, ws, pdid.Nil, now.Add(4*time.Minute))
+	x.NoError(err)
+	x.False(w.since(ws).After(now))
+}

@@ -559,11 +559,17 @@ A payer is an account of roster's, paying with a `BillingAccount` (global,
 the account's own); a `Link` says who pays for a workspace from when to when.
 
 - **One payer a period.** A workspace's first payer is its creator (product's
-  `WorkspaceService/Arrive`). Every other change -- an offer accepted, `Use`,
-  `Stop` -- takes effect at the end of the period it is made in; only `Leave`
+  `WorkspaceService/Arrive`), or none when nobody in particular made it: then
+  an operator sets it (`levyan-admin payer set`, `payers.Set`, an operator's
+  frame alone), from the start of the period while nobody has paid for any of
+  it. Every other change -- an offer accepted, `Use`, `Stop`, an operator's --
+  takes effect at the end of the period it is made in; only `Leave`
   and roster's word end a link before then. So a period has one payer, and
   is billed on its billing account's channel and currency
-  (`billing.Rater.PayerOf`, `TermsFor`).
+  (`billing.Rater.PayerOf`, `TermsFor`). A link an operator set
+  (`LINK_BEGAN_SET`) does not say when the workspace began to be a customer
+  (`Rater.Since`): read as if it did, the periods closed before it would be
+  taken back.
 - **The free count is per product and per period**: of the workspaces a payer
   paid for over the period, the first `payers.free` by when the payer first
   linked each have their allowances; the rest are rated from the first unit

@@ -6,10 +6,12 @@
 // # One payer at a time, changed at a period's end
 //
 // A workspace's first payer is its creator, from when the product says it was
-// made ([Payers.Arrive]). Every change after that -- another account
-// accepting an offer, the payer paying with another billing account, the
-// payer stopping -- takes effect at the end of the period it is made in, so
-// that a period has one payer at most and is billed on one channel. Only an
+// made ([Payers.Arrive]). One nobody in particular made has none until an
+// operator sets it ([Payers.Set]), from the start of the period then open, or
+// the product says who made it after all. Every change after that -- another
+// account accepting an offer, the payer paying with another billing account,
+// an operator setting another, the payer stopping -- takes effect at the end
+// of the period it is made in, so that a period has one payer at most and is billed on one channel. Only an
 // account leaving the workspace ([Payers.Leave]) ends its link at once.
 //
 // # No payer
@@ -159,8 +161,9 @@ func Boundary(ctx context.Context, db *ent.Client, product uuid.UUID, now time.T
 }
 
 // workspace is the row of `key`, a workspace of `product`, written through
-// the stack if levyan has heard nothing of it yet.
-func (p Payers) workspace(ctx context.Context, product, key pdid.Id) (uuid.UUID, error) {
+// the stack if levyan has heard nothing of it yet: as heard of at `created`,
+// or now when zero.
+func (p Payers) workspace(ctx context.Context, product, key pdid.Id, created time.Time) (uuid.UUID, error) {
 	if key.IsZero() || key.Domain() != pd.TenantDomain {
 		return uuid.UUID{}, status.Errorf(codes.InvalidArgument, "workspace: %s is not the identifier of a payday tenant", key)
 	}
@@ -169,10 +172,14 @@ func (p Payers) workspace(ctx context.Context, product, key pdid.Id) (uuid.UUID,
 	if err != nil || ok {
 		return id, err
 	}
-	_, err = p.S.Workspace().Add(ctx, levyan.WorkspaceAddRequest_builder{
+	req := levyan.WorkspaceAddRequest_builder{
 		Tenant: levyan.TenantRef_builder{Id: product.Bytes()}.Build(),
 		Key:    key.Bytes(),
-	}.Build())
+	}.Build()
+	if !created.IsZero() {
+		req.SetDateCreated(tsOf(created))
+	}
+	_, err = p.S.Workspace().Add(ctx, req)
 	if err != nil && status.Code(err) != codes.AlreadyExists {
 		return uuid.UUID{}, err
 	}
@@ -193,7 +200,7 @@ func (p Payers) Label(ctx context.Context, product, key pdid.Id, label string) e
 	if n := utf8.RuneCountInString(label); n > MaxLabel {
 		return status.Errorf(codes.InvalidArgument, "label: %d characters, and a workspace's label is at most %d", n, MaxLabel)
 	}
-	ws, err := p.workspace(ctx, product, key)
+	ws, err := p.workspace(ctx, product, key, time.Time{})
 	if err != nil {
 		return err
 	}
@@ -401,10 +408,13 @@ func add(ctx context.Context, s levyan.Server, product, ws uuid.UUID, account pd
 // it from when it was made -- `created`, or now when zero -- with the first
 // billing account they made, if any. A workspace levyan has a payer of
 // already, now or ever, is answered as it is.
+//
+// `creator` is zero for a workspace nobody in particular made: it is written
+// with when it was made -- if levyan had heard nothing of it, since a row
+// keeps when it was first heard of -- and nobody pays for it. It is one that
+// never had a payer, which restricts nothing, until an operator sets one
+// ([Payers.Set]) or it is said again with a creator.
 func (p Payers) Arrive(ctx context.Context, product, key, creator pdid.Id, created time.Time) (State, error) {
-	if creator.IsZero() {
-		return State{}, status.Error(codes.InvalidArgument, "creator: the account that made the workspace, at roster")
-	}
 	now := p.now()
 	if created.IsZero() {
 		created = now
@@ -414,9 +424,17 @@ func (p Payers) Arrive(ctx context.Context, product, key, creator pdid.Id, creat
 		return State{}, status.Errorf(codes.InvalidArgument, "date_created: %s is ahead of now", created.Format(time.RFC3339))
 	}
 
-	ws, err := p.workspace(ctx, product, key)
+	// A creator's link says when it was made; with none, the row does.
+	var heard time.Time
+	if creator.IsZero() {
+		heard = created
+	}
+	ws, err := p.workspace(ctx, product, key, heard)
 	if err != nil {
 		return State{}, err
+	}
+	if creator.IsZero() {
+		return p.state(ctx, p.db(), product.Uuid(), key, ws)
 	}
 
 	var out State
@@ -493,7 +511,7 @@ func (p Payers) Offer(ctx context.Context, product, key, account pdid.Id) (*levy
 	if account.IsZero() {
 		return nil, status.Error(codes.InvalidArgument, "account: the account asked to pay, at roster")
 	}
-	ws, err := p.workspace(ctx, product, key)
+	ws, err := p.workspace(ctx, product, key, time.Time{})
 	if err != nil {
 		return nil, err
 	}

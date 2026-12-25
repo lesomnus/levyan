@@ -120,6 +120,11 @@ type ArriveRequest_builder struct {
 
 	Workspace string
 	// Its creator: the canonical text of their account's identifier at roster.
+	// Empty for a workspace nobody in particular made -- an organisation's, put
+	// up by an operator of the product, or whose people roster has in no
+	// directory levyan serves: it has arrived and nobody pays for it, which
+	// restricts nothing, until an operator of levyan's sets its payer or this
+	// is said again with a creator.
 	Creator string
 	// When it was made; unset is now. Never after now, and what a workspace
 	// made before levyan heard of it is billed from.

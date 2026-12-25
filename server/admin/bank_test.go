@@ -262,3 +262,80 @@ func TestTheBankChannelIsConfiguredOrRefused(t *testing.T) {
 	_, err := conf.Payers.ChannelsOf()
 	x.ErrorContains(err, "opened by an operator")
 }
+
+// A workspace nobody in particular made is billed once an operator sets its
+// payer: an organisation's, that arrived with no creator, invoiced with a tax
+// invoice for the period the operator set it in -- and of the one before, which
+// had nobody to bill, neither billed nor taken back.
+func TestAWorkspaceNobodyMadeIsInvoicedToThePayerAnOperatorSets(t *testing.T) {
+	d := openBank(t)
+	x := d.w.X
+	seoul, err := time.LoadLocation("Asia/Seoul")
+	x.NoError(err)
+	at := func(m, day int) time.Time { return time.Date(2027, time.Month(m), day, 0, 0, 0, 0, seoul) }
+	d.w.At(at(1, 1).Add(-time.Hour))
+
+	loft := d.w.Terms(d.w.Product("loft"), "Asia/Seoul", levyan.Channel_CHANNEL_BANK_KR, "KRW")
+	assets := d.w.Meter(loft, "loft.assets.active", "{asset}", levyan.MeterKind_METER_KIND_STOCK, levyan.Aggregation_AGGREGATION_LAST)
+	d.w.Price(loft, assets, levyan.Channel_CHANNEL_BANK_KR, "KRW", 100, 50, at(1, 1))
+	key, _ := d.w.Key(loft, "loft-prod", nil)
+	conn := d.w.Serve()
+	product := levyantest.As(context.Background(), key)
+
+	account := levyantest.Account()
+	var ba admin.BillingAccount
+	d.as(aliceKey, http.MethodPost, "/admin/billing-accounts", map[string]any{
+		"owner": account.String(), "channel": "bank_kr",
+		"business": admin.Business{Registration: buyerRegistration, Name: "예시 재단", Email: "tax@example.org"},
+	}, &ba)
+
+	d.w.At(at(1, 10))
+	ws := levyantest.Tenant()
+	client := levyanv1.NewWorkspaceServiceClient(conn)
+	res, err := client.Arrive(product, levyanv1.ArriveRequest_builder{Workspace: ws.String(), Label: "예시 재단", DateCreated: timestamppb.New(at(1, 5))}.Build())
+	x.NoError(err)
+	x.False(res.GetPayer().HasCurrent())
+	x.False(res.GetPayer().HasDatePayerless())
+	_, err = client.Arrive(product, levyanv1.ArriveRequest_builder{Workspace: ws.String(), Creator: "nobody"}.Build())
+	x.Equal(codes.InvalidArgument, status.Code(err), "a creator misspelt is not one left out")
+
+	record := func(t time.Time, v int64) {
+		_, err := levyanv1.NewMeteringServiceClient(conn).Record(product, levyanv1.RecordRequest_builder{Readings: []*levyanv1.Reading{
+			levyanv1.Reading_builder{Workspace: ws.String(), Meter: "loft.assets.active", DateMeasured: timestamppb.New(t), Value: v, Unit: "{asset}"}.Build(),
+		}}.Build())
+		x.NoError(err)
+	}
+	d.w.At(at(2, 5))
+	record(at(1, 20), 200)
+	d.as(aliceKey, http.MethodPost, "/admin/products/loft/periods/close", map[string]any{}, nil)
+
+	code, b := d.ask(aliceKey, http.MethodPost, "/admin/products/loft/payers", map[string]any{"workspace": ws.String(), "billing_account": "x"})
+	x.Equal(http.StatusBadRequest, code, "%s", b)
+	var p admin.Payer
+	d.as(aliceKey, http.MethodPost, "/admin/products/loft/payers", map[string]any{"workspace": ws.String(), "billing_account": ba.Id}, &p)
+	x.Equal(account.String(), p.Account)
+	x.Equal("bank_kr", p.Channel)
+	x.Equal("KRW", p.Currency)
+	x.Equal("set", p.Began)
+	x.True(p.DateStart.Equal(at(2, 1)), "%s", p.DateStart)
+	x.Nil(p.Until)
+	id, err := pdid.From(loft.GetId())
+	x.NoError(err)
+	st, err := d.w.S.Payers.State(context.Background(), id, ws)
+	x.NoError(err)
+	x.Equal(d.operator("alice"), d.actorOf(pdid.Id(st.Current.Id).String()), "on the trail as theirs")
+
+	d.w.At(at(3, 1).Add(time.Hour))
+	record(at(2, 20), 300)
+	d.as(aliceKey, http.MethodPost, "/admin/products/loft/periods/close", map[string]any{}, nil)
+	x.NoError(d.w.S.Invoices.Run(context.Background()))
+
+	var vs []admin.Invoice
+	d.as(aliceKey, http.MethodGet, "/admin/products/loft/invoices", nil, &vs)
+	x.Len(vs, 1)
+	x.Equal(int64(10000), vs[0].Subtotal, "February's alone, 200 past what is included, at 50: nothing of January's is billed or taken back")
+	docs := issuerOf(d).Issued()
+	x.Len(docs, 1)
+	x.Equal(buyerRegistration, docs[0].Buyer.Registration)
+	x.Equal("loft 2027-02 이용료", docs[0].Items[0].Name)
+}

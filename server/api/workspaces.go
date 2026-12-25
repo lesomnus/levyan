@@ -73,9 +73,12 @@ func (h Workspaces) Arrive(ctx context.Context, req *levyanv1.ArriveRequest) (*l
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-	creator, err := account(req.GetCreator(), "creator")
-	if err != nil {
-		return nil, err
+	// None is a workspace nobody in particular made, and never a misspelt one.
+	creator := pdid.Nil
+	if v := req.GetCreator(); v != "" {
+		if creator, err = account(v, "creator"); err != nil {
+			return nil, err
+		}
 	}
 	var created time.Time
 	if req.HasDateCreated() {

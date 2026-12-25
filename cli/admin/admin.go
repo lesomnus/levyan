@@ -51,7 +51,7 @@ func Cmd(c *cmd.Config) *xli.Command {
 	version := pdcmd.NewCmdVersion()
 	product, key, meter, price, gap := newCmdProduct(), newCmdKey(), newCmdMeter(), newCmdPrice(), newCmdGap()
 	period, statement, grant := newCmdPeriod(), newCmdStatement(), newCmdGrant()
-	invoice, account, reconcile := newCmdInvoice(), newCmdBillingAccount(), newCmdReconcile()
+	invoice, account, payer, reconcile := newCmdInvoice(), newCmdBillingAccount(), newCmdPayer(), newCmdReconcile()
 	allowance, pool, credit := newCmdAllowance(), newCmdPool(), newCmdCredit()
 
 	return &xli.Command{
@@ -81,12 +81,13 @@ func Cmd(c *cmd.Config) *xli.Command {
 			credit,
 			invoice,
 			account,
+			payer,
 			reconcile,
 		},
 
 		// What asks the entry point reads none of a deployment's
 		// configuration: an operator runs it from their own machine.
-		Handler: xli.Chain(cfg.Load(l, version, product, key, meter, price, gap, period, statement, grant, allowance, pool, credit, invoice, account, reconcile), xli.RequireSubcommand()),
+		Handler: xli.Chain(cfg.Load(l, version, product, key, meter, price, gap, period, statement, grant, allowance, pool, credit, invoice, account, payer, reconcile), xli.RequireSubcommand()),
 	}
 }
 

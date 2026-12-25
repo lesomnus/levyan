@@ -22,6 +22,7 @@ import (
 	entreading "github.com/lesomnus/levyan/internal/ent/reading"
 	entseries "github.com/lesomnus/levyan/internal/ent/series"
 	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
+	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/lesomnus/levyan/internal/pricing"
 	"github.com/lesomnus/levyan/internal/rating"
 	"github.com/lesomnus/levyan/internal/usage"
@@ -83,9 +84,12 @@ func (r Rater) Book(ctx context.Context, product uuid.UUID) (Book, error) {
 
 // Since is when workspace `ws` began to be a customer: when its first payer
 // began paying for it, which is when the product says it was made (#4) --
-// whoever pays for it since, it is the customer it was. For a workspace no
-// product said was made, it is when the ledger first says anything of it:
-// its earliest reading or point. False when nothing says.
+// whoever pays for it since, it is the customer it was. For a workspace whose
+// first payer an operator set, or that has had none, no link says when it was
+// made: it is when levyan first heard of it -- which is when the product says
+// it was made, of one that arrived with no creator -- or the earliest the
+// ledger says anything of it, its earliest reading or point, or when that
+// payer began, whichever is first. False when nothing says.
 func (r Rater) Since(ctx context.Context, product, ws uuid.UUID) (time.Time, bool, error) {
 	ls, err := r.Db.Link.Query().
 		Where(entlink.TenantId(product), entlink.WorkspaceId(ws)).
@@ -94,10 +98,16 @@ func (r Rater) Since(ctx context.Context, product, ws uuid.UUID) (time.Time, boo
 	if err != nil {
 		return time.Time{}, false, err
 	}
+	var began time.Time
 	for _, l := range ls {
-		if !empty(l) {
+		if empty(l) {
+			continue
+		}
+		if l.Began != int32(levyan.LinkBegan_LINK_BEGAN_SET) {
 			return ledger.Moment(l.DateStart), true, nil
 		}
+		began = l.DateStart
+		break
 	}
 
 	var (
@@ -112,6 +122,16 @@ func (r Rater) Since(ctx context.Context, product, ws uuid.UUID) (time.Time, boo
 		if !ok || v.Before(at) {
 			at, ok = v, true
 		}
+	}
+
+	keep(began)
+
+	w, err := r.Db.Workspace.Query().Where(entworkspace.Id(ws), entworkspace.TenantId(product)).Only(ctx)
+	switch {
+	case err == nil:
+		keep(w.DateCreated)
+	case !ent.IsNotFound(err):
+		return time.Time{}, false, err
 	}
 
 	rs, err := r.Db.Reading.Query().

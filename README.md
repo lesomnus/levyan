@@ -228,7 +228,7 @@ admin credit expire --reason '잘못 줌' --yes <credit id>                  # �
 
 ### 지불자
 
-제품은 `levyan.v1.WorkspaceService`로 워크스페이스를 만든 사람(`Arrive`), 떠난 계정(`Leave`), 지불자가 되어 달라고 한 계정(`Offer`)을 알리고, 지불자(`GetPayer`)를 묻는다. 지불자의 화면은 앱이 그리고, 앱이 사용자의 roster 계정을 `levyan-account` 헤더에 넣어 `levyan.v1.PayerService`를 대신 부른다.
+제품은 `levyan.v1.WorkspaceService`로 워크스페이스를 만든 사람(`Arrive`, 만든 사람이 따로 없으면 비운다), 떠난 계정(`Leave`), 지불자가 되어 달라고 한 계정(`Offer`)을 알리고, 지불자(`GetPayer`)를 묻는다. 지불자의 화면은 앱이 그리고, 앱이 사용자의 roster 계정을 `levyan-account` 헤더에 넣어 `levyan.v1.PayerService`를 대신 부른다.
 
 ```sh
 curl -sX POST http://localhost:8080/levyan.v1.PayerService/ListBillingAccounts \
@@ -250,6 +250,14 @@ payers:
     KR: {channel: MOR, currency: KRW}
     default: {channel: MOR, currency: USD}   # 적지 않은 모든 나라
 ```
+
+만든 사람이 따로 없는 워크스페이스(고객 기관 하나가 워크스페이스 하나인 제품)나, 그 사람들이 위의 `directory`에 없어 스스로 지불자가 될 수 없는 워크스페이스는 운영자가 결제 계정을 이어 준다.
+
+```sh
+admin payer set --workspace <제품의 payday tenant id> --billing-account <결제 계정 id> --yes loft
+```
+
+지금 기간에 아직 아무도 내지 않았으면 그 기간의 시작부터(워크스페이스가 그 안에서 생겼으면 생긴 때부터) 내고, 누가 냈으면 기간의 끝부터 낸다. 지난 기간에는 닿지 않는다.
 
 지불자 없이 얼마나 지나면 제한하는지는 연체의 정책 표의 `payerless` 행이다(아래 "연체", 기본 30일, 읽기 전용은 60일).
 
@@ -317,6 +325,7 @@ MoR 채널의 수금이 시작하기 전(`invoices.mor.live_from`)에 끝난 기
 admin price add --channel bank_kr --currency KRW --included 100 --unit-price 50 --effective 2027-01-01 --yes loft loft.assets.active
 admin billing-account add --channel bank_kr --owner <roster 계정 id> --name 본부 \
   --registration <사업자등록번호 또는 고유번호> --business-name <상호> --tax-email <세금계산서 받을 곳> --yes
+admin payer set --workspace <제품의 payday tenant id> --billing-account <위에서 연 결제 계정 id> --yes loft
 admin invoice paid --amount 55000 --date 2027-02-05 --reference '<입금자명>' --yes <invoice id>
 admin invoice credit --reason refund --amount 10000 --reference '<돌려보낸 이체>' --date 2027-02-10 --yes <invoice id>
 ```

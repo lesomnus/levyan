@@ -539,6 +539,9 @@ enum LinkBegan {
   LINK_BEGAN_ACCEPTED = 2;
   LINK_BEGAN_USED = 3;
   LINK_BEGAN_RESUMED = 4;
+
+  // An operator of levyan's set who pays.
+  LINK_BEGAN_SET = 5;
 }
 
 // LinkEnded is how a link ended, value for value levyan's own; unspecified

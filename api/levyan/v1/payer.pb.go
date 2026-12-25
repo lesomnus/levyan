@@ -256,6 +256,8 @@ const (
 	LinkBegan_LINK_BEGAN_ACCEPTED    LinkBegan = 2
 	LinkBegan_LINK_BEGAN_USED        LinkBegan = 3
 	LinkBegan_LINK_BEGAN_RESUMED     LinkBegan = 4
+	// An operator of levyan's set who pays.
+	LinkBegan_LINK_BEGAN_SET LinkBegan = 5
 )
 
 // Enum value maps for LinkBegan.
@@ -266,6 +268,7 @@ var (
 		2: "LINK_BEGAN_ACCEPTED",
 		3: "LINK_BEGAN_USED",
 		4: "LINK_BEGAN_RESUMED",
+		5: "LINK_BEGAN_SET",
 	}
 	LinkBegan_value = map[string]int32{
 		"LINK_BEGAN_UNSPECIFIED": 0,
@@ -273,6 +276,7 @@ var (
 		"LINK_BEGAN_ACCEPTED":    2,
 		"LINK_BEGAN_USED":        3,
 		"LINK_BEGAN_RESUMED":     4,
+		"LINK_BEGAN_SET":         5,
 	}
 )
 
@@ -3900,13 +3904,14 @@ const file_levyan_v1_payer_proto_rawDesc = "" +
 	"\x1fSUBSCRIPTION_CHANGE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSUBSCRIPTION_CHANGE_CANCEL\x10\x01\x12\x1d\n" +
 	"\x19SUBSCRIPTION_CHANGE_PAUSE\x10\x02\x12\x1e\n" +
-	"\x1aSUBSCRIPTION_CHANGE_RESUME\x10\x03*\x85\x01\n" +
+	"\x1aSUBSCRIPTION_CHANGE_RESUME\x10\x03*\x99\x01\n" +
 	"\tLinkBegan\x12\x1a\n" +
 	"\x16LINK_BEGAN_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12LINK_BEGAN_ARRIVED\x10\x01\x12\x17\n" +
 	"\x13LINK_BEGAN_ACCEPTED\x10\x02\x12\x13\n" +
 	"\x0fLINK_BEGAN_USED\x10\x03\x12\x16\n" +
-	"\x12LINK_BEGAN_RESUMED\x10\x04*\xb8\x01\n" +
+	"\x12LINK_BEGAN_RESUMED\x10\x04\x12\x12\n" +
+	"\x0eLINK_BEGAN_SET\x10\x05*\xb8\x01\n" +
 	"\tLinkEnded\x12\x1a\n" +
 	"\x16LINK_ENDED_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13LINK_ENDED_REPLACED\x10\x01\x12\x16\n" +

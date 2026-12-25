@@ -140,6 +140,7 @@ if readonly && !allowedWhenReadonly(method) { // 읽기, 내보내기·내려받
 ### 앱이 알리는 것 (`levyan.v1.WorkspaceService`, 제품 키로)
 
 - **`Arrive(workspace, creator, date_created)`**: 워크스페이스를 만들 때마다 부른다. 만든 사람이 만든 때부터 지불자다. 다시 불러도 같으므로, 실패하면 그대로 다시 보낸다. levyan을 붙이기 전에 있던 워크스페이스는 한 번씩 `date_created`에 만든 때를 넣어 부른다.
+  - 만든 사람이 따로 없는 워크스페이스는 `creator`를 비운다. 고객 기관이 제품에 설치되면서 생기는 tenant나, 그 사람들이 levyan이 보는 roster 디렉터리에 없는 tenant가 그렇다. 아무도 내지 않고, 낸 사람이 한 번도 없으므로 제한되지도 않는다. 지불자는 levyan의 운영자가 결제 계정으로 정한다(`levyan-admin payer set`). 나중에 `creator`를 넣어 다시 부르면, 그때까지 지불자가 없었을 때 그 사람이 지불자가 된다.
 - **`Leave(workspace, account)`**: 계정이 워크스페이스를 떠날 때 부른다(roster가 계정을 지운 경우 포함). 그 계정이 지불자였다면 지금부터 지불자가 없다.
 - **`Offer(workspace, account)`**: 소유자가 다른 계정에게 지불자가 되어 달라고 할 때 부른다. 받아들이는 것은 그 계정이 한다(아래).
 - **`GetPayer(workspace)`**: 지금과 다음 기간의 지불자, 열린 제안, 지불자가 없는 때(`date_payerless`)와 제한되는 때(`date_restricted`)와 읽기 전용이 되는 때(`date_readonly`), 그 워크스페이스를 청구한 청구서 중 결제가 실패한 것(`dunning`, 6장). 소유자에게 "지불자가 없습니다, 언제부터 제한됩니다"를 보여 주는 것은 앱이다.
@@ -237,7 +238,7 @@ outbox 행은 파기되는 워크스페이스의 행이 아니라 배포의 것�
 
 - 성공: 답의 `lifecycle`이 levyan이 지금 아는 그 워크스페이스다(`date_closed`, `date_destroyed`). outbox 행을 지운다.
 - Unavailable, DeadlineExceeded, 응답 없음: 같은 요청을 그대로 다시 보낸다.
-- NotFound: levyan이 들은 적 없는 워크스페이스다. 그 워크스페이스의 `Arrive`(만든 사람과 만든 때)를 먼저 보내고 다시 보낸다. levyan을 붙이기 전에 파기된 워크스페이스라면 보낼 것이 없다(행을 지운다).
+- NotFound: levyan이 들은 적 없는 워크스페이스다. 그 워크스페이스의 `Arrive`(만든 사람이 있으면 그 사람, 그리고 만든 때)를 먼저 보내고 다시 보낸다. levyan을 붙이기 전에 파기된 워크스페이스라면 보낼 것이 없다(행을 지운다).
 - FailedPrecondition: 이미 파기된 워크스페이스에 대한 닫힘·복원이거나, 이미 다른 사건을 말한 시각에 다른 종류를 말한 것이다. 앱의 버그다. 로그에 남기고 행을 지운다.
 - InvalidArgument: `date_occurred`가 없거나, 지금보다 5분 넘게 앞서거나(시계를 본다), 워크스페이스가 도착하기 전이다. 로그에 남기고 행을 지운다.
 - `GetLifecycle(workspace)`로 levyan이 들은 것을 다시 읽는다. 들은 적 없는 워크스페이스는 열려 있다고 답한다.

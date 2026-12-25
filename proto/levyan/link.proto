@@ -18,9 +18,11 @@ option go_package = "github.com/lesomnus/levyan";
 // has one payer at a time, and is paid for by the link in force.
 //
 // Its first is its creator's, from when the product says the workspace was
-// made (`levyan.v1.WorkspaceService/Arrive`). Every change after it -- another
-// payer accepting, the payer using another billing account, the payer
-// stopping -- takes effect at the end of the period it is made in, so that a
+// made (`levyan.v1.WorkspaceService/Arrive`); of a workspace nobody in
+// particular made, it is whoever's billing account an operator sets, from the
+// start of the period then open. Every change after it -- another payer
+// accepting, the payer using another billing account, an operator setting
+// another, the payer stopping -- takes effect at the end of the period it is made in, so that a
 // period has one payer and is billed on one channel; only an account leaving
 // the workspace, roster saying it is gone, or the workspace destroyed ends a
 // link before then. A workspace whose links have all ended has no payer, and
@@ -172,6 +174,9 @@ enum LinkBegan {
   // Its payer is back: roster had them again, once it had said they were
   // suspended or erased, and they go on paying as they did.
   LINK_BEGAN_RESUMED = 4;
+
+  // An operator set its payer, by a billing account of theirs.
+  LINK_BEGAN_SET = 5;
 }
 
 // LinkEnded is how a link ended; unspecified while it lasts.

@@ -57,7 +57,8 @@ message Workspace {
   // statements name it for as long as they are kept.
   google.protobuf.Timestamp date_erased = 14 [(orm.field) = {erased: {}}];
 
-  // When levyan first heard of it.
+  // When levyan first heard of it; of one that arrived with no creator before
+  // anything else was heard of it, when the product says it was made.
   google.protobuf.Timestamp date_created = 15 [(orm.field) = {
     immutable: true
     default: ""

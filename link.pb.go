@@ -37,6 +37,8 @@ const (
 	// Its payer is back: roster had them again, once it had said they were
 	// suspended or erased, and they go on paying as they did.
 	LinkBegan_LINK_BEGAN_RESUMED LinkBegan = 4
+	// An operator set its payer, by a billing account of theirs.
+	LinkBegan_LINK_BEGAN_SET LinkBegan = 5
 )
 
 // Enum value maps for LinkBegan.
@@ -47,6 +49,7 @@ var (
 		2: "LINK_BEGAN_ACCEPTED",
 		3: "LINK_BEGAN_USED",
 		4: "LINK_BEGAN_RESUMED",
+		5: "LINK_BEGAN_SET",
 	}
 	LinkBegan_value = map[string]int32{
 		"LINK_BEGAN_UNSPECIFIED": 0,
@@ -54,6 +57,7 @@ var (
 		"LINK_BEGAN_ACCEPTED":    2,
 		"LINK_BEGAN_USED":        3,
 		"LINK_BEGAN_RESUMED":     4,
+		"LINK_BEGAN_SET":         5,
 	}
 )
 
@@ -148,9 +152,11 @@ func (x LinkEnded) Number() protoreflect.EnumNumber {
 // has one payer at a time, and is paid for by the link in force.
 //
 // Its first is its creator's, from when the product says the workspace was
-// made (`levyan.v1.WorkspaceService/Arrive`). Every change after it -- another
-// payer accepting, the payer using another billing account, the payer
-// stopping -- takes effect at the end of the period it is made in, so that a
+// made (`levyan.v1.WorkspaceService/Arrive`); of a workspace nobody in
+// particular made, it is whoever's billing account an operator sets, from the
+// start of the period then open. Every change after it -- another payer
+// accepting, the payer using another billing account, an operator setting
+// another, the payer stopping -- takes effect at the end of the period it is made in, so that a
 // period has one payer and is billed on one channel; only an account leaving
 // the workspace, roster saying it is gone, or the workspace destroyed ends a
 // link before then. A workspace whose links have all ended has no payer, and
@@ -535,13 +541,14 @@ const file_levyan_link_proto_rawDesc = "" +
 	"\n" +
 	"date_start\x10\n" +
 	"\x8a\xbb\x16,\b\x14\"(\n" +
-	"\x06tenant\"\x10workspace.tenant\"\foffer.tenant*\x85\x01\n" +
+	"\x06tenant\"\x10workspace.tenant\"\foffer.tenant*\x99\x01\n" +
 	"\tLinkBegan\x12\x1a\n" +
 	"\x16LINK_BEGAN_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12LINK_BEGAN_ARRIVED\x10\x01\x12\x17\n" +
 	"\x13LINK_BEGAN_ACCEPTED\x10\x02\x12\x13\n" +
 	"\x0fLINK_BEGAN_USED\x10\x03\x12\x16\n" +
-	"\x12LINK_BEGAN_RESUMED\x10\x04*\xb8\x01\n" +
+	"\x12LINK_BEGAN_RESUMED\x10\x04\x12\x12\n" +
+	"\x0eLINK_BEGAN_SET\x10\x05*\xb8\x01\n" +
 	"\tLinkEnded\x12\x1a\n" +
 	"\x16LINK_ENDED_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13LINK_ENDED_REPLACED\x10\x01\x12\x16\n" +

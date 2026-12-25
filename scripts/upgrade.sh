@@ -24,7 +24,8 @@
 # `levyan-admin`, a product and its terms, a stock meter and a flow, a price of
 # each, a key, a billing account paid by transfer, grants, and what is given
 # beyond a price -- an allowance, a pool and credit (#43); through the API
-# with the key, two workspaces arrived, readings and a flow's points in the two
+# with the key, two workspaces arrived -- and one nobody in particular made,
+# whose payer an operator sets (`payer set`) -- readings and a flow's points in the two
 # months before this one and in this one, and an offer; the two months closed
 # (`period close`) into statements, and those of the billing account gathered
 # into its invoice (`invoice collect`, the loop's pass made by hand, so that
@@ -272,6 +273,7 @@ ask() {
 # accounts roster's: made up, in payday's shape.
 ws1=0190c0de-0000-8000-8001-0000000000a1
 ws2=0190c0de-0000-8000-8001-0000000000a2
+ws3=0190c0de-0000-8000-8001-0000000000a3
 payer=0190c0de-0000-8000-8002-0000000000c1
 other=0190c0de-0000-8000-8002-0000000000c2
 
@@ -326,6 +328,18 @@ seed() {
 		ask "payer-${ws}" levyan.v1.WorkspaceService/GetPayer "{\"workspace\":\"${ws}\"}" \
 			'.payer | {link: .current.id, account: .current.account, billing: .current.billingAccount, start: .current.dateStart, offer: .offer.id}'
 	done
+
+	# One nobody in particular made, whose payer an operator sets, of a build
+	# that has it.
+	if has "${b}" payer set; then
+		call levyan.v1.WorkspaceService/Arrive \
+			"{\"workspace\":\"${ws3}\",\"dateCreated\":\"$(month 1)\",\"label\":\"Upgrade org\"}" >/dev/null
+		admin "${b}" payer set --workspace "${ws3}" --billing-account "${billing}" --yes loft >/dev/null
+		ask "payer-${ws3}" levyan.v1.WorkspaceService/GetPayer "{\"workspace\":\"${ws3}\"}" \
+			'.payer | {link: .current.id, account: .current.account, billing: .current.billingAccount, start: .current.dateStart, began: .current.began}'
+	else
+		say "the build before has no \`payer set\`, so a workspace nobody made is not asked of it"
+	fi
 
 	# A stock's readings at the start of each of the three months, and a
 	# flow's points in them.

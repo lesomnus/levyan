@@ -203,6 +203,7 @@ func (a *Routes) Handler() http.Handler {
 	api.HandleFunc("POST /admin/invoices/{id}/paid", a.paidInvoice)
 	api.HandleFunc("GET /admin/products/{product}/unpriced", a.unpriced)
 	api.HandleFunc("POST /admin/billing-accounts", a.openBillingAccount)
+	api.HandleFunc("POST /admin/products/{product}/payers", a.setPayer)
 	api.HandleFunc("POST /admin/reconcile", a.reconcile)
 	api.HandleFunc("GET /admin/findings", a.findings)
 	api.HandleFunc("GET /admin/findings/{id}", a.finding)

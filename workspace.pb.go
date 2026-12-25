@@ -202,7 +202,8 @@ type Workspace_builder struct {
 	// Never stamped: there is no Erase. The rows of its ledger and its
 	// statements name it for as long as they are kept.
 	DateErased *timestamppb.Timestamp
-	// When levyan first heard of it.
+	// When levyan first heard of it; of one that arrived with no creator before
+	// anything else was heard of it, when the product says it was made.
 	DateCreated *timestamppb.Timestamp
 }
 

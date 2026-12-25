@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"time"
+	"uuid"
 
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -69,9 +71,40 @@ func (_u *WorkspaceUpdate) ClearDateErased() *WorkspaceUpdate {
 	return _u
 }
 
+// SetPlanId sets the "plan_id" field.
+func (_u *WorkspaceUpdate) SetPlanId(v uuid.UUID) *WorkspaceUpdate {
+	_u.mutation.SetPlanId(v)
+	return _u
+}
+
+// SetNillablePlanId sets the "plan_id" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillablePlanId(v *uuid.UUID) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetPlanId(*v)
+	}
+	return _u
+}
+
+// ClearPlanId clears the value of the "plan_id" field.
+func (_u *WorkspaceUpdate) ClearPlanId() *WorkspaceUpdate {
+	_u.mutation.ClearPlanId()
+	return _u
+}
+
+// SetPlan sets the "plan" edge to the Plan entity.
+func (_u *WorkspaceUpdate) SetPlan(v *Plan) *WorkspaceUpdate {
+	return _u.SetPlanId(v.Id)
+}
+
 // Mutation returns the WorkspaceMutation object of the builder.
 func (_u *WorkspaceUpdate) Mutation() *WorkspaceMutation {
 	return _u.mutation
+}
+
+// ClearPlan clears the "plan" edge to the Plan entity.
+func (_u *WorkspaceUpdate) ClearPlan() *WorkspaceUpdate {
+	_u.mutation.ClearPlan()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -148,6 +181,35 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(entworkspace.FieldDateCreated, field.TypeTime)
 	}
+	if _u.mutation.PlanCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entworkspace.PlanTable,
+			Columns: []string{entworkspace.PlanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IdSpec: sqlgraph.NewFieldSpec(entplan.FieldId, field.TypeUuid),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlanIds(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entworkspace.PlanTable,
+			Columns: []string{entworkspace.PlanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IdSpec: sqlgraph.NewFieldSpec(entplan.FieldId, field.TypeUuid),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -210,9 +272,40 @@ func (_u *WorkspaceUpdateOne) ClearDateErased() *WorkspaceUpdateOne {
 	return _u
 }
 
+// SetPlanId sets the "plan_id" field.
+func (_u *WorkspaceUpdateOne) SetPlanId(v uuid.UUID) *WorkspaceUpdateOne {
+	_u.mutation.SetPlanId(v)
+	return _u
+}
+
+// SetNillablePlanId sets the "plan_id" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillablePlanId(v *uuid.UUID) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetPlanId(*v)
+	}
+	return _u
+}
+
+// ClearPlanId clears the value of the "plan_id" field.
+func (_u *WorkspaceUpdateOne) ClearPlanId() *WorkspaceUpdateOne {
+	_u.mutation.ClearPlanId()
+	return _u
+}
+
+// SetPlan sets the "plan" edge to the Plan entity.
+func (_u *WorkspaceUpdateOne) SetPlan(v *Plan) *WorkspaceUpdateOne {
+	return _u.SetPlanId(v.Id)
+}
+
 // Mutation returns the WorkspaceMutation object of the builder.
 func (_u *WorkspaceUpdateOne) Mutation() *WorkspaceMutation {
 	return _u.mutation
+}
+
+// ClearPlan clears the "plan" edge to the Plan entity.
+func (_u *WorkspaceUpdateOne) ClearPlan() *WorkspaceUpdateOne {
+	_u.mutation.ClearPlan()
+	return _u
 }
 
 // Where appends a list predicates to the WorkspaceUpdate builder.
@@ -318,6 +411,35 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(entworkspace.FieldDateCreated, field.TypeTime)
+	}
+	if _u.mutation.PlanCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entworkspace.PlanTable,
+			Columns: []string{entworkspace.PlanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IdSpec: sqlgraph.NewFieldSpec(entplan.FieldId, field.TypeUuid),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PlanIds(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entworkspace.PlanTable,
+			Columns: []string{entworkspace.PlanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IdSpec: sqlgraph.NewFieldSpec(entplan.FieldId, field.TypeUuid),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Workspace{config: _u.config}

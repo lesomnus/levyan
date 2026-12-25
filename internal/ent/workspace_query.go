@@ -8,6 +8,7 @@ import (
 	"math"
 	"uuid"
 
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
 	"github.com/lesomnus/levyan/internal/ent/predicate"
 	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
@@ -25,6 +26,7 @@ type WorkspaceQuery struct {
 	inters     []Interceptor
 	predicates []predicate.Workspace
 	withTenant *TenantQuery
+	withPlan   *PlanQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -77,6 +79,28 @@ func (_q *WorkspaceQuery) QueryTenant() *TenantQuery {
 			sqlgraph.From(entworkspace.Table, entworkspace.FieldId, selector),
 			sqlgraph.To(enttenant.Table, enttenant.FieldId),
 			sqlgraph.Edge(sqlgraph.M2O, false, entworkspace.TenantTable, entworkspace.TenantColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPlan chains the current query on the "plan" edge.
+func (_q *WorkspaceQuery) QueryPlan() *PlanQuery {
+	query := (&PlanClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entworkspace.Table, entworkspace.FieldId, selector),
+			sqlgraph.To(entplan.Table, entplan.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkspace.PlanTable, entworkspace.PlanColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -277,6 +301,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Workspace{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
+		withPlan:   _q.withPlan.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -292,6 +317,17 @@ func (_q *WorkspaceQuery) WithTenant(opts ...func(*TenantQuery)) *WorkspaceQuery
 		opt(query)
 	}
 	_q.withTenant = query
+	return _q
+}
+
+// WithPlan tells the query-builder to eager-load the nodes that are connected to
+// the "plan" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithPlan(opts ...func(*PlanQuery)) *WorkspaceQuery {
+	query := (&PlanClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPlan = query
 	return _q
 }
 
@@ -373,8 +409,9 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withTenant != nil,
+			_q.withPlan != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -404,6 +441,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withPlan; query != nil {
+		if err := _q.loadPlan(ctx, query, nodes, nil,
+			func(n *Workspace, e *Plan) { n.Edges.Plan = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
@@ -429,6 +472,35 @@ func (_q *WorkspaceQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 		nodes, ok := nodeids[n.Id]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "tenant_id" returned %v`, n.Id)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadPlan(ctx context.Context, query *PlanQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Plan)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Workspace)
+	for i := range nodes {
+		fk := nodes[i].PlanId
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(entplan.IdIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.Id]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "plan_id" returned %v`, n.Id)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -467,6 +539,9 @@ func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withTenant != nil {
 			_spec.Node.AddColumnOnce(entworkspace.FieldTenantId)
+		}
+		if _q.withPlan != nil {
+			_spec.Node.AddColumnOnce(entworkspace.FieldPlanId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

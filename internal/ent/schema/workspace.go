@@ -34,6 +34,8 @@ func (Workspace) Fields() []ent.Field {
 			Optional(),
 		field.Uuid("tenant_id").
 			Immutable(),
+		field.Uuid("plan_id").
+			Optional(),
 	}
 }
 
@@ -44,6 +46,9 @@ func (Workspace) Edges() []ent.Edge {
 			Field("tenant_id").
 			Required().
 			Immutable(),
+		edge.To("plan", Plan.Type).
+			Unique().
+			Field("plan_id"),
 	}
 }
 

@@ -131,7 +131,15 @@ if readonly && !allowedWhenReadonly(method) { // 읽기, 내보내기·내려받
 
 ### 키
 
-키는 앱의 이름으로 시작하는 점으로 이은 소문자 단어다(`entitle.CheckKey`): `loft.export`, `loft.seats`, `loft.restricted`. 어떤 키에 무엇을 주는지는 levyan이 정하고, 앱은 검사할 키만 안다. 지금 levyan이 주는 것은 운영자의 Grant(파일럿, 계약, 체험)와 제한의 `loft.restricted`, `loft.readonly`다. 지불자 없이 유예가 지난 워크스페이스(4장)와, 결제가 실패한 채 유예가 지난 청구서의 워크스페이스(6장)에 `loft.restricted`를, 그 60일 뒤에 `loft.readonly`를 준다(위의 "제한의 두 단계").
+키는 앱의 이름으로 시작하는 점으로 이은 소문자 단어다(`entitle.CheckKey`): `loft.export`, `loft.seats`, `loft.restricted`. 어떤 키에 무엇을 주는지는 levyan이 정하고, 앱은 검사할 키만 안다. 지금 levyan이 주는 것은 운영자의 Grant(파일럿, 계약, 체험), 요금제의 Grant(아래), 제한의 `loft.restricted`, `loft.readonly`다. 지불자 없이 유예가 지난 워크스페이스(4장)와, 결제가 실패한 채 유예가 지난 청구서의 워크스페이스(6장)에 `loft.restricted`를, 그 60일 뒤에 `loft.readonly`를 준다(위의 "제한의 두 단계").
+
+### 요금제
+
+운영자는 이름 붙인 Grant의 묶음(요금제)을 만들고 워크스페이스에 배정한다(`levyan-admin plan`). 앱이 할 일은 달라지지 않는다. **검사하는 것은 여전히 Grant의 키다.** 요금제의 이름으로 무엇을 열거나 막지 않는다. 같은 요금제라도 계약으로 따로 받은 Grant가 있을 수 있고, 요금제의 내용은 언제든 바뀐다.
+
+- `Arrive`를 부르면 제품의 처음 요금제가 주는 Grant가 바로 나온다. 앱의 사본에는 스트림으로 곧 닿는다. 다만 `Arrive`의 응답보다 늦을 수 있으므로, 새 워크스페이스에 아직 Grant가 없는 순간을 앱이 정해 둔다.
+- 화면에 보일 이름은 `BillingService.GetUsage(workspace)`의 `usage.plan`이다. `alias`, `name`, `desc`가 있고, 요금제가 없으면 비어 있다.
+- 요금제는 요금을 말하지 않는다. 금액은 `usage.lines`와 청구서가 말한다.
 
 ## 4. 누가 내는가: 워크스페이스의 지불자
 

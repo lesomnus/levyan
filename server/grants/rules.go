@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 	"uuid"
 
+	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/entitle"
 	"github.com/lesomnus/payday/pdid"
 
@@ -15,6 +17,7 @@ import (
 	"github.com/lesomnus/levyan/internal/ent"
 	entgrant "github.com/lesomnus/levyan/internal/ent/grant"
 	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
+	"github.com/lesomnus/levyan/server/ledger"
 )
 
 // Rule is a source of grants by what levyan knows of a workspace's billing:
@@ -55,8 +58,24 @@ type Want struct {
 	Key   string
 	Value entitle.Value
 
+	// From is when it is wanted from, after now: zero is now. A rule that
+	// gives way to a grant given by hand (`plans`) wants its own where that
+	// one ends, so that it is given ahead and the key is never without one.
+	From time.Time
+
 	// Desc is why, in a sentence, as the grant says it when it is given.
 	Desc string
+}
+
+// Touched is a rule that is followed at once for the workspaces something it
+// goes by was written of ([Grants.Touch]) -- a plan changed or assigned, a
+// workspace arrived, a grant given by hand or ended -- as well as each pass
+// of the loop, which is what is left for whatever that missed.
+type Touched interface {
+	Rule
+
+	// Of is the rule asked of workspaces `ws` alone.
+	Of(ws ...uuid.UUID) Rule
 }
 
 // Restricted is the key a product's workspace is restricted by, whichever
@@ -125,10 +144,64 @@ func (g Grants) Follow(ctx context.Context, rules ...Rule) error {
 	return errors.Join(errs...)
 }
 
-// follow is one rule's grants of one product made what it wants.
-func (g Grants) follow(ctx context.Context, product uuid.UUID, r Rule) error {
+// Touch follows, now, each rule that is [Touched] for workspaces `ws` of
+// `product` alone -- for every one of the product's when it names none -- as
+// whoever `ctx` is framed as.
+func (g Grants) Touch(ctx context.Context, product uuid.UUID, ws ...uuid.UUID) error {
+	var errs []error
+	for _, r := range g.Rules {
+		if t, ok := r.(Touched); ok {
+			if err := g.follow(ctx, product, r, ws...); err != nil {
+				errs = append(errs, fmt.Errorf("%s: %w", t.Name(), err))
+			}
+		}
+	}
+
+	return errors.Join(errs...)
+}
+
+// touched is [Grants.Touch] after a write that stands whatever comes of it:
+// what fails is said in the log, and is the loop's to do.
+func (g Grants) touched(ctx context.Context, product, ws uuid.UUID) {
+	if err := g.Touch(ctx, product, ws); err != nil {
+		log.From(ctx).WarnContext(ctx, "grants: following the rules a grant given by hand touches; the loop follows them at its next pass",
+			slog.String("product", pdid.Id(product).String()), slog.String("workspace", pdid.Id(ws).String()), slog.Any("err", err))
+	}
+}
+
+// still is whether rule `r` wants what it was read to want, `w`, of workspace
+// `ws` -- or nothing of `key`, when `w` is nil -- asked again on the
+// transaction that holds the workspace's row. A [Touched] rule is followed by
+// more than the loop, so what one of two that follow it read may be old by
+// the time it writes: it writes nothing then, and the other what is wanted.
+// Any other rule is taken at its word.
+func still(ctx context.Context, db *ent.Client, product uuid.UUID, r Rule, now time.Time, ws uuid.UUID, key string, w *Want) (bool, error) {
+	t, ok := r.(Touched)
+	if !ok {
+		return true, nil
+	}
+	vs, err := t.Of(ws).Want(ctx, db, product, now)
+	if err != nil {
+		return false, err
+	}
+	for _, v := range vs {
+		if v.Workspace == ws && v.Key == key {
+			return w != nil && v.Value == w.Value && v.From.Equal(w.From), nil
+		}
+	}
+
+	return w == nil, nil
+}
+
+// follow is one rule's grants of one product made what it wants: of
+// workspaces `only` when it names any, which only a [Touched] rule may be.
+func (g Grants) follow(ctx context.Context, product uuid.UUID, r Rule, only ...uuid.UUID) error {
 	now := g.now()
-	wants, err := r.Want(ctx, g.db(), product, now)
+	asked := r
+	if t, ok := r.(Touched); ok && len(only) > 0 {
+		asked = t.Of(only...)
+	}
+	wants, err := asked.Want(ctx, g.db(), product, now)
 	if err != nil {
 		return err
 	}
@@ -154,22 +227,29 @@ func (g Grants) follow(ctx context.Context, product uuid.UUID, r Rule) error {
 			Value:   w.Value,
 			Source:  levyan.GrantSource_GRANT_SOURCE_RULE,
 			Rule:    r.Name(),
+			From:    w.From,
 			Desc:    w.Desc,
+			still: func(ctx context.Context, db *ent.Client) (bool, error) {
+				return still(ctx, db, product, r, now, w.Workspace, w.Key, &w)
+			},
 		}, w.Workspace)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s of workspace %s: %w", w.Key, pdid.Id(w.Workspace), err))
 		}
 	}
 
-	have, err := g.db().Grant.Query().
+	q := g.db().Grant.Query().
 		Where(
 			entgrant.TenantId(product),
 			entgrant.Source(int32(levyan.GrantSource_GRANT_SOURCE_RULE)),
 			entgrant.Rule(r.Name()),
 			entgrant.DateErasedIsNil(),
 			entgrant.Or(entgrant.Renews(true), entgrant.DateExpiredGT(now)),
-		).
-		All(ctx)
+		)
+	if len(only) > 0 {
+		q.Where(entgrant.WorkspaceIdIn(only...))
+	}
+	have, err := q.All(ctx)
 	if err != nil {
 		return errors.Join(append(errs, err)...)
 	}
@@ -178,7 +258,13 @@ func (g Grants) follow(ctx context.Context, product uuid.UUID, r Rule) error {
 			continue
 		}
 		err := g.tx(ctx, func(s levyan.Server, db *ent.Client) error {
-			_, err := g.end(ctx, s, db, h.Id, now)
+			if err := ledger.Lock(ctx, db, g.postgres(), h.WorkspaceId); err != nil {
+				return err
+			}
+			if ok, err := still(ctx, db, product, r, now, h.WorkspaceId, h.Key, nil); err != nil || !ok {
+				return err
+			}
+			_, err := g.end(ctx, s, db, h.Id, g.now())
 			return err
 		})
 		if err != nil {

@@ -21,6 +21,13 @@ func (e *Workspace) Proto() *levyan.Workspace {
 	}
 	x.SetKey(e.Key)
 	x.SetLabel(e.Label)
+	if v := e.Edges.Plan; v != nil {
+		x.SetPlan(v.Proto())
+	} else if v := e.PlanId; v != *new(uuid.UUID) {
+		r := &levyan.Plan{}
+		r.SetId(v[:])
+		x.SetPlan(r)
+	}
 	if e.DateErased != nil {
 		x.SetDateErased(timestamppb.New(*e.DateErased))
 	}

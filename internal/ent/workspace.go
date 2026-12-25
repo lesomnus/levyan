@@ -8,6 +8,7 @@ import (
 	"time"
 	"uuid"
 
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
 	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent"
@@ -29,6 +30,8 @@ type Workspace struct {
 	DateCreated time.Time `json:"date_created,omitempty"`
 	// TenantId holds the value of the "tenant_id" field.
 	TenantId uuid.UUID `json:"tenant_id,omitempty"`
+	// PlanId holds the value of the "plan_id" field.
+	PlanId uuid.UUID `json:"plan_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkspaceQuery when eager-loading is set.
 	Edges        WorkspaceEdges `json:"edges"`
@@ -39,9 +42,11 @@ type Workspace struct {
 type WorkspaceEdges struct {
 	// Tenant holds the value of the tenant edge.
 	Tenant *Tenant `json:"tenant,omitempty"`
+	// Plan holds the value of the plan edge.
+	Plan *Plan `json:"plan,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // TenantOrErr returns the Tenant value or an error if the edge
@@ -55,6 +60,17 @@ func (e WorkspaceEdges) TenantOrErr() (*Tenant, error) {
 	return nil, &NotLoadedError{edge: "tenant"}
 }
 
+// PlanOrErr returns the Plan value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e WorkspaceEdges) PlanOrErr() (*Plan, error) {
+	if e.Plan != nil {
+		return e.Plan, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: entplan.Label}
+	}
+	return nil, &NotLoadedError{edge: "plan"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Workspace) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -66,6 +82,8 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case entworkspace.FieldDateErased, entworkspace.FieldDateCreated:
 			values[i] = new(sql.NullTime)
+		case entworkspace.FieldPlanId:
+			values[i] = new(sql.Null[uuid.UUID])
 		case entworkspace.FieldId, entworkspace.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
@@ -123,6 +141,12 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.TenantId = *value
 			}
+		case entworkspace.FieldPlanId:
+			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
+				return fmt.Errorf("unexpected type %T for field plan_id", values[i])
+			} else if value.Valid {
+				_m.PlanId = value.V
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -139,6 +163,11 @@ func (_m *Workspace) Value(name string) (ent.Value, error) {
 // QueryTenant queries the "tenant" edge of the Workspace entity.
 func (_m *Workspace) QueryTenant() *TenantQuery {
 	return NewWorkspaceClient(_m.config).QueryTenant(_m)
+}
+
+// QueryPlan queries the "plan" edge of the Workspace entity.
+func (_m *Workspace) QueryPlan() *PlanQuery {
+	return NewWorkspaceClient(_m.config).QueryPlan(_m)
 }
 
 // Update returns a builder for updating this Workspace.
@@ -180,6 +209,9 @@ func (_m *Workspace) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("tenant_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TenantId))
+	builder.WriteString(", ")
+	builder.WriteString("plan_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PlanId))
 	builder.WriteByte(')')
 	return builder.String()
 }

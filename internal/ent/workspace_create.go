@@ -9,6 +9,7 @@ import (
 	"time"
 	"uuid"
 
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
 	enttenant "github.com/lesomnus/levyan/internal/ent/tenant"
 	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -78,6 +79,20 @@ func (_c *WorkspaceCreate) SetTenantId(v uuid.UUID) *WorkspaceCreate {
 	return _c
 }
 
+// SetPlanId sets the "plan_id" field.
+func (_c *WorkspaceCreate) SetPlanId(v uuid.UUID) *WorkspaceCreate {
+	_c.mutation.SetPlanId(v)
+	return _c
+}
+
+// SetNillablePlanId sets the "plan_id" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillablePlanId(v *uuid.UUID) *WorkspaceCreate {
+	if v != nil {
+		_c.SetPlanId(*v)
+	}
+	return _c
+}
+
 // SetId sets the "id" field.
 func (_c *WorkspaceCreate) SetId(v uuid.UUID) *WorkspaceCreate {
 	_c.mutation.SetId(v)
@@ -87,6 +102,11 @@ func (_c *WorkspaceCreate) SetId(v uuid.UUID) *WorkspaceCreate {
 // SetTenant sets the "tenant" edge to the Tenant entity.
 func (_c *WorkspaceCreate) SetTenant(v *Tenant) *WorkspaceCreate {
 	return _c.SetTenantId(v.Id)
+}
+
+// SetPlan sets the "plan" edge to the Plan entity.
+func (_c *WorkspaceCreate) SetPlan(v *Plan) *WorkspaceCreate {
+	return _c.SetPlanId(v.Id)
 }
 
 // Mutation returns the WorkspaceMutation object of the builder.
@@ -228,6 +248,23 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.TenantId = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PlanIds(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entworkspace.PlanTable,
+			Columns: []string{entworkspace.PlanColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IdSpec: sqlgraph.NewFieldSpec(entplan.FieldId, field.TypeUuid),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.PlanId = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

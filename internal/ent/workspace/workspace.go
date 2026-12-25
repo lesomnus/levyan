@@ -22,8 +22,12 @@ const (
 	FieldDateCreated = "date_created"
 	// FieldTenantId holds the string denoting the tenant_id field in the database.
 	FieldTenantId = "tenant_id"
+	// FieldPlanId holds the string denoting the plan_id field in the database.
+	FieldPlanId = "plan_id"
 	// EdgeTenant holds the string denoting the tenant edge name in mutations.
 	EdgeTenant = "tenant"
+	// EdgePlan holds the string denoting the plan edge name in mutations.
+	EdgePlan = "plan"
 	// Table holds the table name of the workspace in the database.
 	Table = "workspace"
 	// TenantTable is the table that holds the tenant relation/edge.
@@ -33,6 +37,13 @@ const (
 	TenantInverseTable = "tenant"
 	// TenantColumn is the table column denoting the tenant relation/edge.
 	TenantColumn = "tenant_id"
+	// PlanTable is the table that holds the plan relation/edge.
+	PlanTable = "workspace"
+	// PlanInverseTable is the table name for the Plan entity.
+	// It exists in this package in order to avoid circular dependency with the "plan" package.
+	PlanInverseTable = "plan"
+	// PlanColumn is the table column denoting the plan relation/edge.
+	PlanColumn = "plan_id"
 )
 
 // Columns holds all SQL columns for workspace fields.
@@ -43,6 +54,7 @@ var Columns = []string{
 	FieldDateErased,
 	FieldDateCreated,
 	FieldTenantId,
+	FieldPlanId,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -88,10 +100,22 @@ func ByTenantId(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTenantId, opts...).ToFunc()
 }
 
+// ByPlanId orders the results by the plan_id field.
+func ByPlanId(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPlanId, opts...).ToFunc()
+}
+
 // ByTenantField orders the results by tenant field.
 func ByTenantField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newTenantStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByPlanField orders the results by plan field.
+func ByPlanField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPlanStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newTenantStep() *sqlgraph.Step {
@@ -99,5 +123,12 @@ func newTenantStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldId),
 		sqlgraph.To(TenantInverseTable, FieldId),
 		sqlgraph.Edge(sqlgraph.M2O, false, TenantTable, TenantColumn),
+	)
+}
+func newPlanStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldId),
+		sqlgraph.To(PlanInverseTable, FieldId),
+		sqlgraph.Edge(sqlgraph.M2O, false, PlanTable, PlanColumn),
 	)
 }

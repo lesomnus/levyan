@@ -12,6 +12,7 @@ import (
 	entinvoice "github.com/lesomnus/levyan/internal/ent/invoice"
 	entnotice "github.com/lesomnus/levyan/internal/ent/notice"
 	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
 	entprice "github.com/lesomnus/levyan/internal/ent/price"
 	"github.com/lesomnus/levyan/internal/ent/schema"
 	entstatement "github.com/lesomnus/levyan/internal/ent/statement"
@@ -80,6 +81,11 @@ func init() {
 	paymentattemptDescRefunds := paymentattemptFields[18].Descriptor()
 	// entpaymentattempt.DefaultRefunds holds the default value on creation for the refunds field.
 	entpaymentattempt.DefaultRefunds = paymentattemptDescRefunds.Default.(string)
+	planFields := schema.Plan{}.Fields()
+	_ = planFields
+	// planDescGrants is the schema descriptor for grants field.
+	planDescGrants := planFields[4].Descriptor()
+	entplan.ValueScanner.Grants = planDescGrants.ValueScanner.(field.TypeValueScanner[*levyan.PlanGrants])
 	priceFields := schema.Price{}.Fields()
 	_ = priceFields
 	// priceDescBands is the schema descriptor for bands field.

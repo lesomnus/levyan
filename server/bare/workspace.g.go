@@ -13,6 +13,7 @@ import (
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
+	graph "github.com/protobuf-orm/protobuf-orm/graph"
 	ormpatch "github.com/protobuf-orm/protobuf-orm/ormpatch"
 	entpatch "github.com/protobuf-orm/protoc-gen-orm-ent/runtime/entpatch"
 	entuuid "github.com/protobuf-orm/protoc-gen-orm-ent/runtime/entuuid"
@@ -118,6 +119,20 @@ func (s WorkspaceServiceServer) image(v *levyan.Workspace) *levyan.Workspace {
 			trim(m.Get(f).Message())
 		}
 	}
+	{
+		f := m.Descriptor().Fields().ByNumber(10)
+		if m.Has(f) {
+			trim := func(r protoreflect.Message) {
+				r.Range(func(f protoreflect.FieldDescriptor, _ protoreflect.Value) bool {
+					if f.Number() != 1 {
+						r.Clear(f)
+					}
+					return true
+				})
+			}
+			trim(m.Get(f).Message())
+		}
+	}
 	return out
 }
 
@@ -125,7 +140,7 @@ func (s WorkspaceServiceServer) image(v *levyan.Workspace) *levyan.Workspace {
 // and what the answer says about its edges. Add and AddMany both write
 // with it, so that an item of an AddMany is the row an Add of it would be.
 func (st WorkspaceServiceServer) create(ctx context.Context, req *levyan.WorkspaceAddRequest) (*ent.WorkspaceCreate, []func(v *levyan.Workspace), error) {
-	ds := make([]func(v *levyan.Workspace), 0, 1)
+	ds := make([]func(v *levyan.Workspace), 0, 2)
 	q := st.Db.Workspace.Create()
 	var k uuid.UUID
 	if req.HasId() {
@@ -153,6 +168,16 @@ func (st WorkspaceServiceServer) create(ctx context.Context, req *levyan.Workspa
 		q.SetLabel(req.GetLabel())
 	} else {
 		q.SetLabel("")
+	}
+	if req.HasPlan() {
+		if k, err := PlanGetKey(ctx, st.Db, req.GetPlan()); err != nil {
+			return nil, nil, err
+		} else {
+			q.SetPlanId(k)
+			ds = append(ds, func(v *levyan.Workspace) {
+				v.SetPlan(levyan.Plan_builder{Id: k[:]}.Build())
+			})
+		}
 	}
 	if req.HasDateCreated() {
 		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
@@ -328,6 +353,21 @@ func WorkspaceSelect(ctx context.Context, scope Scope, q *ent.WorkspaceQuery, m 
 			return err
 		}
 	}
+	if m.HasPlan() {
+		p, err := PlanNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
+		q.WithPlan(func(q *ent.PlanQuery) {
+			if p != nil {
+				q.Where(p)
+			}
+			err = PlanSelect(ctx, scope, q, m.GetPlan())
+		})
+		if err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -344,7 +384,17 @@ func (s WorkspaceServiceServer) Patch(ctx context.Context, req *levyan.Workspace
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	doc, err := ormpatch.FromPatchRequest(workspaceOrmEntity, req.ProtoReflect(), nil)
+	doc, err := ormpatch.FromPatchRequest(workspaceOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
+		switch ed.Number() {
+		case 10:
+			k, err := PlanGetKey(ctx, s.Db, ref.Interface().(*levyan.PlanRef))
+			if err != nil {
+				return protoreflect.Value{}, err
+			}
+			return protoreflect.ValueOfBytes(k[:]), nil
+		}
+		return protoreflect.Value{}, status.Errorf(codes.Internal, "no key resolver for edge: %s", ed.Name())
+	})
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
 			return nil, err
@@ -390,7 +440,7 @@ func WorkspaceGetKey(ctx context.Context, db *ent.Client, ref *levyan.WorkspaceR
 var workspaceOrmEntity = ormpatch.MustEntityOf(levyan.File_levyan_workspace_proto, "Workspace")
 
 var workspacePatchColumns = entpatch.Columns{
-	1: entWorkspace.FieldId, 2: entWorkspace.TenantColumn, 8: entWorkspace.FieldKey, 9: entWorkspace.FieldLabel, 14: entWorkspace.FieldDateErased, 15: entWorkspace.FieldDateCreated}
+	1: entWorkspace.FieldId, 2: entWorkspace.TenantColumn, 8: entWorkspace.FieldKey, 9: entWorkspace.FieldLabel, 10: entWorkspace.PlanColumn, 14: entWorkspace.FieldDateErased, 15: entWorkspace.FieldDateCreated}
 
 func (s WorkspaceServiceServer) key(ctx context.Context, db *ent.Client, ref *levyan.WorkspaceRef) (uuid.UUID, error) {
 	if ref.HasId() {

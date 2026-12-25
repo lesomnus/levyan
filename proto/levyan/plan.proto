@@ -1,0 +1,144 @@
+edition = "2023";
+
+package levyan;
+
+import "levyan/payday/tenant.proto";
+import "google/protobuf/timestamp.proto";
+import "orm.proto";
+import "payday.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/lesomnus/levyan";
+
+// Plan is a named set of what a product's workspaces are granted, as an
+// operator makes it up: "Pro: files on, 100,000 events". A workspace is
+// assigned one (`Workspace.plan`), or is on the product's initial one while it
+// is assigned none, and the rule `plans` (`server/plans`) wants it granted
+// what the plan says -- as it says now: a plan changed is changed for every
+// workspace on it.
+//
+// It is what an operator writes grants by, and nothing an app checks: an app
+// checks the grants, and shows the plan's name (`levyan.v1.Usage.plan`). And
+// it says nothing of money. What a workspace is billed is its meters' prices
+// (`Price`), whatever plan it is on: whether a plan is to have a fee, or
+// include more of a meter, is the owner's to decide (docs/design.md §17).
+//
+// Not an `Offer`, which asks an account to pay, nor a `Subscription`, which is
+// a payer's with the merchant of record.
+message Plan {
+  bytes id = 1 [(orm.field) = {
+    type: TYPE_UUID
+    key: true
+    default: ""
+  }];
+
+  // The product it is of.
+  Tenant tenant = 2 [(orm.edge) = {immutable: true}];
+
+  // What an operator writes it as, and a product knows it by: `pro`. Unique
+  // among the product's plans, and free again once one is erased.
+  string alias = 4;
+
+  // What a person calls it, and what it is for: "프로".
+  string name = 5 [(payday.field) = {personal: false}];
+  string desc = 6 [(payday.field) = {personal: false}];
+
+  // What a workspace on it is granted: each key once, and never one the
+  // product is restricted by (`<product>.restricted`, `.readonly`), which are
+  // what billing says and no plan. Unset is a plan that grants nothing.
+  PlanGrants grants = 8 [(orm.field) = {nullable: true}];
+
+  // The plan of every workspace of the product that is assigned none. A
+  // product has one at most, and a workspace is not pinned to the one it
+  // began on: another made the initial one is every such workspace's.
+  bool initial = 9;
+
+  google.protobuf.Timestamp date_updated = 13 [(orm.field) = {version: {}}];
+
+  // Stamped by an Erase, which is refused of one a workspace is assigned and
+  // of the initial one (`server/plans`).
+  google.protobuf.Timestamp date_erased = 14 [(orm.field) = {erased: {}}];
+
+  google.protobuf.Timestamp date_created = 15 [(orm.field) = {
+    immutable: true
+    default: ""
+  }];
+
+  option (orm.message) = {
+    rpc: {
+      add: {}
+      get: {}
+      patch: {}
+      erase: {}
+    }
+    indexes: [
+      {
+        name: "page"
+        refs: [
+          {
+            name: "tenant"
+            number: 2
+          },
+          {
+            name: "date_created"
+            number: 15
+          },
+          {
+            name: "id"
+            number: 1
+          }
+        ]
+      },
+      {
+        name: "slug"
+        refs: [
+          {
+            name: "alias"
+            number: 4
+          },
+          {
+            name: "tenant"
+            number: 2
+          }
+        ]
+        unique: true
+      }
+    ]
+  };
+  option (payday.entity) = {
+    domain: 48
+    list: {
+      order: [
+        {field: {name: "date_created"}},
+        {field: {name: "id"}}
+      ]
+      by: [{name: "ref"}]
+      size: 50
+      max: 200
+    }
+  };
+}
+
+// PlanGrants is what a plan grants.
+message PlanGrants {
+  repeated PlanGrant grants = 1;
+}
+
+// PlanGrant is one key of a plan's, and what a workspace on it is given of
+// it: what a `Grant` gives.
+message PlanGrant {
+  // `flux.quota.events`.
+  string key = 1;
+
+  oneof gives {
+    // A feature, on. Never false: what a plan does not give it leaves out.
+    bool on = 2;
+
+    // How much may be held, zero or more: the whole of it, and never an
+    // amount to add.
+    int64 limit = 3;
+
+    // No bound at all. Never false.
+    bool unlimited = 4;
+  }
+}

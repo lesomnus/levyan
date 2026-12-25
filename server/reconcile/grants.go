@@ -69,6 +69,10 @@ func (r *Reconciler) grants(ctx context.Context, p *pass) ([]Found, error) {
 			if err != nil {
 				return nil, fmt.Errorf("what %s wanted of %s: %w", rule.Name(), t.Alias, err)
 			}
+			// What is wanted from a moment to come (`grants.Want.From`) is no
+			// grant in force yet, and not one missing.
+			ahead := func(w grants.Want) bool { return !w.From.IsZero() }
+			now, before = slices.DeleteFunc(now, ahead), slices.DeleteFunc(before, ahead)
 			out = append(out, r.wanted(t, rule.Name(), now, before, live)...)
 		}
 

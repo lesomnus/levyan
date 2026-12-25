@@ -551,6 +551,32 @@ decides (payday#185). levyan is the source; the contract is payday's
   kept while wanted, given again when the value changes, ended when no longer
   wanted, and never an operator's to end. From launch a rule's name never
   changes, since a grant of another name is another rule's.
+- **A rule followed by more than the loop is a `grants.Touched`** (`plans`):
+  what changes something it goes by calls `Grants.Touch` for the workspaces
+  it touches, after its own transaction is committed. It is asked again where
+  it writes, so its `Want` reads all it goes by from the client it is given,
+  and nothing it kept.
+
+## Plans
+
+What an operator grants workspaces by the name of (`server/plans`,
+docs/design.md §20): a `Plan` is a product's named set of grants, assigned to
+a workspace (`Workspace.plan`) or `initial`, for every one assigned none.
+
+- **A plan grants, and bills nothing.** No fee and nothing included of a
+  meter: whether it should is the owner's open question (§17, 141-145), so do
+  not add either as if it were decided. An app checks grants, and only shows
+  `levyan.v1.Usage.plan`. An `Offer` and `mor.plans` are other things.
+- **As it says now.** Nothing pins a workspace to what a plan said when it
+  was assigned. The rule `plans` is what gives and ends the grants; nothing
+  else writes one of its.
+- **A hand-given grant wins** for its key while it is in force, whichever is
+  greater, and one with an end is followed by the plan's from there
+  (`grants.Want.From`).
+- **An operator's alone** (`levyan-admin plan`), which the layer holds every
+  write to, with the keys a plan may not grant (`grants.Restricted`,
+  `Readonly`). Write one through `plans.Plans`, which holds the product's row
+  so that it has one initial plan at most.
 
 ## Payers
 

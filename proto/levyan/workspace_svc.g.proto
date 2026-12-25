@@ -3,6 +3,7 @@ package levyan;
 
 import "google/protobuf/timestamp.proto";
 import "levyan/payday/tenant_svc.g.proto";
+import "levyan/plan_svc.g.proto";
 import "levyan/workspace.proto";
 import "orm.proto";
 
@@ -24,6 +25,7 @@ message WorkspaceAddRequest {
   TenantRef tenant = 2;
   bytes key = 8 [features.field_presence = IMPLICIT];
   string label = 9;
+  PlanRef plan = 10;
   google.protobuf.Timestamp date_created = 15;
 }
 
@@ -49,6 +51,7 @@ message WorkspaceSelect {
   TenantSelect tenant = 2;
   bool key = 8;
   bool label = 9;
+  PlanSelect plan = 10;
   bool date_erased = 14;
   bool date_created = 15;
 }
@@ -56,6 +59,12 @@ message WorkspaceSelect {
 message WorkspacePatchRequest {
   WorkspaceRef ref = 1;
   string label = 18;
+  PlanRef plan = 20;
+  // Clear plan instead of writing it.
+  // It takes a field of its own because an unset value already means
+  // "leave it alone", so no value could have meant NULL. It wins
+  // outright: setting both this and plan clears.
+  bool plan_null = 21;
 }
 
 message WorkspaceListRequest {

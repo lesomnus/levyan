@@ -133,6 +133,20 @@ func PaymentAttemptOrErr(p PaymentAttempt, err error) PaymentAttempt {
 // Period is the predicate function for period builders.
 type Period func(*sql.Selector)
 
+// Plan is the predicate function for plan builders.
+type Plan func(*sql.Selector)
+
+// PlanOrErr calls the predicate only if the error is not nit.
+func PlanOrErr(p Plan, err error) Plan {
+	return func(s *sql.Selector) {
+		if err != nil {
+			s.AddError(err)
+			return
+		}
+		p(s)
+	}
+}
+
 // Point is the predicate function for point builders.
 type Point func(*sql.Selector)
 

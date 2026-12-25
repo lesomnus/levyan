@@ -12,6 +12,7 @@ payday 앱의 tenant가 쓴 만큼 요금을 매겨 청구하는 서비스다. �
 - **계량.** 제품이 보낸 보유량(읽은 값)과 흐름(OpenTelemetry 누적 Sum)을 바뀌지 않는 원장에 남긴다. 같은 값이 두 번 와도 한 행이고, 같은 시각에 다른 값이 오면 거부하고 로그에 남긴다. 이미 닫힌 기간에 대한 늦은 값도 받아서 정정 대상으로 표시한다. 와야 할 보유량이 오지 않으면 경보를 낸다.
 - **금액 계산과 기간 닫기.** 기간은 제품의 zone에서의 달력 월이다. 기간이 끝나고 유예(48시간)가 지나면 닫고, 워크스페이스마다 내역(Statement)을 쓴다. 내역은 바꾸지 않는다. 늦은 값은 다음 내역의 정정 줄이 된다. 제품은 지금 기간의 사용량과 예상 금액, 그리고 내역을 읽는다.
 - **권한 부여.** 워크스페이스마다 Grant(키, 값, 유효 기간)를 주고, payday의 `GrantService`로 제품에게 스트림과 목록을 준다. 제품은 자기 DB에 사본을 두고 검사한다. 운영자는 손으로 주고 끝낸다. 끝이 없는 Grant는 7일 앞까지 유효하고 루프가 갱신한다.
+- **요금제.** 운영자가 이름 붙인 Grant의 묶음을 만들고 워크스페이스에 배정한다. 배정하지 않은 워크스페이스는 제품의 처음 요금제를 따른다. 요금제를 바꾸면 그 요금제의 모든 워크스페이스에 바로 적용된다. 요금은 정하지 않는다.
 - **청구서와 결제 원장.** 기간이 닫히면 결제 계정마다 청구서 하나에 그 결제 계정이 낸 워크스페이스의 내역을 모은다. 채널이 받는 최소 금액보다 작으면 다음 기간으로 넘긴다. 확정한 청구서는 고치지 않고, 되돌리는 것은 정정 청구(정정, 환불, 취소)다. 돌려줄 것은 결제 계정의 크레딧이 되어 다음 청구서에서 먼저 쓴다. 돈을 움직이는 시도는 모두 결제 원장에 남고, 보내기 전에 기록한다. 응답이 오지 않은 시도는 채널에 물어본 뒤에만 다시 보낸다. 판매자 채널(levyan이 파는 채널)의 청구서는 법적 청구서라 번호를 매기고 세금을 따로 적는다.
 - **연체, 유예, 제한.** 청구가 실패하면 거절의 종류마다 정책 표의 행을 따른다. 일정대로 새 시도로 다시 청구하고, 결제 계정이 다시 수금할 수 있게 되면 바로 청구한다. 유예가 끝나면 그 청구서의 워크스페이스를 제한하고(`<제품>.restricted`), 더 시도할 것이 없으면 회수 불가로 둔다. 첫 실패 60일 뒤에도 결제되지 않았으면 읽기 전용으로 둔다(`<제품>.readonly`). 결제되면 둘 다 풀린다. 지불자 없는 워크스페이스도 같은 표의 행을 따른다.
 - **결제 계정과 지불자.** 지불자는 roster 계정이고 결제 계정으로 낸다. 워크스페이스는 만든 사람이 내고, 다른 계정이 받아들이면 다음 기간부터 그 계정이 낸다. 내역은 지불자의 결제 계정의 채널과 통화로 매기고(국내 결제 계정은 기본이 MoR과 원이다), 지불자마다 먼저 연결된 3개의 워크스페이스만 무료량을 받는다. 지불자 없이 30일이 지난 워크스페이스는 제한된다. 지불자의 호출은 앱이 사용자를 대신해서 보내고, levyan은 roster에 그 계정의 상태를 묻는다.
@@ -197,6 +198,27 @@ admin grant end --yes <grant id>
 값은 `--on`, `--limit N`, `--unlimited` 중 하나다. 한도는 더할 양이 아니라 전체다. 빼앗는 것은 끝내는 것이다. 끝난 Grant는 48시간 동안 제품의 목록에 남고, 그 뒤에는 목록에서 빠진다(`grant ls --all`로 본다). 규칙이 준 Grant는 규칙의 것이라 운영자가 끝내지 않는다.
 
 제품은 payday의 `payday.GrantService`(`Watch`, `List`)를 같은 주소에서 같은 키로 부른다. payday의 `entitle.Follower`가 그것으로 사본을 둔다([docs/apps.md](docs/apps.md)). levyan은 Grant의 변경을 늘 outbox에 쓰고, drain 루프(`payday.outbox`)가 broker로 낸다. 그래서 `watch.broker: none`으로는 시작하지 않는다.
+
+### 요금제
+
+요금제는 이름 붙인 Grant의 묶음이다. 워크스페이스마다 손으로 주는 대신 한 번 정해 두고 배정한다.
+
+```sh
+admin plan add --name 무료 --limit flux.quota.events=10000 --initial --yes flux free
+admin plan add --name 프로 --on flux.files --limit flux.quota.events=100000 --unlimited flux.quota.boards --yes flux pro
+admin plan assign --workspace <id> --yes flux pro
+admin plan set --limit flux.quota.events=200000 --drop flux.files --yes flux pro   # 말하지 않은 것은 그대로다
+admin plan ls flux
+admin plan show flux pro                 # 배정된 워크스페이스까지
+admin plan unassign --workspace <id> --yes flux
+admin plan erase --yes flux pro
+```
+
+- `--initial`인 요금제는 배정하지 않은 모든 워크스페이스의 것이다. 제품에 하나뿐이라, 다른 것을 `--initial`로 하면 앞의 것은 아니게 된다. `plan set --not-initial`이면 없다. 요금제가 없는 워크스페이스는 규칙 `plans`가 아무것도 주지 않는다.
+- 요금제를 바꾸면 그 요금제의 모든 워크스페이스에 바로 적용된다. 앞서 배정한 워크스페이스에 옛 내용이 남지 않는다.
+- 손으로 준 Grant(`grant add`)가 효력이 있는 동안은 그 키에 요금제가 주지 않는다. 어느 쪽이 큰지는 보지 않는다. 끝나면 요금제의 것이 이어진다.
+- `<제품>.restricted`와 `<제품>.readonly`는 요금제에 넣을 수 없다. 워크스페이스가 배정된 요금제와 `--initial`인 요금제는 지울 수 없다.
+- 요금제에는 요금도 무료량도 없다. 청구는 요금제와 상관없이 미터의 가격이 정한다.
 
 ### 혜택과 크레딧
 
@@ -427,7 +449,7 @@ admin reconcile rule --yes [--rule payers.grace] loft          # 제품의 규�
 | `statement_uninvoiced` 결제 계정이 있는 내역이 어느 청구서에도 없다(또는 둘 이상) | error | 살펴보고 받아들인다 |
 | `lines_differ` 청구서의 줄이 그 내역과, 소계가 그 줄과 다르다 | error | 살펴보고 받아들인다 |
 | `overcollected` 청구서가 청구 둘 이상으로, 또는 더 받을 것이 없는데 받았다(그 돈은 크레딧이 되어 있다) | error | 살펴보고 받아들인다 |
-| `grant_missing` 규칙(`payers.grace`, `payers.readonly`, `dunning`, `dunning.readonly`)이 원하는데 없는 Grant | error | `reconcile rule` |
+| `grant_missing` 규칙(`payers.grace`, `payers.readonly`, `plans`, `dunning`, `dunning.readonly`)이 원하는데 없는 Grant | error | `reconcile rule` |
 | `grant_left` 아무것도 원하지 않는데 살아 있는 Grant(규칙이 원하지 않거나, 없어진 규칙이거나, 파기된 워크스페이스) | error | `reconcile rule` |
 | `period_unclosed` 끝나고 유예가 지났는데 닫히지 않은 기간 | warning | `period close` |
 | `draft_stale` 정해야 하는데 정하지 않은 초안(수금기가 없는 채널 등) | warning | 살펴보고 받아들인다 |

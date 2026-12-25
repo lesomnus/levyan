@@ -61,6 +61,8 @@ import (
 
 	entperiod "github.com/lesomnus/levyan/internal/ent/period"
 
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
+
 	entpoint "github.com/lesomnus/levyan/internal/ent/point"
 
 	entpool "github.com/lesomnus/levyan/internal/ent/pool"
@@ -170,6 +172,7 @@ func checkColumn(t, c string) error {
 			entowed.Table:           entowed.ValidColumn,
 			entpaymentattempt.Table: entpaymentattempt.ValidColumn,
 			entperiod.Table:         entperiod.ValidColumn,
+			entplan.Table:           entplan.ValidColumn,
 			entpoint.Table:          entpoint.ValidColumn,
 			entpool.Table:           entpool.ValidColumn,
 			entprice.Table:          entprice.ValidColumn,

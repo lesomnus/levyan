@@ -211,6 +211,7 @@ type Usage struct {
 	xxx_hidden_Total      int64                  `protobuf:"varint,7,opt,name=total"`
 	xxx_hidden_Allowances *[]*Allowance          `protobuf:"bytes,8,rep,name=allowances"`
 	xxx_hidden_Pools      *[]*Pool               `protobuf:"bytes,9,rep,name=pools"`
+	xxx_hidden_Plan       *Plan                  `protobuf:"bytes,10,opt,name=plan"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -309,6 +310,13 @@ func (x *Usage) GetPools() []*Pool {
 	return nil
 }
 
+func (x *Usage) GetPlan() *Plan {
+	if x != nil {
+		return x.xxx_hidden_Plan
+	}
+	return nil
+}
+
 func (x *Usage) SetWorkspace(v string) {
 	x.xxx_hidden_Workspace = v
 }
@@ -345,6 +353,10 @@ func (x *Usage) SetPools(v []*Pool) {
 	x.xxx_hidden_Pools = &v
 }
 
+func (x *Usage) SetPlan(v *Plan) {
+	x.xxx_hidden_Plan = v
+}
+
 func (x *Usage) HasPeriod() bool {
 	if x == nil {
 		return false
@@ -359,12 +371,23 @@ func (x *Usage) HasDateAsOf() bool {
 	return x.xxx_hidden_DateAsOf != nil
 }
 
+func (x *Usage) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Plan != nil
+}
+
 func (x *Usage) ClearPeriod() {
 	x.xxx_hidden_Period = nil
 }
 
 func (x *Usage) ClearDateAsOf() {
 	x.xxx_hidden_DateAsOf = nil
+}
+
+func (x *Usage) ClearPlan() {
+	x.xxx_hidden_Plan = nil
 }
 
 type Usage_builder struct {
@@ -391,6 +414,11 @@ type Usage_builder struct {
 	// moment of it -- the soonest to expire first, each with what is left of
 	// it after the periods closed: what each line's `pools` takes of.
 	Pools []*Pool
+	// The plan the workspace is on now: the one it was assigned, or the
+	// product's initial one; unset when it is on none. It is what to call it,
+	// and nothing to check or to bill by: what the workspace may do is what it
+	// is granted (`payday.GrantService`), and what it is billed is the lines.
+	Plan *Plan
 }
 
 func (b0 Usage_builder) Build() *Usage {
@@ -406,6 +434,96 @@ func (b0 Usage_builder) Build() *Usage {
 	x.xxx_hidden_Total = b.Total
 	x.xxx_hidden_Allowances = &b.Allowances
 	x.xxx_hidden_Pools = &b.Pools
+	x.xxx_hidden_Plan = b.Plan
+	return m0
+}
+
+// Plan is a named set of what workspaces are granted, as an operator of
+// levyan's made it up: what a product shows its workspace is on.
+type Plan struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Alias string                 `protobuf:"bytes,1,opt,name=alias"`
+	xxx_hidden_Name  string                 `protobuf:"bytes,2,opt,name=name"`
+	xxx_hidden_Desc  string                 `protobuf:"bytes,3,opt,name=desc"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *Plan) Reset() {
+	*x = Plan{}
+	mi := &file_levyan_v1_billing_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Plan) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Plan) ProtoMessage() {}
+
+func (x *Plan) ProtoReflect() protoreflect.Message {
+	mi := &file_levyan_v1_billing_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *Plan) GetAlias() string {
+	if x != nil {
+		return x.xxx_hidden_Alias
+	}
+	return ""
+}
+
+func (x *Plan) GetName() string {
+	if x != nil {
+		return x.xxx_hidden_Name
+	}
+	return ""
+}
+
+func (x *Plan) GetDesc() string {
+	if x != nil {
+		return x.xxx_hidden_Desc
+	}
+	return ""
+}
+
+func (x *Plan) SetAlias(v string) {
+	x.xxx_hidden_Alias = v
+}
+
+func (x *Plan) SetName(v string) {
+	x.xxx_hidden_Name = v
+}
+
+func (x *Plan) SetDesc(v string) {
+	x.xxx_hidden_Desc = v
+}
+
+type Plan_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// What it is known by, unique among the product's plans: `pro`.
+	Alias string
+	// What a person calls it, and what it is for.
+	Name string
+	Desc string
+}
+
+func (b0 Plan_builder) Build() *Plan {
+	m0 := &Plan{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Alias = b.Alias
+	x.xxx_hidden_Name = b.Name
+	x.xxx_hidden_Desc = b.Desc
 	return m0
 }
 
@@ -431,7 +549,7 @@ type Pool struct {
 
 func (x *Pool) Reset() {
 	*x = Pool{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[3]
+	mi := &file_levyan_v1_billing_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -443,7 +561,7 @@ func (x *Pool) String() string {
 func (*Pool) ProtoMessage() {}
 
 func (x *Pool) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[3]
+	mi := &file_levyan_v1_billing_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -592,7 +710,7 @@ type Allowance struct {
 
 func (x *Allowance) Reset() {
 	*x = Allowance{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[4]
+	mi := &file_levyan_v1_billing_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -604,7 +722,7 @@ func (x *Allowance) String() string {
 func (*Allowance) ProtoMessage() {}
 
 func (x *Allowance) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[4]
+	mi := &file_levyan_v1_billing_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -731,7 +849,7 @@ type Period struct {
 
 func (x *Period) Reset() {
 	*x = Period{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[5]
+	mi := &file_levyan_v1_billing_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -743,7 +861,7 @@ func (x *Period) String() string {
 func (*Period) ProtoMessage() {}
 
 func (x *Period) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[5]
+	mi := &file_levyan_v1_billing_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -838,7 +956,7 @@ type GetStatementRequest struct {
 
 func (x *GetStatementRequest) Reset() {
 	*x = GetStatementRequest{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[6]
+	mi := &file_levyan_v1_billing_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -850,7 +968,7 @@ func (x *GetStatementRequest) String() string {
 func (*GetStatementRequest) ProtoMessage() {}
 
 func (x *GetStatementRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[6]
+	mi := &file_levyan_v1_billing_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -896,7 +1014,7 @@ type GetStatementResponse struct {
 
 func (x *GetStatementResponse) Reset() {
 	*x = GetStatementResponse{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[7]
+	mi := &file_levyan_v1_billing_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -908,7 +1026,7 @@ func (x *GetStatementResponse) String() string {
 func (*GetStatementResponse) ProtoMessage() {}
 
 func (x *GetStatementResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[7]
+	mi := &file_levyan_v1_billing_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +1084,7 @@ type ListStatementsRequest struct {
 
 func (x *ListStatementsRequest) Reset() {
 	*x = ListStatementsRequest{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[8]
+	mi := &file_levyan_v1_billing_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -978,7 +1096,7 @@ func (x *ListStatementsRequest) String() string {
 func (*ListStatementsRequest) ProtoMessage() {}
 
 func (x *ListStatementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[8]
+	mi := &file_levyan_v1_billing_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1053,7 +1171,7 @@ type ListStatementsResponse struct {
 
 func (x *ListStatementsResponse) Reset() {
 	*x = ListStatementsResponse{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[9]
+	mi := &file_levyan_v1_billing_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1065,7 +1183,7 @@ func (x *ListStatementsResponse) String() string {
 func (*ListStatementsResponse) ProtoMessage() {}
 
 func (x *ListStatementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[9]
+	mi := &file_levyan_v1_billing_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1136,7 +1254,7 @@ type Statement struct {
 
 func (x *Statement) Reset() {
 	*x = Statement{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[10]
+	mi := &file_levyan_v1_billing_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1148,7 +1266,7 @@ func (x *Statement) String() string {
 func (*Statement) ProtoMessage() {}
 
 func (x *Statement) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[10]
+	mi := &file_levyan_v1_billing_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1329,7 +1447,7 @@ type Line struct {
 
 func (x *Line) Reset() {
 	*x = Line{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[11]
+	mi := &file_levyan_v1_billing_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1341,7 +1459,7 @@ func (x *Line) String() string {
 func (*Line) ProtoMessage() {}
 
 func (x *Line) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[11]
+	mi := &file_levyan_v1_billing_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1597,7 +1715,7 @@ type LinePool struct {
 
 func (x *LinePool) Reset() {
 	*x = LinePool{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[12]
+	mi := &file_levyan_v1_billing_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1609,7 +1727,7 @@ func (x *LinePool) String() string {
 func (*LinePool) ProtoMessage() {}
 
 func (x *LinePool) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[12]
+	mi := &file_levyan_v1_billing_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1671,7 +1789,7 @@ type Stretch struct {
 
 func (x *Stretch) Reset() {
 	*x = Stretch{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[13]
+	mi := &file_levyan_v1_billing_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1683,7 +1801,7 @@ func (x *Stretch) String() string {
 func (*Stretch) ProtoMessage() {}
 
 func (x *Stretch) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[13]
+	mi := &file_levyan_v1_billing_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1774,7 +1892,7 @@ type LinePart struct {
 
 func (x *LinePart) Reset() {
 	*x = LinePart{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[14]
+	mi := &file_levyan_v1_billing_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1786,7 +1904,7 @@ func (x *LinePart) String() string {
 func (*LinePart) ProtoMessage() {}
 
 func (x *LinePart) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[14]
+	mi := &file_levyan_v1_billing_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2002,7 +2120,7 @@ type BandShare struct {
 
 func (x *BandShare) Reset() {
 	*x = BandShare{}
-	mi := &file_levyan_v1_billing_proto_msgTypes[15]
+	mi := &file_levyan_v1_billing_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2014,7 +2132,7 @@ func (x *BandShare) String() string {
 func (*BandShare) ProtoMessage() {}
 
 func (x *BandShare) ProtoReflect() protoreflect.Message {
-	mi := &file_levyan_v1_billing_proto_msgTypes[15]
+	mi := &file_levyan_v1_billing_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2115,7 +2233,7 @@ const file_levyan_v1_billing_proto_rawDesc = "" +
 	"\x0fGetUsageRequest\x12\x1c\n" +
 	"\tworkspace\x18\x01 \x01(\tR\tworkspace\":\n" +
 	"\x10GetUsageResponse\x12&\n" +
-	"\x05usage\x18\x01 \x01(\v2\x10.levyan.v1.UsageR\x05usage\"\xee\x02\n" +
+	"\x05usage\x18\x01 \x01(\v2\x10.levyan.v1.UsageR\x05usage\"\x93\x03\n" +
 	"\x05Usage\x12\x1c\n" +
 	"\tworkspace\x18\x01 \x01(\tR\tworkspace\x12)\n" +
 	"\x06period\x18\x02 \x01(\v2\x11.levyan.v1.PeriodR\x06period\x128\n" +
@@ -2128,7 +2246,13 @@ const file_levyan_v1_billing_proto_rawDesc = "" +
 	"\n" +
 	"allowances\x18\b \x03(\v2\x14.levyan.v1.AllowanceR\n" +
 	"allowances\x12%\n" +
-	"\x05pools\x18\t \x03(\v2\x0f.levyan.v1.PoolR\x05pools\"\xdc\x01\n" +
+	"\x05pools\x18\t \x03(\v2\x0f.levyan.v1.PoolR\x05pools\x12#\n" +
+	"\x04plan\x18\n" +
+	" \x01(\v2\x0f.levyan.v1.PlanR\x04plan\"D\n" +
+	"\x04Plan\x12\x14\n" +
+	"\x05alias\x18\x01 \x01(\tR\x05alias\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04desc\x18\x03 \x01(\tR\x04desc\"\xdc\x01\n" +
 	"\x04Pool\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05meter\x18\x02 \x01(\tR\x05meter\x12\x18\n" +
@@ -2225,69 +2349,71 @@ const file_levyan_v1_billing_proto_rawDesc = "" +
 	"\x0eListStatements\x12 .levyan.v1.ListStatementsRequest\x1a!.levyan.v1.ListStatementsResponseB8Z1github.com/lesomnus/levyan/api/levyan/v1;levyanv1\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
 var file_levyan_v1_billing_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_levyan_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_levyan_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_levyan_v1_billing_proto_goTypes = []any{
 	(LineKind)(0),                  // 0: levyan.v1.LineKind
 	(*GetUsageRequest)(nil),        // 1: levyan.v1.GetUsageRequest
 	(*GetUsageResponse)(nil),       // 2: levyan.v1.GetUsageResponse
 	(*Usage)(nil),                  // 3: levyan.v1.Usage
-	(*Pool)(nil),                   // 4: levyan.v1.Pool
-	(*Allowance)(nil),              // 5: levyan.v1.Allowance
-	(*Period)(nil),                 // 6: levyan.v1.Period
-	(*GetStatementRequest)(nil),    // 7: levyan.v1.GetStatementRequest
-	(*GetStatementResponse)(nil),   // 8: levyan.v1.GetStatementResponse
-	(*ListStatementsRequest)(nil),  // 9: levyan.v1.ListStatementsRequest
-	(*ListStatementsResponse)(nil), // 10: levyan.v1.ListStatementsResponse
-	(*Statement)(nil),              // 11: levyan.v1.Statement
-	(*Line)(nil),                   // 12: levyan.v1.Line
-	(*LinePool)(nil),               // 13: levyan.v1.LinePool
-	(*Stretch)(nil),                // 14: levyan.v1.Stretch
-	(*LinePart)(nil),               // 15: levyan.v1.LinePart
-	(*BandShare)(nil),              // 16: levyan.v1.BandShare
-	(*timestamppb.Timestamp)(nil),  // 17: google.protobuf.Timestamp
-	(Channel)(0),                   // 18: levyan.v1.Channel
+	(*Plan)(nil),                   // 4: levyan.v1.Plan
+	(*Pool)(nil),                   // 5: levyan.v1.Pool
+	(*Allowance)(nil),              // 6: levyan.v1.Allowance
+	(*Period)(nil),                 // 7: levyan.v1.Period
+	(*GetStatementRequest)(nil),    // 8: levyan.v1.GetStatementRequest
+	(*GetStatementResponse)(nil),   // 9: levyan.v1.GetStatementResponse
+	(*ListStatementsRequest)(nil),  // 10: levyan.v1.ListStatementsRequest
+	(*ListStatementsResponse)(nil), // 11: levyan.v1.ListStatementsResponse
+	(*Statement)(nil),              // 12: levyan.v1.Statement
+	(*Line)(nil),                   // 13: levyan.v1.Line
+	(*LinePool)(nil),               // 14: levyan.v1.LinePool
+	(*Stretch)(nil),                // 15: levyan.v1.Stretch
+	(*LinePart)(nil),               // 16: levyan.v1.LinePart
+	(*BandShare)(nil),              // 17: levyan.v1.BandShare
+	(*timestamppb.Timestamp)(nil),  // 18: google.protobuf.Timestamp
+	(Channel)(0),                   // 19: levyan.v1.Channel
 }
 var file_levyan_v1_billing_proto_depIdxs = []int32{
 	3,  // 0: levyan.v1.GetUsageResponse.usage:type_name -> levyan.v1.Usage
-	6,  // 1: levyan.v1.Usage.period:type_name -> levyan.v1.Period
-	17, // 2: levyan.v1.Usage.date_as_of:type_name -> google.protobuf.Timestamp
-	18, // 3: levyan.v1.Usage.channel:type_name -> levyan.v1.Channel
-	12, // 4: levyan.v1.Usage.lines:type_name -> levyan.v1.Line
-	5,  // 5: levyan.v1.Usage.allowances:type_name -> levyan.v1.Allowance
-	4,  // 6: levyan.v1.Usage.pools:type_name -> levyan.v1.Pool
-	17, // 7: levyan.v1.Pool.date_effective:type_name -> google.protobuf.Timestamp
-	17, // 8: levyan.v1.Pool.date_expired:type_name -> google.protobuf.Timestamp
-	17, // 9: levyan.v1.Allowance.date_effective:type_name -> google.protobuf.Timestamp
-	17, // 10: levyan.v1.Allowance.date_expired:type_name -> google.protobuf.Timestamp
-	17, // 11: levyan.v1.Period.date_start:type_name -> google.protobuf.Timestamp
-	17, // 12: levyan.v1.Period.date_end:type_name -> google.protobuf.Timestamp
-	11, // 13: levyan.v1.GetStatementResponse.statement:type_name -> levyan.v1.Statement
-	11, // 14: levyan.v1.ListStatementsResponse.statements:type_name -> levyan.v1.Statement
-	6,  // 15: levyan.v1.Statement.period:type_name -> levyan.v1.Period
-	18, // 16: levyan.v1.Statement.channel:type_name -> levyan.v1.Channel
-	12, // 17: levyan.v1.Statement.lines:type_name -> levyan.v1.Line
-	17, // 18: levyan.v1.Statement.date_closed:type_name -> google.protobuf.Timestamp
-	0,  // 19: levyan.v1.Line.kind:type_name -> levyan.v1.LineKind
-	6,  // 20: levyan.v1.Line.corrects:type_name -> levyan.v1.Period
-	15, // 21: levyan.v1.Line.parts:type_name -> levyan.v1.LinePart
-	14, // 22: levyan.v1.Line.unpriced:type_name -> levyan.v1.Stretch
-	13, // 23: levyan.v1.Line.pools:type_name -> levyan.v1.LinePool
-	17, // 24: levyan.v1.Stretch.date_start:type_name -> google.protobuf.Timestamp
-	17, // 25: levyan.v1.Stretch.date_end:type_name -> google.protobuf.Timestamp
-	17, // 26: levyan.v1.LinePart.date_start:type_name -> google.protobuf.Timestamp
-	17, // 27: levyan.v1.LinePart.date_end:type_name -> google.protobuf.Timestamp
-	16, // 28: levyan.v1.LinePart.bands:type_name -> levyan.v1.BandShare
-	1,  // 29: levyan.v1.BillingService.GetUsage:input_type -> levyan.v1.GetUsageRequest
-	7,  // 30: levyan.v1.BillingService.GetStatement:input_type -> levyan.v1.GetStatementRequest
-	9,  // 31: levyan.v1.BillingService.ListStatements:input_type -> levyan.v1.ListStatementsRequest
-	2,  // 32: levyan.v1.BillingService.GetUsage:output_type -> levyan.v1.GetUsageResponse
-	8,  // 33: levyan.v1.BillingService.GetStatement:output_type -> levyan.v1.GetStatementResponse
-	10, // 34: levyan.v1.BillingService.ListStatements:output_type -> levyan.v1.ListStatementsResponse
-	32, // [32:35] is the sub-list for method output_type
-	29, // [29:32] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	7,  // 1: levyan.v1.Usage.period:type_name -> levyan.v1.Period
+	18, // 2: levyan.v1.Usage.date_as_of:type_name -> google.protobuf.Timestamp
+	19, // 3: levyan.v1.Usage.channel:type_name -> levyan.v1.Channel
+	13, // 4: levyan.v1.Usage.lines:type_name -> levyan.v1.Line
+	6,  // 5: levyan.v1.Usage.allowances:type_name -> levyan.v1.Allowance
+	5,  // 6: levyan.v1.Usage.pools:type_name -> levyan.v1.Pool
+	4,  // 7: levyan.v1.Usage.plan:type_name -> levyan.v1.Plan
+	18, // 8: levyan.v1.Pool.date_effective:type_name -> google.protobuf.Timestamp
+	18, // 9: levyan.v1.Pool.date_expired:type_name -> google.protobuf.Timestamp
+	18, // 10: levyan.v1.Allowance.date_effective:type_name -> google.protobuf.Timestamp
+	18, // 11: levyan.v1.Allowance.date_expired:type_name -> google.protobuf.Timestamp
+	18, // 12: levyan.v1.Period.date_start:type_name -> google.protobuf.Timestamp
+	18, // 13: levyan.v1.Period.date_end:type_name -> google.protobuf.Timestamp
+	12, // 14: levyan.v1.GetStatementResponse.statement:type_name -> levyan.v1.Statement
+	12, // 15: levyan.v1.ListStatementsResponse.statements:type_name -> levyan.v1.Statement
+	7,  // 16: levyan.v1.Statement.period:type_name -> levyan.v1.Period
+	19, // 17: levyan.v1.Statement.channel:type_name -> levyan.v1.Channel
+	13, // 18: levyan.v1.Statement.lines:type_name -> levyan.v1.Line
+	18, // 19: levyan.v1.Statement.date_closed:type_name -> google.protobuf.Timestamp
+	0,  // 20: levyan.v1.Line.kind:type_name -> levyan.v1.LineKind
+	7,  // 21: levyan.v1.Line.corrects:type_name -> levyan.v1.Period
+	16, // 22: levyan.v1.Line.parts:type_name -> levyan.v1.LinePart
+	15, // 23: levyan.v1.Line.unpriced:type_name -> levyan.v1.Stretch
+	14, // 24: levyan.v1.Line.pools:type_name -> levyan.v1.LinePool
+	18, // 25: levyan.v1.Stretch.date_start:type_name -> google.protobuf.Timestamp
+	18, // 26: levyan.v1.Stretch.date_end:type_name -> google.protobuf.Timestamp
+	18, // 27: levyan.v1.LinePart.date_start:type_name -> google.protobuf.Timestamp
+	18, // 28: levyan.v1.LinePart.date_end:type_name -> google.protobuf.Timestamp
+	17, // 29: levyan.v1.LinePart.bands:type_name -> levyan.v1.BandShare
+	1,  // 30: levyan.v1.BillingService.GetUsage:input_type -> levyan.v1.GetUsageRequest
+	8,  // 31: levyan.v1.BillingService.GetStatement:input_type -> levyan.v1.GetStatementRequest
+	10, // 32: levyan.v1.BillingService.ListStatements:input_type -> levyan.v1.ListStatementsRequest
+	2,  // 33: levyan.v1.BillingService.GetUsage:output_type -> levyan.v1.GetUsageResponse
+	9,  // 34: levyan.v1.BillingService.GetStatement:output_type -> levyan.v1.GetStatementResponse
+	11, // 35: levyan.v1.BillingService.ListStatements:output_type -> levyan.v1.ListStatementsResponse
+	33, // [33:36] is the sub-list for method output_type
+	30, // [30:33] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_levyan_v1_billing_proto_init() }
@@ -2302,7 +2428,7 @@ func file_levyan_v1_billing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_levyan_v1_billing_proto_rawDesc), len(file_levyan_v1_billing_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   16,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -41,6 +41,7 @@ import (
 	entOwed "github.com/lesomnus/levyan/internal/ent/owed"
 	entPaymentAttempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 	entPeriod "github.com/lesomnus/levyan/internal/ent/period"
+	entPlan "github.com/lesomnus/levyan/internal/ent/plan"
 	entPoint "github.com/lesomnus/levyan/internal/ent/point"
 	entPool "github.com/lesomnus/levyan/internal/ent/pool"
 	predicate "github.com/lesomnus/levyan/internal/ent/predicate"
@@ -190,6 +191,7 @@ const (
 	OwedDomain           pdid.Domain = 254 // "owed"
 	PaymentAttemptDomain pdid.Domain = 26  // "payment-attempt"
 	PeriodDomain         pdid.Domain = 16  // "period"
+	PlanDomain           pdid.Domain = 48  // "plan"
 	PointDomain          pdid.Domain = 15  // "point"
 	PoolDomain           pdid.Domain = 47  // "pool"
 	PriceDomain          pdid.Domain = 11  // "price"
@@ -230,6 +232,7 @@ func init() {
 	pdid.Register("levyan.Owed", OwedDomain, "owed")
 	pdid.Register("levyan.PaymentAttempt", PaymentAttemptDomain, "payment-attempt")
 	pdid.Register("levyan.Period", PeriodDomain, "period")
+	pdid.Register("levyan.Plan", PlanDomain, "plan")
 	pdid.Register("levyan.Point", PointDomain, "point")
 	pdid.Register("levyan.Pool", PoolDomain, "pool")
 	pdid.Register("levyan.Price", PriceDomain, "price")
@@ -274,6 +277,7 @@ var Domains = map[string]pdid.Domain{
 	"levyan.Owed":           OwedDomain,
 	"levyan.PaymentAttempt": PaymentAttemptDomain,
 	"levyan.Period":         PeriodDomain,
+	"levyan.Plan":           PlanDomain,
 	"levyan.Point":          PointDomain,
 	"levyan.Pool":           PoolDomain,
 	"levyan.Price":          PriceDomain,
@@ -347,6 +351,7 @@ var Tables = []tables.Table{
 	{Name: "billingaccount", Domain: BillingAccountDomain, Of: tables.Global},
 	{Name: "workspaceevent", Domain: WorkspaceEventDomain, Of: tables.OfTenant},
 	{Name: "workspace", Domain: WorkspaceDomain, Of: tables.OfTenant},
+	{Name: "plan", Domain: PlanDomain, Of: tables.OfTenant},
 	{Name: "tenant", Domain: TenantDomain, Of: tables.OfTenant},
 }
 
@@ -783,6 +788,24 @@ func (wall) PeriodScope(ctx context.Context) (predicate.Period, error) {
 	}
 
 	return entPeriod.TenantIdIn(vs...), nil
+}
+
+// PlanScope: a row belongs to the tenant its "tenant" reaches.
+func (wall) PlanScope(ctx context.Context) (predicate.Plan, error) {
+	if a, r, ok := accountReads(ctx); ok {
+		if r.Plan == nil {
+			return nothing[predicate.Plan](), nil
+		}
+
+		return r.Plan(ctx, a)
+	}
+
+	vs, all, err := frame.Narrow(ctx)
+	if all || err != nil {
+		return nil, err
+	}
+
+	return entPlan.TenantIdIn(vs...), nil
 }
 
 // PointScope: a row belongs to the tenant its "tenant" reaches.
@@ -1227,6 +1250,11 @@ func (x grouped) PaymentAttemptScope(ctx context.Context) (predicate.PaymentAtte
 
 // PeriodScope: in no set -- it declared no field 3, so this narrows nothing.
 func (x grouped) PeriodScope(ctx context.Context) (predicate.Period, error) {
+	return nil, nil
+}
+
+// PlanScope: in no set -- it declared no field 3, so this narrows nothing.
+func (x grouped) PlanScope(ctx context.Context) (predicate.Plan, error) {
 	return nil, nil
 }
 
@@ -11469,6 +11497,666 @@ func (s sinkPeriod) decideList(ctx context.Context, req *levyan.PeriodListReques
 	return ctx, req, nil
 }
 
+type sinkPlan struct {
+	levyan.PlanServiceServer
+	store     bare.Store
+	w         *watch.Watch
+	namer     slug.Namer
+	joined    bool
+	relations *relation.Guard
+}
+
+func (s Sink) Plan() levyan.PlanServiceServer {
+	v := sinkPlan{writtenPlan{s.Server.Plan()}, s.Server.Store, s.w, s.namer, s.joined, s.relations}
+	v.PlanServiceServer = bare.PlanWithAddRule(v.PlanServiceServer, v.admit)
+	return v
+}
+
+// admit decides the name of a row an Add of Plan writes, refusing one that
+// was given and cannot be one.
+//
+// It is asked of an Add and of every item of an AddMany; see [Sink.Plan].
+//
+// The name goes through [Sink.WithNamer], which is unset in most
+// deployments and then means: fold what was given, and make a name up
+// when nothing was -- for the reason `bare.Minter` makes a key up. An app
+// whose rows have to be named says so with `slug.Required`; see
+// `slug.Names` for why that is the way round it is.
+func (s sinkPlan) admit(ctx context.Context, req *levyan.PlanAddRequest) (*levyan.PlanAddRequest, error) {
+	// Copied rather than written to: the request belongs to whoever called,
+	// and for a call made in this process that is a message they may still
+	// be holding -- a server that changed a caller's own field would be
+	// changing a value they can read back.
+	r := proto.CloneOf(req)
+
+	v, err := slug.NameWith(ctx, s.namer, "levyan.Plan", req.GetAlias(), req)
+	if err != nil {
+		return nil, pderr.At("alias", err)
+	}
+	r.SetAlias(v)
+
+	return r, nil
+}
+
+// writtenPlan is the server behind, with the reason beside what it refuses a
+// write with; see [pderr.Written].
+type writtenPlan struct{ levyan.PlanServiceServer }
+
+func (s writtenPlan) Patch(ctx context.Context, req *levyan.PlanPatchRequest) (*levyan.Plan, error) {
+	v, err := s.PlanServiceServer.Patch(ctx, req)
+	return v, pderr.Written(err)
+}
+
+func (s writtenPlan) Erase(ctx context.Context, req *levyan.PlanRef) (*levyan.PlanEraseResponse, error) {
+	v, err := s.PlanServiceServer.Erase(ctx, req)
+	return v, pderr.Written(err)
+}
+
+// Add tries again when the name it made up was taken.
+//
+// The name is [sinkPlan.admit]'s, and every try goes through it, so a
+// name made up is made up again and a name given is the same each time.
+//
+// With relations, they are asked once, before the first try; see
+// [sinkPlan.adds].
+func (s sinkPlan) Add(ctx context.Context, req *levyan.PlanAddRequest) (*levyan.Plan, error) {
+	if s.relations != nil {
+		ctx = pdDecide(ctx)
+		named, nf, _, err := s.adds(ctx, levyan.PlanService_Add_FullMethodName, req)
+		if err != nil {
+			return nil, err
+		}
+		req = named[0]
+		pdDecisionOf(ctx).unfound(nf)
+	}
+
+	// How many names to try. More than one only when the caller named
+	// nothing -- then the name is this server's and a collision is this
+	// server's to resolve. A name the caller gave is theirs, and quietly
+	// choosing a different one would write a row they did not ask for.
+	//
+	// And only when this Add opens its own transaction; see [Sink.joined].
+	tries := 1
+	if req.GetAlias() == "" && !s.joined {
+		tries = slug.Tries
+	}
+
+	for try := 0; ; try++ {
+		res, err := s.PlanServiceServer.Add(ctx, req)
+		if s.relations != nil {
+			err = pdAddAnswered(ctx, false, err)
+		}
+		if err == nil || try+1 >= tries || status.Code(err) != codes.AlreadyExists {
+			// Whatever it was, said in the words it was said in. Rewriting
+			// it into "no free name" would assert the one thing this cannot
+			// know -- a duplicate key is the same code -- and would say it
+			// loudest exactly when it is wrong.
+			return res, err
+		}
+	}
+}
+
+// Patch folds a name it was given, and says nothing about one it was not.
+//
+// The presence is the whole of the difference from [sinkPlan.Add]: a patch
+// that does not mention the alias is not a patch setting it to the empty
+// string, and refusing one would make every patch of any other field carry
+// the name along.
+//
+// The namer is **not** asked here, and that is the second difference. It
+// decides the name of a row being made; a patch that cleared the alias is
+// a caller asking for something invalid, and answering that with an
+// invented name would hand them a row they did not ask for.
+//
+// And it forgets what the transaction was told about the row, before it
+// is written: a request may move it to a set the caller cannot see. See
+// [seen.Forget].
+func (s sinkPlan) Patch(ctx context.Context, req *levyan.PlanPatchRequest) (*levyan.Plan, error) {
+	if s.relations != nil {
+		ctx = pdDecide(ctx)
+		named, err := pdNamed(ctx, s.store, s.relations, levyan.PlanService_Patch_FullMethodName, "ref", req)
+		if err != nil {
+			return nil, err
+		}
+		edges, _, err := pdEdges(s.relations, "levyan.Plan", named)
+		if err != nil {
+			return nil, err
+		}
+		refs, err := s.own(ctx, levyan.PlanService_Patch_FullMethodName, pdDeny, pdWrite{action: relation.Patch, edges: edges}, named.GetRef())
+		if err != nil {
+			return nil, err
+		}
+		named.SetRef(refs[0])
+		req = named
+	}
+
+	seen.Forget(s.store.Db.Driver(), "Plan", req.GetRef())
+
+	if !req.HasAlias() {
+		if s.relations != nil {
+			out, err := s.PlanServiceServer.Patch(ctx, req)
+			return out, pdAnswered(ctx, "levyan.Plan", "Plan not found", err)
+		}
+		return s.PlanServiceServer.Patch(ctx, req)
+	}
+
+	v, err := slug.ParseAlias(req.GetAlias())
+	if err != nil {
+		return nil, pderr.At("alias", err)
+	}
+
+	req = proto.CloneOf(req)
+	req.SetAlias(v)
+
+	if s.relations != nil {
+		out, err := s.PlanServiceServer.Patch(ctx, req)
+		return out, pdAnswered(ctx, "levyan.Plan", "Plan not found", err)
+	}
+	return s.PlanServiceServer.Patch(ctx, req)
+}
+
+// Erase forgets what the transaction was told about the row, before it is
+// erased: whether a frame may see it, and where a walk from it arrives.
+// Neither is true of a row that is gone, nor of another put under its
+// key. See [seen.Forget].
+func (s sinkPlan) Erase(ctx context.Context, req *levyan.PlanRef) (*levyan.PlanEraseResponse, error) {
+	if s.relations != nil {
+		ctx = pdDecide(ctx)
+		named, err := pdNamed(ctx, s.store, s.relations, levyan.PlanService_Erase_FullMethodName, "", req)
+		if err != nil {
+			return nil, err
+		}
+		refs, err := s.own(ctx, levyan.PlanService_Erase_FullMethodName, pdDeny, pdWrite{action: relation.Erase}, named)
+		if err != nil {
+			return nil, err
+		}
+		req = refs[0]
+	}
+
+	seen.Forget(s.store.Db.Driver(), "Plan", req)
+
+	return s.PlanServiceServer.Erase(ctx, req)
+}
+
+// orderPlan is how Plans come back.
+//
+// The last column is the key, and it is not decoration: a cursor cannot
+// tell apart two rows equal in every column of the order, so the page after
+// the first of them either repeats the second or skips it. Rows written by
+// one request are stamped a moment apart at best.
+var orderPlan = []sqlpage.Order{
+	{Column: entPlan.FieldDateCreated, Desc: false},
+	{Column: entPlan.FieldId, Desc: false},
+}
+
+func afterPlan(v string, by []sqlpage.Order, tag string) (func(*sql.Selector), error) {
+	var (
+		at0 time.Time
+		at1 uuid.UUID
+	)
+	if err := pdAfter(v, tag, &at0, &at1); err != nil {
+		return nil, err
+	}
+
+	return sqlpage.After(by, []any{at0, at1})
+}
+
+func nextPlan(last *ent.Plan, tag string) (string, error) {
+	return pdNext(tag, last.DateCreated, last.Id)
+}
+
+// orderByPlan is an order as ent orders a query by it.
+func orderByPlan(by []sqlpage.Order) []entPlan.OrderOption {
+	out := make([]entPlan.OrderOption, len(by))
+	for i, o := range by {
+		if o.Desc {
+			out[i] = sql.OrderByField(o.Column, sql.OrderDesc()).ToFunc()
+			continue
+		}
+
+		out[i] = sql.OrderByField(o.Column).ToFunc()
+	}
+
+	return out
+}
+
+const (
+	// PlanPageSize is what a request that did not say gets, and
+	// PlanPageLimit is the most it gets however loudly it asks.
+	PlanPageSize  = 50
+	PlanPageLimit = 200
+
+	// PlanFilterLimit is how many filters one request may carry. Each is a
+	// predicate in the same query, so it is what says how much of the
+	// database a request may ask to read -- and it is refused rather than
+	// clamped, because dropping half the filters would answer a question
+	// nobody asked.
+	PlanFilterLimit = 32
+)
+
+// List answers with the Plans that match any of the given filters, or with
+// every one there is if the request named none, a page at a time.
+func (s sinkPlan) List(ctx context.Context, req *levyan.PlanListRequest) (*levyan.PlanListResponse, error) {
+	// Which rows it may match, decided before the query is built; see
+	// [sinkPlan.decideList].
+	if s.relations != nil {
+		var err error
+		if ctx, req, err = s.decideList(ctx, req); err != nil {
+			return nil, err
+		}
+	}
+
+	q := s.store.Db.Plan.Query()
+
+	// Through the same narrowing every generated read goes through, and not
+	// by asking the scope alone: what narrows a read is the wall today and
+	// the wall and something else tomorrow, and a list that reached past it
+	// would be the one read that missed the something else.
+	if p, err := bare.PlanNarrow(ctx, s.store.Scope, nil); err != nil {
+		return nil, err
+	} else if p != nil {
+		q.Where(p)
+	}
+
+	if fs := req.GetFilters(); len(fs) > 0 {
+		if len(fs) > PlanFilterLimit {
+			return nil, pderr.Invalidf("filters",
+				"%d of them, and %d is the most one list carries", len(fs), PlanFilterLimit)
+		}
+
+		ps := make([]predicate.Plan, 0, len(fs))
+		for i, f := range fs {
+			p, err := filterPlan(f)
+			if err != nil {
+				return nil, pderr.At(fmt.Sprintf("filters[%d]", i), err)
+			}
+
+			ps = append(ps, p)
+		}
+
+		q.Where(entPlan.Or(ps...))
+	}
+
+	// Which order, and which way: one the schema declared, and never one a
+	// request makes up, since an order is a walk of an index.
+	by, after, next, tag := orderPlan, afterPlan, nextPlan, ""
+	if req.GetReverse() {
+		// The same index, walked from the other end.
+		by, tag = pdReverse(by), tag+"/reverse"
+	}
+
+	if v := req.GetAfter(); v != "" {
+		p, err := after(v, by, tag)
+		if err != nil {
+			return nil, pderr.At("after", err)
+		}
+
+		q.Where(p)
+	}
+
+	if sel := req.GetSelect(); sel != nil {
+		if err := pdSelectDepthOf(sel.ProtoReflect()); err != nil {
+			return nil, err
+		}
+
+		// As a Get with it reads one row, each edge through the narrowing of
+		// the entity it reaches; one query for the rows and one for each
+		// edge, whatever the size of the page.
+		if err := bare.PlanSelect(ctx, s.store.Scope, q, sel); err != nil {
+			return nil, err
+		}
+		if !sel.GetAll() {
+			// And the columns the order walks, which the cursor is made of,
+			// whether or not the select asked for them.
+			have := bare.PlanSelectedFields(sel)
+			for _, o := range by {
+				if !slices.Contains(have, o.Column) {
+					q.Select(o.Column)
+					have = append(have, o.Column)
+				}
+			}
+		}
+	}
+
+	// One row more than the page, which is how "is there another" is answered
+	// without a second query and without a count. The extra is dropped before
+	// the answer is built; it was only ever asked for to see whether it was
+	// there -- so a full last page answers with no cursor rather than sending
+	// the caller back for an empty one.
+	size := sqlpage.Size(int(req.GetSize()), PlanPageSize, PlanPageLimit)
+	us, err := q.Order(orderByPlan(by)...).Limit(size + 1).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	more := len(us) > size
+	if more {
+		us = us[:size]
+	}
+
+	items := make([]*levyan.Plan, len(us))
+	for i, u := range us {
+		items[i] = u.Proto()
+	}
+
+	res := levyan.PlanListResponse_builder{Items: items}.Build()
+	if more {
+		v, err := next(us[len(us)-1], tag)
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "next: %s", err)
+		}
+
+		res.SetNext(v)
+	}
+
+	// And without what the select did not ask for, as a Get answers, now
+	// that the cursor -- which may be made of a column it did not ask
+	// for -- is made.
+	if m := req.GetSelect(); m != nil {
+		for _, v := range items {
+			pdUnselect(v.ProtoReflect(), m.ProtoReflect())
+		}
+	}
+	if s.relations != nil {
+		rows := make([]proto.Message, len(items))
+		for i, v := range items {
+			rows[i] = v
+		}
+		if err := s.relations.Carried(ctx, levyan.PlanService_List_FullMethodName, rows...); err != nil {
+			return nil, err
+		}
+	}
+
+	return res, nil
+}
+
+// filterPlan turns one filter into the predicate that selects what it
+// names. Naming nothing is refused, since the request asked for "these" and
+// did not say which.
+func filterPlan(f *levyan.PlanFilter) (predicate.Plan, error) {
+	ps := make([]predicate.Plan, 0, 1)
+	if f.HasRef() {
+		p, err := bare.PlanPick(f.GetRef())
+		if err != nil {
+			return nil, pderr.At("ref", err)
+		}
+
+		ps = append(ps, p)
+	}
+	if len(ps) == 0 {
+		return nil, pderr.Invalidf("", "a filter that names nothing")
+	}
+
+	return entPlan.And(ps...), nil
+}
+
+// Get answers with the Plan as the generated one reads it, and without
+// what its select did not ask for; see [pdUnselect].
+func (s sinkPlan) Get(ctx context.Context, req *levyan.PlanGetRequest) (*levyan.Plan, error) {
+	if err := pdSelectDepthOf(req.GetSelect().ProtoReflect()); err != nil {
+		return nil, err
+	}
+	if s.relations != nil {
+		ctx = pdDecide(ctx)
+		named, err := pdNamed(ctx, s.store, s.relations, levyan.PlanService_Get_FullMethodName, "ref", req)
+		if err != nil {
+			return nil, err
+		}
+		refs, err := s.own(ctx, levyan.PlanService_Get_FullMethodName, pdDeny, pdWrite{}, named.GetRef())
+		if err != nil {
+			return nil, err
+		}
+		named.SetRef(refs[0])
+		req = named
+	}
+
+	v, err := s.PlanServiceServer.Get(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	if m := req.GetSelect(); m != nil {
+		pdUnselect(v.ProtoReflect(), m.ProtoReflect())
+	}
+
+	if s.relations != nil {
+		if err := s.relations.Carried(ctx, levyan.PlanService_Get_FullMethodName, v); err != nil {
+			return nil, err
+		}
+	}
+
+	return v, nil
+}
+
+// adds asks the relations, in one Check, whether this caller may add each
+// row `reqs` would write, and answers them with the names they carry of
+// rows the relations decide resolved to keys -- so that the parent asked
+// about is the parent written. The first refused is PermissionDenied, at
+// its index; a failure is no item's, at -1. The names are resolved
+// whether or not this entity is asked about: a Patch's are.
+//
+// An item's object is the identifier the request supplies, or this
+// entity's pdid.None when the server will mint one -- and when what it
+// supplies is no identifier of this entity's, which the minter refuses.
+//
+// `unfound[i]` is the entity of the edge of item i a name was sent on as
+// pdid.None for, if any; see pdAddAnswered.
+func (s sinkPlan) adds(ctx context.Context, by string, reqs ...*levyan.PlanAddRequest) (out []*levyan.PlanAddRequest, unfound []string, at int, err error) {
+	out, unfound = make([]*levyan.PlanAddRequest, len(reqs)), make([]string, len(reqs))
+	for i, v := range reqs {
+		named, err := pdNamed(ctx, s.store, s.relations, by, "", v)
+		if err != nil {
+			return nil, nil, -1, err
+		}
+		out[i], unfound[i] = named, pdUnfound("levyan.Plan", v, named)
+	}
+	if !s.relations.Decides(ctx, by, "levyan.Plan") {
+		return out, unfound, -1, nil
+	}
+
+	items := make([]relation.Item, len(out))
+	for i, v := range out {
+		id := pdid.None(PlanDomain)
+		if k, ok := s.relations.Identifies("levyan.Plan", pdSupplied(v)); ok {
+			id = k
+		}
+		// An Add clears nothing: what it does not set it leaves unset.
+		edges, _, err := pdEdges(s.relations, "levyan.Plan", v)
+		if err != nil {
+			return nil, nil, -1, err
+		}
+		items[i] = relation.Item{Action: relation.Add, Entity: "levyan.Plan", Object: id, Edges: edges}
+	}
+	allowed, err := s.relations.Check(ctx, by, items)
+	if err != nil {
+		return nil, nil, -1, err
+	}
+	for i, ok := range allowed {
+		if !ok {
+			return nil, nil, i, s.relations.Refused(ctx, by, items[i])
+		}
+	}
+
+	return out, unfound, -1, nil
+}
+
+// own answers `refs` with each one that names its row by anything but its
+// key rewritten to a key, and decides each row they name before anything
+// of it is read: refused a read, it is PermissionDenied when `r` is pdDeny
+// -- a call that names one row -- and kept out of this call when it is
+// pdLeave, a List's; see [pdDecide]. Every identifier and every name is
+// asked about in one Check, whether or not a row has it -- and, for a
+// write, `w` asked about each beside its read, in the same Check; see
+// [pdExclude]. A key that is no identifier is left out unasked, and a
+// reference that names nothing is sent on as it is, for the server behind
+// to refuse.
+//
+// A name that names no row the wall lets this caller see is not refused:
+// it is sent on as pdid.None and answered as a name nobody has. One the
+// wall lets it see and the relations do not is refused as its key is, so
+// what a refusal of a name tells is that the name names a row in the
+// caller's own tenant -- never which row.
+//
+// A write the engine refuses of a row it lets the caller read is
+// PermissionDenied only when the caller can see the row -- when its Get
+// would answer it. An engine says read-yes of an object it holds tuples
+// about, and holds them from when the row was made: so read-yes,
+// write-no of a key the wall hides is, more often than not, a row of
+// another tenant's, or one erased, and saying PermissionDenied of it
+// would tell the caller what a Get of it never does. Such a key is kept
+// out of the call instead, and the server behind answers as for a row
+// behind the wall. Whether the caller can see it is one query, through
+// the scope and the call's decision, as a name is resolved; a key a name
+// was resolved to here was found that way already.
+func (s sinkPlan) own(ctx context.Context, by string, r pdRefusal, w pdWrite, refs ...*levyan.PlanRef) ([]*levyan.PlanRef, error) {
+	if !s.relations.Decides(ctx, by, "levyan.Plan") {
+		return refs, nil
+	}
+
+	d := pdDecisionOf(ctx)
+	none := pdid.None(PlanDomain).Bytes()
+	out := make([]*levyan.PlanRef, len(refs))
+	keys := [][]byte{}
+	named := []int{}
+	// seen[k] is whether k is the key of a row the wall let this caller see
+	// by a name of refs, whatever the relations say of it.
+	seen := map[string]bool{}
+	for _, v := range refs {
+		if k := v.GetId(); len(k) > 0 {
+			keys = append(keys, k)
+		}
+	}
+	for i, v := range refs {
+		out[i] = v
+		if len(v.GetId()) > 0 {
+			continue
+		}
+		at, err := d.lookup("levyan.PlanRef", v, func() ([]byte, bool, error) { return pdKeyOfPlan(ctx, s.store, v) })
+		if err != nil {
+			return nil, err
+		}
+		if !at.picked {
+			// It names nothing: sent on as it is, and refused by the server
+			// behind as with no Guard, by the same Pick, before any query.
+			continue
+		}
+		k := at.key
+		if _, ok := s.relations.Identifies("levyan.Plan", k); !at.found || !ok {
+			// Nothing, or a row the engine cannot be told of: either way a
+			// name of no row it can answer for, asked about as one.
+			k = none
+		} else {
+			seen[string(k)] = true
+		}
+		out[i] = levyan.PlanRef_builder{Id: k}.Build()
+		keys = append(keys, k)
+		named = append(named, i)
+	}
+
+	refused, denied, err := pdExclude(ctx, s.relations, by, "levyan.Plan", w, keys)
+	if err != nil {
+		return nil, err
+	}
+	if r == pdDeny {
+		for i, v := range refs {
+			k := out[i].GetId()
+			switch {
+			case len(v.GetId()) > 0 && refused[string(k)]:
+				// By key, the engine's verdict alone: the row was not looked
+				// for, so this is the answer whether or not it is there.
+			case seen[string(k)] && refused[string(k)]:
+				// By a name the wall let this caller see a row by.
+			default:
+				continue
+			}
+			return nil, s.relations.Unread()
+		}
+	}
+	for _, k := range keys {
+		if !denied[string(k)] {
+			continue
+		}
+		if !seen[string(k)] {
+			_, visible, err := pdKeyOfPlan(ctx, s.store, levyan.PlanRef_builder{Id: k}.Build())
+			if err != nil && !errors.Is(err, pdUnpicked) {
+				return nil, err
+			}
+			if !visible {
+				// Behind the wall, erased, or not there: what the server
+				// behind answers of such a row, and kept out of the call
+				// so that a row that comes into sight meanwhile is not
+				// written either.
+				d.exclude("levyan.Plan", k)
+				continue
+			}
+		}
+		v, _ := s.relations.Identifies("levyan.Plan", k)
+		return nil, s.relations.Refused(ctx, by, relation.Item{Action: w.action, Entity: "levyan.Plan", Object: v})
+	}
+	for _, i := range named {
+		if k := out[i].GetId(); refused[string(k)] || string(k) == string(none) {
+			out[i] = levyan.PlanRef_builder{Id: none}.Build()
+			d.unnamed("levyan.Plan")
+		}
+	}
+
+	return out, nil
+}
+
+// decideList opens the call's decision and makes it, before the List's
+// query is built: the keys every filter names by `ref` asked about, or,
+// for a List that does not name its rows, what the Lister says the caller
+// may read. See [pdDecide].
+//
+// Before the request is validated, so a malformed one -- a bad `after`, an
+// order there is not -- may be answered Unimplemented, FailedPrecondition or
+// Unavailable by the relations where it was InvalidArgument. Which says
+// nothing about any row: the decision depends on the caller and the keys
+// it named, never on what the rows hold.
+func (s sinkPlan) decideList(ctx context.Context, req *levyan.PlanListRequest) (context.Context, *levyan.PlanListRequest, error) {
+	ctx = pdDecide(ctx)
+	fs := req.GetFilters()
+	if len(fs) > PlanFilterLimit {
+		// Refused by the List, before anything is read.
+		return ctx, req, nil
+	}
+
+	open := len(fs) == 0
+	out := make([]*levyan.PlanFilter, len(fs))
+	refs := []*levyan.PlanRef{}
+	for i, f := range fs {
+		named, err := pdNamed(ctx, s.store, s.relations, levyan.PlanService_List_FullMethodName, "ref", f)
+		if err != nil {
+			return ctx, req, err
+		}
+		out[i] = named
+		if named.HasRef() {
+			refs = append(refs, named.GetRef())
+		} else {
+			open = true
+		}
+	}
+	refs, err := s.own(ctx, levyan.PlanService_List_FullMethodName, pdLeave, pdWrite{}, refs...)
+	if err != nil {
+		return ctx, req, err
+	}
+	for _, f := range out {
+		if f.HasRef() {
+			f.SetRef(refs[0])
+			refs = refs[1:]
+		}
+	}
+
+	req = proto.CloneOf(req)
+	req.SetFilters(out)
+	if open {
+		if err := pdLimit(ctx, s.relations, levyan.PlanService_List_FullMethodName, "levyan.Plan"); err != nil {
+			return ctx, req, err
+		}
+	}
+
+	return ctx, req, nil
+}
+
 type sinkPoint struct {
 	levyan.PointServiceServer
 	store     bare.Store
@@ -17503,11 +18191,11 @@ func (s sinkWorkspace) Patch(ctx context.Context, req *levyan.WorkspacePatchRequ
 		if err != nil {
 			return nil, err
 		}
-		edges, _, err := pdEdges(s.relations, "levyan.Workspace", named)
+		edges, cleared, err := pdEdges(s.relations, "levyan.Workspace", named)
 		if err != nil {
 			return nil, err
 		}
-		refs, err := s.own(ctx, levyan.WorkspaceService_Patch_FullMethodName, pdDeny, pdWrite{action: relation.Patch, edges: edges}, named.GetRef())
+		refs, err := s.own(ctx, levyan.WorkspaceService_Patch_FullMethodName, pdDeny, pdWrite{action: relation.Patch, edges: edges, cleared: cleared}, named.GetRef())
 		if err != nil {
 			return nil, err
 		}
@@ -19556,6 +20244,36 @@ func (relationsScope) PeriodScope(ctx context.Context) (predicate.Period, error)
 	}
 }
 
+func (relationsScope) PlanScope(ctx context.Context) (predicate.Plan, error) {
+	out, only, limited := pdDecisionOf(ctx).of("levyan.Plan")
+	// Never the identifier of no row, whatever was decided: it is what a
+	// name of no row is sent on as, so a row that holds it -- written
+	// around the servers, or before pdid.Mint refused it -- would be the
+	// row every such name landed on.
+	ps := []predicate.Plan{entPlan.IdNEQ(pdid.None(PlanDomain).Uuid())}
+	if len(out) > 0 {
+		ks := make([]uuid.UUID, len(out))
+		for i, v := range out {
+			ks[i] = v.Uuid()
+		}
+		ps = append(ps, entPlan.IdNotIn(ks...))
+	}
+	if limited {
+		// None is IN () -- FALSE -- and matches nothing.
+		ks := make([]uuid.UUID, len(only))
+		for i, v := range only {
+			ks[i] = v.Uuid()
+		}
+		ps = append(ps, entPlan.IdIn(ks...))
+	}
+	switch len(ps) {
+	case 1:
+		return ps[0], nil
+	default:
+		return entPlan.And(ps...), nil
+	}
+}
+
 func (relationsScope) PointScope(ctx context.Context) (predicate.Point, error) {
 	out, only, limited := pdDecisionOf(ctx).of("levyan.Point")
 	// Never the identifier of no row, whatever was decided: it is what a
@@ -20336,6 +21054,32 @@ func pdKeyOfPeriod(ctx context.Context, st bare.Store, ref *levyan.PeriodRef) ([
 	return k[:], true, nil
 }
 
+// pdKeyOfPlan is the key of the Plan `ref` names, read through the
+// wall and the call's decision, and false when it names none. A name is
+// resolved by the rule the server behind resolves it by (`PlanPickWithin`).
+func pdKeyOfPlan(ctx context.Context, st bare.Store, ref *levyan.PlanRef) ([]byte, bool, error) {
+	p, err := bare.PlanPick(ref)
+	if err != nil {
+		// Not a reference: it names nothing, and Pick read nothing to say
+		// so. The server behind says so in its own words.
+		return nil, false, pdUnpicked
+	}
+	// Resolved as the server behind resolves it: the row and every row the
+	// name goes through, each narrowed by its own scope.
+	if p, err = bare.PlanPickWithin(ctx, st.Scope, ref); err != nil {
+		return nil, false, err
+	}
+	k, err := st.Db.Plan.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, false, nil
+		}
+		return nil, false, err
+	}
+
+	return k[:], true, nil
+}
+
 // pdKeyOfPoint is the key of the Point `ref` names, read through the
 // wall and the call's decision, and false when it names none. A name is
 // resolved by the rule the server behind resolves it by (`PointPickWithin`).
@@ -21058,6 +21802,32 @@ var pdNamers = map[protoreflect.FullName]func(context.Context, bare.Store, *rela
 				id = none
 			}
 			allowed, err := g.Check(ctx, by, []relation.Item{{Action: relation.Read, Entity: "levyan.Period", Object: id}})
+			if err != nil {
+				return nil, err
+			}
+			if id == none || !allowed[0] {
+				return none.Bytes(), nil
+			}
+			return at.key, nil
+		})
+		if err != nil {
+			return nil, false, err
+		}
+		return to, ok, nil
+	},
+	"levyan.PlanRef": func(ctx context.Context, st bare.Store, g *relation.Guard, by string, m proto.Message) ([]byte, bool, error) {
+		if !g.Decides(ctx, by, "levyan.Plan") {
+			return nil, false, nil
+		}
+		ref := m.(*levyan.PlanRef)
+		to, ok, err := pdDecisionOf(ctx).rewritten("levyan.PlanRef", ref, func() ([]byte, bool, error) { return pdKeyOfPlan(ctx, st, ref) }, func(at pdResolved) ([]byte, error) {
+			none := pdid.None(PlanDomain)
+			id, named := g.Identifies("levyan.Plan", at.key)
+			if !at.found || !named {
+				// Nothing, or a row the engine cannot be told of.
+				id = none
+			}
+			allowed, err := g.Check(ctx, by, []relation.Item{{Action: relation.Read, Entity: "levyan.Plan", Object: id}})
 			if err != nil {
 				return nil, err
 			}
@@ -22355,6 +23125,50 @@ func (s gatePeriod) admit(ctx context.Context, req *levyan.PeriodAddRequest) (*l
 	return req, nil
 }
 
+type gatePlan struct {
+	Gate
+	levyan.PlanServiceServer
+}
+
+func (s Gate) Plan() levyan.PlanServiceServer {
+	v := gatePlan{s, s.Next().Plan()}
+	v.PlanServiceServer = bare.PlanWithAddRule(v.PlanServiceServer, v.admit)
+	return guardedPlan{v}
+}
+
+// admit refuses a Plan put into a Tenant this caller cannot see.
+//
+// The wall is a predicate and an Add has no query, so without this the
+// identifier in `tenant` becomes a foreign key with nothing consulted.
+// The row is then invisible to whoever planted it and visible to whoever
+// holds that Tenant, which is the shape of the bug rather than a
+// mitigation of it.
+//
+// NotFound rather than a refusal, for the reason on `gateHolder.admit`:
+// that a row exists is itself something a caller who may not see it
+// should not be told.
+//
+// It is what an Add is asked, and an AddMany of every item it carries;
+// see [Gate.Plan].
+func (s gatePlan) admit(ctx context.Context, req *levyan.PlanAddRequest) (*levyan.PlanAddRequest, error) {
+	if ref := req.GetTenant(); ref != nil {
+		if err := seen.Visible(ctx, s.Gate.drv, "Tenant", ref, func() error {
+			_, err := s.Gate.Next().Tenant().Get(ctx, levyan.TenantGetRequest_builder{
+				Ref: ref,
+			}.Build())
+			return err
+		}); err != nil {
+			if status.Code(err) == codes.NotFound {
+				return nil, gate.ErrNotFound("Tenant")
+			}
+
+			return nil, err
+		}
+	}
+
+	return req, nil
+}
+
 type gatePoint struct {
 	Gate
 	levyan.PointServiceServer
@@ -22869,7 +23683,47 @@ func (s gateWorkspace) admit(ctx context.Context, req *levyan.WorkspaceAddReques
 		}
 	}
 
+	if ref := req.GetPlan(); ref != nil {
+		if err := seen.Visible(ctx, s.Gate.drv, "Plan", ref, func() error {
+			_, err := s.Gate.Next().Plan().Get(ctx, levyan.PlanGetRequest_builder{
+				Ref: ref,
+			}.Build())
+			return err
+		}); err != nil {
+			if status.Code(err) == codes.NotFound {
+				return nil, gate.ErrNotFound("Plan")
+			}
+
+			return nil, err
+		}
+	}
+
 	return req, nil
+}
+
+// Patch refuses an edge moved onto a row this caller cannot see.
+//
+// The wall narrows the row being written and says nothing about what the
+// write points **at**. An edge is a read -- a `Select` walks it -- so one
+// moved out of the caller's scope is a way through the wall one hop later,
+// exactly as it would have been at `Add`.
+func (s gateWorkspace) Patch(ctx context.Context, req *levyan.WorkspacePatchRequest) (*levyan.Workspace, error) {
+	if ref := req.GetPlan(); ref != nil {
+		if err := seen.Visible(ctx, s.Gate.drv, "Plan", ref, func() error {
+			_, err := s.Gate.Next().Plan().Get(ctx, levyan.PlanGetRequest_builder{
+				Ref: ref,
+			}.Build())
+			return err
+		}); err != nil {
+			if status.Code(err) == codes.NotFound {
+				return nil, gate.ErrNotFound("Plan")
+			}
+
+			return nil, err
+		}
+	}
+
+	return s.WorkspaceServiceServer.Patch(ctx, req)
 }
 
 type gateWorkspaceEvent struct {
@@ -23064,6 +23918,64 @@ func (s guardedOperator) Patch(ctx context.Context, req *levyan.OperatorPatchReq
 
 func (s guardedOperator) Erase(ctx context.Context, req *levyan.OperatorRef) (*levyan.OperatorEraseResponse, error) {
 	return nil, gate.ErrGlobal(levyan.OperatorService_Erase_FullMethodName)
+}
+
+// guardedPlan enforces method declarations on in-process calls too.
+type guardedPlan struct{ levyan.PlanServiceServer }
+
+func (s guardedPlan) Add(ctx context.Context, req *levyan.PlanAddRequest) (*levyan.Plan, error) {
+	if err := gate.Direct(ctx, levyan.PlanService_Add_FullMethodName); err != nil {
+		return nil, err
+	}
+	if err := gate.AsAccount(ctx, levyan.PlanService_Add_FullMethodName, AccountMethod); err != nil {
+		return nil, err
+	}
+
+	return s.PlanServiceServer.Add(ctx, req)
+}
+
+func (s guardedPlan) Get(ctx context.Context, req *levyan.PlanGetRequest) (*levyan.Plan, error) {
+	if err := gate.Direct(ctx, levyan.PlanService_Get_FullMethodName); err != nil {
+		return nil, err
+	}
+	if err := gate.AsAccount(ctx, levyan.PlanService_Get_FullMethodName, AccountMethod); err != nil {
+		return nil, err
+	}
+
+	return s.PlanServiceServer.Get(ctx, req)
+}
+
+func (s guardedPlan) Patch(ctx context.Context, req *levyan.PlanPatchRequest) (*levyan.Plan, error) {
+	if err := gate.Direct(ctx, levyan.PlanService_Patch_FullMethodName); err != nil {
+		return nil, err
+	}
+	if err := gate.AsAccount(ctx, levyan.PlanService_Patch_FullMethodName, AccountMethod); err != nil {
+		return nil, err
+	}
+
+	return s.PlanServiceServer.Patch(ctx, req)
+}
+
+func (s guardedPlan) Erase(ctx context.Context, req *levyan.PlanRef) (*levyan.PlanEraseResponse, error) {
+	if err := gate.Direct(ctx, levyan.PlanService_Erase_FullMethodName); err != nil {
+		return nil, err
+	}
+	if err := gate.AsAccount(ctx, levyan.PlanService_Erase_FullMethodName, AccountMethod); err != nil {
+		return nil, err
+	}
+
+	return s.PlanServiceServer.Erase(ctx, req)
+}
+
+func (s guardedPlan) List(ctx context.Context, req *levyan.PlanListRequest) (*levyan.PlanListResponse, error) {
+	if err := gate.Direct(ctx, levyan.PlanService_List_FullMethodName); err != nil {
+		return nil, err
+	}
+	if err := gate.AsAccount(ctx, levyan.PlanService_List_FullMethodName, AccountMethod); err != nil {
+		return nil, err
+	}
+
+	return s.PlanServiceServer.List(ctx, req)
 }
 
 // guardedWorkspace enforces method declarations on in-process calls too.
@@ -24677,6 +25589,8 @@ func described(key pdid.Id) (protoreflect.MessageDescriptor, []protoreflect.Fiel
 		return describedPaymentAttempt.md, describedPaymentAttempt.secret, describedPaymentAttempt.personal
 	case PeriodDomain:
 		return describedPeriod.md, describedPeriod.secret, describedPeriod.personal
+	case PlanDomain:
+		return describedPlan.md, describedPlan.secret, describedPlan.personal
 	case PointDomain:
 		return describedPoint.md, describedPoint.secret, describedPoint.personal
 	case PoolDomain:
@@ -24800,6 +25714,9 @@ var (
 	describedPeriod = describe((*levyan.Period)(nil),
 		[]protoreflect.FieldNumber{},
 		[]protoreflect.FieldNumber{})
+	describedPlan = describe((*levyan.Plan)(nil),
+		[]protoreflect.FieldNumber{},
+		[]protoreflect.FieldNumber{})
 	describedPoint = describe((*levyan.Point)(nil),
 		[]protoreflect.FieldNumber{},
 		[]protoreflect.FieldNumber{})
@@ -24877,6 +25794,7 @@ func added(by string) bool {
 		levyan.OperatorService_Add_FullMethodName,
 		levyan.PaymentAttemptService_Add_FullMethodName,
 		levyan.PeriodService_Add_FullMethodName,
+		levyan.PlanService_Add_FullMethodName,
 		levyan.PointService_Add_FullMethodName,
 		levyan.PointService_AddMany_FullMethodName,
 		levyan.PoolService_Add_FullMethodName,
@@ -25308,6 +26226,33 @@ func subject(ctx context.Context, s bare.Server, key pdid.Id, image proto.Messag
 
 		return k, b, nil
 
+	case PlanDomain:
+		row, ok := image.(*levyan.Plan)
+		if !ok {
+			return uuid.Nil(), []byte{}, nil
+		}
+
+		b := []byte{}
+		if keep {
+			kept := row
+			v, err := proto.Marshal(kept)
+			if err != nil {
+				return uuid.Nil(), nil, err
+			}
+			b = v
+		}
+
+		if !row.HasTenant() {
+			return uuid.Nil(), b, nil
+		}
+
+		k, err := entuuid.FromBytes(row.GetTenant().GetId())
+		if err != nil {
+			return uuid.Nil(), nil, err
+		}
+
+		return k, b, nil
+
 	case PointDomain:
 		row, ok := image.(*levyan.Point)
 		if !ok {
@@ -25642,6 +26587,8 @@ func left(ctx context.Context, s bare.Server, key pdid.Id, image proto.Message) 
 		vs, err = rowsPaymentAttempt(ctx, s.Db, entPaymentAttempt.IdEQ(uuid.UUID(key)))
 	case PeriodDomain:
 		vs, err = rowsPeriod(ctx, s.Db, entPeriod.IdEQ(uuid.UUID(key)))
+	case PlanDomain:
+		vs, err = rowsPlan(ctx, s.Db, entPlan.IdEQ(uuid.UUID(key)))
 	case PointDomain:
 		vs, err = rowsPoint(ctx, s.Db, entPoint.IdEQ(uuid.UUID(key)))
 	case PoolDomain:
@@ -26079,6 +27026,9 @@ func Digests(ctx context.Context, db *ent.Client, d *audit.Digest, p trail.Polic
 	}
 	if err := audit.CheckKind(ctx, d, checkedPeriod(db), archived, &out); err != nil {
 		return out, fmt.Errorf("period: %w", err)
+	}
+	if err := audit.CheckKind(ctx, d, checkedPlan(db), archived, &out); err != nil {
+		return out, fmt.Errorf("plan: %w", err)
 	}
 	if err := audit.CheckKind(ctx, d, checkedPoint(db), archived, &out); err != nil {
 		return out, fmt.Errorf("point: %w", err)
@@ -26940,6 +27890,52 @@ func checkedPeriod(db *ent.Client) audit.Kind {
 			var out map[pdid.Id]*audit.Recorded
 			err := snapshot(ctx, db, func(ctx context.Context, db *ent.Client) error {
 				rows, err := rowsPeriod(ctx, db, entPeriod.IdIn(uuids(ids)...))
+				if err != nil {
+					return err
+				}
+
+				out, err = goneOf(ctx, db, ids, rows)
+				return err
+			})
+
+			return out, err
+		},
+	}
+}
+
+// checkedPlan is what a check of the rows reads of the plan kind.
+func checkedPlan(db *ent.Client) audit.Kind {
+	read := func(ctx context.Context, ps ...predicate.Plan) (audit.Page, error) {
+		var out audit.Page
+		err := snapshot(ctx, db, func(ctx context.Context, db *ent.Client) error {
+			rows, err := rowsPlan(ctx, db, ps...)
+			if err != nil {
+				return err
+			}
+
+			recorded, err := newestDigests(ctx, db, objects(rows))
+			out = audit.Page{Rows: rows, Recorded: recorded}
+			return err
+		})
+
+		return out, err
+	}
+
+	return audit.Kind{
+		Domain: PlanDomain,
+		After: func(ctx context.Context, after pdid.Id) (audit.Page, error) {
+			return read(ctx, entPlan.IdGT(uuid.UUID(after)))
+		},
+		Of: func(ctx context.Context, ids []pdid.Id) (audit.Page, error) {
+			return read(ctx, entPlan.IdIn(uuids(ids)...))
+		},
+		Trail: func(ctx context.Context, yield func([]pdid.Id) error) error {
+			return trailObjects(ctx, db, PlanDomain, yield)
+		},
+		Gone: func(ctx context.Context, ids []pdid.Id) (map[pdid.Id]*audit.Recorded, error) {
+			var out map[pdid.Id]*audit.Recorded
+			err := snapshot(ctx, db, func(ctx context.Context, db *ent.Client) error {
+				rows, err := rowsPlan(ctx, db, entPlan.IdIn(uuids(ids)...))
 				if err != nil {
 					return err
 				}
@@ -27883,6 +28879,28 @@ func rowsPeriod(ctx context.Context, db *ent.Client, ps ...predicate.Period) ([]
 	return out, nil
 }
 
+// rowsPlan is the rows `ps` says of the plan kind -- every row there is,
+// live or erased softly -- at most a page of them in identifier order, each as
+// a Get reads it.
+func rowsPlan(ctx context.Context, db *ent.Client, ps ...predicate.Plan) ([]audit.Live, error) {
+	q := db.Plan.Query().Where(ps...)
+	if err := bare.PlanSelectInit(ctx, nil, q, nil); err != nil {
+		return nil, err
+	}
+
+	vs, err := q.Order(entPlan.ById()).Limit(audit.RowsPage).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]audit.Live, len(vs))
+	for i, v := range vs {
+		out[i] = audit.Live{Object: pdid.Id(v.Id), Row: v.Proto()}
+	}
+
+	return out, nil
+}
+
 // rowsPoint is the rows `ps` says of the point kind -- every row there is,
 // live or erased softly -- at most a page of them in identifier order, each as
 // a Get reads it.
@@ -28388,6 +29406,8 @@ func record(ctx context.Context, db *ent.Client, content audit.Contents, action 
 				rows, err = rowsPaymentAttempt(ctx, db, entPaymentAttempt.IdIn(uuids(page)...))
 			case PeriodDomain:
 				rows, err = rowsPeriod(ctx, db, entPeriod.IdIn(uuids(page)...))
+			case PlanDomain:
+				rows, err = rowsPlan(ctx, db, entPlan.IdIn(uuids(page)...))
 			case PointDomain:
 				rows, err = rowsPoint(ctx, db, entPoint.IdIn(uuids(page)...))
 			case PoolDomain:
@@ -28599,6 +29619,8 @@ func (s trailStore) Carry(ctx context.Context, digest *audit.Digest, d pdid.Doma
 			rows, err = rowsPaymentAttempt(ctx, s.db, entPaymentAttempt.IdIn(uuids(ids)...))
 		case PeriodDomain:
 			rows, err = rowsPeriod(ctx, s.db, entPeriod.IdIn(uuids(ids)...))
+		case PlanDomain:
+			rows, err = rowsPlan(ctx, s.db, entPlan.IdIn(uuids(ids)...))
 		case PointDomain:
 			rows, err = rowsPoint(ctx, s.db, entPoint.IdIn(uuids(ids)...))
 		case PoolDomain:
@@ -29051,6 +30073,40 @@ func (s interceptOperator) Patch(ctx context.Context, req *levyan.OperatorPatchR
 func (s interceptOperator) Erase(ctx context.Context, req *levyan.OperatorRef) (*levyan.OperatorEraseResponse, error) {
 	return grpcx.RunUnary(ctx, s.unary, s.OperatorServiceServer,
 		levyan.OperatorService_Erase_FullMethodName, req, s.OperatorServiceServer.Erase)
+}
+
+func (s Intercept) Plan() levyan.PlanServiceServer {
+	return interceptPlan{s, s.Next().Plan()}
+}
+
+type interceptPlan struct {
+	Intercept
+	levyan.PlanServiceServer
+}
+
+func (s interceptPlan) Add(ctx context.Context, req *levyan.PlanAddRequest) (*levyan.Plan, error) {
+	return grpcx.RunUnary(ctx, s.unary, s.PlanServiceServer,
+		levyan.PlanService_Add_FullMethodName, req, s.PlanServiceServer.Add)
+}
+
+func (s interceptPlan) Get(ctx context.Context, req *levyan.PlanGetRequest) (*levyan.Plan, error) {
+	return grpcx.RunUnary(ctx, s.unary, s.PlanServiceServer,
+		levyan.PlanService_Get_FullMethodName, req, s.PlanServiceServer.Get)
+}
+
+func (s interceptPlan) Patch(ctx context.Context, req *levyan.PlanPatchRequest) (*levyan.Plan, error) {
+	return grpcx.RunUnary(ctx, s.unary, s.PlanServiceServer,
+		levyan.PlanService_Patch_FullMethodName, req, s.PlanServiceServer.Patch)
+}
+
+func (s interceptPlan) Erase(ctx context.Context, req *levyan.PlanRef) (*levyan.PlanEraseResponse, error) {
+	return grpcx.RunUnary(ctx, s.unary, s.PlanServiceServer,
+		levyan.PlanService_Erase_FullMethodName, req, s.PlanServiceServer.Erase)
+}
+
+func (s interceptPlan) List(ctx context.Context, req *levyan.PlanListRequest) (*levyan.PlanListResponse, error) {
+	return grpcx.RunUnary(ctx, s.unary, s.PlanServiceServer,
+		levyan.PlanService_List_FullMethodName, req, s.PlanServiceServer.List)
 }
 
 func (s Intercept) Workspace() levyan.WorkspaceServiceServer {
@@ -31128,6 +32184,7 @@ type Reads struct {
 	Owed           func(ctx context.Context, account pdid.Id) (predicate.Owed, error)
 	PaymentAttempt func(ctx context.Context, account pdid.Id) (predicate.PaymentAttempt, error)
 	Period         func(ctx context.Context, account pdid.Id) (predicate.Period, error)
+	Plan           func(ctx context.Context, account pdid.Id) (predicate.Plan, error)
 	Point          func(ctx context.Context, account pdid.Id) (predicate.Point, error)
 	Pool           func(ctx context.Context, account pdid.Id) (predicate.Pool, error)
 	Price          func(ctx context.Context, account pdid.Id) (predicate.Price, error)
@@ -31821,6 +32878,7 @@ func Resources(w *watch.Watch, project resource.Project, opts ...resource.Option
 		&levyan.Owed{},
 		&levyan.PaymentAttempt{},
 		&levyan.Period{},
+		&levyan.Plan{},
 		&levyan.Point{},
 		&levyan.Pool{},
 		&levyan.Price{},
@@ -32768,6 +33826,50 @@ func resourceProjector(db *ent.Client, scope bare.Scope, guard resource.Guard, r
 				}
 			}
 			return publicResource(v), nil
+		case *levyan.Plan:
+			ctx, err := guard.Allow(ctx, levyan.PlanService_Get_FullMethodName)
+			if err != nil {
+				if gate.IsRefusal(err) {
+					return nil, nil
+				}
+				return nil, err
+			}
+			pred, err := bare.PlanNarrow(ctx, scope, nil)
+			if err != nil {
+				switch status.Code(err) {
+				case codes.PermissionDenied, codes.Unauthenticated:
+					return nil, nil
+				}
+				return nil, err
+			}
+			row, err := resourcesql.Row(db.Dialect(), entPlan.Table, []resourcesql.Column{
+				{Number: 1, Name: entPlan.FieldId, Type: 64, Nullable: false, Key: 0},
+				{Number: 2, Name: entPlan.TenantColumn, Type: 64, Nullable: false, Key: 1},
+				{Number: 4, Name: entPlan.FieldAlias, Type: 9, Nullable: false, Key: 0},
+				{Number: 5, Name: entPlan.FieldName, Type: 9, Nullable: false, Key: 0},
+				{Number: 6, Name: entPlan.FieldDesc, Type: 9, Nullable: false, Key: 0},
+				{Number: 9, Name: entPlan.FieldInitial, Type: 8, Nullable: false, Key: 0},
+				{Number: 13, Name: entPlan.FieldDateUpdated, Type: 65, Nullable: false, Key: 0},
+				{Number: 14, Name: entPlan.FieldDateErased, Type: 65, Nullable: true, Key: 0},
+				{Number: 15, Name: entPlan.FieldDateCreated, Type: 65, Nullable: false, Key: 0},
+			}, v)
+			if err != nil {
+				return nil, err
+			}
+			query := db.Plan.Query()
+			if pred != nil {
+				query.Where(pred)
+			}
+			ok, err := query.Modify(func(q *sql.Selector) { q.From(row) }).Exist(ctx)
+			if err != nil || !ok {
+				return nil, err
+			}
+			if relations != nil {
+				if ok, err := resourceReadable(ctx, relations, levyan.PlanService_Get_FullMethodName, "levyan.Plan", v.GetId()); err != nil || !ok {
+					return nil, err
+				}
+			}
+			return publicResource(v), nil
 		case *levyan.Point:
 			ctx, err := guard.Allow(ctx, levyan.PointService_Get_FullMethodName)
 			if err != nil {
@@ -33213,6 +34315,7 @@ func resourceProjector(db *ent.Client, scope bare.Scope, guard resource.Guard, r
 				{Number: 2, Name: entWorkspace.TenantColumn, Type: 64, Nullable: false, Key: 1},
 				{Number: 8, Name: entWorkspace.FieldKey, Type: 12, Nullable: false, Key: 0},
 				{Number: 9, Name: entWorkspace.FieldLabel, Type: 9, Nullable: false, Key: 0},
+				{Number: 10, Name: entWorkspace.PlanColumn, Type: 64, Nullable: true, Key: 1},
 				{Number: 14, Name: entWorkspace.FieldDateErased, Type: 65, Nullable: true, Key: 0},
 				{Number: 15, Name: entWorkspace.FieldDateCreated, Type: 65, Nullable: false, Key: 0},
 			}, v)
@@ -33408,6 +34511,12 @@ func resourceChangeKind(method string) pdpb.ChangeKind {
 		return pdpb.ChangeKind_CHANGE_KIND_CREATED
 	case levyan.PeriodService_Patch_FullMethodName:
 		return pdpb.ChangeKind_CHANGE_KIND_UPDATED
+	case levyan.PlanService_Add_FullMethodName:
+		return pdpb.ChangeKind_CHANGE_KIND_CREATED
+	case levyan.PlanService_Patch_FullMethodName:
+		return pdpb.ChangeKind_CHANGE_KIND_UPDATED
+	case levyan.PlanService_Erase_FullMethodName:
+		return pdpb.ChangeKind_CHANGE_KIND_DELETED
 	case levyan.PointService_Add_FullMethodName:
 		return pdpb.ChangeKind_CHANGE_KIND_CREATED
 	case levyan.PointService_AddMany_FullMethodName:
@@ -33470,7 +34579,7 @@ func (r resourceRecorder) Record(ctx context.Context, s bare.Server, c bare.Chan
 		return nil
 	}
 	switch image.ProtoReflect().Descriptor().FullName() {
-	case "levyan.Access", "levyan.Allowance", "levyan.Audit", "levyan.BillingAccount", "levyan.Checkout", "levyan.Credit", "levyan.CreditNote", "levyan.Departure", "levyan.Finding", "levyan.Grant", "levyan.Holder", "levyan.Invoice", "levyan.InvoiceLine", "levyan.Link", "levyan.Meter", "levyan.Offer", "levyan.Operator", "levyan.PaymentAttempt", "levyan.Period", "levyan.Point", "levyan.Pool", "levyan.Price", "levyan.Reading", "levyan.Series", "levyan.ServiceKey", "levyan.Statement", "levyan.Subscription", "levyan.Tenant", "levyan.Workspace", "levyan.WorkspaceEvent":
+	case "levyan.Access", "levyan.Allowance", "levyan.Audit", "levyan.BillingAccount", "levyan.Checkout", "levyan.Credit", "levyan.CreditNote", "levyan.Departure", "levyan.Finding", "levyan.Grant", "levyan.Holder", "levyan.Invoice", "levyan.InvoiceLine", "levyan.Link", "levyan.Meter", "levyan.Offer", "levyan.Operator", "levyan.PaymentAttempt", "levyan.Period", "levyan.Plan", "levyan.Point", "levyan.Pool", "levyan.Price", "levyan.Reading", "levyan.Series", "levyan.ServiceKey", "levyan.Statement", "levyan.Subscription", "levyan.Tenant", "levyan.Workspace", "levyan.WorkspaceEvent":
 	default:
 		return nil
 	}
@@ -33550,6 +34659,7 @@ func Admission(policy admission.Policy, options admission.Options) bare.Option {
 			"levyan.Operator",
 			"levyan.PaymentAttempt",
 			"levyan.Period",
+			"levyan.Plan",
 			"levyan.Point",
 			"levyan.Pool",
 			"levyan.Price",
@@ -33660,6 +34770,11 @@ func Admission(policy admission.Policy, options admission.Options) bare.Option {
 				&levyan.PeriodRef{},
 				&levyan.PeriodAddRequest{},
 				&levyan.PeriodPatchRequest{},
+			}},
+			{Row: &levyan.Plan{}, Requests: []proto.Message{
+				&levyan.PlanRef{},
+				&levyan.PlanAddRequest{},
+				&levyan.PlanPatchRequest{},
 			}},
 			{Row: &levyan.Point{}, Requests: []proto.Message{
 				&levyan.PointRef{},
@@ -33983,6 +35098,17 @@ var RelationNames = relation.NewNames(
 		},
 	},
 	relation.Name{
+		Entity: "levyan.Plan",
+		Type:   entPlan.Table,
+		Domain: PlanDomain,
+		Edges: []relation.Edge{
+			{Field: "tenant", Entity: "levyan.Tenant"},
+		},
+		Parents: []string{
+			"tenant",
+		},
+	},
+	relation.Name{
 		Entity: "levyan.Point",
 		Type:   entPoint.Table,
 		Domain: PointDomain,
@@ -34107,6 +35233,7 @@ var RelationNames = relation.NewNames(
 		Domain: WorkspaceDomain,
 		Edges: []relation.Edge{
 			{Field: "tenant", Entity: "levyan.Tenant"},
+			{Field: "plan", Entity: "levyan.Plan"},
 		},
 		Parents: []string{
 			"tenant",
@@ -34162,6 +35289,7 @@ func NewRelations(checker relation.Checker, o relation.Options) (*relation.Guard
 		"levyan.Operator",
 		"levyan.PaymentAttempt",
 		"levyan.Period",
+		"levyan.Plan",
 		"levyan.Point",
 		"levyan.Pool",
 		"levyan.Price",

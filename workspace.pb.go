@@ -46,6 +46,7 @@ type Workspace struct {
 	xxx_hidden_Tenant      *Tenant                `protobuf:"bytes,2,opt,name=tenant"`
 	xxx_hidden_Key         []byte                 `protobuf:"bytes,8,opt,name=key"`
 	xxx_hidden_Label       string                 `protobuf:"bytes,9,opt,name=label"`
+	xxx_hidden_Plan        *Plan                  `protobuf:"bytes,10,opt,name=plan"`
 	xxx_hidden_DateErased  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	unknownFields          protoimpl.UnknownFields
@@ -105,6 +106,13 @@ func (x *Workspace) GetLabel() string {
 	return ""
 }
 
+func (x *Workspace) GetPlan() *Plan {
+	if x != nil {
+		return x.xxx_hidden_Plan
+	}
+	return nil
+}
+
 func (x *Workspace) GetDateErased() *timestamppb.Timestamp {
 	if x != nil {
 		return x.xxx_hidden_DateErased
@@ -141,6 +149,10 @@ func (x *Workspace) SetLabel(v string) {
 	x.xxx_hidden_Label = v
 }
 
+func (x *Workspace) SetPlan(v *Plan) {
+	x.xxx_hidden_Plan = v
+}
+
 func (x *Workspace) SetDateErased(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateErased = v
 }
@@ -154,6 +166,13 @@ func (x *Workspace) HasTenant() bool {
 		return false
 	}
 	return x.xxx_hidden_Tenant != nil
+}
+
+func (x *Workspace) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Plan != nil
 }
 
 func (x *Workspace) HasDateErased() bool {
@@ -172,6 +191,10 @@ func (x *Workspace) HasDateCreated() bool {
 
 func (x *Workspace) ClearTenant() {
 	x.xxx_hidden_Tenant = nil
+}
+
+func (x *Workspace) ClearPlan() {
+	x.xxx_hidden_Plan = nil
 }
 
 func (x *Workspace) ClearDateErased() {
@@ -199,6 +222,11 @@ type Workspace_builder struct {
 	// calls it. It is an organisation's name and nobody's, as payday's own
 	// tenant's name is.
 	Label string
+	// The plan an operator assigned it, whose grants the rule `plans` wants it
+	// to have (`server/plans`); unset is the product's initial plan, if it has
+	// one. A plan of the workspace's own product, which
+	// `server/plans` holds every write of it to.
+	Plan *Plan
 	// Never stamped: there is no Erase. The rows of its ledger and its
 	// statements name it for as long as they are kept.
 	DateErased *timestamppb.Timestamp
@@ -215,6 +243,7 @@ func (b0 Workspace_builder) Build() *Workspace {
 	x.xxx_hidden_Tenant = b.Tenant
 	x.xxx_hidden_Key = b.Key
 	x.xxx_hidden_Label = b.Label
+	x.xxx_hidden_Plan = b.Plan
 	x.xxx_hidden_DateErased = b.DateErased
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
@@ -224,12 +253,14 @@ var File_levyan_workspace_proto protoreflect.FileDescriptor
 
 const file_levyan_workspace_proto_rawDesc = "" +
 	"\n" +
-	"\x16levyan/workspace.proto\x12\x06levyan\x1a\x1alevyan/payday/tenant.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xb5\x03\n" +
+	"\x16levyan/workspace.proto\x12\x06levyan\x1a\x1alevyan/payday/tenant.proto\x1a\x11levyan/plan.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xdf\x03\n" +
 	"\tWorkspace\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12.\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0e.levyan.TenantB\x06\xf2\x82\x16\x02@\x01R\x06tenant\x12\x18\n" +
 	"\x03key\x18\b \x01(\fB\x06\xea\x82\x16\x02@\x01R\x03key\x12#\n" +
-	"\x05label\x18\t \x01(\tB\r\xea\x82\x16\x03\x82\x01\x00\xaa\xc1\x16\x02\x18\x00R\x05label\x12D\n" +
+	"\x05label\x18\t \x01(\tB\r\xea\x82\x16\x03\x82\x01\x00\xaa\xc1\x16\x02\x18\x00R\x05label\x12(\n" +
+	"\x04plan\x18\n" +
+	" \x01(\v2\f.levyan.PlanB\x06\xf2\x82\x16\x028\x01R\x04plan\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\x8b\x01\xca\xfc\x15Y\x12\t\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x1a,\x12\x04page\x1a\n" +
@@ -252,17 +283,19 @@ var file_levyan_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
 var file_levyan_workspace_proto_goTypes = []any{
 	(*Workspace)(nil),             // 0: levyan.Workspace
 	(*Tenant)(nil),                // 1: levyan.Tenant
-	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*Plan)(nil),                  // 2: levyan.Plan
+	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
 }
 var file_levyan_workspace_proto_depIdxs = []int32{
 	1, // 0: levyan.Workspace.tenant:type_name -> levyan.Tenant
-	2, // 1: levyan.Workspace.date_erased:type_name -> google.protobuf.Timestamp
-	2, // 2: levyan.Workspace.date_created:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 1: levyan.Workspace.plan:type_name -> levyan.Plan
+	3, // 2: levyan.Workspace.date_erased:type_name -> google.protobuf.Timestamp
+	3, // 3: levyan.Workspace.date_created:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_levyan_workspace_proto_init() }
@@ -271,6 +304,7 @@ func file_levyan_workspace_proto_init() {
 		return
 	}
 	file_levyan_payday_tenant_proto_init()
+	file_levyan_plan_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

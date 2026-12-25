@@ -25,6 +25,8 @@ type Mutation struct {
 	exprs         map[string]sql.Querier
 	tenant        *uuid.UUID
 	clearedtenant bool
+	plan          *uuid.UUID
+	clearedplan   bool
 	predicates    []predicate.Workspace
 }
 
@@ -185,6 +187,39 @@ func (m *Mutation) ResetTenantId() {
 	m.tenant = nil
 }
 
+// SetPlanId sets the "plan_id" field.
+func (m *Mutation) SetPlanId(u uuid.UUID) {
+	m.plan = &u
+	delete(m.clearedFields, FieldPlanId)
+}
+
+// PlanId returns the value of the "plan_id" field in the mutation.
+func (m *Mutation) PlanId() (r uuid.UUID, exists bool) {
+	v := m.plan
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPlanId clears the value of the "plan_id" field.
+func (m *Mutation) ClearPlanId() {
+	m.plan = nil
+	m.clearedFields[FieldPlanId] = struct{}{}
+}
+
+// PlanIdCleared returns if the "plan_id" field was cleared in this mutation.
+func (m *Mutation) PlanIdCleared() bool {
+	_, ok := m.clearedFields[FieldPlanId]
+	return ok
+}
+
+// ResetPlanId resets all changes to the "plan_id" field.
+func (m *Mutation) ResetPlanId() {
+	m.plan = nil
+	delete(m.clearedFields, FieldPlanId)
+}
+
 // ClearTenant clears the "tenant" edge to the Tenant entity.
 func (m *Mutation) ClearTenant() {
 	m.clearedtenant = true
@@ -210,6 +245,33 @@ func (m *Mutation) TenantIds() (ids []uuid.UUID) {
 func (m *Mutation) ResetTenant() {
 	m.tenant = nil
 	m.clearedtenant = false
+}
+
+// ClearPlan clears the "plan" edge to the Plan entity.
+func (m *Mutation) ClearPlan() {
+	m.clearedplan = true
+	m.clearedFields[FieldPlanId] = struct{}{}
+}
+
+// PlanCleared reports if the "plan" edge to the Plan entity was cleared.
+func (m *Mutation) PlanCleared() bool {
+	return m.PlanIdCleared() || m.clearedplan
+}
+
+// PlanIds returns the "plan" edge Ids in the mutation.
+// Note that Ids always returns len(Ids) <= 1 for unique edges, and you should use
+// PlanId instead. It exists only for internal usage by the builders.
+func (m *Mutation) PlanIds() (ids []uuid.UUID) {
+	if id := m.plan; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlan resets all changes to the "plan" edge.
+func (m *Mutation) ResetPlan() {
+	m.plan = nil
+	m.clearedplan = false
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -246,7 +308,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.key != nil {
 		fields = append(fields, FieldKey)
 	}
@@ -261,6 +323,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.tenant != nil {
 		fields = append(fields, FieldTenantId)
+	}
+	if m.plan != nil {
+		fields = append(fields, FieldPlanId)
 	}
 	return fields
 }
@@ -286,6 +351,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DateCreated()
 	case FieldTenantId:
 		return m.TenantId()
+	case FieldPlanId:
+		return m.PlanId()
 	}
 	return nil, false
 }
@@ -355,6 +422,16 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTenantId(v)
 		return nil
+	case FieldPlanId:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			if e, ok := value.(sql.Querier); ok {
+				return m.SetFieldExpr(name, e)
+			}
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlanId(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Workspace field %s", name)
 }
@@ -386,6 +463,8 @@ func (m *Mutation) SetFieldExpr(name string, expr sql.Querier) error {
 	case FieldDateCreated:
 		return fmt.Errorf("field %s cannot be assigned an expression: it is immutable, and an expression is written only by an update", name)
 	case FieldTenantId:
+		return fmt.Errorf("field %s cannot be assigned an expression: it holds an edge, which is set through the edge", name)
+	case FieldPlanId:
 		return fmt.Errorf("field %s cannot be assigned an expression: it holds an edge, which is set through the edge", name)
 	default:
 		return fmt.Errorf("unknown Workspace field %s", name)
@@ -452,6 +531,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDateCreated) {
 		fields = append(fields, FieldDateCreated)
 	}
+	if m.FieldCleared(FieldPlanId) {
+		fields = append(fields, FieldPlanId)
+	}
 	return fields
 }
 
@@ -474,6 +556,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldDateCreated:
 		m.ClearDateCreated()
+		return nil
+	case FieldPlanId:
+		m.ClearPlanId()
 		return nil
 	}
 	return fmt.Errorf("unknown Workspace nullable field %s", name)
@@ -498,15 +583,21 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldTenantId:
 		m.ResetTenantId()
 		return nil
+	case FieldPlanId:
+		m.ResetPlanId()
+		return nil
 	}
 	return fmt.Errorf("unknown Workspace field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.tenant != nil {
 		edges = append(edges, EdgeTenant)
+	}
+	if m.plan != nil {
+		edges = append(edges, EdgePlan)
 	}
 	return edges
 }
@@ -519,13 +610,17 @@ func (m *Mutation) AddedIds(name string) []ent.Value {
 		if id := m.tenant; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgePlan:
+		if id := m.plan; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -537,9 +632,12 @@ func (m *Mutation) RemovedIds(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedtenant {
 		edges = append(edges, EdgeTenant)
+	}
+	if m.clearedplan {
+		edges = append(edges, EdgePlan)
 	}
 	return edges
 }
@@ -550,6 +648,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeTenant:
 		return m.clearedtenant
+	case EdgePlan:
+		return m.clearedplan
 	}
 	return false
 }
@@ -561,6 +661,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeTenant:
 		m.ClearTenant()
 		return nil
+	case EdgePlan:
+		m.ClearPlan()
+		return nil
 	}
 	return fmt.Errorf("unknown Workspace unique edge %s", name)
 }
@@ -571,6 +674,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeTenant:
 		m.ResetTenant()
+		return nil
+	case EdgePlan:
+		m.ResetPlan()
 		return nil
 	}
 	return fmt.Errorf("unknown Workspace edge %s", name)

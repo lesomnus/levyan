@@ -78,6 +78,23 @@ message Usage {
   // moment of it -- the soonest to expire first, each with what is left of
   // it after the periods closed: what each line's `pools` takes of.
   repeated Pool pools = 9;
+
+  // The plan the workspace is on now: the one it was assigned, or the
+  // product's initial one; unset when it is on none. It is what to call it,
+  // and nothing to check or to bill by: what the workspace may do is what it
+  // is granted (`payday.GrantService`), and what it is billed is the lines.
+  Plan plan = 10;
+}
+
+// Plan is a named set of what workspaces are granted, as an operator of
+// levyan's made it up: what a product shows its workspace is on.
+message Plan {
+  // What it is known by, unique among the product's plans: `pro`.
+  string alias = 1;
+
+  // What a person calls it, and what it is for.
+  string name = 2;
+  string desc = 3;
 }
 
 // Pool is a bundle of a meter a workspace is given -- "자산·월 10,000" of a

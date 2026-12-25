@@ -28,6 +28,7 @@ type WorkspaceAddRequest struct {
 	xxx_hidden_Tenant      *TenantRef             `protobuf:"bytes,2,opt,name=tenant"`
 	xxx_hidden_Key         []byte                 `protobuf:"bytes,8,opt,name=key"`
 	xxx_hidden_Label       *string                `protobuf:"bytes,9,opt,name=label"`
+	xxx_hidden_Plan        *PlanRef               `protobuf:"bytes,10,opt,name=plan"`
 	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -91,6 +92,13 @@ func (x *WorkspaceAddRequest) GetLabel() string {
 	return ""
 }
 
+func (x *WorkspaceAddRequest) GetPlan() *PlanRef {
+	if x != nil {
+		return x.xxx_hidden_Plan
+	}
+	return nil
+}
+
 func (x *WorkspaceAddRequest) GetDateCreated() *timestamppb.Timestamp {
 	if x != nil {
 		return x.xxx_hidden_DateCreated
@@ -103,7 +111,7 @@ func (x *WorkspaceAddRequest) SetId(v []byte) {
 		v = []byte{}
 	}
 	x.xxx_hidden_Id = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
 }
 
 func (x *WorkspaceAddRequest) SetTenant(v *TenantRef) {
@@ -119,7 +127,11 @@ func (x *WorkspaceAddRequest) SetKey(v []byte) {
 
 func (x *WorkspaceAddRequest) SetLabel(v string) {
 	x.xxx_hidden_Label = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 5)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+}
+
+func (x *WorkspaceAddRequest) SetPlan(v *PlanRef) {
+	x.xxx_hidden_Plan = v
 }
 
 func (x *WorkspaceAddRequest) SetDateCreated(v *timestamppb.Timestamp) {
@@ -147,6 +159,13 @@ func (x *WorkspaceAddRequest) HasLabel() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *WorkspaceAddRequest) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Plan != nil
+}
+
 func (x *WorkspaceAddRequest) HasDateCreated() bool {
 	if x == nil {
 		return false
@@ -168,6 +187,10 @@ func (x *WorkspaceAddRequest) ClearLabel() {
 	x.xxx_hidden_Label = nil
 }
 
+func (x *WorkspaceAddRequest) ClearPlan() {
+	x.xxx_hidden_Plan = nil
+}
+
 func (x *WorkspaceAddRequest) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = nil
 }
@@ -179,6 +202,7 @@ type WorkspaceAddRequest_builder struct {
 	Tenant      *TenantRef
 	Key         []byte
 	Label       *string
+	Plan        *PlanRef
 	DateCreated *timestamppb.Timestamp
 }
 
@@ -187,15 +211,16 @@ func (b0 WorkspaceAddRequest_builder) Build() *WorkspaceAddRequest {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.Id != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
 		x.xxx_hidden_Id = b.Id
 	}
 	x.xxx_hidden_Tenant = b.Tenant
 	x.xxx_hidden_Key = b.Key
 	if b.Label != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 5)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
 		x.xxx_hidden_Label = b.Label
 	}
+	x.xxx_hidden_Plan = b.Plan
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
 }
@@ -572,6 +597,7 @@ type WorkspaceSelect struct {
 	xxx_hidden_Tenant      *TenantSelect          `protobuf:"bytes,2,opt,name=tenant"`
 	xxx_hidden_Key         bool                   `protobuf:"varint,8,opt,name=key"`
 	xxx_hidden_Label       bool                   `protobuf:"varint,9,opt,name=label"`
+	xxx_hidden_Plan        *PlanSelect            `protobuf:"bytes,10,opt,name=plan"`
 	xxx_hidden_DateErased  bool                   `protobuf:"varint,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated bool                   `protobuf:"varint,15,opt,name=date_created,json=dateCreated"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
@@ -633,6 +659,13 @@ func (x *WorkspaceSelect) GetLabel() bool {
 	return false
 }
 
+func (x *WorkspaceSelect) GetPlan() *PlanSelect {
+	if x != nil {
+		return x.xxx_hidden_Plan
+	}
+	return nil
+}
+
 func (x *WorkspaceSelect) GetDateErased() bool {
 	if x != nil {
 		return x.xxx_hidden_DateErased
@@ -649,7 +682,7 @@ func (x *WorkspaceSelect) GetDateCreated() bool {
 
 func (x *WorkspaceSelect) SetAll(v bool) {
 	x.xxx_hidden_All = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 7)
 }
 
 func (x *WorkspaceSelect) SetTenant(v *TenantSelect) {
@@ -658,22 +691,26 @@ func (x *WorkspaceSelect) SetTenant(v *TenantSelect) {
 
 func (x *WorkspaceSelect) SetKey(v bool) {
 	x.xxx_hidden_Key = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 7)
 }
 
 func (x *WorkspaceSelect) SetLabel(v bool) {
 	x.xxx_hidden_Label = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 7)
+}
+
+func (x *WorkspaceSelect) SetPlan(v *PlanSelect) {
+	x.xxx_hidden_Plan = v
 }
 
 func (x *WorkspaceSelect) SetDateErased(v bool) {
 	x.xxx_hidden_DateErased = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 7)
 }
 
 func (x *WorkspaceSelect) SetDateCreated(v bool) {
 	x.xxx_hidden_DateCreated = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 7)
 }
 
 func (x *WorkspaceSelect) HasAll() bool {
@@ -704,18 +741,25 @@ func (x *WorkspaceSelect) HasLabel() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
 }
 
+func (x *WorkspaceSelect) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Plan != nil
+}
+
 func (x *WorkspaceSelect) HasDateErased() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
 }
 
 func (x *WorkspaceSelect) HasDateCreated() bool {
 	if x == nil {
 		return false
 	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
 func (x *WorkspaceSelect) ClearAll() {
@@ -737,13 +781,17 @@ func (x *WorkspaceSelect) ClearLabel() {
 	x.xxx_hidden_Label = false
 }
 
+func (x *WorkspaceSelect) ClearPlan() {
+	x.xxx_hidden_Plan = nil
+}
+
 func (x *WorkspaceSelect) ClearDateErased() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
 	x.xxx_hidden_DateErased = false
 }
 
 func (x *WorkspaceSelect) ClearDateCreated() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
 	x.xxx_hidden_DateCreated = false
 }
 
@@ -754,6 +802,7 @@ type WorkspaceSelect_builder struct {
 	Tenant      *TenantSelect
 	Key         *bool
 	Label       *bool
+	Plan        *PlanSelect
 	DateErased  *bool
 	DateCreated *bool
 }
@@ -763,24 +812,25 @@ func (b0 WorkspaceSelect_builder) Build() *WorkspaceSelect {
 	b, x := &b0, m0
 	_, _ = b, x
 	if b.All != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 7)
 		x.xxx_hidden_All = *b.All
 	}
 	x.xxx_hidden_Tenant = b.Tenant
 	if b.Key != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 7)
 		x.xxx_hidden_Key = *b.Key
 	}
 	if b.Label != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 7)
 		x.xxx_hidden_Label = *b.Label
 	}
+	x.xxx_hidden_Plan = b.Plan
 	if b.DateErased != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 7)
 		x.xxx_hidden_DateErased = *b.DateErased
 	}
 	if b.DateCreated != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 7)
 		x.xxx_hidden_DateCreated = *b.DateCreated
 	}
 	return m0
@@ -790,6 +840,8 @@ type WorkspacePatchRequest struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *WorkspaceRef          `protobuf:"bytes,1,opt,name=ref"`
 	xxx_hidden_Label       *string                `protobuf:"bytes,18,opt,name=label"`
+	xxx_hidden_Plan        *PlanRef               `protobuf:"bytes,20,opt,name=plan"`
+	xxx_hidden_PlanNull    bool                   `protobuf:"varint,21,opt,name=plan_null,json=planNull"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -838,13 +890,36 @@ func (x *WorkspacePatchRequest) GetLabel() string {
 	return ""
 }
 
+func (x *WorkspacePatchRequest) GetPlan() *PlanRef {
+	if x != nil {
+		return x.xxx_hidden_Plan
+	}
+	return nil
+}
+
+func (x *WorkspacePatchRequest) GetPlanNull() bool {
+	if x != nil {
+		return x.xxx_hidden_PlanNull
+	}
+	return false
+}
+
 func (x *WorkspacePatchRequest) SetRef(v *WorkspaceRef) {
 	x.xxx_hidden_Ref = v
 }
 
 func (x *WorkspacePatchRequest) SetLabel(v string) {
 	x.xxx_hidden_Label = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 4)
+}
+
+func (x *WorkspacePatchRequest) SetPlan(v *PlanRef) {
+	x.xxx_hidden_Plan = v
+}
+
+func (x *WorkspacePatchRequest) SetPlanNull(v bool) {
+	x.xxx_hidden_PlanNull = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
 }
 
 func (x *WorkspacePatchRequest) HasRef() bool {
@@ -861,6 +936,20 @@ func (x *WorkspacePatchRequest) HasLabel() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
 }
 
+func (x *WorkspacePatchRequest) HasPlan() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Plan != nil
+}
+
+func (x *WorkspacePatchRequest) HasPlanNull() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
 func (x *WorkspacePatchRequest) ClearRef() {
 	x.xxx_hidden_Ref = nil
 }
@@ -870,11 +959,26 @@ func (x *WorkspacePatchRequest) ClearLabel() {
 	x.xxx_hidden_Label = nil
 }
 
+func (x *WorkspacePatchRequest) ClearPlan() {
+	x.xxx_hidden_Plan = nil
+}
+
+func (x *WorkspacePatchRequest) ClearPlanNull() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_PlanNull = false
+}
+
 type WorkspacePatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Ref   *WorkspaceRef
 	Label *string
+	Plan  *PlanRef
+	// Clear plan instead of writing it.
+	// It takes a field of its own because an unset value already means
+	// "leave it alone", so no value could have meant NULL. It wins
+	// outright: setting both this and plan clears.
+	PlanNull *bool
 }
 
 func (b0 WorkspacePatchRequest_builder) Build() *WorkspacePatchRequest {
@@ -883,8 +987,13 @@ func (b0 WorkspacePatchRequest_builder) Build() *WorkspacePatchRequest {
 	_, _ = b, x
 	x.xxx_hidden_Ref = b.Ref
 	if b.Label != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 4)
 		x.xxx_hidden_Label = b.Label
+	}
+	x.xxx_hidden_Plan = b.Plan
+	if b.PlanNull != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_PlanNull = *b.PlanNull
 	}
 	return m0
 }
@@ -1192,12 +1301,14 @@ var File_levyan_workspace_svc_g_proto protoreflect.FileDescriptor
 
 const file_levyan_workspace_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1clevyan/workspace_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x16levyan/workspace.proto\x1a\torm.proto\"\xc6\x01\n" +
+	"\x1clevyan/workspace_svc.g.proto\x12\x06levyan\x1a\x1fgoogle/protobuf/timestamp.proto\x1a levyan/payday/tenant_svc.g.proto\x1a\x17levyan/plan_svc.g.proto\x1a\x16levyan/workspace.proto\x1a\torm.proto\"\xeb\x01\n" +
 	"\x13WorkspaceAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12)\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\x12\x17\n" +
 	"\x03key\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\x03key\x12\x14\n" +
-	"\x05label\x18\t \x01(\tR\x05label\x12=\n" +
+	"\x05label\x18\t \x01(\tR\x05label\x12#\n" +
+	"\x04plan\x18\n" +
+	" \x01(\v2\x0f.levyan.PlanRefR\x04plan\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"n\n" +
 	"\x13WorkspaceGetRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref\x12/\n" +
@@ -1208,18 +1319,22 @@ const file_levyan_workspace_svc_g_proto_rawDesc = "" +
 	"\x03key\"R\n" +
 	"\x13WorkspaceRefByKeyed\x12\x10\n" +
 	"\x03key\x18\b \x01(\fR\x03key\x12)\n" +
-	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\"\xbd\x01\n" +
+	"\x06tenant\x18\x02 \x01(\v2\x11.levyan.TenantRefR\x06tenant\"\xe5\x01\n" +
 	"\x0fWorkspaceSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12,\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x14.levyan.TenantSelectR\x06tenant\x12\x10\n" +
 	"\x03key\x18\b \x01(\bR\x03key\x12\x14\n" +
-	"\x05label\x18\t \x01(\bR\x05label\x12\x1f\n" +
+	"\x05label\x18\t \x01(\bR\x05label\x12&\n" +
+	"\x04plan\x18\n" +
+	" \x01(\v2\x12.levyan.PlanSelectR\x04plan\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
-	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"U\n" +
+	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\x97\x01\n" +
 	"\x15WorkspacePatchRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.levyan.WorkspaceRefR\x03ref\x12\x14\n" +
-	"\x05label\x18\x12 \x01(\tR\x05label\"\xd3\x01\n" +
+	"\x05label\x18\x12 \x01(\tR\x05label\x12#\n" +
+	"\x04plan\x18\x14 \x01(\v2\x0f.levyan.PlanRefR\x04plan\x12\x1b\n" +
+	"\tplan_null\x18\x15 \x01(\bR\bplanNull\"\xd3\x01\n" +
 	"\x14WorkspaceListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.levyan.WorkspaceFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
@@ -1249,36 +1364,41 @@ var file_levyan_workspace_svc_g_proto_goTypes = []any{
 	(*WorkspaceListResponse)(nil), // 7: levyan.WorkspaceListResponse
 	(*WorkspaceFilter)(nil),       // 8: levyan.WorkspaceFilter
 	(*TenantRef)(nil),             // 9: levyan.TenantRef
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 11: levyan.TenantSelect
-	(*Workspace)(nil),             // 12: levyan.Workspace
+	(*PlanRef)(nil),               // 10: levyan.PlanRef
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 12: levyan.TenantSelect
+	(*PlanSelect)(nil),            // 13: levyan.PlanSelect
+	(*Workspace)(nil),             // 14: levyan.Workspace
 }
 var file_levyan_workspace_svc_g_proto_depIdxs = []int32{
 	9,  // 0: levyan.WorkspaceAddRequest.tenant:type_name -> levyan.TenantRef
-	10, // 1: levyan.WorkspaceAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	2,  // 2: levyan.WorkspaceGetRequest.ref:type_name -> levyan.WorkspaceRef
-	4,  // 3: levyan.WorkspaceGetRequest.select:type_name -> levyan.WorkspaceSelect
-	3,  // 4: levyan.WorkspaceRef.keyed:type_name -> levyan.WorkspaceRefByKeyed
-	9,  // 5: levyan.WorkspaceRefByKeyed.tenant:type_name -> levyan.TenantRef
-	11, // 6: levyan.WorkspaceSelect.tenant:type_name -> levyan.TenantSelect
-	2,  // 7: levyan.WorkspacePatchRequest.ref:type_name -> levyan.WorkspaceRef
-	8,  // 8: levyan.WorkspaceListRequest.filters:type_name -> levyan.WorkspaceFilter
-	4,  // 9: levyan.WorkspaceListRequest.select:type_name -> levyan.WorkspaceSelect
-	12, // 10: levyan.WorkspaceListResponse.items:type_name -> levyan.Workspace
-	2,  // 11: levyan.WorkspaceFilter.ref:type_name -> levyan.WorkspaceRef
-	0,  // 12: levyan.WorkspaceService.Add:input_type -> levyan.WorkspaceAddRequest
-	1,  // 13: levyan.WorkspaceService.Get:input_type -> levyan.WorkspaceGetRequest
-	5,  // 14: levyan.WorkspaceService.Patch:input_type -> levyan.WorkspacePatchRequest
-	6,  // 15: levyan.WorkspaceService.List:input_type -> levyan.WorkspaceListRequest
-	12, // 16: levyan.WorkspaceService.Add:output_type -> levyan.Workspace
-	12, // 17: levyan.WorkspaceService.Get:output_type -> levyan.Workspace
-	12, // 18: levyan.WorkspaceService.Patch:output_type -> levyan.Workspace
-	7,  // 19: levyan.WorkspaceService.List:output_type -> levyan.WorkspaceListResponse
-	16, // [16:20] is the sub-list for method output_type
-	12, // [12:16] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	10, // 1: levyan.WorkspaceAddRequest.plan:type_name -> levyan.PlanRef
+	11, // 2: levyan.WorkspaceAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	2,  // 3: levyan.WorkspaceGetRequest.ref:type_name -> levyan.WorkspaceRef
+	4,  // 4: levyan.WorkspaceGetRequest.select:type_name -> levyan.WorkspaceSelect
+	3,  // 5: levyan.WorkspaceRef.keyed:type_name -> levyan.WorkspaceRefByKeyed
+	9,  // 6: levyan.WorkspaceRefByKeyed.tenant:type_name -> levyan.TenantRef
+	12, // 7: levyan.WorkspaceSelect.tenant:type_name -> levyan.TenantSelect
+	13, // 8: levyan.WorkspaceSelect.plan:type_name -> levyan.PlanSelect
+	2,  // 9: levyan.WorkspacePatchRequest.ref:type_name -> levyan.WorkspaceRef
+	10, // 10: levyan.WorkspacePatchRequest.plan:type_name -> levyan.PlanRef
+	8,  // 11: levyan.WorkspaceListRequest.filters:type_name -> levyan.WorkspaceFilter
+	4,  // 12: levyan.WorkspaceListRequest.select:type_name -> levyan.WorkspaceSelect
+	14, // 13: levyan.WorkspaceListResponse.items:type_name -> levyan.Workspace
+	2,  // 14: levyan.WorkspaceFilter.ref:type_name -> levyan.WorkspaceRef
+	0,  // 15: levyan.WorkspaceService.Add:input_type -> levyan.WorkspaceAddRequest
+	1,  // 16: levyan.WorkspaceService.Get:input_type -> levyan.WorkspaceGetRequest
+	5,  // 17: levyan.WorkspaceService.Patch:input_type -> levyan.WorkspacePatchRequest
+	6,  // 18: levyan.WorkspaceService.List:input_type -> levyan.WorkspaceListRequest
+	14, // 19: levyan.WorkspaceService.Add:output_type -> levyan.Workspace
+	14, // 20: levyan.WorkspaceService.Get:output_type -> levyan.Workspace
+	14, // 21: levyan.WorkspaceService.Patch:output_type -> levyan.Workspace
+	7,  // 22: levyan.WorkspaceService.List:output_type -> levyan.WorkspaceListResponse
+	19, // [19:23] is the sub-list for method output_type
+	15, // [15:19] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_levyan_workspace_svc_g_proto_init() }
@@ -1287,6 +1407,7 @@ func file_levyan_workspace_svc_g_proto_init() {
 		return
 	}
 	file_levyan_payday_tenant_svc_g_proto_init()
+	file_levyan_plan_svc_g_proto_init()
 	file_levyan_workspace_proto_init()
 	file_levyan_workspace_svc_g_proto_msgTypes[2].OneofWrappers = []any{
 		(*workspaceRef_Id)(nil),

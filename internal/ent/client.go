@@ -35,6 +35,7 @@ import (
 	entowed "github.com/lesomnus/levyan/internal/ent/owed"
 	entpaymentattempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 	entperiod "github.com/lesomnus/levyan/internal/ent/period"
+	entplan "github.com/lesomnus/levyan/internal/ent/plan"
 	entpoint "github.com/lesomnus/levyan/internal/ent/point"
 	entpool "github.com/lesomnus/levyan/internal/ent/pool"
 	entprice "github.com/lesomnus/levyan/internal/ent/price"
@@ -105,6 +106,8 @@ type Client struct {
 	PaymentAttempt *PaymentAttemptClient
 	// Period is the client for interacting with the Period builders.
 	Period *PeriodClient
+	// Plan is the client for interacting with the Plan builders.
+	Plan *PlanClient
 	// Point is the client for interacting with the Point builders.
 	Point *PointClient
 	// Pool is the client for interacting with the Pool builders.
@@ -165,6 +168,7 @@ func (c *Client) init() {
 	c.Owed = NewOwedClient(c.config)
 	c.PaymentAttempt = NewPaymentAttemptClient(c.config)
 	c.Period = NewPeriodClient(c.config)
+	c.Plan = NewPlanClient(c.config)
 	c.Point = NewPointClient(c.config)
 	c.Pool = NewPoolClient(c.config)
 	c.Price = NewPriceClient(c.config)
@@ -294,6 +298,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Owed:           NewOwedClient(cfg),
 		PaymentAttempt: NewPaymentAttemptClient(cfg),
 		Period:         NewPeriodClient(cfg),
+		Plan:           NewPlanClient(cfg),
 		Point:          NewPointClient(cfg),
 		Pool:           NewPoolClient(cfg),
 		Price:          NewPriceClient(cfg),
@@ -350,6 +355,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Owed:           NewOwedClient(cfg),
 		PaymentAttempt: NewPaymentAttemptClient(cfg),
 		Period:         NewPeriodClient(cfg),
+		Plan:           NewPlanClient(cfg),
 		Point:          NewPointClient(cfg),
 		Pool:           NewPoolClient(cfg),
 		Price:          NewPriceClient(cfg),
@@ -441,7 +447,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Access, c.Allowance, c.Archived, c.Audit, c.BillingAccount, c.Checkout,
 		c.Credit, c.CreditNote, c.Departure, c.Finding, c.Grant, c.Holder, c.Invoice,
 		c.InvoiceLine, c.Link, c.Meter, c.Notice, c.NoticeCursor, c.Offer, c.Operator,
-		c.Outbox, c.Owed, c.PaymentAttempt, c.Period, c.Point, c.Pool, c.Price,
+		c.Outbox, c.Owed, c.PaymentAttempt, c.Period, c.Plan, c.Point, c.Pool, c.Price,
 		c.Reading, c.RowSeal, c.Series, c.ServiceKey, c.Statement, c.StoreMark,
 		c.Subscription, c.Tenant, c.Workspace, c.WorkspaceEvent,
 	} {
@@ -456,7 +462,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Access, c.Allowance, c.Archived, c.Audit, c.BillingAccount, c.Checkout,
 		c.Credit, c.CreditNote, c.Departure, c.Finding, c.Grant, c.Holder, c.Invoice,
 		c.InvoiceLine, c.Link, c.Meter, c.Notice, c.NoticeCursor, c.Offer, c.Operator,
-		c.Outbox, c.Owed, c.PaymentAttempt, c.Period, c.Point, c.Pool, c.Price,
+		c.Outbox, c.Owed, c.PaymentAttempt, c.Period, c.Plan, c.Point, c.Pool, c.Price,
 		c.Reading, c.RowSeal, c.Series, c.ServiceKey, c.Statement, c.StoreMark,
 		c.Subscription, c.Tenant, c.Workspace, c.WorkspaceEvent,
 	} {
@@ -515,6 +521,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PaymentAttempt.mutate(ctx, m)
 	case *PeriodMutation:
 		return c.Period.mutate(ctx, m)
+	case *PlanMutation:
+		return c.Plan.mutate(ctx, m)
 	case *PointMutation:
 		return c.Point.mutate(ctx, m)
 	case *PoolMutation:
@@ -4410,6 +4418,155 @@ func (c *PeriodClient) mutate(ctx context.Context, m *PeriodMutation) (Value, er
 	}
 }
 
+// PlanClient is a client for the Plan schema.
+type PlanClient struct {
+	config
+}
+
+// NewPlanClient returns a client for the Plan from the given config.
+func NewPlanClient(c config) *PlanClient {
+	return &PlanClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `plan.Hooks(f(g(h())))`.
+func (c *PlanClient) Use(hooks ...Hook) {
+	c.hooks.Plan = append(c.hooks.Plan, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `plan.Intercept(f(g(h())))`.
+func (c *PlanClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Plan = append(c.inters.Plan, interceptors...)
+}
+
+// Create returns a builder for creating a Plan entity.
+func (c *PlanClient) Create() *PlanCreate {
+	mutation := newPlanMutation(c.config, OpCreate)
+	return &PlanCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Plan entities.
+func (c *PlanClient) CreateBulk(builders ...*PlanCreate) *PlanCreateBulk {
+	return &PlanCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PlanClient) MapCreateBulk(slice any, setFunc func(*PlanCreate, int)) *PlanCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PlanCreateBulk{err: fmt.Errorf("calling to PlanClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PlanCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PlanCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Plan.
+func (c *PlanClient) Update() *PlanUpdate {
+	mutation := newPlanMutation(c.config, OpUpdate)
+	return &PlanUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PlanClient) UpdateOne(_m *Plan) *PlanUpdateOne {
+	mutation := newPlanMutation(c.config, OpUpdateOne, withPlan(_m))
+	return &PlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneId returns an update builder for the given id.
+func (c *PlanClient) UpdateOneId(id uuid.UUID) *PlanUpdateOne {
+	mutation := newPlanMutation(c.config, OpUpdateOne, withPlanId(id))
+	return &PlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Plan.
+func (c *PlanClient) Delete() *PlanDelete {
+	mutation := newPlanMutation(c.config, OpDelete)
+	return &PlanDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PlanClient) DeleteOne(_m *Plan) *PlanDeleteOne {
+	return c.DeleteOneId(_m.Id)
+}
+
+// DeleteOneId returns a builder for deleting the given entity by its id.
+func (c *PlanClient) DeleteOneId(id uuid.UUID) *PlanDeleteOne {
+	builder := c.Delete().Where(entplan.Id(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &PlanDeleteOne{builder}
+}
+
+// Query returns a query builder for Plan.
+func (c *PlanClient) Query() *PlanQuery {
+	return &PlanQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePlan},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Plan entity by its id.
+func (c *PlanClient) Get(ctx context.Context, id uuid.UUID) (*Plan, error) {
+	return c.Query().Where(entplan.Id(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PlanClient) GetX(ctx context.Context, id uuid.UUID) *Plan {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryTenant queries the tenant edge of a Plan.
+func (c *PlanClient) QueryTenant(_m *Plan) *TenantQuery {
+	query := (&TenantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.Id
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entplan.Table, entplan.FieldId, id),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entplan.TenantTable, entplan.TenantColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PlanClient) Hooks() []Hook {
+	return c.hooks.Plan
+}
+
+// Interceptors returns the client interceptors.
+func (c *PlanClient) Interceptors() []Interceptor {
+	return c.inters.Plan
+}
+
+func (c *PlanClient) mutate(ctx context.Context, m *PlanMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PlanCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PlanUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PlanUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PlanDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Plan mutation op: %q", m.Op())
+	}
+}
+
 // PointClient is a client for the Point schema.
 type PointClient struct {
 	config
@@ -6349,6 +6506,22 @@ func (c *WorkspaceClient) QueryTenant(_m *Workspace) *TenantQuery {
 	return query
 }
 
+// QueryPlan queries the plan edge of a Workspace.
+func (c *WorkspaceClient) QueryPlan(_m *Workspace) *PlanQuery {
+	query := (&PlanClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.Id
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entworkspace.Table, entworkspace.FieldId, id),
+			sqlgraph.To(entplan.Table, entplan.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkspace.PlanTable, entworkspace.PlanColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *WorkspaceClient) Hooks() []Hook {
 	return c.hooks.Workspace
@@ -6545,14 +6718,16 @@ type (
 		Access, Allowance, Archived, Audit, BillingAccount, Checkout, Credit,
 		CreditNote, Departure, Finding, Grant, Holder, Invoice, InvoiceLine, Link,
 		Meter, Notice, NoticeCursor, Offer, Operator, Outbox, Owed, PaymentAttempt,
-		Period, Point, Pool, Price, Reading, RowSeal, Series, ServiceKey, Statement,
-		StoreMark, Subscription, Tenant, Workspace, WorkspaceEvent []ent.Hook
+		Period, Plan, Point, Pool, Price, Reading, RowSeal, Series, ServiceKey,
+		Statement, StoreMark, Subscription, Tenant, Workspace,
+		WorkspaceEvent []ent.Hook
 	}
 	inters struct {
 		Access, Allowance, Archived, Audit, BillingAccount, Checkout, Credit,
 		CreditNote, Departure, Finding, Grant, Holder, Invoice, InvoiceLine, Link,
 		Meter, Notice, NoticeCursor, Offer, Operator, Outbox, Owed, PaymentAttempt,
-		Period, Point, Pool, Price, Reading, RowSeal, Series, ServiceKey, Statement,
-		StoreMark, Subscription, Tenant, Workspace, WorkspaceEvent []ent.Interceptor
+		Period, Plan, Point, Pool, Price, Reading, RowSeal, Series, ServiceKey,
+		Statement, StoreMark, Subscription, Tenant, Workspace,
+		WorkspaceEvent []ent.Interceptor
 	}
 )

@@ -1241,6 +1241,48 @@ var (
 			},
 		},
 	}
+	// PlanColumns holds the columns for the "plan" table.
+	PlanColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUuid, Unique: true},
+		{Name: "alias", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString},
+		{Name: "desc", Type: field.TypeString},
+		{Name: "grants", Type: field.TypeJson, Nullable: true},
+		{Name: "initial", Type: field.TypeBool},
+		{Name: "date_updated", Type: field.TypeTime},
+		{Name: "date_erased", Type: field.TypeTime, Nullable: true},
+		{Name: "date_created", Type: field.TypeTime, Nullable: true},
+		{Name: "tenant_id", Type: field.TypeUuid},
+	}
+	// PlanTable holds the schema information for the "plan" table.
+	PlanTable = &schema.Table{
+		Name:       "plan",
+		Columns:    PlanColumns,
+		PrimaryKey: []*schema.Column{PlanColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "plan_tenant_tenant",
+				Columns:    []*schema.Column{PlanColumns[9]},
+				RefColumns: []*schema.Column{TenantColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "plan_page",
+				Unique:  false,
+				Columns: []*schema.Column{PlanColumns[9], PlanColumns[8], PlanColumns[0]},
+			},
+			{
+				Name:    "plan_slug",
+				Unique:  true,
+				Columns: []*schema.Column{PlanColumns[1], PlanColumns[9]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "date_erased IS NULL",
+				},
+			},
+		},
+	}
 	// PointColumns holds the columns for the "point" table.
 	PointColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUuid, Unique: true},
@@ -1789,6 +1831,7 @@ var (
 		{Name: "date_erased", Type: field.TypeTime, Nullable: true},
 		{Name: "date_created", Type: field.TypeTime, Nullable: true},
 		{Name: "tenant_id", Type: field.TypeUuid},
+		{Name: "plan_id", Type: field.TypeUuid, Nullable: true},
 	}
 	// WorkspaceTable holds the schema information for the "workspace" table.
 	WorkspaceTable = &schema.Table{
@@ -1801,6 +1844,12 @@ var (
 				Columns:    []*schema.Column{WorkspaceColumns[5]},
 				RefColumns: []*schema.Column{TenantColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "workspace_plan_plan",
+				Columns:    []*schema.Column{WorkspaceColumns[6]},
+				RefColumns: []*schema.Column{PlanColumns[0]},
+				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -1891,6 +1940,7 @@ var (
 		OwedTable,
 		PaymentattemptTable,
 		PeriodTable,
+		PlanTable,
 		PointTable,
 		PoolTable,
 		PriceTable,
@@ -2022,6 +2072,10 @@ func init() {
 	PeriodTable.Annotation = &entsql.Annotation{
 		Table: "period",
 	}
+	PlanTable.ForeignKeys[0].RefTable = TenantTable
+	PlanTable.Annotation = &entsql.Annotation{
+		Table: "plan",
+	}
 	PointTable.ForeignKeys[0].RefTable = TenantTable
 	PointTable.ForeignKeys[1].RefTable = WorkspaceTable
 	PointTable.ForeignKeys[2].RefTable = SeriesTable
@@ -2078,6 +2132,7 @@ func init() {
 		Table: "tenant",
 	}
 	WorkspaceTable.ForeignKeys[0].RefTable = TenantTable
+	WorkspaceTable.ForeignKeys[1].RefTable = PlanTable
 	WorkspaceTable.Annotation = &entsql.Annotation{
 		Table: "workspace",
 	}

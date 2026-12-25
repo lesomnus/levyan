@@ -76,6 +76,11 @@ func TenantId(v uuid.UUID) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldTenantId, v))
 }
 
+// PlanId applies equality check predicate on the "plan_id" field. It's identical to PlanIdEQ.
+func PlanId(v uuid.UUID) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPlanId, v))
+}
+
 // KeyEQ applies the EQ predicate on the "key" field.
 func KeyEQ(v []byte) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldKey, v))
@@ -311,6 +316,36 @@ func TenantIdNotIn(vs ...uuid.UUID) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNotIn(FieldTenantId, vs...))
 }
 
+// PlanIdEQ applies the EQ predicate on the "plan_id" field.
+func PlanIdEQ(v uuid.UUID) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldPlanId, v))
+}
+
+// PlanIdNEQ applies the NEQ predicate on the "plan_id" field.
+func PlanIdNEQ(v uuid.UUID) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldPlanId, v))
+}
+
+// PlanIdIn applies the In predicate on the "plan_id" field.
+func PlanIdIn(vs ...uuid.UUID) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldPlanId, vs...))
+}
+
+// PlanIdNotIn applies the NotIn predicate on the "plan_id" field.
+func PlanIdNotIn(vs ...uuid.UUID) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldPlanId, vs...))
+}
+
+// PlanIdIsNil applies the IsNil predicate on the "plan_id" field.
+func PlanIdIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldPlanId))
+}
+
+// PlanIdNotNil applies the NotNil predicate on the "plan_id" field.
+func PlanIdNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldPlanId))
+}
+
 // HasTenant applies the HasEdge predicate on the "tenant" edge.
 func HasTenant() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -326,6 +361,29 @@ func HasTenant() predicate.Workspace {
 func HasTenantWith(preds ...predicate.Tenant) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newTenantStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPlan applies the HasEdge predicate on the "plan" edge.
+func HasPlan() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, PlanTable, PlanColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPlanWith applies the HasEdge predicate on the "plan" edge with a given conditions (other predicates).
+func HasPlanWith(preds ...predicate.Plan) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newPlanStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

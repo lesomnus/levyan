@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"time"
+	"uuid"
 
 	"github.com/lesomnus/otx/log"
 	"github.com/protobuf-orm/ent/dialect"
@@ -18,8 +19,10 @@ import (
 	"github.com/lesomnus/payday/access"
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
+	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/gate"
 	"github.com/lesomnus/payday/grpcx"
+	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdpb"
 	"github.com/lesomnus/payday/resource"
 	"github.com/lesomnus/payday/serve"
@@ -45,6 +48,7 @@ import (
 	"github.com/lesomnus/levyan/server/ledger"
 	"github.com/lesomnus/levyan/server/payers"
 	"github.com/lesomnus/levyan/server/pd"
+	"github.com/lesomnus/levyan/server/plans"
 	"github.com/lesomnus/levyan/server/reconcile"
 	"github.com/lesomnus/levyan/server/subscriptions"
 )
@@ -150,6 +154,10 @@ type Server struct {
 	// entry point.
 	Allowances benefits.Allowances
 	Pools      benefits.Pools
+
+	// Plans is what products' workspaces are granted by the name of, an
+	// operator's to make up and to assign.
+	Plans plans.Plans
 
 	// Grants gives and ends what products' workspaces are granted, through
 	// the server with no wall: by the loop `levyan.grants.renew`, and by an
@@ -380,7 +388,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// (`pd.Secret`), so that nothing answers with it: here by the gate, which
 	// stacks that layer directly beneath itself, and on the stack below, which
 	// has no gate, by naming it.
-	stacked, err := levyan.Build(walled.WithWatch(w), pd.AuditBuild(), book.Build(clock), grants.Build(clock), payers.Build(channels), invoices.Build(), reconcile.Build(), benefits.Build(clock), pd.GateBuild())
+	stacked, err := levyan.Build(walled.WithWatch(w), pd.AuditBuild(), book.Build(clock), grants.Build(clock), payers.Build(channels), invoices.Build(), reconcile.Build(), benefits.Build(clock), plans.Build(), pd.GateBuild())
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -391,7 +399,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// book and of grants on it, since an operator's price is held to them as
 	// a product's would be. It still keeps the trail: going around the wall
 	// is not going around the record of having done so.
-	ungated, err := levyan.Build(sink.WithWatch(w), pd.AuditBuild(), pd.SecretBuild(), book.Build(clock), grants.Build(clock), payers.Build(channels), invoices.Build(), reconcile.Build(), benefits.Build(clock))
+	ungated, err := levyan.Build(sink.WithWatch(w), pd.AuditBuild(), pd.SecretBuild(), book.Build(clock), grants.Build(clock), payers.Build(channels), invoices.Build(), reconcile.Build(), benefits.Build(clock), plans.Build())
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -466,6 +474,12 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// says.
 	s.Payers = payers.Payers{S: ungated, Drv: drv, Dialect: dialect, Now: clock, Payerless: policy.Payerless}
 	s.Grants.Rules = append(s.Grants.Rules, payers.Payerless{Row: policy.Payerless}, payers.Readonly{Row: policy.Payerless})
+
+	// What an operator grants a product's workspaces by the name of: its
+	// plans, through the server with no wall, as them, and the rule of the
+	// grants' that wants each workspace what its plan says.
+	s.Plans = plans.Plans{S: ungated, Drv: drv, Dialect: dialect, Grants: &s.Grants}
+	s.Grants.Rules = append(s.Grants.Rules, plans.Rule{})
 
 	// What follows a failed charge (#11): the loop that makes the retries the
 	// policy table schedules -- and a charge as soon as a billing account is
@@ -595,6 +609,15 @@ func (s *Server) Close() error {
 	}
 
 	return err
+}
+
+// Arrived follows the rules of the grants' that are followed at once
+// ([grants.Touched]) for workspace `ws` of `product`, which has just said it
+// arrived -- as the deployment, whoever `ctx` is a call of, since a rule's
+// grants are the deployment's. It is all a product's call reaches of what is
+// written with no wall: one workspace, of its own, and what the rules say.
+func (s *Server) Arrived(ctx context.Context, product pdid.Id, ws uuid.UUID) error {
+	return s.Grants.Touch(frame.Without(ctx), product.Uuid(), ws)
 }
 
 // Grpc builds the server every call arrives at, with the door the binary put

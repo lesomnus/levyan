@@ -3,6 +3,7 @@ edition = "2023";
 package levyan;
 
 import "levyan/payday/tenant.proto";
+import "levyan/plan.proto";
 import "google/protobuf/timestamp.proto";
 import "orm.proto";
 import "payday.proto";
@@ -52,6 +53,12 @@ message Workspace {
     (orm.field) = {default: ""},
     (payday.field) = {personal: false}
   ];
+
+  // The plan an operator assigned it, whose grants the rule `plans` wants it
+  // to have (`server/plans`); unset is the product's initial plan, if it has
+  // one. A plan of the workspace's own product, which
+  // `server/plans` holds every write of it to.
+  Plan plan = 10 [(orm.edge) = {nullable: true}];
 
   // Never stamped: there is no Erase. The rows of its ledger and its
   // statements name it for as long as they are kept.

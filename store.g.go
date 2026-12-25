@@ -29,6 +29,7 @@ type Server interface {
 	Tenant() TenantServiceServer
 	Meter() MeterServiceServer
 	Operator() OperatorServiceServer
+	Plan() PlanServiceServer
 	Workspace() WorkspaceServiceServer
 	Allowance() AllowanceServiceServer
 	BillingAccount() BillingAccountServiceServer
@@ -73,6 +74,7 @@ func RegisterServer(g grpc.ServiceRegistrar, s Server) {
 	RegisterTenantServiceServer(g, s.Tenant())
 	RegisterMeterServiceServer(g, s.Meter())
 	RegisterOperatorServiceServer(g, s.Operator())
+	RegisterPlanServiceServer(g, s.Plan())
 	RegisterWorkspaceServiceServer(g, s.Workspace())
 	RegisterAllowanceServiceServer(g, s.Allowance())
 	RegisterBillingAccountServiceServer(g, s.BillingAccount())
@@ -113,6 +115,7 @@ type UnimplementedServer struct {
 	TenantServer         TenantServiceServer
 	MeterServer          MeterServiceServer
 	OperatorServer       OperatorServiceServer
+	PlanServer           PlanServiceServer
 	WorkspaceServer      WorkspaceServiceServer
 	AllowanceServer      AllowanceServiceServer
 	BillingAccountServer BillingAccountServiceServer
@@ -154,6 +157,7 @@ func (UnimplementedServer) Meter() MeterServiceServer   { return UnimplementedMe
 func (UnimplementedServer) Operator() OperatorServiceServer {
 	return UnimplementedOperatorServiceServer{}
 }
+func (UnimplementedServer) Plan() PlanServiceServer { return UnimplementedPlanServiceServer{} }
 func (UnimplementedServer) Workspace() WorkspaceServiceServer {
 	return UnimplementedWorkspaceServiceServer{}
 }
@@ -223,6 +227,7 @@ type StaticServer struct {
 	TenantServer         TenantServiceServer
 	MeterServer          MeterServiceServer
 	OperatorServer       OperatorServiceServer
+	PlanServer           PlanServiceServer
 	WorkspaceServer      WorkspaceServiceServer
 	AllowanceServer      AllowanceServiceServer
 	BillingAccountServer BillingAccountServiceServer
@@ -262,6 +267,7 @@ type StaticServer struct {
 func (s StaticServer) Tenant() TenantServiceServer                 { return s.TenantServer }
 func (s StaticServer) Meter() MeterServiceServer                   { return s.MeterServer }
 func (s StaticServer) Operator() OperatorServiceServer             { return s.OperatorServer }
+func (s StaticServer) Plan() PlanServiceServer                     { return s.PlanServer }
 func (s StaticServer) Workspace() WorkspaceServiceServer           { return s.WorkspaceServer }
 func (s StaticServer) Allowance() AllowanceServiceServer           { return s.AllowanceServer }
 func (s StaticServer) BillingAccount() BillingAccountServiceServer { return s.BillingAccountServer }
@@ -301,6 +307,7 @@ type Client interface {
 	Tenant() TenantServiceClient
 	Meter() MeterServiceClient
 	Operator() OperatorServiceClient
+	Plan() PlanServiceClient
 	Workspace() WorkspaceServiceClient
 	Allowance() AllowanceServiceClient
 	BillingAccount() BillingAccountServiceClient
@@ -342,6 +349,7 @@ func NewClient(c *grpc.ClientConn) Client {
 		_Tenant:         NewTenantServiceClient(c),
 		_Meter:          NewMeterServiceClient(c),
 		_Operator:       NewOperatorServiceClient(c),
+		_Plan:           NewPlanServiceClient(c),
 		_Workspace:      NewWorkspaceServiceClient(c),
 		_Allowance:      NewAllowanceServiceClient(c),
 		_BillingAccount: NewBillingAccountServiceClient(c),
@@ -383,6 +391,7 @@ type client struct {
 	_Tenant         TenantServiceClient
 	_Meter          MeterServiceClient
 	_Operator       OperatorServiceClient
+	_Plan           PlanServiceClient
 	_Workspace      WorkspaceServiceClient
 	_Allowance      AllowanceServiceClient
 	_BillingAccount BillingAccountServiceClient
@@ -422,6 +431,7 @@ type client struct {
 func (c *client) Tenant() TenantServiceClient                 { return c._Tenant }
 func (c *client) Meter() MeterServiceClient                   { return c._Meter }
 func (c *client) Operator() OperatorServiceClient             { return c._Operator }
+func (c *client) Plan() PlanServiceClient                     { return c._Plan }
 func (c *client) Workspace() WorkspaceServiceClient           { return c._Workspace }
 func (c *client) Allowance() AllowanceServiceClient           { return c._Allowance }
 func (c *client) BillingAccount() BillingAccountServiceClient { return c._BillingAccount }

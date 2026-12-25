@@ -60,6 +60,8 @@ type Tx struct {
 	PaymentAttempt *PaymentAttemptClient
 	// Period is the client for interacting with the Period builders.
 	Period *PeriodClient
+	// Plan is the client for interacting with the Plan builders.
+	Plan *PlanClient
 	// Point is the client for interacting with the Point builders.
 	Point *PointClient
 	// Pool is the client for interacting with the Pool builders.
@@ -241,6 +243,7 @@ func (tx *Tx) init() {
 	tx.Owed = NewOwedClient(tx.config)
 	tx.PaymentAttempt = NewPaymentAttemptClient(tx.config)
 	tx.Period = NewPeriodClient(tx.config)
+	tx.Plan = NewPlanClient(tx.config)
 	tx.Point = NewPointClient(tx.config)
 	tx.Pool = NewPoolClient(tx.config)
 	tx.Price = NewPriceClient(tx.config)

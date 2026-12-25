@@ -23,6 +23,7 @@ import (
 	"github.com/lesomnus/levyan/server/benefits"
 	"github.com/lesomnus/levyan/server/billing"
 	"github.com/lesomnus/levyan/server/ledger"
+	"github.com/lesomnus/levyan/server/plans"
 )
 
 // Billing is `levyan.v1.BillingService`: what a product's workspaces come to.
@@ -128,6 +129,15 @@ func (b Billing) GetUsage(ctx context.Context, req *levyanv1.GetUsageRequest) (*
 	}
 	for _, v := range taps.InForce(p) {
 		u.SetPools(append(u.GetPools(), poolOf(v, keys[v.Row.MeterId])))
+	}
+
+	// And the plan it is on, for the product to show the name of.
+	pl, err := plans.Of(ctx, b.Db, w)
+	if err != nil {
+		return nil, err
+	}
+	if pl != nil {
+		u.SetPlan(levyanv1.Plan_builder{Alias: pl.Alias, Name: pl.Name, Desc: pl.Desc}.Build())
 	}
 
 	return levyanv1.GetUsageResponse_builder{Usage: u}.Build(), nil

@@ -2,9 +2,11 @@ package api
 
 import (
 	"context"
+	"log/slog"
 	"time"
 	"uuid"
 
+	"github.com/lesomnus/otx/log"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -44,6 +46,10 @@ type Workspaces struct {
 	// told as (`server/invoices.Dunning`).
 	Dunning dunning.Policy
 	Now     func() time.Time
+
+	// Arrived gives a workspace just arrived what the rules want of it at
+	// once, as the deployment; nil leaves it to the loop ([Deps.Arrived]).
+	Arrived func(ctx context.Context, product pdid.Id, ws uuid.UUID) error
 }
 
 func (h Workspaces) product(ctx context.Context) (pdid.Id, error) {
@@ -92,12 +98,30 @@ func (h Workspaces) Arrive(ctx context.Context, req *levyanv1.ArriveRequest) (*l
 	if err := h.P.On(h.S).Label(ctx, product, ws, req.GetLabel()); err != nil {
 		return nil, err
 	}
+	h.arrived(ctx, product, ws)
 	p, err := h.payer(ctx, product, st)
 	if err != nil {
 		return nil, err
 	}
 
 	return levyanv1.ArriveResponse_builder{Payer: p}.Build(), nil
+}
+
+// arrived has the rules followed for workspace `key`, just arrived. It has
+// arrived whatever comes of that: what fails is said in the log, and is the
+// loop's to do.
+func (h Workspaces) arrived(ctx context.Context, product, key pdid.Id) {
+	if h.Arrived == nil {
+		return
+	}
+	ws, ok, err := payers.Workspace(ctx, h.Db, product.Uuid(), key)
+	if err == nil && ok {
+		err = h.Arrived(ctx, product, ws)
+	}
+	if err != nil {
+		log.From(ctx).WarnContext(ctx, "api: granting a workspace just arrived what the rules want; the loop does at its next pass",
+			slog.String("product", product.String()), slog.String("workspace", key.String()), slog.Any("err", err))
+	}
 }
 
 func (h Workspaces) Leave(ctx context.Context, req *levyanv1.LeaveRequest) (*levyanv1.LeaveResponse, error) {

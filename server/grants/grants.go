@@ -175,6 +175,10 @@ type Give struct {
 	// workspace, where this one begins, rather than refusing this one while
 	// that one lasts.
 	Replace bool
+
+	// still is whether a rule wants it still, asked where it is written
+	// ([Grants.follow]); nil is a grant that is.
+	still func(ctx context.Context, db *ent.Client) (bool, error)
 }
 
 // operators are the sources of a grant given by hand, which are one giver:
@@ -200,14 +204,23 @@ func ByHand(source levyan.GrantSource) bool {
 // Give gives a grant, through the stack, as whoever ctx is framed as, and
 // answers with it: the workspace's row is written first if levyan has heard
 // nothing of it yet. See [Give] for what an operator's grant of a key they
-// have given before does, and [Rule] for what a rule's does.
+// have given before does, and [Rule] for what a rule's does. A rule that
+// gives way to a grant given by hand does so at once ([Touched]).
 func (g Grants) Give(ctx context.Context, v Give) (*levyan.Grant, error) {
 	ws, err := g.workspace(ctx, v.Product, v.Workspace)
 	if err != nil {
 		return nil, err
 	}
 
-	return g.give(ctx, v, ws)
+	out, err := g.give(ctx, v, ws)
+	if err != nil {
+		return nil, err
+	}
+	if ByHand(v.Source) {
+		g.touched(ctx, v.Product.Uuid(), ws)
+	}
+
+	return out, nil
 }
 
 func (g Grants) give(ctx context.Context, v Give, ws uuid.UUID) (*levyan.Grant, error) {
@@ -264,11 +277,18 @@ func (g Grants) give(ctx context.Context, v Give, ws uuid.UUID) (*levyan.Grant, 
 		end := now
 		if v.Source == levyan.GrantSource_GRANT_SOURCE_RULE {
 			// A rule's grant of a key is the one it gave: the same again is
-			// that one, and another value ends it.
+			// that one, and another value ends it -- or another beginning, of
+			// one that has not begun or is not to have yet.
 			for _, l := range live {
-				if l.Value == int32(value) && l.Limit == limit {
+				begins := Moment(l.DateEffective)
+				if l.Value == int32(value) && l.Limit == limit && (begins.Equal(from) || (!from.After(now) && !begins.After(now))) {
 					out = l.Proto()
 					return nil
+				}
+			}
+			if v.still != nil {
+				if ok, err := v.still(ctx, db); err != nil || !ok {
+					return err
 				}
 			}
 		} else {
@@ -323,10 +343,20 @@ func (g Grants) give(ctx context.Context, v Give, ws uuid.UUID) (*levyan.Grant, 
 // End ends a grant now, through the stack, as whoever ctx is framed as, and
 // answers with it: in force no longer, and never again. One that has ended
 // already is answered as it is. A grant of a rule is the rule's to end -- it
-// would give it again on its next pass -- and is refused.
+// would give it again on its next pass -- and is refused. A rule that gave way
+// to it gives its own again at once ([Touched]).
 func (g Grants) End(ctx context.Context, id pdid.Id) (*levyan.Grant, error) {
+	// Whose it is, for the rules that gave way to it.
+	was, err := g.db().Grant.Query().Where(entgrant.Id(id.Uuid())).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, status.Errorf(codes.NotFound, "no grant is %s", id)
+	}
+	if err != nil {
+		return nil, err
+	}
+
 	var out *levyan.Grant
-	err := g.tx(ctx, func(s levyan.Server, db *ent.Client) error {
+	err = g.tx(ctx, func(s levyan.Server, db *ent.Client) error {
 		if err := lock(ctx, db, g.postgres(), id.Uuid()); err != nil {
 			return err
 		}
@@ -347,6 +377,7 @@ func (g Grants) End(ctx context.Context, id pdid.Id) (*levyan.Grant, error) {
 	if err != nil {
 		return nil, err
 	}
+	g.touched(ctx, was.TenantId, was.WorkspaceId)
 
 	return out, nil
 }

@@ -16,6 +16,7 @@ package api
 import (
 	"context"
 	"time"
+	"uuid"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -75,6 +76,11 @@ type Deps struct {
 	// (#11): what a payer and a product are told of an invoice whose charge
 	// failed is what it says ([Payers], [Workspaces]).
 	Dunning dunning.Policy
+
+	// Arrived gives a workspace just arrived what the rules want of it at
+	// once -- its product's initial plan -- as the deployment ([Workspaces]).
+	// Nil leaves it to the loop.
+	Arrived func(ctx context.Context, product pdid.Id, ws uuid.UUID) error
 }
 
 // Register serves `levyan.v1` on g, from d.
@@ -83,7 +89,7 @@ func Register(g grpc.ServiceRegistrar, d Deps) {
 	levyanv1.RegisterMeteringServiceServer(g, Metering{L: d.L})
 	levyanv1.RegisterBillingServiceServer(g, Billing{S: d.S, Db: d.Db, Now: d.Now, Free: d.Free})
 	pdpb.RegisterGrantServiceServer(g, Grants{S: d.S, W: d.W})
-	levyanv1.RegisterWorkspaceServiceServer(g, Workspaces{S: d.S, P: d.P, Db: d.Db, Dunning: d.Dunning, Now: d.Now})
+	levyanv1.RegisterWorkspaceServiceServer(g, Workspaces{S: d.S, P: d.P, Db: d.Db, Dunning: d.Dunning, Now: d.Now, Arrived: d.Arrived})
 	levyanv1.RegisterPayerServiceServer(g, Payers{S: d.S, P: d.P, M: d.M, Db: d.Db, Dunning: d.Dunning, Now: d.Now})
 }
 

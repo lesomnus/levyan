@@ -50,6 +50,7 @@ import (
 	entOwed "github.com/lesomnus/levyan/internal/ent/owed"
 	entPaymentAttempt "github.com/lesomnus/levyan/internal/ent/paymentattempt"
 	entPeriod "github.com/lesomnus/levyan/internal/ent/period"
+	entPlan "github.com/lesomnus/levyan/internal/ent/plan"
 	entPoint "github.com/lesomnus/levyan/internal/ent/point"
 	entPool "github.com/lesomnus/levyan/internal/ent/pool"
 	entPrice "github.com/lesomnus/levyan/internal/ent/price"
@@ -548,6 +549,8 @@ func WithAdmission(check Admission, entities ...string) Option {
 		a.methods["/levyan.MeterService"] = "levyan.Meter"
 		a.types["Operator"] = "levyan.Operator"
 		a.methods["/levyan.OperatorService"] = "levyan.Operator"
+		a.types["Plan"] = "levyan.Plan"
+		a.methods["/levyan.PlanService"] = "levyan.Plan"
 		a.types["Workspace"] = "levyan.Workspace"
 		a.methods["/levyan.WorkspaceService"] = "levyan.Workspace"
 		a.types["Allowance"] = "levyan.Allowance"
@@ -763,6 +766,7 @@ type Scope interface {
 	TenantScope(ctx context.Context) (predicate.Tenant, error)
 	MeterScope(ctx context.Context) (predicate.Meter, error)
 	OperatorScope(ctx context.Context) (predicate.Operator, error)
+	PlanScope(ctx context.Context) (predicate.Plan, error)
 	WorkspaceScope(ctx context.Context) (predicate.Workspace, error)
 	AllowanceScope(ctx context.Context) (predicate.Allowance, error)
 	BillingAccountScope(ctx context.Context) (predicate.BillingAccount, error)
@@ -818,6 +822,9 @@ func (Unscoped) MeterScope(_ context.Context) (predicate.Meter, error) {
 	return nil, nil
 }
 func (Unscoped) OperatorScope(_ context.Context) (predicate.Operator, error) {
+	return nil, nil
+}
+func (Unscoped) PlanScope(_ context.Context) (predicate.Plan, error) {
 	return nil, nil
 }
 func (Unscoped) WorkspaceScope(_ context.Context) (predicate.Workspace, error) {
@@ -1000,6 +1007,26 @@ func (ss Scopes) OperatorScope(ctx context.Context) (predicate.Operator, error) 
 	}
 
 	return entOperator.And(ps...), nil
+}
+
+func (ss Scopes) PlanScope(ctx context.Context) (predicate.Plan, error) {
+	ps := make([]predicate.Plan, 0, len(ss))
+	for _, s := range ss {
+		p, err := s.PlanScope(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if p == nil {
+			continue
+		}
+
+		ps = append(ps, p)
+	}
+	if len(ps) == 0 {
+		return nil, nil
+	}
+
+	return entPlan.And(ps...), nil
 }
 
 func (ss Scopes) WorkspaceScope(ctx context.Context) (predicate.Workspace, error) {
@@ -1885,7 +1912,7 @@ func ItemError(i int, err error) error {
 // is rendered for that dialect, not just what this server writes.
 //
 // That set is also what a soft erasure needs, so this is the whole
-// check. Allowance, BillingAccount, Checkout, Credit, CreditNote, Departure, Finding, Grant, Holder, Invoice, InvoiceLine, Link, Meter, Offer, Operator, PaymentAttempt, Period, Point, Pool, Price, Reading, Series, ServiceKey, Statement, Subscription, Workspace and WorkspaceEvent free the names they held when a row
+// check. Allowance, BillingAccount, Checkout, Credit, CreditNote, Departure, Finding, Grant, Holder, Invoice, InvoiceLine, Link, Meter, Offer, Operator, PaymentAttempt, Period, Plan, Point, Pool, Price, Reading, Series, ServiceKey, Statement, Subscription, Workspace and WorkspaceEvent free the names they held when a row
 // is erased, which is a unique index covering only the rows that are
 // still there -- a partial index, and the dialects above are the ones
 // that have one. MySQL does not, and ent writes the annotation out for
@@ -1926,6 +1953,7 @@ func (s Server) WithDriver(drv dialect.Driver) (levyan.Server, error) {
 func (s Server) Tenant() levyan.TenantServiceServer     { return TenantServiceServer{Store: s.Store} }
 func (s Server) Meter() levyan.MeterServiceServer       { return MeterServiceServer{Store: s.Store} }
 func (s Server) Operator() levyan.OperatorServiceServer { return OperatorServiceServer{Store: s.Store} }
+func (s Server) Plan() levyan.PlanServiceServer         { return PlanServiceServer{Store: s.Store} }
 func (s Server) Workspace() levyan.WorkspaceServiceServer {
 	return WorkspaceServiceServer{Store: s.Store}
 }

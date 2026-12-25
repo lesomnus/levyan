@@ -567,9 +567,10 @@ the account's own); a `Link` says who pays for a workspace from when to when.
   and roster's word end a link before then. So a period has one payer, and
   is billed on its billing account's channel and currency
   (`billing.Rater.PayerOf`, `TermsFor`). A link an operator set
-  (`LINK_BEGAN_SET`) does not say when the workspace began to be a customer
-  (`Rater.Since`): read as if it did, the periods closed before it would be
-  taken back.
+  (`LINK_BEGAN_SET`), or that an offer accepted began (`ACCEPTED`), does not
+  say when the workspace began to be a customer (`Rater.Since`; its
+  creator's alone does): read as if it did, the periods closed before it
+  would be taken back.
 - **The free count is per product and per period**: of the workspaces a payer
   paid for over the period, the first `payers.free` by when the payer first
   linked each have their allowances; the rest are rated from the first unit

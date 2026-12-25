@@ -82,11 +82,11 @@ func (r Rater) Book(ctx context.Context, product uuid.UUID) (Book, error) {
 	return out, nil
 }
 
-// Since is when workspace `ws` began to be a customer: when its first payer
+// Since is when workspace `ws` began to be a customer: when its creator
 // began paying for it, which is when the product says it was made (#4) --
 // whoever pays for it since, it is the customer it was. For a workspace whose
-// first payer an operator set, or that has had none, no link says when it was
-// made: it is when levyan first heard of it -- which is when the product says
+// first payer an operator set or accepted an offer, or that has had none, no
+// link says when it was made: it is when levyan first heard of it -- which is when the product says
 // it was made, of one that arrived with no creator -- or the earliest the
 // ledger says anything of it, its earliest reading or point, or when that
 // payer began, whichever is first. False when nothing says.
@@ -103,7 +103,7 @@ func (r Rater) Since(ctx context.Context, product, ws uuid.UUID) (time.Time, boo
 		if empty(l) {
 			continue
 		}
-		if l.Began != int32(levyan.LinkBegan_LINK_BEGAN_SET) {
+		if l.Began == int32(levyan.LinkBegan_LINK_BEGAN_ARRIVED) {
 			return ledger.Moment(l.DateStart), true, nil
 		}
 		began = l.DateStart

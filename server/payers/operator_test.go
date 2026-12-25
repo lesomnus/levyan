@@ -159,3 +159,29 @@ func TestAnOperatorSetsThePayer(t *testing.T) {
 	_, err = w.payers().Set(op, w.p, old, mine)
 	x.Equal(codes.FailedPrecondition, status.Code(err))
 }
+
+// A workspace nobody made whose first payer accepted an offer is the customer
+// it was since it was made, as one whose payer an operator set is: what
+// becomes of it before that payer begins is heard, and the periods before it
+// are not from before it was a customer.
+func TestAnAcceptedOfferIsNotWhenAWorkspaceNobodyMadeBegan(t *testing.T) {
+	w := setup(t)
+	x := pdtest.NewX(t)
+	b := levyantest.Account()
+	theirs := w.account(b, "KR")
+	ws := levyantest.Tenant()
+	_, err := w.payers().Arrive(w.ctx, w.p, ws, pdid.Nil, on(1, 3))
+	x.NoError(err)
+
+	w.At(on(3, 15))
+	o, err := w.payers().Offer(w.ctx, w.p, ws, b)
+	x.NoError(err)
+	_, err = w.payers().Accept(w.ctx, w.p, b, pdid.Id(o.GetId()), theirs)
+	x.NoError(err)
+	x.Equal(on(4, 1), w.state(ws).Next.DateStart.UTC())
+	x.Equal(on(1, 3), w.since(ws))
+
+	_, err = w.payers().Destroy(w.ctx, w.p, ws, on(3, 14))
+	x.NoError(err)
+	x.Nil(w.state(ws).Next)
+}

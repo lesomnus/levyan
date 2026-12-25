@@ -325,6 +325,9 @@ func TestAWorkspaceNobodyMadeIsInvoicedToThePayerAnOperatorSets(t *testing.T) {
 	x.NoError(err)
 	x.Equal(d.operator("alice"), d.actorOf(pdid.Id(st.Current.Id).String()), "on the trail as theirs")
 
+	// January is rated again for a reading of it that comes late, which says
+	// what it said: the payer set since is no reason it moved.
+	record(at(1, 25), 200)
 	d.w.At(at(3, 1).Add(time.Hour))
 	record(at(2, 20), 300)
 	d.as(aliceKey, http.MethodPost, "/admin/products/loft/periods/close", map[string]any{}, nil)

@@ -7,6 +7,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/payday/entitle"
+	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdpb"
 	"golang.org/x/sync/errgroup"
@@ -473,4 +474,48 @@ func TestAPlanChangedWhileItIsFollowed(t *testing.T) {
 		x.Len(live, 1)
 		x.Equal(int64(last+1), live[0].Limit)
 	}
+}
+
+// A product's own key makes up no plan, changes none and assigns none, by the
+// commands' path or by the stack its calls go through.
+func TestAProductSaysNothingOfPlans(t *testing.T) {
+	w := setup(t)
+	x := w.X
+	w.add("free", true, limit("flux.quota.events", 1))
+	w.add("pro", false, unlimited("flux.quota.events"))
+	ws := w.arrive()
+
+	_, key := w.Key(w.flux, "flux-other", nil)
+	id, err := pdid.From(key.GetId())
+	x.NoError(err)
+	product := frame.Into(context.Background(), frame.New(id, w.p, frame.Whole()).WithScope(frame.Only(w.p)).WithRow(key))
+	denied := func(err error, what string) {
+		t.Helper()
+		x.Equal(codes.PermissionDenied, status.Code(err), "%s: %v", what, err)
+	}
+
+	_, err = w.S.Plans.Add(product, w.p, levyan.Plan_builder{Alias: "mine", Grants: levyan.PlanGrants_builder{Grants: []*levyan.PlanGrant{on("flux.files")}}.Build()}.Build())
+	denied(err, "add")
+	_, err = w.S.Plans.Set(product, w.p, "free", plans.Change{Gives: []*levyan.PlanGrant{unlimited("flux.quota.events")}})
+	denied(err, "set")
+	denied(w.S.Plans.Erase(product, w.p, "pro"), "erase")
+	denied(w.S.Plans.Assign(product, w.p, ws, "pro"), "assign")
+
+	pro, err := plans.Find(w.op, w.S.Ent, w.p, "pro")
+	x.NoError(err)
+	ref := levyan.WorkspaceRef_builder{Id: w.workspace(ws)}.Build()
+	_, err = w.S.Walled.Workspace().Patch(product, levyan.WorkspacePatchRequest_builder{Ref: ref, Plan: levyan.PlanRef_builder{Id: pro.Id[:]}.Build()}.Build())
+	denied(err, "assign, past the command")
+	_, err = w.S.Walled.Workspace().Patch(product, levyan.WorkspacePatchRequest_builder{Ref: ref, PlanNull: proto.Bool(true)}.Build())
+	denied(err, "unassign, past the command")
+	_, err = w.S.Walled.Plan().Patch(product, levyan.PlanPatchRequest_builder{Ref: levyan.PlanRef_builder{Id: pro.Id[:]}.Build(), Initial: proto.Bool(true)}.Build())
+	denied(err, "change, past the command")
+
+	// And over the wire: neither service is one a product may call.
+	_, err = levyan.NewWorkspaceServiceClient(w.conn).Patch(w.product, levyan.WorkspacePatchRequest_builder{Ref: ref, Plan: levyan.PlanRef_builder{Id: pro.Id[:]}.Build()}.Build())
+	x.Error(err)
+	_, err = levyan.NewPlanServiceClient(w.conn).Get(w.product, levyan.PlanGetRequest_builder{Ref: levyan.PlanRef_builder{Id: pro.Id[:]}.Build()}.Build())
+	x.Error(err)
+
+	x.Equal(gives{"flux.quota.events": entitle.Limited(1)}, w.has(ws, t0))
 }

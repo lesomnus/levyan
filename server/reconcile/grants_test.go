@@ -7,6 +7,7 @@ import (
 
 	"github.com/lesomnus/payday/entitle"
 	"github.com/lesomnus/payday/pdid"
+	"google.golang.org/protobuf/proto"
 
 	levyan "github.com/lesomnus/levyan"
 	"github.com/lesomnus/levyan/internal/ent"
@@ -15,6 +16,7 @@ import (
 	"github.com/lesomnus/levyan/server/grants"
 	"github.com/lesomnus/levyan/server/invoices"
 	"github.com/lesomnus/levyan/server/payers"
+	"github.com/lesomnus/levyan/server/plans"
 	"github.com/lesomnus/levyan/server/reconcile"
 )
 
@@ -179,6 +181,44 @@ func TestAGrantARuleDoesNotWantIsFound(t *testing.T) {
 	x.Contains(fs[0].Summary, "is of rule payers.grace, which has wanted it neither now nor a while ago")
 
 	x.NoError(w.S.Reconciler.Rule(w.op, w.product, payers.RuleName))
+	w.reconcile()
+	w.nothing()
+}
+
+// What a plan grants is held to as what restricts is: a grant of the rule
+// `plans` ended by somebody is found missing, and nothing is where a grant
+// given by hand stands in for it -- the plan's, from where that one ends, is
+// given ahead and is none in force yet.
+func TestAPlansGrantsAreHeldToToo(t *testing.T) {
+	w := setup(t)
+	x := w.X
+
+	ws := levyantest.Tenant()
+	w.payer(ws)
+	_, err := w.S.Plans.Add(w.op, w.product, levyan.Plan_builder{Alias: "free", Initial: true, Grants: levyan.PlanGrants_builder{Grants: []*levyan.PlanGrant{
+		levyan.PlanGrant_builder{Key: "loft.seats", Limit: proto.Int64(3)}.Build(),
+		levyan.PlanGrant_builder{Key: "loft.export", On: proto.Bool(true)}.Build(),
+	}}.Build()}.Build())
+	x.NoError(err)
+	_, err = w.S.Grants.Give(w.op, grants.Give{
+		Product: w.product, Workspace: ws, Key: "loft.seats", Value: entitle.Limited(50), Until: w.srv.Now().Add(30 * 24 * time.Hour),
+		Source: levyan.GrantSource_GRANT_SOURCE_TRIAL,
+	})
+	x.NoError(err)
+	w.to(w.srv.Now().Add(reconcile.Lag(time.Hour)))
+	w.reconcile()
+	w.nothing()
+
+	g, err := w.S.Ent.Grant.Query().Where(entgrant.Rule(plans.RuleName), entgrant.Key("loft.export")).Only(w.ctx)
+	x.NoError(err)
+	x.NoError(w.S.Ent.Grant.UpdateOneId(g.Id).SetDateExpired(w.srv.Now()).SetRenews(false).Exec(w.ctx))
+	w.reconcile()
+	fs := w.of(levyan.FindingKind_FINDING_KIND_GRANT_MISSING)
+	x.Len(fs, 1)
+	x.Contains(fs[0].Summary, "rule plans wants")
+	x.Contains(fs[0].Summary, "loft.export")
+
+	x.NoError(w.S.Reconciler.Rule(w.op, w.product, plans.RuleName))
 	w.reconcile()
 	w.nothing()
 }

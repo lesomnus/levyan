@@ -20,6 +20,7 @@ import (
 	"github.com/lesomnus/levyan/server/invoices"
 	"github.com/lesomnus/levyan/server/invoices/invoicestest"
 	"github.com/lesomnus/levyan/server/payers"
+	"github.com/lesomnus/levyan/server/plans"
 )
 
 const day = 24 * time.Hour
@@ -401,7 +402,7 @@ func TestDunningIsALoopOfItsOwnName(t *testing.T) {
 	for _, r := range w.S.Grants.Rules {
 		rules = append(rules, r.Name())
 	}
-	x.Equal([]string{payers.RuleName, payers.ReadonlyRule, invoices.RestrictionRule, invoices.ReadonlyRule}, rules, "the grants' loop follows every rule too, each stage of each")
+	x.Equal([]string{payers.RuleName, payers.ReadonlyRule, plans.RuleName, invoices.RestrictionRule, invoices.ReadonlyRule}, rules, "the grants' loop follows every rule too, each stage of each")
 }
 
 // What an invoice still owed bills is read-only sixty days after its first

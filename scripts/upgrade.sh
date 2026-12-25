@@ -25,7 +25,7 @@
 # each, a key, a billing account paid by transfer, grants, and what is given
 # beyond a price -- an allowance, a pool and credit (#43); through the API
 # with the key, two workspaces arrived -- and one nobody in particular made,
-# whose payer an operator sets (`payer set`) -- readings and a flow's points in the two
+# whose payer an operator sets (`payer set`) -- plans, readings and a flow's points in the two
 # months before this one and in this one, and an offer; the two months closed
 # (`period close`) into statements, and those of the billing account gathered
 # into its invoice (`invoice collect`, the loop's pass made by hand, so that
@@ -339,6 +339,23 @@ seed() {
 			'.payer | {link: .current.id, account: .current.account, billing: .current.billingAccount, start: .current.dateStart, began: .current.began}'
 	else
 		say "the build before has no \`payer set\`, so a workspace nobody made is not asked of it"
+	fi
+
+	# What workspaces are granted by the name of, of a build that has it: a
+	# plan of every workspace assigned none, and one the second is assigned.
+	# The grants the rule gives are read back with the rest, below.
+	if has "${b}" plan add; then
+		out="$(admin "${b}" plan add --name Free --limit loft.quota=100 --initial --yes loft free)"
+		expect "$(cut -f1 <<<"${out}")" plan ls loft
+		out="$(admin "${b}" plan add --name Pro --desc 'A big team' --on loft.files --limit loft.quota=1000 --unlimited loft.boards --yes loft pro)"
+		expect "$(cut -f1 <<<"${out}")" plan show loft pro
+		admin "${b}" plan assign --workspace "${ws2}" --yes loft pro >/dev/null
+		expect "${ws2}" plan show loft pro
+		for ws in "${ws1}" "${ws2}"; do
+			ask "plan-${ws}" levyan.v1.BillingService/GetUsage "{\"workspace\":\"${ws}\"}" '.usage.plan'
+		done
+	else
+		say "the build before has no plans, so none is asked of it"
 	fi
 
 	# A stock's readings at the start of each of the three months, and a

@@ -5,6 +5,7 @@ import (
 	"time"
 	"uuid"
 
+	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
 	"google.golang.org/grpc/codes"
@@ -14,6 +15,7 @@ import (
 	entworkspace "github.com/lesomnus/levyan/internal/ent/workspace"
 	"github.com/lesomnus/levyan/internal/levyantest"
 	"github.com/lesomnus/levyan/server/billing"
+	"github.com/lesomnus/levyan/server/payers"
 )
 
 func (w world) row(ws pdid.Id) uuid.UUID {
@@ -197,4 +199,30 @@ func TestAWorkspaceIsNotHeardOfAheadOfNow(t *testing.T) {
 	_, err := w.payers().Arrive(w.ctx, w.p, ws, pdid.Nil, now.Add(4*time.Minute))
 	x.NoError(err)
 	x.False(w.since(ws).After(now))
+}
+
+// Who pays is no product's to set, whichever stack its call would write by,
+// and an operator sets it of the product they name alone.
+func TestAProductSetsNoPayer(t *testing.T) {
+	w := setup(t)
+	x := pdtest.NewX(t)
+	mine := w.account(levyantest.Account(), "KR")
+	ws := levyantest.Tenant()
+	_, err := w.payers().Arrive(w.ctx, w.p, ws, pdid.Nil, on(1, 3))
+	x.NoError(err)
+
+	_, key := w.Key(w.loft, "loft-prod", nil)
+	id, err := pdid.From(key.GetId())
+	x.NoError(err)
+	product := frame.Into(w.ctx, frame.New(id, w.p, frame.Whole()).WithScope(frame.Only(w.p)).WithRow(key))
+	for _, p := range []payers.Payers{w.payers(), w.payers().On(w.S.Walled)} {
+		_, err = p.Set(product, w.p, ws, mine)
+		x.Equal(codes.PermissionDenied, status.Code(err))
+	}
+
+	other, err := pdid.From(w.Product("flux").GetId())
+	x.NoError(err)
+	_, err = w.payers().Set(w.Operator(w.ctx, "alice"), other, ws, mine)
+	x.Equal(codes.NotFound, status.Code(err), "another product's workspace")
+	x.Nil(w.state(ws).Current)
 }

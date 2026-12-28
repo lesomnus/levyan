@@ -129,7 +129,8 @@ generated with, so a roster that moves later may move payday again, past the
 commit `pd upgrade` generated this with. Moved first, one `pd gen` is the last
 word on both.
 
-A commit, not `latest`: payday tags no versions. `pd upgrade` commits nothing:
+A release's tag (payday tags its releases, `v0.2.1`) or a commit, not `latest`:
+the one roster was generated with. `pd upgrade` commits nothing:
 read `git diff`. The generators are pinned at the versions payday's own go.mod
 carries; Renovate leaves payday and protobuf-orm alone (payday's
 `renovate/app` preset).

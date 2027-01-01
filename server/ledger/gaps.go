@@ -54,7 +54,9 @@ type Expect struct {
 // Gaps is every workspace of every product that has sent a reading of a stock
 // meter within `e.Recent` of `now` and none within `e.Gap`, by product, meter
 // and how long it has been -- and, for every product's stock meters, how many
-// of them there are, none included, for the gauge.
+// of them there are, none included, for the gauge. A workspace its product
+// destroyed is not one of them, whenever it was destroyed; one that is closed
+// still is.
 func Gaps(ctx context.Context, db *ent.Client, now time.Time, e Expect) ([]Gap, map[[2]string]int, error) {
 	ms, err := db.Meter.Query().
 		Where(entmeter.Kind(int32(levyan.MeterKind_METER_KIND_STOCK))).
@@ -105,14 +107,25 @@ func Gaps(ctx context.Context, db *ent.Client, now time.Time, e Expect) ([]Gap, 
 		if err != nil {
 			return nil, nil, err
 		}
+		// A destroyed workspace sends nothing from then on, and what it would
+		// send is refused ([Destroyed]): its quiet is not a gap.
+		destroyed, err := Destroyed(ctx, db, m.TenantId, ids...)
+		if err != nil {
+			return nil, nil, err
+		}
+		n := 0
 		for _, w := range wss {
+			if _, ok := destroyed[w.Id]; ok {
+				continue
+			}
+			n++
 			k, err := pdid.From(w.Key)
 			if err != nil {
 				return nil, nil, err
 			}
 			out = append(out, Gap{Product: product, Workspace: k, Meter: m.Key, Last: late[w.Id]})
 		}
-		counts[[2]string{product, m.Key}] = len(wss)
+		counts[[2]string{product, m.Key}] = n
 	}
 
 	slices.SortFunc(out, func(a, b Gap) int {

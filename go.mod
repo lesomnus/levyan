@@ -31,9 +31,9 @@ require (
 	github.com/lesomnus/levyan/api v0.0.0-00010101000000-000000000000
 	github.com/lesomnus/mkot/otlp v0.0.0-20261216151957-49154bad5785
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155
-	github.com/lesomnus/payday v0.2.1
+	github.com/lesomnus/payday v0.3.0
 	github.com/lesomnus/protobuf-patch v0.1.0
-	github.com/lesomnus/roster v0.1.2-0.20261228050924-afa43773db9a
+	github.com/lesomnus/roster v0.3.0
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
 	github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598
 	github.com/protobuf-orm/ent v0.0.0-20261203085750-c79547f25d0a
@@ -101,6 +101,7 @@ require (
 	github.com/lesomnus/otx/otxgrpc v0.0.0-20261017184159-4cba7a26b155 // indirect
 	github.com/lesomnus/pwr v0.0.0-20261015171245-2ec220d490d1 // indirect
 	github.com/lesomnus/pwr/cel v0.0.0-20261015172325-de464a5ef1fa // indirect
+	github.com/lesomnus/sqlite3-wasm v0.0.0-20260726134538-bebcaebf933e // indirect
 	github.com/lesomnus/z v0.0.0-20260907061127-c3858eb05878 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.23 // indirect
@@ -135,8 +136,8 @@ require (
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.opentelemetry.io/proto/slim/otlp v1.11.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
-	golang.org/x/exp v0.0.0-20261128033645-f63ec7c7eed0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
+	golang.org/x/exp v0.0.0-20261221221335-b60be12c2001 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect

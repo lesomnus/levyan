@@ -79,10 +79,10 @@ kubectl exec deploy/levyan -c levyan-admin -- \
 
 또는 `kubectl port-forward deploy/levyan 8081`로 열고, 자기 자리에서 `levyan-admin --url http://127.0.0.1:8081 --key …`로 부릅니다.
 
-처음 할 일은 이렇습니다.
-1. 제품을 만듭니다: `product add loft --name Loft --yes`
-2. 시간대·채널·통화를 정합니다: `product configure loft --zone Asia/Seoul --channel mor --currency KRW --yes` (국내 결제 계정의 기본인 MoR과 원. 가격도 그 채널과 통화로 둡니다)
-3. 키를 발급합니다: `key issue loft --alias … --yes`. 키는 마지막 줄에 **한 번만** 나옵니다. 바로 제품 쪽 Secret에 넣습니다.
+처음 할 일은 이렇습니다. 플래그는 인자보다 앞에 둡니다.
+1. 제품을 만듭니다: `product add --name Loft --yes loft`
+2. 시간대·채널·통화를 정합니다: `product configure --zone Asia/Seoul --channel mor --currency KRW --yes loft` (국내 결제 계정의 기본인 MoR과 원. 가격도 그 채널과 통화로 둡니다)
+3. 키를 발급합니다: `key issue --alias … --yes loft`. 키는 마지막 줄에 **한 번만** 나옵니다. 바로 제품 쪽 Secret에 넣습니다.
 
 ## 새 버전
 
